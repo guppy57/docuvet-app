@@ -1,0 +1,1 @@
+export const KREATIVE_ID_KEY = 'KREATIVE_ID_KEY';
