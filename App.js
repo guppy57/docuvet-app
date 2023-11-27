@@ -1,5 +1,5 @@
-import SampleMoviesView from './views/sample-movies-view';
+import SampleMovies from './pages/sample-movies';
 
 export default function App() {
-  return <SampleMoviesView/>
+  return <SampleMovies/>
 }
