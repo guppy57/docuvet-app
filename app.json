@@ -30,6 +30,12 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "457e75f6-51b9-41cd-a501-141d8886e35a"
+      }
+    },
+    "owner": "yarles"
   }
 }
