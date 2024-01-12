@@ -6,7 +6,8 @@ const Home = () => {
     return (
         <View>
             <Login />
-            <Link href='/(tabs)'>Appointments</Link>
+            <Link href='/(tabs)'>Welcome Screen?</Link>
+            <Link href='/(tabs)/appointments'>Appointments</Link>
         </View>
     );
 };
