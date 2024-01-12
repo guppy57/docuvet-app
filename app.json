@@ -2,6 +2,7 @@
   "expo": {
     "name": "docuvet-app",
     "slug": "docuvet-app",
+    "scheme": "docuvet-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

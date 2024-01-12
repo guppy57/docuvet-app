@@ -2,7 +2,6 @@
   "name": "docuvet-app",
   "version": "1.0.0",
   "main": "expo-router/entry",
-  "scheme": "docuvet-app",
   "scripts": {
     "start": "expo start",
     "fixlint": "eslint --fix *.{js,jsx}"
