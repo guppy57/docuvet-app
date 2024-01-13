@@ -20,7 +20,7 @@ export async function signin(email, password) {
             rememberMe: true
         });
 
-        return response.data;
+        return response.data.data;
     }
     catch (error) {
         console.log(Object.keys(error));
