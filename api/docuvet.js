@@ -40,7 +40,7 @@ export async function tryRequest(path, method, data, headers) {
         /* eslint-disable indent */
         switch (status) {
             case UNAUTHORIZED:
-                router.replace('login');
+                router.replace(LOGIN);
                 break;
             case FORBIDDEN:
             case NOT_FOUND:

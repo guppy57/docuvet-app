@@ -22,7 +22,7 @@ export default function Login() {
             setItem('token', key)
         );
 
-        router.replace('onboard');
+        router.replace('(tabs)');
     };
 
     return (
