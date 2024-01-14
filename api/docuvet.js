@@ -3,7 +3,6 @@ import { getItem } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
 import { GET } from '../constants/http-methods';
-import { LOGIN } from '../constants/routes';
 
 const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
@@ -19,8 +18,9 @@ export async function tryRequest(path, method, data, headers) {
     const idToken = await getItem('idToken');
 
     if (!idToken) {
-        router.replace(LOGIN);
+        router.replace('login');
     }
+    
     try {
         const response = await docuvetApiClient.request({
             url: path,
@@ -40,7 +40,7 @@ export async function tryRequest(path, method, data, headers) {
         /* eslint-disable indent */
         switch (status) {
             case UNAUTHORIZED:
-                router.replace(LOGIN);
+                router.replace('login');
                 break;
             case FORBIDDEN:
             case NOT_FOUND:
