@@ -1,12 +1,5 @@
-import { Link } from 'expo-router';
-import { View } from 'react-native';
+import Login from '../components/login';
 
-const Home = () => {
-    return (
-        <View>
-            <Link href='login'>Login</Link>
-        </View>
-    );
-};
-
-export default Home;
+export default function LoginScreen() {
+    return <Login />;
+}
