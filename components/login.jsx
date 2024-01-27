@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { signin } from '../api/id';
 import { setItem } from '../utils/async-storage';
 import { router } from 'expo-router';
-import { centerItems } from '../styles/layout';
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -54,7 +53,12 @@ export default function Login() {
                     buttonColor='black'
                     textColor='white'
                     onPress={handleSignin}
-                    style={styles.loginInput}
+                    contentStyle={{
+                        width: 350,
+                        height: 64,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
                 >
                     <Text>Sign in and continue</Text>
                 </Button>
@@ -65,11 +69,14 @@ export default function Login() {
 
 const styles = StyleSheet.create({
     container: {
-        ...centerItems,
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
         height: '66%',
     },
     loginInput: {
-        width: '80%',
+        width: 350,
+        height: 48,
         marginVertical: '2%',
     },
 });
