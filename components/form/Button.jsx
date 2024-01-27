@@ -18,8 +18,7 @@ export default function DocuvetButton(props) {
         variant,
         buttonColor,
         rippleColor,    
-        textColor,
-        style: givenStyle
+        textColor
     } = props;
 
     props.buttonColor = VARIANT_BUTTON_COLOR_MAP[variant] || buttonColor;
@@ -29,15 +28,9 @@ export default function DocuvetButton(props) {
     return (
         <Button
             {...props}
-            style={[givenStyle, styles.docuvetBorder]}
+            theme={{ roundness: 3 }}
         >
             {children}
         </Button>
     );
 }
-
-const styles = StyleSheet.create({
-    docuvetBorder: {
-        borderRadius: '10%'
-    }
-});

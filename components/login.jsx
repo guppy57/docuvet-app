@@ -39,14 +39,16 @@ export default function Login() {
                     label='Email'
                     value={email}
                     onChangeText={text => setEmail(text)}
-                    style={styles.loginInput}
+                    style={styles.signInField}
+                    mode='outlined'
                 />
                 <TextInput
                     label='Password'
                     value={password}
                     secureTextEntry={true}
                     onChangeText={text => setPassword(text)}
-                    style={styles.loginInput}
+                    style={[styles.signInField, styles.verticalMargin]}
+                    mode='outlined'
                 />
                 <Button
                     mode='contained'
@@ -57,10 +59,11 @@ export default function Login() {
                         width: 350,
                         height: 64,
                         alignItems: 'center',
-                        justifyContent: 'center',
+                        justifyContent: 'center'
                     }}
+                    style={styles.verticalMargin}
                 >
-                    <Text>Sign in and continue</Text>
+                    <Text style={styles.signInButtonText}>Sign in and continue</Text>
                 </Button>
             </View>
         </TouchableWithoutFeedback>
@@ -74,9 +77,14 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         height: '66%',
     },
-    loginInput: {
+    signInField: {
         width: 350,
         height: 48,
-        marginVertical: '2%',
     },
+    signInButtonText: {
+        fontSize: 20
+    },
+    verticalMargin: {
+        marginVertical: '2%',
+    }
 });
