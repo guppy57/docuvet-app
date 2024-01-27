@@ -1,23 +1,27 @@
 import { StyleSheet, View, Text, Keyboard, TouchableWithoutFeedback } from 'react-native';
-import { TextInput, Button } from 'react-native-paper';
+import TextInput from './form/TextInput'
+import Button from './form/Button'
 import { useState } from 'react';
 import { signin } from '../api/id';
 import { setItem } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { centerItems } from '../styles/layout';
-import { LinearGradient } from 'expo-linear-gradient';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     const handleSignin = async () => {
+        const signinData = await signin(email.toLowerCase(), password);
+
+        // TODO: handle sign in errors
+
         const {
             account,
             keychain: {
                 key
             }
-        } = await signin(email, password);
+        } = signinData;
 
         await Promise.all(
             setItem('account', account),
@@ -29,9 +33,8 @@ export default function Login() {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <LinearGradient
+            <View
                 style={styles.container}
-                colors={['#0B7E5B', '#09EAEA']}
             >
                 <TextInput
                     label='Email'
@@ -47,13 +50,15 @@ export default function Login() {
                     style={styles.loginInput}
                 />
                 <Button
-                    mode='elevated'
+                    mode='contained'
+                    buttonColor='black'
+                    textColor='white'
                     onPress={handleSignin}
                     style={styles.loginInput}
                 >
-                    <Text>Let me in!</Text>
+                    <Text>Sign in and continue</Text>
                 </Button>
-            </LinearGradient>
+            </View>
         </TouchableWithoutFeedback>
     );
 }
