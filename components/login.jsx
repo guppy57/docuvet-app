@@ -1,10 +1,17 @@
-import { StyleSheet, View, Text, Keyboard, TouchableWithoutFeedback } from 'react-native';
+import {
+    StyleSheet, 
+    View,
+    Text,
+    Keyboard,
+    TouchableWithoutFeedback
+} from 'react-native';
 import TextInput from './form/TextInput'
 import Button from './form/Button'
 import { useState } from 'react';
 import { signin } from '../api/id';
 import { setItem } from '../utils/async-storage';
 import { router } from 'expo-router';
+import { ArrowLineUpRight } from "phosphor-react-native";
 
 export default function Login() {
     const [email, setEmail] = useState('');
@@ -35,6 +42,8 @@ export default function Login() {
             <View
                 style={styles.container}
             >
+                <Text style={styles.bigAndBold}>Sign in to your account</Text>
+                <Text>and continue to Kreative DocuVet</Text>
                 <TextInput
                     label='Email'
                     value={email}
@@ -65,6 +74,7 @@ export default function Login() {
                 >
                     <Text style={styles.signInButtonText}>Sign in and continue</Text>
                 </Button>
+                <Text>Forgot your password? <Text>Reset it here <ArrowLineUpRight /></Text></Text>
             </View>
         </TouchableWithoutFeedback>
     );
@@ -86,5 +96,9 @@ const styles = StyleSheet.create({
     },
     verticalMargin: {
         marginVertical: '2%',
+    },
+    bigAndBold: {
+        fontSize: 30,
+        fontWeight: 'bold'
     }
 });

@@ -1,5 +1,4 @@
 import { Button } from 'react-native-paper';
-import { StyleSheet } from 'react-native';
 
 const VARIANT_BUTTON_COLOR_MAP = {
     'primary': '#13CA93',
