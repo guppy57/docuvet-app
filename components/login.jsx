@@ -3,7 +3,8 @@ import {
     View,
     Text,
     Keyboard,
-    TouchableWithoutFeedback
+    TouchableWithoutFeedback,
+    Linking
 } from 'react-native';
 import TextInput from './form/TextInput'
 import Button from './form/Button'
@@ -43,7 +44,7 @@ export default function Login() {
                 style={styles.container}
             >
                 <Text style={styles.bigAndBold}>Sign in to your account</Text>
-                <Text>and continue to Kreative DocuVet</Text>
+                <Text style={styles.greyText} >and continue to Kreative DocuVet</Text>
                 <TextInput
                     label='Email'
                     value={email}
@@ -74,7 +75,16 @@ export default function Login() {
                 >
                     <Text style={styles.signInButtonText}>Sign in and continue</Text>
                 </Button>
-                <Text>Forgot your password? <Text>Reset it here <ArrowLineUpRight /></Text></Text>
+                <Text>Forgot your password?&nbsp;
+                    <Text
+                        style={styles.greyText}
+                        onPress={() => {
+                            Linking.openURL('https://id.kreativeusa.com/forgot_password?aidn=289473');
+                        }}
+                    >
+                        Reset it here <ArrowLineUpRight size={16} />
+                    </Text>
+                </Text>
             </View>
         </TouchableWithoutFeedback>
     );
@@ -100,5 +110,8 @@ const styles = StyleSheet.create({
     bigAndBold: {
         fontSize: 30,
         fontWeight: 'bold'
+    },
+    greyText: {
+        color: '#5B5A5B'
     }
 });
