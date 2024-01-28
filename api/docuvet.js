@@ -15,10 +15,10 @@ const docuvetApiClient = axios.create({
 });
 
 export async function tryRequest(path, method, data, headers) {
-    const idToken = await getItem('idToken');
+    const token = await getItem('token');
 
-    if (!idToken) {
-        router.replace('login');
+    if (!token) {
+        router.replace('../index');
     }
     
     try {
@@ -28,7 +28,7 @@ export async function tryRequest(path, method, data, headers) {
             data,
             headers: {
                 ...headers,
-                'Kreative-Id-Key': idToken
+                'Kreative-Id-Key': token
             }
         });
         
@@ -40,7 +40,7 @@ export async function tryRequest(path, method, data, headers) {
         /* eslint-disable indent */
         switch (status) {
             case UNAUTHORIZED:
-                router.replace('login');
+                router.replace('../index');
                 break;
             case FORBIDDEN:
             case NOT_FOUND:

@@ -30,10 +30,8 @@ export default function Login() {
             }
         } = signinData;
 
-        await Promise.all(
-            setItem('account', account),
-            setItem('token', key)
-        );
+        await setItem('account', account),
+        await setItem('token', key)
 
         router.replace('(tabs)');
     };
@@ -67,7 +65,7 @@ export default function Login() {
                     onPress={handleSignin}
                     contentStyle={{
                         width: 350,
-                        height: 64,
+                        height: 60,
                         alignItems: 'center',
                         justifyContent: 'center'
                     }}

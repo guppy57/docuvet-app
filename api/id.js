@@ -20,8 +20,6 @@ export async function signin(email, password) {
             rememberMe: true
         });
 
-        console.log(JSON.stringify(response.data))
-
         return response.data.data;
     }
     catch (error) {

@@ -12,10 +12,6 @@ const RootLayout = () => {
                 options={SHARED_SCREEN_OPTIONS}
             />
             <Stack.Screen
-                name='onboard'
-                options={SHARED_SCREEN_OPTIONS}
-            />
-            <Stack.Screen
                 name='(tabs)'
                 options={SHARED_SCREEN_OPTIONS}
             />
