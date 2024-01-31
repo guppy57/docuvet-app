@@ -21,8 +21,6 @@ export default function Login() {
     const handleSignin = async () => {
         const signinData = await signin(email.toLowerCase(), password);
 
-        // TODO: handle sign in errors
-
         const {
             account,
             keychain: {
@@ -30,6 +28,7 @@ export default function Login() {
             }
         } = signinData;
 
+        // FAQ: why not just use Promise.all? React Native is single threaded
         await setItem('account', account),
         await setItem('token', key)
 

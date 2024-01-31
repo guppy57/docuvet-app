@@ -6,39 +6,36 @@ import { GET } from '../constants/http-methods';
 
 const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
-const docuvetApiClient = axios.create({
-    baseURL: DOCUVET_API_URL,
-    timeout: 2000,
-    headers: {
-        'Content-Type': 'application/json'
-    }
-});
-
-export async function tryRequest(path, method, data, headers) {
+export async function tryRequest({path, method, data, headers, params}) {
     const token = await getItem('token');
 
     if (!token) {
         router.replace('../index');
     }
+
+    const requestConfig = {
+        url: DOCUVET_API_URL + path,
+        method,
+        data,
+        headers: {
+            ...headers,
+            'Kreative-Id-Key': token
+        },
+        params
+    };
     
     try {
-        const response = await docuvetApiClient.request({
-            url: path,
-            method,
-            data,
-            headers: {
-                ...headers,
-                'Kreative-Id-Key': token
-            }
-        });
+        console.log('requesting')
+        const response = await axios.request(requestConfig);
         
+        console.log('request successful')
         return response.data;
     }
     catch (error) {
-        const { status } = error.response;
+        console.error(`request failed: ${JSON.stringify(requestConfig)}; error:`, error);
         
         /* eslint-disable indent */
-        switch (status) {
+        switch (error.response?.status) {
             case UNAUTHORIZED:
                 router.replace('../index');
                 break;
@@ -53,9 +50,19 @@ export async function tryRequest(path, method, data, headers) {
 }
 
 export async function getCurrentVet() {
-    return tryRequest('/veterinarians/me', GET);
+    return tryRequest({
+        path: '/veterinarians/me',
+        method: GET
+    });
 }
 
-export async function getCurrentVetAppointments() {
-    return tryRequest('/veterinarians/appointments', GET);
+export async function getCurrentVetAppointments(startDateISO, endDateISO) {
+    return tryRequest({
+        path: `/veterinarians/appointments`,
+        method: GET,
+        params: {
+            start_time: startDateISO,
+            end_time: endDateISO
+        }
+    });
 }
