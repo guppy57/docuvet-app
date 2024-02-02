@@ -1,39 +1,59 @@
 import { View, Text } from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
-import { useEffect, useState } from 'react';
-import {
-    UserCircle,
-    CircleNotch
-} from 'phosphor-react-native';
-import {
-    SEAFOAM,
-    FORREST
-} from '../../constants/colors';
+import { useEffect, useState, useMemo } from 'react';
+import { UserCircle } from 'phosphor-react-native';
 import { Button } from 'react-native-paper';
+import _ from 'lodash';
 
+function getDateOneWeekAgo() {
+    const date = new Date();
+    date.setDate(date.getDate() - 7);
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
+
+function getDateOneWeekLater() {
+    const date = new Date();
+    date.setDate(date.getDate() + 7);
+    date.setHours(23, 59, 59, 999);
+    return date;
+}
+
+function getEOD() {
+    const date = new Date();
+    date.setHours(23, 59, 59, 999);
+    return date;
+}
+
+function getStartOfDay() {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
 
 export default function Appointments() {
     const [appointments, setAppointments] = useState([]);
-    const [startDate, setStartDate] = useState(() => {
-        const start = new Date();
-        start.setHours(0, 0, 0, 0);
-        return start;
-    
-    });
-    const [endDate, setEndDate] = useState(() => {
-        const end = new Date();
-        end.setHours(23, 59, 59, 999);
-        return end;
-    });
+    const [startDate, setStartDate] = useState(getStartOfDay);
+    const [endDate, setEndDate] = useState(getEOD);
 
     useEffect(() => {
-        const startDateISO = startDate.toISOString();
-        const endDateISO = endDate.toISOString();
+        getCurrentVetAppointments(getDateOneWeekAgo().toISOString(), getDateOneWeekLater().toISOString()).then(res => {
+            const sortedAppointments = _.sortBy(res.appointments, (appointment) => {
+                appointment.start_time = new Date(appointment.start_time);
+                appointment.end_time = new Date(appointment.end_time);
 
-        getCurrentVetAppointments(startDateISO, endDateISO).then(res => {
-            setAppointments(res.appointments);
+                return appointment.start_time;
+            });
+
+            setAppointments(sortedAppointments);
         });
-    }, [startDate, endDate]);
+    }, []);
+
+    const filteredAppointments = useMemo(() => {
+        return appointments.filter(appointment => {
+            return appointment.start_time >= startDate && appointment.end_time <= endDate;
+        });;
+    }, [appointments, startDate, endDate]);
     
     return (
         <View
@@ -73,53 +93,22 @@ export default function Appointments() {
                     }}
                 >
                     <Button onPress={() => {
-                        // set start time to one week ago
-                        setStartDate(() => {
-                            const start = new Date();
-                            start.setDate(start.getDate() - 7);
-                            start.setHours(0, 0, 0, 0);
-                            return start;
-                        })
-                        // set end time to yesterday midnight
-                        setEndDate(() => {
-                            const end = new Date();
-                            end.setDate(end.getDate() - 1);
-                            end.setHours(23, 59, 59, 999);
-                            return end;
-                        })
+                        setStartDate(getDateOneWeekAgo);
+                        setEndDate(getStartOfDay);
                     }} >
                         Past
                     </Button>
                     <Button onPress={() => {
-                        // set start time to today
-                        setStartDate(() => {
-                            const start = new Date();
-                            start.setHours(0, 0, 0, 0);
-                            return start;
-                        })
-                        // set end time to today midnight
-                        setEndDate(() => {
-                            const end = new Date();
-                            end.setHours(23, 59, 59, 999);
-                            return end;
-                        })
+                        setStartDate(getStartOfDay)
+                        setEndDate(getEOD)
                     }} >
                         Today
                     </Button>
                     <Button onPress={() => {
                         // set start time to midnight
-                        setStartDate(() => {
-                            const start = new Date();
-                            start.setHours(23, 59, 59, 999);
-                            return start;
-                        })
+                        setStartDate(getEOD)
                         // set end time to a week from now
-                        setEndDate(() => {
-                            const end = new Date();
-                            end.setDate(end.getDate() + 7);
-                            end.setHours(23, 59, 59, 999);
-                            return end;
-                        })
+                        setEndDate(getDateOneWeekLater)
                     }} >
                         Upcoming
                     </Button>
@@ -131,7 +120,7 @@ export default function Appointments() {
                     flexDirection: 'column',
                 }}
             >
-                <Text>{JSON.stringify(appointments)}</Text>
+                <Text>{JSON.stringify(filteredAppointments)}</Text>
             </View>
         </View>
     );
