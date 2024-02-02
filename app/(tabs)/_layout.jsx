@@ -1,19 +1,81 @@
 import { Tabs } from 'expo-router';
+import {
+    House,
+    AddressBook,
+    Stethoscope,
+    PlusCircle,
+    Bell
+} from 'phosphor-react-native';
 
 const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
+    tabBarShowLabel: false,
+    tabBarIconStyle: {
+        marginTop: 12
+    }
 };
+
+const TAB_ICON_PROPS = {
+    size: 28,
+    weight: 'bold'
+};
+
+const ACTIVE_COLOR = '#232221'
+const INACTIVE_COLOR = '#B1ABA7'
+
 
 export default function TabsLayout() {
     return (
         <Tabs>
             <Tabs.Screen
                 name='index'
-                options={SHARED_SCREEN_OPTIONS}
+                options={{
+                    ...SHARED_SCREEN_OPTIONS,
+                    tabBarIcon: ({focused}) => <House {...{
+                        ...TAB_ICON_PROPS,
+                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                    }} />
+                }}
             />
             <Tabs.Screen
-                name='appointments'
-                options={SHARED_SCREEN_OPTIONS}
+                name='customers'
+                options={{
+                    ...SHARED_SCREEN_OPTIONS,
+                    tabBarIcon: ({focused}) => <AddressBook {...{
+                        ...TAB_ICON_PROPS,
+                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                    }} />
+                }}
+            />
+            <Tabs.Screen
+                name='record'
+                options={{
+                    ...SHARED_SCREEN_OPTIONS,
+                    tabBarIcon: ({focused}) => <PlusCircle {...{
+                        ...TAB_ICON_PROPS,
+                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                    }} />
+                }}
+            />
+            <Tabs.Screen
+                name='patients'
+                options={{
+                    ...SHARED_SCREEN_OPTIONS,
+                    tabBarIcon: ({focused}) => <Stethoscope {...{
+                        ...TAB_ICON_PROPS,
+                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                    }} />
+                }}
+            />
+            <Tabs.Screen
+                name='notifications'
+                options={{
+                    ...SHARED_SCREEN_OPTIONS,
+                    tabBarIcon: ({focused}) => <Bell {...{
+                        ...TAB_ICON_PROPS,
+                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                    }} />
+                }}
             />
         </Tabs>
     );
