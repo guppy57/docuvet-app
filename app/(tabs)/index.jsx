@@ -1,5 +1,6 @@
 import { View, Text } from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
+import Appointment from '../../components/appointment';
 import { useEffect, useState, useMemo } from 'react';
 import { UserCircle } from 'phosphor-react-native';
 import { Button } from 'react-native-paper';
@@ -59,14 +60,16 @@ export default function Appointments() {
         <View
             style={{
                 flex: 1,
-                paddingTop: 44,
-                flexDirection: 'column',
+                paddingTop: 68,
+                flexDirection: 'column'
             }}
         >
             <View
                 style={{
                     flex: 1,
-                    paddingHorizontal: 16
+                    paddingHorizontal: 16,
+                    borderBottomWidth: 1,
+                    borderBottomColor: '#EDEDED'
                 }}
             >
                 <View style={{
@@ -89,7 +92,7 @@ export default function Appointments() {
                         flex: 1,
                         flexDirection: 'row',
                         alignItems: 'bottom',
-                        justifyContent: 'center'
+                        justifyContent: 'center',
                     }}
                 >
                     <Button onPress={() => {
@@ -120,7 +123,7 @@ export default function Appointments() {
                     flexDirection: 'column',
                 }}
             >
-                <Text>{JSON.stringify(filteredAppointments)}</Text>
+                {filteredAppointments.map(appointment => <Appointment key={appointment.id} appointment={appointment} />)}
             </View>
         </View>
     );
