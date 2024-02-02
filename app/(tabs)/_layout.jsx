@@ -14,14 +14,13 @@ const SHARED_SCREEN_OPTIONS = {
         marginTop: 12
     }
 };
-
 const TAB_ICON_PROPS = {
     size: 28,
     weight: 'bold'
 };
-
 const ACTIVE_COLOR = '#232221'
 const INACTIVE_COLOR = '#B1ABA7'
+const chooseColor = (focused) => focused ? ACTIVE_COLOR : INACTIVE_COLOR;
 
 
 export default function TabsLayout() {
@@ -33,7 +32,7 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <House {...{
                         ...TAB_ICON_PROPS,
-                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                        color: chooseColor(focused)
                     }} />
                 }}
             />
@@ -43,7 +42,7 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <AddressBook {...{
                         ...TAB_ICON_PROPS,
-                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                        color: chooseColor(focused)
                     }} />
                 }}
             />
@@ -53,7 +52,7 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <PlusCircle {...{
                         ...TAB_ICON_PROPS,
-                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                        color: chooseColor(focused)
                     }} />
                 }}
             />
@@ -63,7 +62,7 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <Stethoscope {...{
                         ...TAB_ICON_PROPS,
-                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                        color: chooseColor(focused)
                     }} />
                 }}
             />
@@ -73,7 +72,7 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <Bell {...{
                         ...TAB_ICON_PROPS,
-                        color: focused ? ACTIVE_COLOR : INACTIVE_COLOR
+                        color: chooseColor(focused)
                     }} />
                 }}
             />
