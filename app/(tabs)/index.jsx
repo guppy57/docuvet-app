@@ -81,7 +81,7 @@ export default function Appointments() {
                     <UserCircle size={36} />
                     <Text
                         style={{
-                            fontSize: 30,
+                            fontSize: 28,
                             marginLeft: 8,
                         }}
                     >

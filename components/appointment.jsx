@@ -1,8 +1,9 @@
-import { useMemo } from "react";
-import { View, Text } from "react-native";
-import { Image } from "expo-image";
-import { Card } from "react-native-paper";
-import { getKreativeCdnUrl } from "../api/kreative-cdn";
+import { useMemo } from 'react';
+import { View, Text } from 'react-native';
+import { Image } from 'expo-image';
+import { getKreativeCdnUrl } from '../api/kreative-cdn';
+import Pill from './pill';
+import { Clock, Record } from 'phosphor-react-native';
 
 
 function createIconImage(path, extraStyles = {}, key = null) {
@@ -26,41 +27,54 @@ function createIconImage(path, extraStyles = {}, key = null) {
 
 export default function Appointment({appointment}) {
     const {
-        appointment_type: {
-            title: appointment_type_name
-        },
         customer: {
             first_name: customer_first_name,
             last_name: customer_last_name,
             avatar_bg_int
         },
-        patients,
+        appointment_patients,
         start_time,
+        status
     } = appointment;
 
-    const patientsDisplay = useMemo(() => {
+    const timeText = useMemo(() => {
+        const startTime = new Date(start_time);
+        const hours = startTime.getHours();
+        const minutes = startTime.getMinutes();
+        const ampm = hours >= 12 ? "pm" : "am";
+        const hours12 = hours > 12 ? hours - 12 : hours;
+        return `${hours12}:${minutes} ${ampm}`;
+    }, [start_time]);
+
+    const { patientsDisplay, appointmentTypeTitle } = useMemo(() => {
+        const patients = appointment_patients.map(({patient}) => patient)
+        const firstAppointmentTitle = appointment_patients[0].appointment_type.title;
+
         if (patients.length > 1) {
-            return (
-                <View style={{
-                    flexDirection: 'row'
-                }}>
-                    {
-                        patients.map(({
-                            id,
-                            icon_int,
-                            species: {
-                                name
-                            }
-                        }) => {
-                            const species_name_lower = name.toLowerCase();
-                            const patientIcon = createIconImage(`patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`, {
-                                marginRight: -8
-                            }, id);
-                            return patientIcon;
-                        })
-                    }
-                </View>
-            )
+            return {
+                patientsDisplay: (
+                    <View style={{
+                        flexDirection: 'row'
+                    }}>
+                        {
+                            patients.map(({
+                                id,
+                                icon_int,
+                                species: {
+                                    name
+                                }
+                            }) => {
+                                const species_name_lower = name.toLowerCase();
+                                const patientIcon = createIconImage(`patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`, {
+                                    marginRight: -8
+                                }, id);
+                                return patientIcon;
+                            })
+                        }
+                    </View>
+                ),
+                appointmentTypeTitle: `${firstAppointmentTitle} & More`
+            }
         }
 
         const {
@@ -74,17 +88,20 @@ export default function Appointment({appointment}) {
 
         const patientIcon = createIconImage(`patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`);
 
-        return (
-            <View style={{
-                flexDirection: 'row'
-            }}>
-                {patientIcon}
-                <Text style={{
-                    fontSize: 20
-                }}>{name}</Text>
-            </View>
-        )
-    }, [patients]);
+        return {
+            patientsDisplay: (
+                <View style={{
+                    flexDirection: 'row'
+                }}>
+                    {patientIcon}
+                    <Text style={{
+                        fontSize: 16
+                    }}>{name}</Text>
+                </View>
+            ),
+            appointmentTypeTitle: firstAppointmentTitle
+        }
+    }, [appointment_patients]);
 
     const customerIcon = useMemo(() => {
         return createIconImage(`customers/avatars/${avatar_bg_int}.png`);
@@ -100,28 +117,40 @@ export default function Appointment({appointment}) {
             borderWidth: 4
         }}>
             <Text style={{
-                fontSize: 28,
+                fontSize: 24,
                 marginBottom: 8,
                 fontWeight: 'bold'
-            }}>{appointment_type_name}</Text>
+            }}>{appointmentTypeTitle}</Text>
             <View style={{
                 flexDirection: 'row'
             }}>
                 <Text style={{
-                    fontSize: 20,
+                    fontSize: 16,
                     color: '#9A999A'
                 }}>with</Text>
                 {customerIcon}
                 <Text style={{
-                    fontSize: 20
+                    fontSize: 16
                 }}>{`${customer_first_name} ${customer_last_name}`}</Text>
+            </View>
+            <View style={{
+                flexDirection: 'row',
+                marginVertical: 8
+            }}>
                 <Text style={{
-                    fontSize: 20,
+                    fontSize: 16,
                     color: '#9A999A'
-                }}> for</Text>
+                }}>for</Text>
                 {patientsDisplay}
             </View>
-            <Text>{start_time.toString()}</Text>
+            <View style={{
+                flexDirection: 'row',
+                marginTop: 8
+            }}>
+                <Pill text={timeText} color='#0B7E5B' textColor='white' IconType={Clock} />
+                <Pill text={status} color='#F2F1F2' IconType={Record} />
+            </View>
+            
         </View>
     );
 }
