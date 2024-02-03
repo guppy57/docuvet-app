@@ -1,10 +1,13 @@
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
 import Appointment from '../../components/appointment';
 import { useEffect, useState, useMemo } from 'react';
-import { UserCircle } from 'phosphor-react-native';
-import { Button } from 'react-native-paper';
-import _ from 'lodash';
+import { UserCircle, Gear } from 'phosphor-react-native';
+import TopTab from '../../components/TopTab';
+import { FORREST } from '../../constants/colors';
+import { router } from 'expo-router';
+import { setItem } from '../../utils/async-storage';
+import _, { set } from 'lodash';
 
 function getDateOneWeekAgo() {
     const date = new Date();
@@ -36,6 +39,7 @@ export default function Appointments() {
     const [appointments, setAppointments] = useState([]);
     const [startDate, setStartDate] = useState(getStartOfDay);
     const [endDate, setEndDate] = useState(getEOD);
+    const [activeTab, setActiveTab] = useState('Upcoming');
 
     useEffect(() => {
         getCurrentVetAppointments(getDateOneWeekAgo().toISOString(), getDateOneWeekLater().toISOString()).then(res => {
@@ -75,18 +79,39 @@ export default function Appointments() {
                 <View style={{
                         flex: 1,
                         flexDirection: 'row',
-                        alignItems: 'center'
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
                     }}
                 >
-                    <UserCircle size={36} />
-                    <Text
-                        style={{
-                            fontSize: 28,
-                            marginLeft: 8,
-                        }}
-                    >
-                        Appointments
-                    </Text>
+                    <View style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                    }}>
+                        <UserCircle size={36} />
+                        <Text
+                            style={{
+                                fontSize: 28,
+                                marginLeft: 8,
+                            }}
+                        >
+                            Appointments
+                        </Text>
+                    </View>
+                    <Pressable onPress={() => {
+                        // TODO: menu with logout
+                        console.log('gear pressed')
+                        Promise.all([
+                            setItem('token', null),
+                            setItem('account', null)
+                        ]).then(() => {
+                            router.replace('index');
+                        });
+                    }}>
+                        <Gear
+                            color={FORREST}
+                            size={24}
+                        />
+                    </Pressable>
                 </View>
                 <View style={{
                         flex: 1,
@@ -95,26 +120,26 @@ export default function Appointments() {
                         justifyContent: 'center',
                     }}
                 >
-                    <Button onPress={() => {
-                        setStartDate(getDateOneWeekAgo);
-                        setEndDate(getStartOfDay);
-                    }} >
+                    <TopTab
+                        onPress={() => {
+                            setStartDate(getDateOneWeekAgo);
+                            setEndDate(getStartOfDay);
+                            setActiveTab('Past');
+                        }}
+                        active={activeTab === 'Past'}
+                    >
                         Past
-                    </Button>
-                    <Button onPress={() => {
-                        setStartDate(getStartOfDay)
-                        setEndDate(getEOD)
-                    }} >
-                        Today
-                    </Button>
-                    <Button onPress={() => {
-                        // set start time to midnight
-                        setStartDate(getEOD)
-                        // set end time to a week from now
-                        setEndDate(getDateOneWeekLater)
-                    }} >
+                    </TopTab>
+                    <TopTab
+                        onPress={() => {
+                            setStartDate(getStartOfDay)
+                            setEndDate(getEOD)
+                            setActiveTab('Upcoming');
+                        }}
+                        active={activeTab === 'Upcoming'}
+                    >
                         Upcoming
-                    </Button>
+                    </TopTab>
                 </View>
             </View>
             <View

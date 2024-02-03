@@ -3,7 +3,48 @@ import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { getKreativeCdnUrl } from '../api/kreative-cdn';
 import Pill from './pill';
-import { Clock, Record } from 'phosphor-react-native';
+import {
+    Clock,
+    Record,
+    Notepad,
+    FlagCheckered
+} from 'phosphor-react-native';
+import {
+    NOT_STARTED,
+    IN_PROGRESS,
+    GENERATING,
+    COMPLETED
+} from '../constants/appointment-statuses';
+import {
+    SEAFOAM
+} from '../constants/colors';
+
+export const APPOINTMENT_STATUS_PILL_PROPS = {
+    [NOT_STARTED]: {
+        text: NOT_STARTED,
+        textColor: '#6D6C6D',
+        color: '#F2F1F2',
+        IconType: Record,
+    },
+    [IN_PROGRESS]: {
+        text: IN_PROGRESS,
+        textColor: '#B58E04',
+        color: '#E0B0081C',
+        IconType: Clock,
+    },
+    [GENERATING]: {
+        text: GENERATING,
+        textColor: '#E8FAFB',
+        color: '#108F97',
+        IconType: Notepad,
+    },
+    [COMPLETED]: {
+        text: COMPLETED,
+        textColor: SEAFOAM,
+        color: '#E8FAF4',
+        IconType: FlagCheckered,
+    }
+};
 
 
 function createIconImage(path, extraStyles = {}, key = null) {
@@ -148,9 +189,8 @@ export default function Appointment({appointment}) {
                 marginTop: 8
             }}>
                 <Pill text={timeText} color='#0B7E5B' textColor='white' IconType={Clock} />
-                <Pill text={status} color='#F2F1F2' IconType={Record} />
+                <Pill {...APPOINTMENT_STATUS_PILL_PROPS[status]} />
             </View>
-            
         </View>
     );
 }
