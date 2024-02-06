@@ -202,7 +202,7 @@ export default function Appointments() {
                                 >
                                     <Circle
                                         size={16}
-                                        color={SEAFOAM}
+                                        color={isToday ? SEAFOAM : '#7F7A7A'}
                                         weight='bold'
                                     />
                                     <View style={{

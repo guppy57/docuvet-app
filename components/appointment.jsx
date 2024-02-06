@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 import { getKreativeCdnUrl } from '../api/kreative-cdn';
 import Pill from './pill';
@@ -149,14 +149,19 @@ export default function Appointment({appointment}) {
     }, [customer_first_name, customer_last_name, avatar_bg_int])
 
     return (
-        <View style={{
-            marginVertical: 16,
-            padding: 20,
-            backgroundColor: '#fff',
-            borderRadius: 16,
-            borderColor: '#F2F1F2',
-            borderWidth: 4
-        }}>
+        <Pressable
+            style={{
+                marginVertical: 16,
+                padding: 20,
+                backgroundColor: '#fff',
+                borderRadius: 16,
+                borderColor: '#F2F1F2',
+                borderWidth: 4
+            }}
+            onPress={() => {
+                console.log(`appointment ${appointment.id} pressed`);
+            }}
+        >
             <Text style={{
                 fontSize: 24,
                 marginBottom: 8,
@@ -191,6 +196,6 @@ export default function Appointment({appointment}) {
                 <Pill text={timeText} color='#0B7E5B' textColor='white' IconType={Clock} />
                 <Pill {...APPOINTMENT_STATUS_PILL_PROPS[status]} />
             </View>
-        </View>
+        </Pressable>
     );
 }
