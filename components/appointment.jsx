@@ -150,8 +150,8 @@ export default function Appointment({appointment}) {
 
     return (
         <View style={{
-            margin: 16,
-            padding: 24,
+            marginVertical: 16,
+            padding: 20,
             backgroundColor: '#fff',
             borderRadius: 16,
             borderColor: '#F2F1F2',

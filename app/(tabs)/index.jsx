@@ -1,13 +1,22 @@
-import { View, Text, Pressable } from 'react-native';
+import {
+    View,
+    Text,
+    Pressable,
+    FlatList
+} from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
 import Appointment from '../../components/appointment';
 import { useEffect, useState, useMemo } from 'react';
-import { UserCircle, Gear } from 'phosphor-react-native';
+import {
+    UserCircle,
+    Gear,
+    Circle
+} from 'phosphor-react-native';
 import TopTab from '../../components/TopTab';
-import { FORREST } from '../../constants/colors';
+import { FORREST, SEAFOAM } from '../../constants/colors';
 import { router } from 'expo-router';
 import { setItem } from '../../utils/async-storage';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 
 function getDateOneWeekAgo() {
     const date = new Date();
@@ -35,6 +44,8 @@ function getStartOfDay() {
     return date;
 }
 
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 export default function Appointments() {
     const [appointments, setAppointments] = useState([]);
     const [startDate, setStartDate] = useState(getStartOfDay);
@@ -43,14 +54,12 @@ export default function Appointments() {
 
     useEffect(() => {
         getCurrentVetAppointments(getDateOneWeekAgo().toISOString(), getDateOneWeekLater().toISOString()).then(res => {
-            const sortedAppointments = _.sortBy(res.appointments, (appointment) => {
+            res.appointments.forEach((appointment) => {
                 appointment.start_time = new Date(appointment.start_time);
                 appointment.end_time = new Date(appointment.end_time);
-
-                return appointment.start_time;
             });
 
-            setAppointments(sortedAppointments);
+            setAppointments(res.appointments);
         });
     }, []);
 
@@ -59,6 +68,25 @@ export default function Appointments() {
             return appointment.start_time >= startDate && appointment.end_time <= endDate;
         });;
     }, [appointments, startDate, endDate]);
+
+    const groupedAppointments = useMemo(() => {
+        const groupsdObj = _.groupBy(filteredAppointments, (appointment) => {
+            const startDate = new Date(appointment.start_time);
+            
+            startDate.setHours(0, 0, 0, 0);
+            return startDate;
+        });
+        const groupsArray = Object.keys(groupsdObj).map(key => {
+            return {
+                date: key,
+                appointments: _.sortBy(groupsdObj[key], 'start_time')
+            };
+        });
+
+        return _.orderBy(groupsArray, 'date', activeTab === 'Past' ? 'desc' : 'asc');
+    }, [filteredAppointments]);
+
+    const today = new Date();
     
     return (
         <View
@@ -71,13 +99,15 @@ export default function Appointments() {
             <View
                 style={{
                     flex: 1,
+                    flexDirection: 'column',
                     paddingHorizontal: 16,
                     borderBottomWidth: 1,
-                    borderBottomColor: '#EDEDED'
+                    borderBottomColor: '#EDEDED',
+
                 }}
             >
                 <View style={{
-                        flex: 1,
+                        flex: 2,
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -117,7 +147,7 @@ export default function Appointments() {
                         flex: 1,
                         flexDirection: 'row',
                         alignItems: 'bottom',
-                        justifyContent: 'center',
+                        justifyContent: 'center'
                     }}
                 >
                     <TopTab
@@ -144,11 +174,81 @@ export default function Appointments() {
             </View>
             <View
                 style={{
-                    flex: 7,
-                    flexDirection: 'column',
+                    marginTop: 16,
+                    flex: 5,
                 }}
             >
-                {filteredAppointments.map(appointment => <Appointment key={appointment.id} appointment={appointment} />)}
+                <FlatList
+                    data={groupedAppointments}
+                    renderItem={({item: day}) => {
+                        const {
+                            date: dateString,
+                            appointments: appointmentsForDay
+                        } = day;
+                        const date = new Date(dateString);
+                        const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
+                        const isTomorrow = date.getDate() === today.getDate() + 1 && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
+                        
+                        const title = isToday ? 'Today' : isTomorrow ? 'Tomorrow' : `${date.getMonth() + 1}/${date.getDate()}`;
+
+                        return (
+                            <View>
+                                <View
+                                    style={{
+                                        flexDirection: 'row',
+                                        paddingHorizontal: 16,
+                                        alignItems: 'center',
+                                    }}
+                                >
+                                    <Circle
+                                        size={16}
+                                        color={SEAFOAM}
+                                        weight='bold'
+                                    />
+                                    <View style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        marginLeft: 8,
+                                    }}>
+                                        <Text
+                                            style={{
+                                                fontSize: 24,
+                                                fontWeight: 'bold',
+                                                marginRight: 8
+                                            }}
+                                        >
+                                            {title}
+                                        </Text>
+                                        <Text
+                                            style={{
+                                                fontSize: 22,
+                                                color: '#B1ABA7'
+                                            }}
+                                        >
+                                            {DAYS[date.getDay()]}
+                                        </Text>
+                                    </View>
+                                </View>
+                                <View
+                                    style={{
+                                        paddingHorizontal: 32,
+                                    }}
+                                >
+                                    <FlatList
+                                        data={appointmentsForDay}
+                                        renderItem={({item: appointment}) => {
+                                            return (
+                                                <Appointment appointment={appointment} />
+                                            );
+                                        }}
+                                        keyExtractor={item => item.id}
+                                    />
+                                </View>
+                            </View>
+                        )
+                    }}
+                    keyExtractor={item => item.date}
+                />
             </View>
         </View>
     );
