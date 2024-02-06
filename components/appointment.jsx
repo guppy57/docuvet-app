@@ -18,6 +18,7 @@ import {
 import {
     SEAFOAM
 } from '../constants/colors';
+import { router } from 'expo-router';
 
 export const APPOINTMENT_STATUS_PILL_PROPS = {
     [NOT_STARTED]: {
@@ -159,7 +160,7 @@ export default function Appointment({appointment}) {
                 borderWidth: 4
             }}
             onPress={() => {
-                console.log(`appointment ${appointment.id} pressed`);
+                router.push(`../${appointment.id}`);
             }}
         >
             <Text style={{

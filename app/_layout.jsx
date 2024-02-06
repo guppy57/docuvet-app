@@ -15,6 +15,14 @@ const RootLayout = () => {
                 name='(tabs)'
                 options={SHARED_SCREEN_OPTIONS}
             />
+            <Stack.Screen
+                name='[appointmentId]'
+                options={{
+                    headerShown: false,
+                    presentation: 'modal',
+                    animation: 'slide_from_bottom'
+                }}
+            />
         </Stack>
     );
 };
