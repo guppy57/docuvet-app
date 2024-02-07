@@ -70,21 +70,29 @@ export default function Appointments() {
     }, [appointments, startDate, endDate]);
 
     const groupedAppointments = useMemo(() => {
-        const groupsdObj = _.groupBy(filteredAppointments, (appointment) => {
+        const grouped = _.groupBy(filteredAppointments, (appointment) => {
             const startDate = new Date(appointment.start_time);
             
             startDate.setHours(0, 0, 0, 0);
             return startDate;
         });
-        const groupsArray = Object.keys(groupsdObj).map(key => {
+        const groupsArray = Object.keys(grouped).map(key => {
             return {
                 date: key,
-                appointments: _.sortBy(groupsdObj[key], 'start_time')
+                appointments: _.orderBy(grouped[key], ({start_time}) => {
+                    const dateObj = new Date(start_time);
+        
+                    return dateObj.getTime();
+                }, 'asc')
             };
         });
 
-        return _.orderBy(groupsArray, 'date', activeTab === 'Past' ? 'desc' : 'asc');
-    }, [filteredAppointments]);
+        return _.orderBy(groupsArray, ({date}) => {
+            const dateObj = new Date(date);
+
+            return dateObj.getTime();
+        }, activeTab === 'Past' ? 'desc' : 'asc');
+    }, [filteredAppointments, activeTab]);
 
     const today = new Date();
     
