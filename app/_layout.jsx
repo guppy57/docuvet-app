@@ -16,11 +16,11 @@ const RootLayout = () => {
                 options={SHARED_SCREEN_OPTIONS}
             />
             <Stack.Screen
-                name='[appointmentId]'
+                name='appointmentDetails'
                 options={{
                     headerShown: false,
                     presentation: 'modal',
-                    animation: 'slide_from_bottom'
+                    animation: 'slide_from_right'
                 }}
             />
         </Stack>

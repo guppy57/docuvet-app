@@ -19,6 +19,7 @@ import {
     SEAFOAM
 } from '../constants/colors';
 import { router } from 'expo-router';
+import { setItem } from '../utils/async-storage';
 
 export const APPOINTMENT_STATUS_PILL_PROPS = {
     [NOT_STARTED]: {
@@ -159,8 +160,9 @@ export default function Appointment({appointment}) {
                 borderColor: '#F2F1F2',
                 borderWidth: 4
             }}
-            onPress={() => {
-                router.push(`../${appointment.id}`);
+            onPress={async () => {
+                await setItem('appointmentDetail', appointment);
+                router.push('../appointmentDetails');
             }}
         >
             <Text style={{

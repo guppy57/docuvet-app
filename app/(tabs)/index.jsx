@@ -5,7 +5,7 @@ import {
     FlatList
 } from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
-import Appointment from '../../components/appointment';
+import AppointmentCard from '../../components/appointmentCard';
 import { useEffect, useState, useMemo } from 'react';
 import {
     UserCircle,
@@ -238,7 +238,7 @@ export default function Appointments() {
                                         data={appointmentsForDay}
                                         renderItem={({item: appointment}) => {
                                             return (
-                                                <Appointment appointment={appointment} />
+                                                <AppointmentCard appointment={appointment} />
                                             );
                                         }}
                                         keyExtractor={item => item.id}
