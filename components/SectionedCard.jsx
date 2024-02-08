@@ -1,0 +1,27 @@
+import {
+    View,
+    Text
+} from 'react-native';
+import { Divider } from 'react-native-paper';
+
+
+export default function SectionedInfoCard({children, style = {}}) {
+    return (
+        <View
+            style={{
+                padding: 20,
+                flexDirection: 'column',
+                backgroundColor: '#00000015',
+                borderRadius: 12,
+                ...style
+            }}
+        >
+            {children.length === undefined ? children : children.map((child, index) => (
+                <View key={index}>
+                    {child}
+                    {index != children.length - 1 && <Divider style={{ marginVertical: 16 }} />}
+                </View>
+            ))}
+        </View>
+    );
+}

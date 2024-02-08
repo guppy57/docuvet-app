@@ -5,7 +5,7 @@ import {
     FlatList
 } from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
-import AppointmentCard from '../../components/appointmentCard';
+import AppointmentCard from '../../components/AppointmentCard';
 import { useEffect, useState, useMemo } from 'react';
 import {
     UserCircle,
@@ -16,6 +16,7 @@ import TopTab from '../../components/TopTab';
 import { FORREST, SEAFOAM } from '../../constants/colors';
 import { router } from 'expo-router';
 import { setItem } from '../../utils/async-storage';
+import { makeTimeTitle } from '../../utils/dates';
 import _ from 'lodash';
 
 function getDateOneWeekAgo() {
@@ -94,8 +95,6 @@ export default function Appointments() {
         }, activeTab === 'Past' ? 'desc' : 'asc');
     }, [filteredAppointments, activeTab]);
 
-    const today = new Date();
-    
     return (
         <View
             style={{
@@ -194,10 +193,10 @@ export default function Appointments() {
                             appointments: appointmentsForDay
                         } = day;
                         const date = new Date(dateString);
-                        const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
-                        const isTomorrow = date.getDate() === today.getDate() + 1 && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
-                        
-                        const title = isToday ? 'Today' : isTomorrow ? 'Tomorrow' : `${date.getMonth() + 1}/${date.getDate()}`;
+                        const {
+                            title,
+                            isToday
+                        } = makeTimeTitle(date);
 
                         return (
                             <View>

@@ -1,4 +1,4 @@
-import Login from '../components/login';
+import Login from '../components/Login';
 import { getItem } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { useEffect } from 'react';

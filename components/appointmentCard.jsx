@@ -1,8 +1,6 @@
 import { useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
-import { Image } from 'expo-image';
-import { getKreativeCdnUrl } from '../api/kreative-cdn';
-import Pill from './pill';
+import Pill from './Pill';
 import {
     Clock,
     Record,
@@ -20,53 +18,30 @@ import {
 } from '../constants/colors';
 import { router } from 'expo-router';
 import { setItem } from '../utils/async-storage';
+import { createIconImage, APPOINTMENT_STATUS_ICONS } from '../utils/icons';
 
 export const APPOINTMENT_STATUS_PILL_PROPS = {
     [NOT_STARTED]: {
         text: NOT_STARTED,
         textColor: '#6D6C6D',
-        color: '#F2F1F2',
-        IconType: Record,
+        ...APPOINTMENT_STATUS_ICONS[NOT_STARTED]
     },
     [IN_PROGRESS]: {
         text: IN_PROGRESS,
         textColor: '#B58E04',
-        color: '#E0B0081C',
-        IconType: Clock,
+        ...APPOINTMENT_STATUS_ICONS[IN_PROGRESS]
     },
     [GENERATING]: {
         text: GENERATING,
         textColor: '#E8FAFB',
-        color: '#108F97',
-        IconType: Notepad,
+        ...APPOINTMENT_STATUS_ICONS[IN_PROGRESS]
     },
     [COMPLETED]: {
         text: COMPLETED,
         textColor: SEAFOAM,
-        color: '#E8FAF4',
-        IconType: FlagCheckered,
+        ...APPOINTMENT_STATUS_ICONS[COMPLETED]
     }
 };
-
-
-function createIconImage(path, extraStyles = {}, key = null) {
-    const iconUrl = getKreativeCdnUrl(path);
-
-    return (
-        <Image
-            key={key}
-            style={{
-                width: 20,
-                height: 20,
-                marginHorizontal: 4,
-                ...extraStyles
-            }}
-            contentFit='contain'
-            source={iconUrl}
-        />
-      );
-}
-
 
 export default function Appointment({appointment}) {
     const {
