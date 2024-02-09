@@ -189,7 +189,6 @@ export default function AppointmentDetails() {
                                     })}
                                     <Text style={{
                                         color: 'white',
-                                        opacity: 0.7,
                                         fontSize: 20,
                                         flex: 8,
                                     }}>{appointmentType.title} w/ {patient.name}</Text>
@@ -197,7 +196,7 @@ export default function AppointmentDetails() {
                                         size={20}
                                         color='white'
                                         style={{
-                                            marginLeft: 16,
+                                            marginLeft: 8,
                                             flex: 1
                                         }}
                                     />
