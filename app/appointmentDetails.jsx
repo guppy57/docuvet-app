@@ -17,11 +17,13 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import {
     Plus,
     Trash,
-    PencilLine
+    PencilLine,
+    X
 } from 'phosphor-react-native';
 import SectionedCard from '../components/SectionedCard';
-import { makeTimeTitle } from '../utils/dates';
+import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import { APPOINTMENT_STATUS_ICONS } from '../utils/icons';
+import { createIconImage } from '../utils/icons';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -47,7 +49,7 @@ export default function AppointmentDetails() {
         StatusIcon = Plus,
         customerPhone,
         customerEmail,
-        patients
+        patients = []
     } = useMemo(() => {
         if (!appointment) return {};
 
@@ -57,15 +59,15 @@ export default function AppointmentDetails() {
         } = appointment;
         const startTime = new Date(start_time);
         const endTime = new Date(end_time);
-        const {title} = makeTimeTitle(startTime);
+        const {dateDisplay} = makeDateDisplay(startTime);
 
         // display appointment start_time and end_time as a range like the format "3:00 PM to 4:00 PM"
-        const startTimeDisplay = `${startTime.getHours() % 12}:${startTime.getMinutes()} ${startTime.getHours() >= 12 ? 'PM' : 'AM'}`;
-        const endTimeDisplay = `${endTime.getHours() % 12}:${endTime.getMinutes()} ${endTime.getHours() >= 12 ? 'PM' : 'AM'}`;
+        const startTimeDisplay = makeTimeDisplay(startTime);
+        const endTimeDisplay = makeTimeDisplay(endTime);
         const timeDisplay = `${startTimeDisplay} to ${endTimeDisplay}`;
 
         return {
-            dateDisplay: title,
+            dateDisplay,
             timeDisplay,
             customerName: `${appointment.customer.first_name} ${appointment.customer.last_name}`,
             status: appointment.status,
@@ -170,6 +172,37 @@ export default function AppointmentDetails() {
                                 fontSize: 16,
                             }}>Patients</Text>
                             <Plus size={20} color='white' />
+                        </View>
+                        <View>
+                            {patients.map(({patient, appointmentType}, index) => (
+                                <View key={patient.id} style={{
+                                    flexDirection: 'row',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginBottom: index == patients.length - 1 ? 0 : 12
+                                }}>
+                                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                                        marginRight: 4,
+                                        width: 28,
+                                        height: 28,
+                                        flex: 1
+                                    })}
+                                    <Text style={{
+                                        color: 'white',
+                                        opacity: 0.7,
+                                        fontSize: 20,
+                                        flex: 8,
+                                    }}>{appointmentType.title} w/ {patient.name}</Text>
+                                    <X
+                                        size={20}
+                                        color='white'
+                                        style={{
+                                            marginLeft: 16,
+                                            flex: 1
+                                        }}
+                                    />
+                                </View>
+                            ))}
                         </View>
                     </SectionedCard>
                     <SectionedCard>

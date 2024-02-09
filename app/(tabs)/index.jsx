@@ -16,7 +16,7 @@ import TopTab from '../../components/TopTab';
 import { FORREST, SEAFOAM } from '../../constants/colors';
 import { router } from 'expo-router';
 import { setItem } from '../../utils/async-storage';
-import { makeTimeTitle } from '../../utils/dates';
+import { makeDateDisplay } from '../../utils/dates';
 import _ from 'lodash';
 
 function getDateOneWeekAgo() {
@@ -194,9 +194,9 @@ export default function Appointments() {
                         } = day;
                         const date = new Date(dateString);
                         const {
-                            title,
+                            dateDisplay,
                             isToday
-                        } = makeTimeTitle(date);
+                        } = makeDateDisplay(date);
 
                         return (
                             <View>
@@ -224,7 +224,7 @@ export default function Appointments() {
                                                 marginRight: 8
                                             }}
                                         >
-                                            {title}
+                                            {dateDisplay}
                                         </Text>
                                         <Text
                                             style={{
