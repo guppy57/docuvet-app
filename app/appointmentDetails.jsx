@@ -15,7 +15,6 @@ import {
 } from '../constants/appointment-statuses';
 import { setStatusBarStyle } from 'expo-status-bar';
 import {
-    Record,
     Plus,
     Trash,
     PencilLine
@@ -44,8 +43,8 @@ export default function AppointmentDetails() {
         timeDisplay,
         customerName,
         status,
-        StatusIcon = Record,
-        statusColor,
+        // NOTE: This default is needed to prevent the first render from crashing.
+        StatusIcon = Plus,
         customerPhone,
         customerEmail,
         patients
@@ -113,7 +112,7 @@ export default function AppointmentDetails() {
                     <StatusIcon
                         size={16}
                         style={{ marginHorizontal: 4 }}
-                        color={statusColor}
+                        color={'white'}
                     />
                     <Text style={{ color: 'white', opacity: 0.7, fontSize: 16 }}>
                         {status}

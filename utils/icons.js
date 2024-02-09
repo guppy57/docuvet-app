@@ -43,7 +43,7 @@ export const APPOINTMENT_STATUS_ICONS = {
     },
     [GENERATING]: {
         IconType: Notepad,
-        color: '#108F97'
+        color: '#E8FAFB'
     },
     [COMPLETED]: {
         IconType: FlagCheckered,
