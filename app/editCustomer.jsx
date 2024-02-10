@@ -10,7 +10,7 @@ import {
 import DocuvetFormInput from '../components/form/DocuvetFormInput';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
-import { getItem, setItem } from '../utils/async-storage';
+import { getItem } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import Chance from 'chance';
@@ -55,9 +55,6 @@ export default function EditCustomer() {
                         flex: 1
                     }}
                     onPress={() => {
-                        if (isEdit) {
-                            setItem('customerDetail', null);
-                        }
                         router.back();
                     }}
                 >
@@ -92,6 +89,7 @@ export default function EditCustomer() {
                 }}
                 placeholder='First Name'
                 placeholderColor={'#ffffff75'}
+                textColor='white'
             />
         </LinearGradient>
     );

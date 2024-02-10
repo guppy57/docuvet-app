@@ -9,7 +9,7 @@ export default function Notifications() {
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>Customer list coming soon 👀</Text>
+            }}>Notifications coming soon 👀</Text>
         </View>
     );
 }

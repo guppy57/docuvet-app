@@ -9,6 +9,7 @@ export default function DocuvetFormInput({
     onChange,
     placeholder,
     placeholderColor,
+    textColor,
     style
 }) {
     return (
@@ -18,6 +19,7 @@ export default function DocuvetFormInput({
                     backgroundColor: '#00000010',
                     paddingHorizontal: 16,
                     paddingVertical: 8,
+                    color: textColor,
                     ...style
                 }}
                 placeholderTextColor={placeholderColor}
