@@ -33,8 +33,8 @@ export const APPOINTMENT_STATUS_PILL_PROPS = {
     },
     [GENERATING]: {
         text: GENERATING,
-        textColor: '#E8FAFB',
-        ...APPOINTMENT_STATUS_ICONS[IN_PROGRESS]
+        textColor: '#108F97',
+        ...APPOINTMENT_STATUS_ICONS[GENERATING]
     },
     [COMPLETED]: {
         text: COMPLETED,
