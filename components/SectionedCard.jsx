@@ -11,7 +11,7 @@ export default function SectionedInfoCard({children, style = {}}) {
             style={{
                 padding: 20,
                 flexDirection: 'column',
-                backgroundColor: '#00000015',
+                backgroundColor: '#00000020',
                 borderRadius: 12,
                 ...style
             }}
