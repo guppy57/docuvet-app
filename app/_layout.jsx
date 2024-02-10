@@ -19,8 +19,14 @@ const RootLayout = () => {
                 name='appointmentDetails'
                 options={{
                     headerShown: false,
-                    presentation: 'modal',
-                    animation: 'slide_from_right'
+                    presentation: 'modal'
+                }}
+            />
+            <Stack.Screen
+                name='editCustomer'
+                options={{
+                    headerShown: false,
+                    presentation: 'modal'
                 }}
             />
         </Stack>

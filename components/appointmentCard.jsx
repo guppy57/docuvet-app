@@ -1,12 +1,7 @@
 import { useMemo } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import Pill from './Pill';
-import {
-    Clock,
-    Record,
-    Notepad,
-    FlagCheckered
-} from 'phosphor-react-native';
+import { Clock } from 'phosphor-react-native';
 import {
     NOT_STARTED,
     IN_PROGRESS,
