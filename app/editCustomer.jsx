@@ -7,18 +7,23 @@ import {
     useState,
     useEffect
 } from 'react';
-import DocuvetFormInput from '../components/form/DocuvetFormInput';
+import FormInput from '../components/form/FormInput';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { getItem } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
+import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 
 
 export default function EditCustomer() {
     const [isEdit, setIsEdit] = useState(false);
+
     const [firstName, setFirstName] = useState('');
+    const [lastName, setLastName] = useState('');
+    const [email, setEmail] = useState('');
+    const [phone, setPhone] = useState('');
     const [avatarBgInt, setAvatarBgInt] = useState(0);
 
     useEffect(() => {
@@ -44,53 +49,111 @@ export default function EditCustomer() {
             style={{
                 flex: 1,
                 flexDirection: 'column',
+                justifyContent: 'space-between',
                 padding: 20
             }}
         >
-            <View style={{
-                flexDirection: 'row',
-            }} >
-                <Pressable
-                    style={{
-                        flex: 1
-                    }}
-                    onPress={() => {
-                        router.back();
-                    }}
-                >
+            <View>
+                <View style={{
+                    flexDirection: 'row',
+                }} >
+                    <Pressable
+                        style={{
+                            flex: 1
+                        }}
+                        onPress={() => {
+                            router.back();
+                        }}
+                    >
+                        <Text style={{
+                            fontSize: 20,
+                            color: '#ffffff50'
+                        }}>Cancel</Text>
+                    </Pressable>
                     <Text style={{
+                        flex: 4,
+                        textAlign: 'center',
                         fontSize: 20,
-                        color: '#ffffff50'
-                    }}>Cancel</Text>
-                </Pressable>
+                        color: 'white'
+                    }}>{isEdit ? 'Edit' : 'New'} Customer</Text>
+                    <View style={{ flex: 1 }} />
+                </View>
+                <View style={{
+                    paddingVertical: 40,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                }}>
+                    {createIconImage(`customers/avatars/${avatarBgInt}.png`, {
+                        width: 100,
+                        height: 100
+                    })}
+                </View>
                 <Text style={{
-                    flex: 4,
-                    textAlign: 'center',
-                    fontSize: 20,
-                    color: 'white'
-                }}>{isEdit ? 'Edit' : 'New'} Customer</Text>
-                <View style={{ flex: 1 }} />
+                    color: 'white',
+                    marginBottom: 8
+                }}>Required Fields</Text>
+                <View style={{
+                    flexDirection: 'row',
+                    marginBottom: 8
+                }}>
+                    <FormInput
+                        value={firstName}
+                        onChange={text => {
+                            setFirstName(text);
+                        }}
+                        placeholder='First name'
+                        placeholderColor={'#ffffff75'}
+                        textColor='white'
+                        style={{
+                            flex: 1,
+                            marginRight: 8
+                        }}
+                    />
+                    <FormInput
+                        value={lastName}
+                        onChange={text => {
+                            setLastName(text);
+                        }}
+                        placeholder='Last name'
+                        placeholderColor={'#ffffff75'}
+                        textColor='white'
+                        style={{
+                            flex: 1
+                        }}
+                    />
+                </View>
+                <FormInput
+                        value={email}
+                        onChange={text => {
+                            setEmail(text);
+                        }}
+                        placeholder='Email address'
+                        placeholderColor={'#ffffff75'}
+                        textColor='white'
+                    />
+                <Text style={{
+                    color: 'white',
+                    marginTop: 24,
+                    marginBottom: 8
+                }}>Additional Fields</Text>
+                <FormInput
+                    value={phone}
+                    onChange={text => {
+                        setPhone(text);
+                    }}
+                    placeholder='Phone number'
+                    placeholderColor={'#ffffff75'}
+                    textColor='white'
+                />
             </View>
-            <View style={{
-                paddingVertical: 40,
-                alignItems: 'center',
-                justifyContent: 'center',
-            }}>
-                {createIconImage(`customers/avatars/${avatarBgInt}.png`, {
-                    width: 100,
-                    height: 100
-                })}
-            </View>
-            <DocuvetFormInput
-                label='First Name'
-                value={firstName}
-                onChange={text => {
-                    setFirstName(text);
+            <FormSubmitButton 
+                text='Done!'
+                color='white'
+                textColor='black'
+                style={{
+                    marginBottom: 20
                 }}
-                placeholder='First Name'
-                placeholderColor={'#ffffff75'}
-                textColor='white'
             />
-        </LinearGradient>
+         </LinearGradient>
     );
 }

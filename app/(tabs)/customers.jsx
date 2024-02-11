@@ -19,11 +19,8 @@ export default function Customers() {
                 fontSize: 24,
             }}>Customer list coming soon 👀</Text>
             <Pressable onPress={async () => {
-                // await setItem('customerDetail', null);
-                await setItem('customerDetail', {
-                    first_name: 'yarles',
-                    avatar_bg_int: 99
-                });
+                await setItem('customerDetail', null);
+                
                 router.push('../editCustomer');
             }} >
                 <Plus size={32} weight='fill' />

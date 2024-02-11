@@ -15,11 +15,13 @@ export default function DocuvetFormInput({
     return (
             <TextInput
                 style={{
-                    borderRadius: 12,
+                    borderRadius: 8,
                     backgroundColor: '#00000010',
                     paddingHorizontal: 16,
                     paddingVertical: 8,
+                    height: 40,
                     color: textColor,
+                    fontSize: 16,
                     ...style
                 }}
                 placeholderTextColor={placeholderColor}
