@@ -37,13 +37,13 @@ export async function tryRequest({path, method, data, headers, params}) {
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:
-                router.replace('../index');
+                router.replace('/index');
                 break;
             case FORBIDDEN:
             case NOT_FOUND:
                 return null;
             default:
-                throw error;
+                router.replace('/error', { error })
         }
         /* eslint-enable indent */
     }
@@ -71,6 +71,14 @@ export async function createCustomer(customer) {
     return tryRequest({
         path: '/customers',
         method: 'POST',
+        data: customer
+    });
+}
+
+export async function updateCustomer(customer) {
+    return tryRequest({
+        path: `/customers/${customer.id}`,
+        method: 'PUT',
         data: customer
     });
 }

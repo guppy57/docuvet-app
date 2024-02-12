@@ -15,6 +15,7 @@ import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { getItem } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
+import { createCustomer, updateCustomer } from '../api/docuvet';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 
@@ -82,7 +83,7 @@ export default function EditCustomer() {
                             textAlign: 'center',
                             fontSize: 20,
                             color: 'white'
-                        }}>{isEdit ? 'Edit' : 'New'} Customer</Text>
+                        }}>{existingCustomer ? 'Edit' : 'New'} Customer</Text>
                         <View style={{ flex: 1 }} />
                     </View>
                     <View style={{
@@ -183,7 +184,18 @@ export default function EditCustomer() {
                             avatar_bg_int: avatarBgInt
                         };
 
-                        
+                        if (existingCustomer) {
+                            customer.id = existingCustomer.id;
+                            updateCustomer(customer).then(() => {
+                                router.back();
+                            });
+                        } else {
+                            createCustomer(customer).then(() => {
+                                router.back();
+                            });
+                        }
+
+                        router.back();
                     }}
                 />
              </LinearGradient>

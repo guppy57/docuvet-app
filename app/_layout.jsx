@@ -29,6 +29,13 @@ const RootLayout = () => {
                     presentation: 'modal'
                 }}
             />
+            <Stack.Screen
+                name='error'
+                options={{
+                    headerShown: false,
+                    presentation: 'modal'
+                }}
+            />
         </Stack>
     );
 };
