@@ -17,11 +17,11 @@ export async function tryRequest({path, method, data, headers, params}) {
         url: DOCUVET_API_URL + path,
         method,
         data,
+        params,
         headers: {
             ...headers,
             'Kreative-Id-Key': token
-        },
-        params
+        }
     };
     
     try {
@@ -64,5 +64,13 @@ export async function getCurrentVetAppointments(startDateISO, endDateISO) {
             start_time: startDateISO,
             end_time: endDateISO
         }
+    });
+}
+
+export async function createCustomer(customer) {
+    return tryRequest({
+        path: '/customers',
+        method: 'POST',
+        data: customer
     });
 }

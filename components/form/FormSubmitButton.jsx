@@ -9,17 +9,23 @@ export default function DocuvetFormSubmitButton({
     color,
     textColor,
     style,
-    onPress
+    onPress,
+    disabled
 }) {
     return (
         <Pressable
             style={{
                 backgroundColor: color,
+                opacity: disabled ? 0.5 : 1,
                 padding: 16,
                 borderRadius: 20,
                 ...style
             }}
-            onPress={onPress}
+            onPress={() => {
+                if (!disabled) {
+                    onPress();
+                }
+            }}
         >
             <Text
                 style={{
@@ -28,7 +34,7 @@ export default function DocuvetFormSubmitButton({
                     fontSize: 16
                 }}
             >
-                {text}
+                {disabled ? 'disabled' : text}
             </Text>
         </Pressable>
     );
