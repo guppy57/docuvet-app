@@ -109,7 +109,7 @@ export default function EditCustomer() {
                             onChange={text => {
                                 setFirstName(text);
                             }}
-                            validate={text => text && text.length > 0}
+                            validate={text => text.length && text.length <= 48}
                             setInvalidInputs={setInvalidInputs}
                             placeholder='First name'
                             placeholderColor={'#ffffff75'}
@@ -124,7 +124,7 @@ export default function EditCustomer() {
                             onChange={text => {
                                 setLastName(text);
                             }}
-                            validate={text => text && text.length > 0}
+                            validate={text => text.length && text.length <= 48}
                             setInvalidInputs={setInvalidInputs}
                             placeholder='Last name'
                             placeholderColor={'#ffffff75'}
@@ -139,7 +139,7 @@ export default function EditCustomer() {
                         onChange={text => {
                             setEmail(text);
                         }}
-                        validate={text => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)}
+                        validate={text => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) && text.length && text.length <= 64}
                         setInvalidInputs={setInvalidInputs}
                         placeholder='Email address'
                         placeholderColor={'#ffffff75'}
@@ -159,7 +159,7 @@ export default function EditCustomer() {
                             // remove all non-digits
                             const digits = text.replace(/\D/g, '');
 
-                            return text.length === 0 || /^\d{10}$/.test(digits)
+                            return !text.length || (/^\d{10}$/.test(digits) && text.length <= 16)
                         }}
                         setInvalidInputs={setInvalidInputs}
                         placeholder='Phone number'

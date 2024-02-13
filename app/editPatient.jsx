@@ -1,0 +1,158 @@
+import {
+    View,
+    Text,
+    Pressable,
+    Keyboard,
+    TouchableWithoutFeedback
+} from 'react-native';
+import {
+    useState,
+    useEffect
+} from 'react';
+import FormInput from '../components/form/FormInput';
+import { FORREST } from '../constants/colors';
+import { getItem } from '../utils/async-storage';
+import { router } from 'expo-router';
+import FormSubmitButton from '../components/form/FormSubmitButton';
+
+
+export default function EditCustomer() {
+    const [existingPatient, setExistingPatient] = useState(null);
+
+    const [name, setName] = useState('');
+    const [breed, setBreed] = useState('');
+    const [color, setColor] = useState('');
+    const [description, setDescription] = useState('');
+    const [invalidInputs, setInvalidInputs] = useState(new Set());
+
+    useEffect(() => {
+        getItem('patientDetail').then(patient => {
+            setExistingPatient(patient);
+
+            if (patient) {
+                setName(patient.name);
+                setBreed(patient.breed);
+                setColor(patient.color);
+                setDescription(patient.description);
+            };
+        });
+    }, []);
+
+    return (
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+            <View
+                style={{
+                    flex: 1,
+                    flexDirection: 'column',
+                    justifyContent: 'space-between',
+                    padding: 20
+                }}
+            >
+                <View>
+                    <View style={{
+                        flexDirection: 'row',
+                        marginBottom: 24
+                    }} >
+                        <Pressable
+                            style={{
+                                flex: 1
+                            }}
+                            onPress={() => {
+                                router.back();
+                            }}
+                        >
+                            <Text style={{
+                                fontSize: 20,
+                                color: '#5B5A5B'
+                            }}>Cancel</Text>
+                        </Pressable>
+                        <Text style={{
+                            flex: 4,
+                            textAlign: 'center',
+                            fontSize: 20,
+                            color: 'black'
+                        }}>{existingPatient ? 'Edit' : 'New'} Patient</Text>
+                        <View style={{ flex: 1 }} />
+                    </View>
+                    <Text style={{
+                        color: 'black',
+                        marginBottom: 8
+                    }}>Required Fields</Text>
+                    <FormInput
+                        value={name}
+                        onChange={text => {
+                            setName(text);
+                        }}
+                        validate={text => text && text.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder='Patient Name'
+                        placeholderColor={'#838388'}
+                        textColor='black'
+                        style={{
+                            marginBottom: 8
+                        }}
+                    />
+                    <Text style={{
+                        color: 'black',
+                        marginTop: 24,
+                        marginBottom: 8
+                    }}>Additional Fields</Text>
+                    <FormInput
+                        value={breed}
+                        onChange={text => {
+                            setBreed(text);
+                        }}
+                        setInvalidInputs={setInvalidInputs}
+                        validate={(text) => text.length <= 64}
+                        placeholder='Breed'
+                        placeholderColor={'#838388'}
+                        textColor='black'
+                        style={{
+                            marginBottom: 8
+                        }}
+                    />
+                    <FormInput
+                        value={color}
+                        onChange={text => {
+                            setColor(text);
+                        }}
+                        setInvalidInputs={setInvalidInputs}
+                        validate={(text) => text.length <= 64}
+                        placeholder='Color'
+                        placeholderColor={'#838388'}
+                        textColor='black'
+                        style={{
+                            marginBottom: 8
+                        }}
+                    />
+                    <FormInput
+                        value={description}
+                        onChange={text => {
+                            setDescription(text);
+                        }}
+                        setInvalidInputs={setInvalidInputs}
+                        validate={(text) => text.length <= 64}
+                        placeholder='Breed'
+                        placeholderColor={'#838388'}
+                        textColor='black'
+                        style={{
+                            marginBottom: 8
+                        }}
+                    />
+                </View>
+                <FormSubmitButton
+                    text='Done!'
+                    color={FORREST}
+                    textColor='white'
+                    style={{
+                        marginBottom: 20
+                    }}
+                    disabled={invalidInputs.size > 0}
+                    onPress={() => {
+                       
+                    }}
+                />
+             </View>
+        </TouchableWithoutFeedback>
+    );
+}

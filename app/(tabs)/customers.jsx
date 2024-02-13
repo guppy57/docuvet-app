@@ -7,7 +7,6 @@ import { Plus } from 'phosphor-react-native';
 import { router } from 'expo-router';
 import { setItem } from '../../utils/async-storage';
 
-
 export default function Customers() {
     return (
         <View style={{
@@ -23,7 +22,7 @@ export default function Customers() {
                 
                 router.push('../editCustomer');
             }} >
-                <Plus size={32} weight='fill' />
+                <Plus size={32} />
             </Pressable>
         </View>
     );

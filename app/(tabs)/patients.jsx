@@ -1,4 +1,11 @@
-import {View, Text} from 'react-native';
+import {
+    View,
+    Text,
+    Pressable
+} from 'react-native';
+import { Plus } from 'phosphor-react-native';
+import { router } from 'expo-router';
+import { setItem } from '../../utils/async-storage';
 
 export default function Patients() {
     return (
@@ -10,6 +17,13 @@ export default function Patients() {
             <Text style={{
                 fontSize: 24,
             }}>Patient list coming soon 👀</Text>
+            <Pressable onPress={async () => {
+                await setItem('patientDetail', null);
+                
+                router.push('../editPatient');
+            }} >
+                <Plus size={32} />
+            </Pressable>
         </View>
     );
 }
