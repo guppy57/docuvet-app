@@ -43,7 +43,7 @@ export async function tryRequest({path, method, data, headers, params}) {
             case NOT_FOUND:
                 return null;
             default:
-                router.replace('/error', { error })
+                router.push('/error')
         }
         /* eslint-enable indent */
     }

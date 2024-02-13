@@ -9,6 +9,11 @@ import {
     useState,
     useEffect
 } from 'react';
+import {
+    Hash,
+    PaintBrush,
+    Note
+} from 'phosphor-react-native';
 import FormInput from '../components/form/FormInput';
 import { FORREST } from '../constants/colors';
 import { getItem } from '../utils/async-storage';
@@ -86,7 +91,7 @@ export default function EditCustomer() {
                         validate={text => text && text.length > 0}
                         setInvalidInputs={setInvalidInputs}
                         placeholder='Patient Name'
-                        placeholderColor={'#838388'}
+                        placeholderColor='#838388'
                         textColor='black'
                         style={{
                             marginBottom: 8
@@ -103,13 +108,14 @@ export default function EditCustomer() {
                             setBreed(text);
                         }}
                         setInvalidInputs={setInvalidInputs}
-                        validate={(text) => text.length <= 64}
+                        validate={text => text.length <= 64}
                         placeholder='Breed'
-                        placeholderColor={'#838388'}
+                        placeholderColor='#838388'
                         textColor='black'
                         style={{
                             marginBottom: 8
                         }}
+                        icon={Hash}
                     />
                     <FormInput
                         value={color}
@@ -117,13 +123,14 @@ export default function EditCustomer() {
                             setColor(text);
                         }}
                         setInvalidInputs={setInvalidInputs}
-                        validate={(text) => text.length <= 64}
+                        validate={text => text.length <= 64}
                         placeholder='Color'
-                        placeholderColor={'#838388'}
+                        placeholderColor='#838388'
                         textColor='black'
                         style={{
                             marginBottom: 8
                         }}
+                        icon={PaintBrush}
                     />
                     <FormInput
                         value={description}
@@ -132,12 +139,13 @@ export default function EditCustomer() {
                         }}
                         setInvalidInputs={setInvalidInputs}
                         validate={(text) => text.length <= 64}
-                        placeholder='Breed'
-                        placeholderColor={'#838388'}
+                        placeholder='Description'
+                        placeholderColor='#838388'
                         textColor='black'
                         style={{
                             marginBottom: 8
                         }}
+                        icon={Note}
                     />
                 </View>
                 <FormSubmitButton

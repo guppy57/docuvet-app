@@ -37,6 +37,13 @@ const RootLayout = () => {
                 }}
             />
             <Stack.Screen
+                name='searchModal'
+                options={{
+                    headerShown: false,
+                    presentation: 'modal'
+                }}
+            />
+            <Stack.Screen
                 name='error'
                 options={{
                     headerShown: false,

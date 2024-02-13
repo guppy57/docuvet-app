@@ -1,24 +1,27 @@
 import {
-    TextInput
+    TextInput, Pressable
 } from 'react-native';
 import {
     useMemo,
     useState,
-    useEffect
+    useEffect,
+    useRef
 } from 'react';
 
-export default function DocuvetFormInput({
+export default function FormInput({
     value,
     onChange,
     validate = () => true,
-    setInvalidInputs,
+    setInvalidInputs = () => {},
     placeholder,
     placeholderColor,
     textColor,
+    icon: Icon,
     style
 }) {
     const [hasNotChanged, setHasNotChanged] = useState(true);
     const [isValid, setIsValid] = useState(true);
+    const inputRef = useRef();
 
     const showError = useMemo(() => {
         return !hasNotChanged && !isValid;
@@ -53,18 +56,33 @@ export default function DocuvetFormInput({
     }, []);
 
     return (
+        <Pressable
+            style={{
+                borderRadius: 8,
+                backgroundColor: '#00000010',
+                borderColor: showError ? 'red' : undefined,
+                borderWidth: showError ? 1 : 0,
+                paddingHorizontal: 16,
+                // paddingVertical: 8,
+                // height: 40,
+                color: textColor,
+                flexDirection: 'row',
+                alignItems: 'center',
+                ...style
+            }}
+            onPress={() => inputRef.current.focus()}
+        >
+            {Icon && <Icon size={16} color={placeholderColor} style={{
+                flex: 1,
+                marginRight: 8
+            }} />}
             <TextInput
+                ref={inputRef}
                 style={{
-                    borderRadius: 8,
-                    backgroundColor: '#00000010',
-                    borderColor: showError ? 'red' : undefined,
-                    borderWidth: showError ? 1 : 0,
-                    paddingHorizontal: 16,
                     paddingVertical: 8,
-                    height: 40,
-                    color: textColor,
                     fontSize: 16,
-                    ...style
+                    height: 40,
+                    flex: 10
                 }}
                 placeholderTextColor={placeholderColor}
                 value={value}
@@ -75,5 +93,7 @@ export default function DocuvetFormInput({
                 }}
                 placeholder={placeholder}
             />
+        </Pressable>
+            
     );
 }
