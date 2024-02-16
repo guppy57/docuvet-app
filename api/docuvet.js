@@ -2,7 +2,11 @@ import axios from 'axios';
 import { getItem } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
-import { GET } from '../constants/http-methods';
+import {
+    GET,
+    POST,
+    PUT
+} from '../constants/http-methods';
 
 const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
@@ -70,7 +74,7 @@ export async function getCurrentVetAppointments(startDateISO, endDateISO) {
 export async function createCustomer(customer) {
     return tryRequest({
         path: '/customers',
-        method: 'POST',
+        method: POST,
         data: customer
     });
 }
@@ -78,7 +82,18 @@ export async function createCustomer(customer) {
 export async function updateCustomer(customer) {
     return tryRequest({
         path: `/customers/${customer.id}`,
-        method: 'PUT',
+        method: PUT,
         data: customer
     });
+}
+
+export async function getCustomers() {
+    return tryRequest({
+        path: '/customers',
+        method: GET
+    });
+}
+
+export async function getPatients() {
+
 }

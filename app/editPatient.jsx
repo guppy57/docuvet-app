@@ -9,22 +9,30 @@ import {
     useState,
     useEffect
 } from 'react';
+import FormInput from '../components/form/FormInput';
+import FormSubmitButton from '../components/form/FormSubmitButton';
+import CustomerSelectModal from '../components/CustomerSelectModal';
+import { FORREST } from '../constants/colors';
+import { getItem } from '../utils/async-storage';
+import { router } from 'expo-router';
 import {
     Hash,
     PaintBrush,
     Note
 } from 'phosphor-react-native';
-import FormInput from '../components/form/FormInput';
-import { FORREST } from '../constants/colors';
-import { getItem } from '../utils/async-storage';
-import { router } from 'expo-router';
-import FormSubmitButton from '../components/form/FormSubmitButton';
 
 
-export default function EditCustomer() {
+export default function EditPatient() {
     const [existingPatient, setExistingPatient] = useState(null);
+    const [showCustomerModal, setShowCustomerModal] = useState(false);
+    const [showPatientModal, setShowPatientModal] = useState(false);
 
+    // required fields
     const [name, setName] = useState('');
+    const [species, setSpecies] = useState({});
+    const [customer, setCustomer] = useState({});
+
+    // additional fields
     const [breed, setBreed] = useState('');
     const [color, setColor] = useState('');
     const [description, setDescription] = useState('');
@@ -36,6 +44,7 @@ export default function EditCustomer() {
 
             if (patient) {
                 setName(patient.name);
+                setSpecies(patient.species);
                 setBreed(patient.breed);
                 setColor(patient.color);
                 setDescription(patient.description);
@@ -97,6 +106,33 @@ export default function EditCustomer() {
                             marginBottom: 8
                         }}
                     />
+                    <Pressable
+                        style={{
+                            color: 'black',
+                            marginBottom: 8,
+                            borderRadius: 8,
+                            backgroundColor: '#00000010',
+                            padding: 16,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                        }}
+                        onPress={() => {
+                            console.log('customer pressed');
+                            setShowCustomerModal(true);
+                        }}
+                    >
+                        <Text>Customer</Text>
+                        <CustomerSelectModal
+                            isVisible={showCustomerModal}
+                            style={{
+                                height: '75%',
+                                position: 'absolute',
+                                bottom: 0,
+                                width: '100%'
+                            }}
+                            closeModal={() => setShowCustomerModal(false)}
+                        />
+                    </Pressable>
                     <Text style={{
                         color: 'black',
                         marginTop: 24,
@@ -115,7 +151,7 @@ export default function EditCustomer() {
                         style={{
                             marginBottom: 8
                         }}
-                        icon={Hash}
+                        iconLeft={Hash}
                     />
                     <FormInput
                         value={color}
@@ -130,7 +166,7 @@ export default function EditCustomer() {
                         style={{
                             marginBottom: 8
                         }}
-                        icon={PaintBrush}
+                        iconLeft={PaintBrush}
                     />
                     <FormInput
                         value={description}
@@ -145,7 +181,7 @@ export default function EditCustomer() {
                         style={{
                             marginBottom: 8
                         }}
-                        icon={Note}
+                        iconLeft={Note}
                     />
                 </View>
                 <FormSubmitButton

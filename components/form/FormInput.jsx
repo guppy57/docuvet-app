@@ -16,7 +16,8 @@ export default function FormInput({
     placeholder,
     placeholderColor,
     textColor,
-    icon: Icon,
+    iconLeft: IconLeft,
+    iconRight: IconRight,
     style
 }) {
     const [hasNotChanged, setHasNotChanged] = useState(true);
@@ -63,8 +64,6 @@ export default function FormInput({
                 borderColor: showError ? 'red' : undefined,
                 borderWidth: showError ? 1 : 0,
                 paddingHorizontal: 16,
-                // paddingVertical: 8,
-                // height: 40,
                 color: textColor,
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -72,7 +71,7 @@ export default function FormInput({
             }}
             onPress={() => inputRef.current.focus()}
         >
-            {Icon && <Icon size={16} color={placeholderColor} style={{
+            {IconLeft && <IconLeft size={16} color={placeholderColor} style={{
                 flex: 1,
                 marginRight: 8
             }} />}
@@ -93,6 +92,10 @@ export default function FormInput({
                 }}
                 placeholder={placeholder}
             />
+            {IconRight && <IconRight size={16} color={placeholderColor} style={{
+                flex: 1,
+                marginLeft: 8
+            }} />}
         </Pressable>
             
     );
