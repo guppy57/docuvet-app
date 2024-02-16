@@ -3,7 +3,8 @@ import {
     View,
     Text,
     Modal,
-    Pressable
+    Pressable,
+    ScrollView
 } from 'react-native';
 import {
     useState,
@@ -77,9 +78,7 @@ export default function SearchModal(props) {
                         marginBottom: 8
                     }}
                 />
-                {
-                    filteredData.map(renderDatum)
-                }
+                <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
             </View>
         </Modal>
     );

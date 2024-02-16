@@ -33,24 +33,21 @@ export default function CustomerSelectModal({
                 } = customer;
                 
                 return (
-                    <View style ={{
-                        flexDirection: 'row',
-                        paddingVertical: 8,
-                        alignItems: 'center'
-                    }}>
+                    <View
+                        key={id}
+                        style ={{
+                            flexDirection: 'row',
+                            paddingVertical: 8,
+                            alignItems: 'center'
+                        }}>
                         {createIconImage(`customers/avatars/${avatar_bg_int}.png`, {
                             width: 28,
                             height: 28,
                             marginRight: 8
                         })}
-                        <Text
-                            key={id}
-                            style={{
-                                fontSize: 16
-                            }}
-                        >
-                            {`${first_name} ${last_name}`}
-                        </Text>
+                        <Text style={{
+                            fontSize: 16
+                        }}>{`${first_name} ${last_name}`}</Text>
                     </View>
                 )
             }}
