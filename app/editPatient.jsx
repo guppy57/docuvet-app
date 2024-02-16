@@ -112,7 +112,8 @@ export default function EditPatient() {
                             marginBottom: 8,
                             borderRadius: 8,
                             backgroundColor: '#00000010',
-                            padding: 16,
+                            paddingVertical: 8,
+                            paddingHorizontal: 16,
                             flexDirection: 'row',
                             alignItems: 'center',
                         }}
@@ -124,12 +125,6 @@ export default function EditPatient() {
                         <Text>Customer</Text>
                         <CustomerSelectModal
                             isVisible={showCustomerModal}
-                            style={{
-                                height: '75%',
-                                position: 'absolute',
-                                bottom: 0,
-                                width: '100%'
-                            }}
                             closeModal={() => setShowCustomerModal(false)}
                         />
                     </Pressable>

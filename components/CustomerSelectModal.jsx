@@ -8,10 +8,11 @@ import {
 } from 'react';
 import SearchModal from './SearchModal';
 import { getCustomers } from '../api/docuvet';
+import { createIconImage } from '../utils/icons';
+
 
 export default function CustomerSelectModal({
     isVisible,
-    style,
     closeModal
 }) {
     const [customers, setCustomers] = useState([]);
@@ -23,20 +24,52 @@ export default function CustomerSelectModal({
     return (
         <SearchModal
             data={customers}
-            renderDatum={customer => (
-                <Text key={customer.id}>
-                    {`${customer.first_name} ${customer.last_name}`}
-                </Text>
-            )}
+            renderDatum={customer => {
+                const {
+                    id,
+                    first_name,
+                    last_name,
+                    avatar_bg_int
+                } = customer;
+                
+                return (
+                    <View style ={{
+                        flexDirection: 'row',
+                        paddingVertical: 8,
+                        alignItems: 'center'
+                    }}>
+                        {createIconImage(`customers/avatars/${avatar_bg_int}.png`, {
+                            width: 28,
+                            height: 28,
+                            marginRight: 8
+                        })}
+                        <Text
+                            key={id}
+                            style={{
+                                fontSize: 16
+                            }}
+                        >
+                            {`${first_name} ${last_name}`}
+                        </Text>
+                    </View>
+                )
+            }}
             filter={(customer, searchTerm) => {
                 const searchTermLower = searchTerm.toLowerCase();
                 const customerFullName = `${customer.first_name} ${customer.last_name}`.toLowerCase();
 
-                return customerFullName.startsWith(searchTermLower);
+                return customerFullName.includes(searchTermLower);
             }}
             isVisible={isVisible}
-            style={style}
+            style={{
+                height: '91%',
+                width: '100%',
+                borderRadius: 8,
+                position: 'absolute',
+                bottom: 0,
+            }}
             closeModal={closeModal}
+            searchPlaceholder='Search customers'
         />
     )
 }

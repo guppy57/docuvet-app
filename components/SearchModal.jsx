@@ -18,7 +18,6 @@ export default function SearchModal(props) {
         searchPlaceholder = 'Search',
         searchPlaceholderColor = '#838388',
         searchTextColor = 'black',
-        searchStyle = {},
         data = [],
         filter = () => data,
         renderDatum = () => 'hey soul sister',
@@ -38,31 +37,49 @@ export default function SearchModal(props) {
         >
             <View style={{
                 backgroundColor: 'white',
+                padding: 16,
                 ...style,
             }}>
+                <View style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between'
+                }}>
+                    <Pressable
+                        style={{
+                            padding: 8
+                        }}
+                        onPress={closeModal}
+                    >
+                        <Text style={{
+                            fontSize: 16,
+                            color: '#00000070'
+                        }}>Close</Text>
+                    </Pressable>
+                    <Pressable
+                        style={{
+                            padding: 8
+                        }}
+                        onPress={closeModal}
+                    >
+                        <Text style={{
+                            fontSize: 16
+                        }}>Add New</Text>
+                    </Pressable>
+                </View>
                 <FormInput
                     value={searchTerm}
                     onChange={setSearchTerm}
                     placeholder={searchPlaceholder}
                     placeholderColor={searchPlaceholderColor}
                     textColor={searchTextColor}
-                    style={searchStyle}
-                    icon={MagnifyingGlass}
+                    iconLeft={MagnifyingGlass}
+                    style={{
+                        marginBottom: 8
+                    }}
                 />
                 {
                     filteredData.map(renderDatum)
                 }
-                <Pressable
-                    style={{
-                        backgroundColor: 'white',
-                        padding: 16,
-                        justifyContent: 'center',
-                        alignItems: 'center'
-                    }}
-                    onPress={closeModal}
-                >
-                    <Text>Close</Text>
-                </Pressable>
             </View>
         </Modal>
     );

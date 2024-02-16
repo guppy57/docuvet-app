@@ -71,7 +71,7 @@ export default function FormInput({
             }}
             onPress={() => inputRef.current.focus()}
         >
-            {IconLeft && <IconLeft size={16} color={placeholderColor} style={{
+            {IconLeft && <IconLeft size={20} color={placeholderColor} style={{
                 flex: 1,
                 marginRight: 8
             }} />}
@@ -92,7 +92,7 @@ export default function FormInput({
                 }}
                 placeholder={placeholder}
             />
-            {IconRight && <IconRight size={16} color={placeholderColor} style={{
+            {IconRight && <IconRight size={20} color={placeholderColor} style={{
                 flex: 1,
                 marginLeft: 8
             }} />}
