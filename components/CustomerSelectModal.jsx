@@ -11,17 +11,17 @@ import { getCustomers } from '../api/docuvet';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 
-
 export default function CustomerSelectModal({
     isVisible,
     closeModal,
     setCustomer
 }) {
     const [customers, setCustomers] = useState([]);
+    const [refetch, setRefetch] = useState(0);
 
     useEffect(() => {
         getCustomers().then(res => setCustomers(res.customers));
-    }, []);
+    }, [refetch]);
 
     return (
         <SearchModal
@@ -72,9 +72,10 @@ export default function CustomerSelectModal({
             closeModal={closeModal}
             searchPlaceholder='Search customers'
             addNew={() => {
-                router.push('/editCustomer');
+                router.push('/editCustomer')
                 closeModal();
             }}
+            triggerRefetch={() => setRefetch(refetch + 1)}
         />
     )
 }

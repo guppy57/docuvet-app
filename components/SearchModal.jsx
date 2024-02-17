@@ -13,7 +13,8 @@ import {
     useMemo,
 } from 'react';
 import {
-    MagnifyingGlass
+    MagnifyingGlass,
+    ArrowsClockwise
 } from 'phosphor-react-native';
 
 export default function SearchModal(props) {
@@ -27,7 +28,8 @@ export default function SearchModal(props) {
         style,
         isVisible,
         closeModal,
-        addNew
+        addNew,
+        triggerRefetch
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -71,17 +73,22 @@ export default function SearchModal(props) {
                             }}>Add New</Text>
                         </Pressable>
                     </View>
-                    <FormInput
-                        value={searchTerm}
-                        onChange={setSearchTerm}
-                        placeholder={searchPlaceholder}
-                        placeholderColor={searchPlaceholderColor}
-                        textColor={searchTextColor}
-                        iconLeft={MagnifyingGlass}
-                        style={{
-                            marginBottom: 8
-                        }}
-                    />
+                    <View style={{
+                        flexDirection: 'row',
+                        marginBottom: 8
+                    }}>
+                        <FormInput
+                            value={searchTerm}
+                            onChange={setSearchTerm}
+                            placeholder={searchPlaceholder}
+                            placeholderColor={searchPlaceholderColor}
+                            textColor={searchTextColor}
+                            iconLeft={MagnifyingGlass}
+                        />
+                    </View>
+                    {triggerRefetch && <Pressable onPress={triggerRefetch} >
+                        <ArrowsClockwise />
+                    </Pressable>}
                     <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
                 </View>
             </TouchableWithoutFeedback>

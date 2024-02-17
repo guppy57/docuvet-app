@@ -64,7 +64,6 @@ export default function FormInput({
                 borderColor: showError ? 'red' : undefined,
                 borderWidth: showError ? 1 : 0,
                 paddingHorizontal: 16,
-                color: textColor,
                 flexDirection: 'row',
                 alignItems: 'center',
                 ...style
@@ -78,6 +77,7 @@ export default function FormInput({
             <TextInput
                 ref={inputRef}
                 style={{
+                    color: textColor,
                     paddingVertical: 8,
                     fontSize: 16,
                     height: 40,

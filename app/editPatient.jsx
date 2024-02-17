@@ -14,8 +14,7 @@ import FormSubmitButton from '../components/form/FormSubmitButton';
 import CustomerSelectModal from '../components/CustomerSelectModal';
 import SpeciesSelectModal from '../components/SpeciesSelectModal';
 import { FORREST } from '../constants/colors';
-import { getItem } from '../utils/async-storage';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
     Hash,
     PaintBrush,
@@ -26,11 +25,14 @@ import {
     updatePatient,
     createPatient
 } from '../api/docuvet';
+import { getItem, setItem } from '../utils/async-storage';
+import { set } from 'lodash';
 
 export default function EditPatient() {
     const [isEdit, setIsEdit] = useState(false);
     const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [showSpeciesModal, setShowSpeciesModal] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     // required fields
     const [name, setName] = useState('');
@@ -42,6 +44,8 @@ export default function EditPatient() {
     const [color, setColor] = useState('');
     const [description, setDescription] = useState('');
     const [invalidInputs, setInvalidInputs] = useState(new Set());
+
+    const {newCustomerId} = useLocalSearchParams();
 
     useEffect(() => {
         getItem('patientDetail').then(patient => {
@@ -56,6 +60,18 @@ export default function EditPatient() {
             };
         });
     }, []);
+
+    useEffect(() => {
+        if (newCustomerId) {
+            setLoading(true);
+
+            getItem('newCustomer').then(newCustomer => {
+                setCustomer(newCustomer);
+                setItem('newCustomer', null);
+                setLoading(false);
+            });
+        }
+    }, [newCustomerId]);
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -256,9 +272,11 @@ export default function EditPatient() {
                     style={{
                         marginBottom: 20
                     }}
-                    disabled={invalidInputs.size > 0}
-                    onPress={() => {
-                       const patient = {
+                    disabled={invalidInputs.size > 0 || loading}
+                    onPress={async () => {
+                        setLoading(true);
+
+                        const patient = {
                             name,
                             species_id: species.id,
                             customer_id: customer.id,
@@ -268,14 +286,13 @@ export default function EditPatient() {
                         };
 
                         if (isEdit) {
-                            updatePatient(patient).then(() => {
-                                router.back();
-                            });
+                            await updatePatient(patient)
                         } else {
-                            createPatient(patient).then(() => {
-                                router.back();
-                            });
-                       }
+                            await createPatient(patient)
+                        }
+                        
+                        router.back();
+                        setLoading(false);
                     }}
                 />
              </View>

@@ -12,7 +12,7 @@ import {
 import FormInput from '../components/form/FormInput';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
-import { getItem } from '../utils/async-storage';
+import { getItem, setItem } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import { createCustomer, updateCustomer } from '../api/docuvet';
@@ -20,8 +20,9 @@ import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 
 
-export default function EditCustomer() {
+export default function EditCustomer({navgiation}) {
     const [isEdit, setIsEdit] = useState(false);
+    const [customerId, setCustomerId] = useState(null);
 
     // required fields
     const [firstName, setFirstName] = useState('');
@@ -47,6 +48,7 @@ export default function EditCustomer() {
 
             setIsEdit(true);
 
+            setCustomerId(customer.id);
             setFirstName(customer.first_name);
             setLastName(customer.last_name);
             setEmail(customer.email);
@@ -180,8 +182,9 @@ export default function EditCustomer() {
                         marginBottom: 20
                     }}
                     disabled={invalidInputs.size > 0}
-                    onPress={() => {
+                    onPress={async () => {
                         const customer = {
+                            id: customerId,
                             first_name: firstName,
                             last_name: lastName,
                             email,
@@ -190,17 +193,19 @@ export default function EditCustomer() {
                         };
 
                         if (isEdit) {
-                            customer.id = isEdit.id;
-                            updateCustomer(customer).then(() => {
-                                router.back();
-                            });
+                            await updateCustomer(customer);
+
+                            router.back();
                         } else {
-                            createCustomer(customer).then(() => {
-                                router.back();
+                            const {customer: newCustomer} = await createCustomer(customer)
+                            const newCustomerId = newCustomer.id;
+                            
+                            await setItem('newCustomer', newCustomer);
+                            router.back();
+                            router.setParams({
+                                newCustomerId
                             });
                         }
-
-                        router.back();
                     }}
                 />
              </LinearGradient>
