@@ -21,7 +21,7 @@ import Chance from 'chance';
 
 
 export default function EditCustomer() {
-    const [existingCustomer, setExistingCustomer] = useState(null);
+    const [isEdit, setIsEdit] = useState(false);
 
     // required fields
     const [firstName, setFirstName] = useState('');
@@ -45,7 +45,7 @@ export default function EditCustomer() {
                 return;
             }
 
-            setExistingCustomer(customer);
+            setIsEdit(true);
 
             setFirstName(customer.first_name);
             setLastName(customer.last_name);
@@ -88,7 +88,7 @@ export default function EditCustomer() {
                             textAlign: 'center',
                             fontSize: 20,
                             color: 'white'
-                        }}>{existingCustomer ? 'Edit' : 'New'} Customer</Text>
+                        }}>{isEdit ? 'Edit' : 'New'} Customer</Text>
                         <View style={{ flex: 1 }} />
                     </View>
                     <View style={{
@@ -189,8 +189,8 @@ export default function EditCustomer() {
                             avatar_bg_int: avatarBgInt
                         };
 
-                        if (existingCustomer) {
-                            customer.id = existingCustomer.id;
+                        if (isEdit) {
+                            customer.id = isEdit.id;
                             updateCustomer(customer).then(() => {
                                 router.back();
                             });
