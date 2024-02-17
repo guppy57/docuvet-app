@@ -136,7 +136,6 @@ export default function Appointments() {
                     </View>
                     <Pressable onPress={() => {
                         // TODO: menu with logout
-                        console.log('gear pressed')
                         Promise.all([
                             setItem('token', null),
                             setItem('account', null)

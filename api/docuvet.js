@@ -29,15 +29,11 @@ export async function tryRequest({path, method, data, headers, params}) {
     };
     
     try {
-        console.log('requesting')
         const response = await axios.request(requestConfig);
         
-        console.log('request successful')
         return response.data;
     }
     catch (error) {
-        console.error(`request failed: ${JSON.stringify(requestConfig)}; error:`, error);
-        
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:

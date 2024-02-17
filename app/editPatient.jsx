@@ -20,17 +20,17 @@ import {
     PaintBrush,
     Note
 } from 'phosphor-react-native';
-
+import { createIconImage } from '../utils/icons';
 
 export default function EditPatient() {
     const [existingPatient, setExistingPatient] = useState(null);
     const [showCustomerModal, setShowCustomerModal] = useState(false);
-    const [showPatientModal, setShowPatientModal] = useState(false);
+    const [showSpeciesModal, setShowSpeciesModal] = useState(false);
 
     // required fields
     const [name, setName] = useState('');
-    const [species, setSpecies] = useState({});
-    const [customer, setCustomer] = useState({});
+    const [species, setSpecies] = useState();
+    const [customer, setCustomer] = useState();
 
     // additional fields
     const [breed, setBreed] = useState('');
@@ -118,14 +118,39 @@ export default function EditPatient() {
                             alignItems: 'center',
                         }}
                         onPress={() => {
-                            console.log('customer pressed');
                             setShowCustomerModal(true);
                         }}
                     >
-                        <Text>Customer</Text>
+                        {
+                            customer ? (
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center'
+                                }}>
+                                    {createIconImage(`customers/avatars/${customer.avatar_bg_int}.png`, {
+                                        width: 28,
+                                        height: 28,
+                                        marginLeft: 0,
+                                        marginRight: 8
+                                    })}
+                                    <Text style={{
+                                        fontSize: 16
+                                    }}>{`${customer.first_name} ${customer.last_name}`}</Text>
+                                </View>
+                            ) : (
+                                    <Text style={{
+                                        color: '#838388',
+                                        fontSize: 16
+                                    }}>Select Customer</Text>
+                                )
+                        }
                         <CustomerSelectModal
                             isVisible={showCustomerModal}
                             closeModal={() => setShowCustomerModal(false)}
+                            setCustomer={customer => {
+                                setCustomer(customer);
+                                setShowCustomerModal(false);
+                            }}
                         />
                     </Pressable>
                     <Text style={{

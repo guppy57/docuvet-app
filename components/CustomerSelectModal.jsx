@@ -1,6 +1,6 @@
 import {
-    View,
-    Text
+    Text,
+    Pressable
 } from 'react-native';
 import {
     useEffect,
@@ -13,7 +13,8 @@ import { createIconImage } from '../utils/icons';
 
 export default function CustomerSelectModal({
     isVisible,
-    closeModal
+    closeModal,
+    setCustomer
 }) {
     const [customers, setCustomers] = useState([]);
 
@@ -33,13 +34,15 @@ export default function CustomerSelectModal({
                 } = customer;
                 
                 return (
-                    <View
+                    <Pressable
                         key={id}
                         style ={{
                             flexDirection: 'row',
                             paddingVertical: 8,
                             alignItems: 'center'
-                        }}>
+                        }}
+                        onPress={() => setCustomer(customer)}
+                    >
                         {createIconImage(`customers/avatars/${avatar_bg_int}.png`, {
                             width: 28,
                             height: 28,
@@ -48,7 +51,7 @@ export default function CustomerSelectModal({
                         <Text style={{
                             fontSize: 16
                         }}>{`${first_name} ${last_name}`}</Text>
-                    </View>
+                    </Pressable>
                 )
             }}
             filter={(customer, searchTerm) => {
