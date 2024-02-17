@@ -84,11 +84,21 @@ export default function SearchModal(props) {
                             placeholderColor={searchPlaceholderColor}
                             textColor={searchTextColor}
                             iconLeft={MagnifyingGlass}
+                            style={{
+                                flex: 7
+                            }}
                         />
+                        {triggerRefetch && <Pressable
+                            onPress={triggerRefetch}
+                            style={{
+                                flex: 1,
+                                justifyContent: 'center',
+                                alignItems: 'center'
+                            }}
+                        >
+                            <ArrowsClockwise />
+                        </Pressable>}
                     </View>
-                    {triggerRefetch && <Pressable onPress={triggerRefetch} >
-                        <ArrowsClockwise />
-                    </Pressable>}
                     <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
                 </View>
             </TouchableWithoutFeedback>

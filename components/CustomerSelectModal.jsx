@@ -75,7 +75,10 @@ export default function CustomerSelectModal({
                 router.push('/editCustomer')
                 closeModal();
             }}
-            triggerRefetch={() => setRefetch(refetch + 1)}
+            triggerRefetch={() => {
+                setCustomers([]);
+                setRefetch(refetch + 1)
+            }}
         />
     )
 }
