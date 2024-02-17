@@ -21,6 +21,7 @@ import {
     Note
 } from 'phosphor-react-native';
 import { createIconImage } from '../utils/icons';
+import SpeciesSelectModal from '../components/SpeciesSelectModal';
 
 export default function EditPatient() {
     const [existingPatient, setExistingPatient] = useState(null);
@@ -106,6 +107,47 @@ export default function EditPatient() {
                             marginBottom: 8
                         }}
                     />
+                    <Pressable
+                        style={{
+                            color: 'black',
+                            marginBottom: 8,
+                            borderRadius: 8,
+                            backgroundColor: '#00000010',
+                            paddingVertical: 8,
+                            paddingHorizontal: 16,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                        }}
+                        onPress={() => {
+                            setShowSpeciesModal(true);
+                        }}
+                    >
+                        {
+                            species ? (
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center'
+                                }}>
+                                    <Text style={{
+                                        fontSize: 16
+                                    }}>{species.name}</Text>
+                                </View>
+                            ) : (
+                                    <Text style={{
+                                        color: '#838388',
+                                        fontSize: 16
+                                    }}>Select Species</Text>
+                                )
+                        }
+                        <SpeciesSelectModal
+                            isVisible={showSpeciesModal}
+                            closeModal={() => setShowSpeciesModal(false)}
+                            setSpecies={species => {
+                                setSpecies(species);
+                                setShowSpeciesModal(false);
+                            }}
+                        />
+                    </Pressable>
                     <Pressable
                         style={{
                             color: 'black',

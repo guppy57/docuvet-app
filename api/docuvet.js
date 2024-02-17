@@ -41,6 +41,7 @@ export async function tryRequest({path, method, data, headers, params}) {
                 break;
             case FORBIDDEN:
             case NOT_FOUND:
+                console.log(error.response?.status);
                 return null;
             default:
                 router.push('/error')
@@ -86,6 +87,13 @@ export async function updateCustomer(customer) {
 export async function getCustomers() {
     return tryRequest({
         path: '/customers',
+        method: GET
+    });
+}
+
+export async function getSpecies() {
+    return tryRequest({
+        path: '/species',
         method: GET
     });
 }

@@ -1,0 +1,65 @@
+import {
+    Text,
+    Pressable
+} from 'react-native';
+import {
+    useEffect,
+    useState
+} from 'react';
+import SearchModal from './SearchModal';
+import { getSpecies } from '../api/docuvet';
+
+export default function SpeciesSelectModal({
+    isVisible,
+    closeModal,
+    setSpecies: setSpeciesState
+}) {
+    const [species, setSpecies] = useState([]);
+
+    useEffect(() => {
+        getSpecies().then(({species}) => setSpecies(species));
+    }, []);
+
+    return (
+        <SearchModal
+            data={species}
+            renderDatum={species => {
+                const {
+                    id,
+                    name
+                } = species;
+                
+                return (
+                    <Pressable
+                        key={id}
+                        style ={{
+                            flexDirection: 'row',
+                            paddingVertical: 8,
+                            alignItems: 'center'
+                        }}
+                        onPress={() => setSpeciesState(species)}
+                    >
+                        <Text style={{
+                            fontSize: 16
+                        }}>{name}</Text>
+                    </Pressable>
+                )
+            }}
+            filter={({name}, searchTerm) => {
+                const searchTermLower = searchTerm.toLowerCase();
+
+                return name.includes(searchTermLower);
+            }}
+            isVisible={isVisible}
+            style={{
+                height: '91%',
+                width: '100%',
+                borderRadius: 8,
+                position: 'absolute',
+                bottom: 0,
+            }}
+            closeModal={closeModal}
+            searchPlaceholder='Search species'
+        />
+    )
+}

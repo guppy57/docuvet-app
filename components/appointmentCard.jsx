@@ -118,7 +118,7 @@ export default function Appointment({appointment}) {
 
     const customerIcon = useMemo(() => {
         return createIconImage(`customers/avatars/${avatar_bg_int}.png`);
-    }, [customer_first_name, customer_last_name, avatar_bg_int])
+    }, [avatar_bg_int])
 
     return (
         <Pressable
