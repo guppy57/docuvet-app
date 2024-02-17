@@ -24,7 +24,7 @@ import { createIconImage } from '../utils/icons';
 import SpeciesSelectModal from '../components/SpeciesSelectModal';
 
 export default function EditPatient() {
-    const [existingPatient, setExistingPatient] = useState(null);
+    const [isEdit, setIsEdit] = useState(false);
     const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [showSpeciesModal, setShowSpeciesModal] = useState(false);
 
@@ -41,10 +41,10 @@ export default function EditPatient() {
 
     useEffect(() => {
         getItem('patientDetail').then(patient => {
-            setExistingPatient(patient);
-
             if (patient) {
+                setIsEdit(true);
                 setName(patient.name);
+                setCustomer(patient.customer);
                 setSpecies(patient.species);
                 setBreed(patient.breed);
                 setColor(patient.color);
@@ -86,7 +86,7 @@ export default function EditPatient() {
                             textAlign: 'center',
                             fontSize: 20,
                             color: 'black'
-                        }}>{existingPatient ? 'Edit' : 'New'} Patient</Text>
+                        }}>{isEdit ? 'Edit' : 'New'} Patient</Text>
                         <View style={{ flex: 1 }} />
                     </View>
                     <Text style={{

@@ -23,24 +23,29 @@ import Chance from 'chance';
 export default function EditCustomer() {
     const [existingCustomer, setExistingCustomer] = useState(null);
 
+    // required fields
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const [email, setEmail] = useState('');
-    const [phone, setPhone] = useState('');
-    const [invalidInputs, setInvalidInputs] = useState(new Set());
     const [avatarBgInt, setAvatarBgInt] = useState(0);
+
+    // additional fields
+    const [phone, setPhone] = useState('');
+
+    // form validation
+    const [invalidInputs, setInvalidInputs] = useState(new Set());
 
     useEffect(() => {
         getItem('customerDetail').then(customer => {
-            setExistingCustomer(customer);
-
             if (!customer) {
                 const chance = new Chance();
 
                 setAvatarBgInt(chance.integer({ min: 0, max: 99 }));
 
                 return;
-            };
+            }
+
+            setExistingCustomer(customer);
 
             setFirstName(customer.first_name);
             setLastName(customer.last_name);
