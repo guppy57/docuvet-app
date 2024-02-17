@@ -35,12 +35,13 @@ export default function SpeciesSelectModal({
                         style ={{
                             flexDirection: 'row',
                             paddingVertical: 8,
+                            paddingLeft: 4,
                             alignItems: 'center'
                         }}
                         onPress={() => setSpeciesState(species)}
                     >
                         <Text style={{
-                            fontSize: 16
+                            fontSize: 20
                         }}>{name}</Text>
                     </Pressable>
                 )

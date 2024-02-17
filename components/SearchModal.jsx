@@ -4,7 +4,9 @@ import {
     Text,
     Modal,
     Pressable,
-    ScrollView
+    ScrollView,
+    TouchableWithoutFeedback,
+    Keyboard
 } from 'react-native';
 import {
     useState,
@@ -36,50 +38,52 @@ export default function SearchModal(props) {
             animationType='slide'
             visible={isVisible}
         >
-            <View style={{
-                backgroundColor: 'white',
-                padding: 16,
-                ...style,
-            }}>
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                 <View style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between'
+                    backgroundColor: 'white',
+                    padding: 16,
+                    ...style,
                 }}>
-                    <Pressable
+                    <View style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between'
+                    }}>
+                        <Pressable
+                            style={{
+                                padding: 8
+                            }}
+                            onPress={closeModal}
+                        >
+                            <Text style={{
+                                fontSize: 16,
+                                color: '#00000070'
+                            }}>Close</Text>
+                        </Pressable>
+                        <Pressable
+                            style={{
+                                padding: 8
+                            }}
+                            onPress={closeModal}
+                        >
+                            <Text style={{
+                                fontSize: 16
+                            }}>Add New</Text>
+                        </Pressable>
+                    </View>
+                    <FormInput
+                        value={searchTerm}
+                        onChange={setSearchTerm}
+                        placeholder={searchPlaceholder}
+                        placeholderColor={searchPlaceholderColor}
+                        textColor={searchTextColor}
+                        iconLeft={MagnifyingGlass}
                         style={{
-                            padding: 8
+                            marginBottom: 8
                         }}
-                        onPress={closeModal}
-                    >
-                        <Text style={{
-                            fontSize: 16,
-                            color: '#00000070'
-                        }}>Close</Text>
-                    </Pressable>
-                    <Pressable
-                        style={{
-                            padding: 8
-                        }}
-                        onPress={closeModal}
-                    >
-                        <Text style={{
-                            fontSize: 16
-                        }}>Add New</Text>
-                    </Pressable>
+                    />
+                    <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
                 </View>
-                <FormInput
-                    value={searchTerm}
-                    onChange={setSearchTerm}
-                    placeholder={searchPlaceholder}
-                    placeholderColor={searchPlaceholderColor}
-                    textColor={searchTextColor}
-                    iconLeft={MagnifyingGlass}
-                    style={{
-                        marginBottom: 8
-                    }}
-                />
-                <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
-            </View>
+            </TouchableWithoutFeedback>
         </Modal>
     );
 }
