@@ -98,6 +98,22 @@ export async function getSpecies() {
     });
 }
 
+export async function updatePatient(patient) {
+    return tryRequest({
+        path: `/patients/${patient.id}`,
+        method: PUT,
+        data: patient
+    });
+}
+
+export async function createPatient(patient) {
+    return tryRequest({
+        path: '/patients',
+        method: POST,
+        data: patient
+    });
+}
+
 export async function getPatients() {
 
 }

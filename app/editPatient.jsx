@@ -12,6 +12,7 @@ import {
 import FormInput from '../components/form/FormInput';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import CustomerSelectModal from '../components/CustomerSelectModal';
+import SpeciesSelectModal from '../components/SpeciesSelectModal';
 import { FORREST } from '../constants/colors';
 import { getItem } from '../utils/async-storage';
 import { router } from 'expo-router';
@@ -21,7 +22,10 @@ import {
     Note
 } from 'phosphor-react-native';
 import { createIconImage } from '../utils/icons';
-import SpeciesSelectModal from '../components/SpeciesSelectModal';
+import {
+    updatePatient,
+    createPatient
+} from '../api/docuvet';
 
 export default function EditPatient() {
     const [isEdit, setIsEdit] = useState(false);
@@ -236,7 +240,6 @@ export default function EditPatient() {
                             setDescription(text);
                         }}
                         setInvalidInputs={setInvalidInputs}
-                        validate={(text) => text.length <= 64}
                         placeholder='Description'
                         placeholderColor='#838388'
                         textColor='black'
@@ -255,7 +258,24 @@ export default function EditPatient() {
                     }}
                     disabled={invalidInputs.size > 0}
                     onPress={() => {
-                       
+                       const patient = {
+                            name,
+                            species_id: species.id,
+                            customer_id: customer.id,
+                            breed,
+                            color,
+                            description
+                        };
+
+                        if (isEdit) {
+                            updatePatient(patient).then(() => {
+                                router.back();
+                            });
+                        } else {
+                            createPatient(patient).then(() => {
+                                router.back();
+                            });
+                       }
                     }}
                 />
              </View>
