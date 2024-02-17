@@ -115,5 +115,8 @@ export async function createPatient(patient) {
 }
 
 export async function getPatients() {
-
+    return tryRequest({
+        path: '/patients',
+        method: GET
+    });
 }
