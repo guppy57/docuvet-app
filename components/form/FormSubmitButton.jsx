@@ -34,7 +34,7 @@ export default function DocuvetFormSubmitButton({
                     fontSize: 16
                 }}
             >
-                {disabled ? 'disabled' : text}
+                {text}
             </Text>
         </Pressable>
     );

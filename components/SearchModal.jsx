@@ -26,7 +26,8 @@ export default function SearchModal(props) {
         renderDatum = () => 'hey soul sister',
         style,
         isVisible,
-        closeModal
+        closeModal,
+        addNew
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -63,7 +64,7 @@ export default function SearchModal(props) {
                             style={{
                                 padding: 8
                             }}
-                            onPress={closeModal}
+                            onPress={addNew}
                         >
                             <Text style={{
                                 fontSize: 16
