@@ -7,6 +7,7 @@ import {
     Bell
 } from 'phosphor-react-native';
 import { router } from 'expo-router';
+import { setItem } from '../../utils/async-storage';
 
 const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
@@ -57,8 +58,9 @@ export default function TabsLayout() {
                     }} />
                 }}
                 listeners={() => ({
-                    tabPress: event => {
+                    tabPress: async (event) => {
                         event.preventDefault();
+                        await setItem('appointmentDetail', null);
                         router.push('/editAppointment');
                     }
                 })}

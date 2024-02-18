@@ -5,7 +5,11 @@ import {
 import { Divider } from 'react-native-paper';
 
 
-export default function SectionedInfoCard({children, style = {}}) {
+export default function SectionedInfoCard({
+    children,
+    style = {},
+    spacing = 16
+}) {
     return (
         <View
             style={{
@@ -19,7 +23,7 @@ export default function SectionedInfoCard({children, style = {}}) {
             {children.length === undefined ? children : children.map((child, index) => (
                 <View key={index}>
                     {child}
-                    {index != children.length - 1 && <Divider style={{ marginVertical: 16 }} />}
+                    {index != children.length - 1 && <Divider style={{ marginVertical: spacing }} />}
                 </View>
             ))}
         </View>
