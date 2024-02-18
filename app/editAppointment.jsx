@@ -50,6 +50,22 @@ export default function EditAppointment() {
         });
     }, []);
 
+    function validateTimes(start, end) {
+        if (end < start) {
+            setInvalidInputs(prev => {
+                const next = new Set(prev);
+                next.add('endTime');
+                return next;
+            });
+        } else {
+            setInvalidInputs(prev => {
+                const next = new Set(prev);
+                next.delete('endTime');
+                return next;
+            });
+        }
+    }
+
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <LinearGradient
@@ -113,7 +129,7 @@ export default function EditAppointment() {
                             <DateTimePicker
                                 value={appointmentDate}
                                 mode='date'
-                                onChange={(event, selectedDate) => {
+                                onChange={(_, selectedDate) => {
                                     setAppointmentDate(selectedDate);
                                 }}
                                 textColor='#FFFFFF'
@@ -139,8 +155,9 @@ export default function EditAppointment() {
                             <DateTimePicker
                                 value={startTime}
                                 mode='time'
-                                onChange={(event, selectedTime) => {
+                                onChange={(_, selectedTime) => {
                                     setStartTime(selectedTime);
+                                    validateTimes(selectedTime, endTime);
                                 }}
                                 textColor='#FFFFFF'
                                 themeVariant='dark'
@@ -167,6 +184,7 @@ export default function EditAppointment() {
                                 mode='time'
                                 onChange={(event, selectedTime) => {
                                     setEndTime(selectedTime);
+                                    validateTimes(startTime, selectedTime);
                                 }}
                                 textColor='#FFFFFF'
                                 themeVariant='dark'
