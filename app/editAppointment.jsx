@@ -282,7 +282,6 @@ export default function EditAppointment() {
                         }}>
                             <Text style={{
                                 color: '#FFFFFF75',
-                                opacity: 0.7,
                                 fontSize: 16,
                             }}>Patients</Text>
                             <Pressable
@@ -305,15 +304,29 @@ export default function EditAppointment() {
                                 }}>
                                     {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
                                         marginRight: 4,
-                                        width: 20,
-                                        height: 20,
+                                        width: 28,
+                                        height: 28,
                                         flex: 1
                                     })}
-                                    <Text style={{
-                                        color: 'white',
-                                        fontSize: 16,
-                                        flex: 8,
-                                    }}>{appointment_type ? `${appointment_type.title} w/ ${patient.name}` : patient.name}</Text>
+                                    <Pressable
+                                        style={{
+                                            flex: 8,
+                                        }}
+                                        onPress={() => {
+                                            console.log('hello');
+                                        }}
+                                    >
+                                        {
+                                            !appointment_type && <Text style={{
+                                                color: '#FFFFFF75',
+                                                fontSize: 16,
+                                            }}>Select Appointment Type</Text>
+                                        }
+                                        <Text style={{
+                                            color: 'white',
+                                            fontSize: 16,
+                                        }}>{appointment_type?.title} w/ {patient.name}</Text>
+                                    </Pressable>
                                     <Pressable
                                         style={{
                                             flex: 1,
@@ -380,7 +393,12 @@ export default function EditAppointment() {
                     }}
                     disabled={invalidInputs.size > 0}
                     onPress={async () => {
-                        // TODO: save/create appointment logic
+                        console.log('appointmentPatientsToDelete', appointmentPatientsToDelete);
+                        console.log('appointmentPatients', appointmentPatients);
+                        console.log('appointmentDate', appointmentDate);
+                        console.log('startTime', startTime);
+                        console.log('endTime', endTime);
+                        console.log('appointmentId', appointmentId);
                     }}
                 />
              </LinearGradient>

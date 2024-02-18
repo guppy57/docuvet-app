@@ -176,8 +176,8 @@ export default function AppointmentDetails() {
                                 }}>
                                     {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
                                         marginRight: 4,
-                                        width: 20,
-                                        height: 20,
+                                        width: 28,
+                                        height: 28,
                                         flex: 1
                                     })}
                                     <Text style={{

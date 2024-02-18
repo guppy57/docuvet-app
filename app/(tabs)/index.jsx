@@ -224,14 +224,12 @@ export default function Appointments() {
                             Appointments
                         </Text>
                     </View>
-                    <Pressable onPress={() => {
+                    <Pressable onPress={async () => {
                         // TODO: menu with logout
-                        Promise.all([
-                            setItem('token', null),
-                            setItem('account', null)
-                        ]).then(() => {
-                            router.replace('index');
-                        });
+                        await setItem('token', null),
+                        await setItem('account', null)
+
+                        router.replace('/');
                     }}>
                         <Gear
                             color={FORREST}
