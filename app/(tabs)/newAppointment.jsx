@@ -1,6 +1,6 @@
 import {View, Text} from 'react-native';
 
-export default function Record() {
+export default function NewAppointment() {
     return (
         <View style={{
             flex: 1,
@@ -9,7 +9,7 @@ export default function Record() {
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>i'm on my wayyyyyyyyyyy</Text>
+            }}>i'm on my hi</Text>
         </View>
     );
 }

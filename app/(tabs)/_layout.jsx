@@ -6,6 +6,7 @@ import {
     PlusCircle,
     Bell
 } from 'phosphor-react-native';
+import { router } from 'expo-router';
 
 const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
@@ -47,7 +48,7 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='record'
+                name='newAppointment'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <PlusCircle {...{
@@ -55,6 +56,12 @@ export default function TabsLayout() {
                         color: chooseColor(focused)
                     }} />
                 }}
+                listeners={() => ({
+                    tabPress: event => {
+                        event.preventDefault();
+                        router.push('/editAppointment');
+                    }
+                })}
             />
             <Tabs.Screen
                 name='patients'

@@ -20,9 +20,10 @@ import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 
 
-export default function EditCustomer({navgiation}) {
+export default function EditCustomer() {
     const [isEdit, setIsEdit] = useState(false);
     const [customerId, setCustomerId] = useState(null);
+    const [loading, setLoading] = useState(false);
 
     // required fields
     const [firstName, setFirstName] = useState('');
@@ -183,6 +184,8 @@ export default function EditCustomer({navgiation}) {
                     }}
                     disabled={invalidInputs.size > 0}
                     onPress={async () => {
+                        setLoading(true);
+
                         const customer = {
                             id: customerId,
                             first_name: firstName,
@@ -206,6 +209,8 @@ export default function EditCustomer({navgiation}) {
                                 newCustomerId
                             });
                         }
+
+                        setLoading(false);
                     }}
                 />
              </LinearGradient>
