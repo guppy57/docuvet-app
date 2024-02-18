@@ -26,7 +26,6 @@ import {
     createPatient
 } from '../api/docuvet';
 import { getItem, setItem } from '../utils/async-storage';
-import { set } from 'lodash';
 
 export default function EditPatient() {
     const [isEdit, setIsEdit] = useState(false);

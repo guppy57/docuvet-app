@@ -15,6 +15,7 @@ import { getItem, setItem } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import {
+    AddressBook,
     Calendar,
     CalendarBlank,
     CalendarCheck
@@ -22,12 +23,14 @@ import {
 import SectionedCard from '../components/SectionedCard';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import CustomerSelectModal from '../components/CustomerSelectModal';
 
 export default function EditAppointment() {
     const [isEdit, setIsEdit] = useState(false);
     const [appointmentId, setAppointmentId] = useState(null);
 
     // required fields
+    const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [customer, setCustomer] = useState(null);
     const [appointmentPatients, setAppointmentPatients] = useState([]);
     const [appointmentDate, setAppointmentDate] = useState(new Date());
@@ -47,8 +50,30 @@ export default function EditAppointment() {
 
             setIsEdit(true);
             setAppointmentId(appointment.id);
+            setCustomer(appointment.customer);
+            setAppointmentPatients(appointment.appointment_patients);
+            setAppointmentDate(new Date(appointment.start_time));
+            setStartTime(new Date(appointment.start_time));
+            setEndTime(new Date(appointment.end_time));
         });
     }, []);
+
+    // customer validation
+    useEffect(() => {
+        if (!customer) {
+            setInvalidInputs(prev => {
+                const next = new Set(prev);
+                next.add('customer');
+                return next;
+            });
+        } else {
+            setInvalidInputs(prev => {
+                const next = new Set(prev);
+                next.delete('customer');
+                return next;
+            });
+        }
+    }, [customer]);
 
     function validateTimes(start, end) {
         if (end < start) {
@@ -103,11 +128,43 @@ export default function EditAppointment() {
                         }}>{isEdit ? 'Edit' : 'New'} Appointment</Text>
                         <View style={{ flex: 1 }} />
                     </View>
-                    <SectionedCard
-                        style={{
-                            paddingHorizontal: 20,
-                            paddingVertical: 12
+                    <SectionedCard style={{
+                        marginBottom: 16,
+                    }}>
+                        <Pressable
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center'
+                            }}
+                            onPress={() => setShowCustomerModal(true)}
+                        >
+                            {customer ? createIconImage(`customers/avatars/${customer.avatar_bg_int}.png`, {
+                                width: 20,
+                                height: 20,
+                                marginLeft: 0,
+                                marginRight: 8
+                            }) : <AddressBook
+                                size={20}
+                                color='#FFFFFF75'
+                                style={{
+                                    marginRight: 8
+                                }}
+                            />}
+                            <Text style={{
+                                fontSize: 16,
+                                color: customer ? 'white' : '#FFFFFF75'
+                            }}>{customer ? `${customer.first_name} ${customer.last_name}` : 'Customer'}</Text>
+                        </Pressable>
+                    </SectionedCard>
+                    <CustomerSelectModal
+                        isVisible={showCustomerModal}
+                        closeModal={() => setShowCustomerModal(false)}
+                        setCustomer={customer => {
+                            setCustomer(customer);
+                            setShowCustomerModal(false);
                         }}
+                    />
+                    <SectionedCard
                         spacing={8}
                     >
                         <View style={{

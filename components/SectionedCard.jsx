@@ -13,7 +13,8 @@ export default function SectionedInfoCard({
     return (
         <View
             style={{
-                padding: 20,
+                paddingHorizontal: 20,
+                paddingVertical: 16,
                 flexDirection: 'column',
                 backgroundColor: '#00000020',
                 borderRadius: 12,
