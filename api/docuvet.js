@@ -37,11 +37,11 @@ export async function tryRequest({path, method, data, headers, params}) {
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:
+            case FORBIDDEN:
                 router.replace('/index');
                 break;
-            case FORBIDDEN:
             case NOT_FOUND:
-                return null;
+                return {};
             default:
                 router.push('/error')
         }
@@ -116,6 +116,13 @@ export async function createPatient(patient) {
 export async function getPatients() {
     return tryRequest({
         path: '/patients',
+        method: GET
+    });
+}
+
+export async function getAppointmentTypes() {
+    return tryRequest({
+        path: '/appointment_types',
         method: GET
     });
 }

@@ -8,7 +8,8 @@ import {
 } from 'react-native';
 import {
     useState,
-    useEffect
+    useEffect,
+    useCallback
 } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
@@ -28,6 +29,7 @@ import FormSubmitButton from '../components/form/FormSubmitButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import CustomerSelectModal from '../components/CustomerSelectModal';
 import PatientSelectModal from '../components/PatientSelectModal';
+import AppointmentTypeSelectModal from '../components/AppointmentTypeSelectModal';
 
 export default function EditAppointment() {
     const [isEdit, setIsEdit] = useState(false);
@@ -38,6 +40,18 @@ export default function EditAppointment() {
     const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [customer, setCustomer] = useState(null);
     const [showPatientModal, setShowPatientModal] = useState(false);
+    const [showAppointmentTypeModal, setShowAppointmentTypeModal] = useState(false);
+    const [tappedPatient, setTappedPatient] = useState(null);
+    const setAppointmentTypeForPatient = useCallback(appointmentType => {
+        setAppointmentPatients(prev => {
+            const next = { ...prev };
+            next[tappedPatient.id] = {
+                patient: tappedPatient,
+                appointment_type: appointmentType
+            };
+            return next;
+        });
+    }, [tappedPatient]);
     // appointment patients in the shape of { [patient.id]: {...} }
     const [appointmentPatients, setAppointmentPatients] = useState({});
     // appointment patients to delete from appointment as patient ids list
@@ -97,6 +111,29 @@ export default function EditAppointment() {
             });
         }
     }, [customer]);
+
+    // appointment patients validation
+    useEffect(() => {
+        const allHaveAppointmentType = Object.keys(appointmentPatients).every(patientId => {
+            const { appointment_type } = appointmentPatients[patientId];
+
+            return appointment_type;
+        });
+
+        if (!allHaveAppointmentType) {
+            setInvalidInputs(prev => {
+                const next = new Set(prev);
+                next.add('appointmentTypes');
+                return next;
+            });
+        } else {
+            setInvalidInputs(prev => {
+                const next = new Set(prev);
+                next.delete('appointmentTypes');
+                return next;
+            });
+        };
+    }, [appointmentPatients]);
 
     function validateTimes(start, end) {
         if (end < start) {
@@ -313,7 +350,8 @@ export default function EditAppointment() {
                                             flex: 8,
                                         }}
                                         onPress={() => {
-                                            console.log('hello');
+                                            setTappedPatient(patient);
+                                            setShowAppointmentTypeModal(true);
                                         }}
                                     >
                                         {
@@ -356,6 +394,11 @@ export default function EditAppointment() {
                                 </View>
                             )})}
                     </SectionedCard>
+                    <AppointmentTypeSelectModal
+                        isVisible={showAppointmentTypeModal}
+                        closeModal={() => setShowAppointmentTypeModal(false)}
+                        setAppointmentType={setAppointmentTypeForPatient}
+                    />
                     <PatientSelectModal
                         isVisible={showPatientModal}
                         closeModal={() => setShowPatientModal(false)}
