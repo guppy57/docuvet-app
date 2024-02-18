@@ -54,13 +54,23 @@ export default function Appointment({appointment}) {
         const startTime = new Date(start_time);
         const hours = startTime.getHours();
         const minutes = startTime.getMinutes();
+        
+        const minutesString = minutes < 10 ? `0${minutes}` : minutes;
         const ampm = hours >= 12 ? "pm" : "am";
         const hours12 = hours > 12 ? hours - 12 : hours;
-        return `${hours12}:${minutes} ${ampm}`;
+        return `${hours12}:${minutesString} ${ampm}`;
     }, [start_time]);
 
     const { patientsDisplay, appointmentTypeTitle } = useMemo(() => {
         const patients = appointment_patients.map(({patient}) => patient)
+
+        if (patients.length === 0) {
+            return {
+                patientsDisplay: null,
+                appointmentTypeTitle: 'Appointment'
+            }
+        }
+
         const firstAppointmentTitle = appointment_patients[0].appointment_type.title;
 
         if (patients.length > 1) {
