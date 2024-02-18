@@ -10,6 +10,7 @@ import {
 
 const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
+// TODO: refactor into an api util
 export async function tryRequest({path, method, data, headers, params}) {
     const token = await getItem('token');
 
@@ -49,6 +50,7 @@ export async function tryRequest({path, method, data, headers, params}) {
     }
 }
 
+// TODO: refactor into separate api files/"services"
 export async function getCurrentVet() {
     return tryRequest({
         path: '/veterinarians/me',
