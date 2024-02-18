@@ -1,7 +1,8 @@
 import {
     View,
     Text,
-    ScrollView
+    ScrollView,
+    Pressable
 } from 'react-native';
 import { getItem } from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
@@ -15,15 +16,14 @@ import {
 } from '../constants/appointment-statuses';
 import { setStatusBarStyle } from 'expo-status-bar';
 import {
-    Plus,
     Trash,
     PencilLine,
-    X
 } from 'phosphor-react-native';
 import SectionedCard from '../components/SectionedCard';
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import { APPOINTMENT_STATUS_ICONS } from '../utils/icons';
 import { createIconImage } from '../utils/icons';
+import { router } from 'expo-router';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -46,7 +46,7 @@ export default function AppointmentDetails() {
         customerName,
         status,
         // NOTE: This default is needed to prevent the first render from crashing.
-        StatusIcon = Plus,
+        StatusIcon = PencilLine,
         customerPhone,
         customerEmail,
         patients = []
@@ -161,18 +161,11 @@ export default function AppointmentDetails() {
                     <SectionedCard style={{
                         marginBottom: 16,
                     }}>
-                        <View style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignContent: 'center'
-                        }}>
-                            <Text style={{
-                                color: 'white',
-                                opacity: 0.7,
-                                fontSize: 16,
-                            }}>Patients</Text>
-                            <Plus size={20} color='white' />
-                        </View>
+                        <Text style={{
+                            color: 'white',
+                            opacity: 0.7,
+                            fontSize: 16,
+                        }}>Patients</Text>
                         <View>
                             {patients.map(({patient, appointmentType}, index) => (
                                 <View key={patient.id} style={{
@@ -192,14 +185,6 @@ export default function AppointmentDetails() {
                                         fontSize: 20,
                                         flex: 8,
                                     }}>{appointmentType.title} w/ {patient.name}</Text>
-                                    <X
-                                        size={20}
-                                        color='white'
-                                        style={{
-                                            marginLeft: 8,
-                                            flex: 1
-                                        }}
-                                    />
                                 </View>
                             ))}
                         </View>
@@ -215,7 +200,9 @@ export default function AppointmentDetails() {
                                 opacity: 0.7,
                                 fontSize: 16,
                             }}>Edit Appointment</Text>
-                            <PencilLine size={20} color='white' />
+                            <Pressable onPress={() => router.replace('/editAppointment')}>
+                                <PencilLine size={20} color='white' />
+                            </Pressable>
                         </View>
                         <View style={{
                             flexDirection: 'row',

@@ -37,7 +37,7 @@ export default function EditAppointment() {
     const [customer, setCustomer] = useState(null);
     const [showPatientModal, setShowPatientModal] = useState(false);
     // appointment patients in the shape of { [patient.id]: {...} }
-    const [appointmentPatients, setAppointmentPatients] = useState([]);
+    const [appointmentPatients, setAppointmentPatients] = useState({});
     const [appointmentDate, setAppointmentDate] = useState(new Date());
     const [startTime, setStartTime] = useState(new Date());
 
@@ -285,7 +285,29 @@ export default function EditAppointment() {
                                 <Plus size={20} color='#FFFFFF75' />
                             </Pressable>
                         </View>
-                        {/* TODO: flatlist of appointment patients */}
+                        {Object.keys(appointmentPatients).map((patientId, index) => {
+                            const { patient, appointment_type } = appointmentPatients[patientId];
+                            
+                            return (
+                                <View key={patient.id} style={{
+                                    flexDirection: 'row',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                    marginBottom: index == appointmentPatients.length - 1 ? 0 : 12
+                                }}>
+                                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                                        marginRight: 4,
+                                        width: 28,
+                                        height: 28,
+                                        flex: 1
+                                    })}
+                                    <Text style={{
+                                        color: 'white',
+                                        fontSize: 20,
+                                        flex: 8,
+                                    }}>{appointment_type.title} w/ {patient.name}</Text>
+                                </View>
+                            )})}
                     </SectionedCard>
                     <PatientSelectModal
                         isVisible={showPatientModal}
