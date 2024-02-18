@@ -75,9 +75,7 @@ export default function Appointments() {
 
     function fetchAppointments(start, end) {
         getCurrentVetAppointments(start.toISOString(), end.toISOString()).then(res => {
-            console.log('fetching appointments between: ', startDate, endDate);
             if (res.appointments.length === 0) {
-                console.log('but no appointments found, recursively finding more');
                 if (activeTab === 'Upcoming' && start <= new Date(res.max_start_time)) {
                     fetchAppointments(getDateOneWeekLater(start), getDateOneWeekLater(end));
                     return;
@@ -117,7 +115,6 @@ export default function Appointments() {
     }, [startDate, endDate]);
 
     async function getLaterAppointments() {
-        console.log('getting later appointments')
         if (maxFetchedStartTime >= maxStartTime) return;
 
         // if the active tab has changed since the last fetch, reset dates to the other side of the window
@@ -132,7 +129,6 @@ export default function Appointments() {
     }
 
     async function getEarlierAppointments() {
-        console.log('getting earlier appointments')
         if (minFetchedStartTime <= minStartTime) {
             setLoading(false);
             return;

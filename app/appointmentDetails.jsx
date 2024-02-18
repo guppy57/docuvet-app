@@ -176,13 +176,13 @@ export default function AppointmentDetails() {
                                 }}>
                                     {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
                                         marginRight: 4,
-                                        width: 28,
-                                        height: 28,
+                                        width: 20,
+                                        height: 20,
                                         flex: 1
                                     })}
                                     <Text style={{
                                         color: 'white',
-                                        fontSize: 20,
+                                        fontSize: 16,
                                         flex: 8,
                                     }}>{appointmentType.title} w/ {patient.name}</Text>
                                 </View>

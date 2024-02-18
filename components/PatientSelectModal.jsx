@@ -11,7 +11,7 @@ import SearchModal from './SearchModal';
 import { getPatients } from '../api/docuvet';
 import { createIconImage } from '../utils/icons';
 
-
+// TODO: support multiselect
 export default function PatientSelectModal({
     isVisible,
     closeModal,
@@ -26,7 +26,7 @@ export default function PatientSelectModal({
     }, []);
 
     // only display unselected patients and of the same customer
-    const filteredPatients = useMemo(() => patients.filter(patient => !selectedPatientsIds.has(patient.id) && (!customerId || (patient.customer_id === customerId))), [patients, customerId]);
+    const filteredPatients = useMemo(() => patients.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customerId || (patient.customer_id === customerId))), [patients, customerId]);
 
     return (
         <SearchModal

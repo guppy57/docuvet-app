@@ -20,7 +20,8 @@ import {
     Calendar,
     CalendarBlank,
     CalendarCheck,
-    Plus
+    Plus,
+    X
 } from 'phosphor-react-native';
 import SectionedCard from '../components/SectionedCard';
 import FormSubmitButton from '../components/form/FormSubmitButton';
@@ -31,6 +32,7 @@ import PatientSelectModal from '../components/PatientSelectModal';
 export default function EditAppointment() {
     const [isEdit, setIsEdit] = useState(false);
     const [appointmentId, setAppointmentId] = useState(null);
+    const [initialAppointmentPatientIds, setInitialAppointmentPatientIds] = useState(new Set())
 
     // required fields
     const [showCustomerModal, setShowCustomerModal] = useState(false);
@@ -38,6 +40,8 @@ export default function EditAppointment() {
     const [showPatientModal, setShowPatientModal] = useState(false);
     // appointment patients in the shape of { [patient.id]: {...} }
     const [appointmentPatients, setAppointmentPatients] = useState({});
+    // appointment patients to delete from appointment as patient ids list
+    const [appointmentPatientsToDelete, setAppointmentPatientsToDelete] = useState(new Set());
     const [appointmentDate, setAppointmentDate] = useState(new Date());
     const [startTime, setStartTime] = useState(new Date());
 
@@ -56,6 +60,8 @@ export default function EditAppointment() {
             setIsEdit(true);
             setAppointmentId(appointment.id);
             setCustomer(appointment.customer);
+            
+            const patientIds = [];
             setAppointmentPatients(appointment.appointment_patients.reduce((aps, {
                 patient,
                 appointment_type
@@ -63,10 +69,12 @@ export default function EditAppointment() {
                 aps[patient.id] = {
                     patient,
                     appointment_type
-                }
+                };
+                patientIds.push(patient.id);
 
                 return aps;
             }, {}));
+            setInitialAppointmentPatientIds(new Set(patientIds));
             setAppointmentDate(new Date(appointment.start_time));
             setStartTime(new Date(appointment.start_time));
             setEndTime(new Date(appointment.end_time));
@@ -297,15 +305,41 @@ export default function EditAppointment() {
                                 }}>
                                     {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
                                         marginRight: 4,
-                                        width: 28,
-                                        height: 28,
+                                        width: 20,
+                                        height: 20,
                                         flex: 1
                                     })}
                                     <Text style={{
                                         color: 'white',
-                                        fontSize: 20,
+                                        fontSize: 16,
                                         flex: 8,
-                                    }}>{appointment_type.title} w/ {patient.name}</Text>
+                                    }}>{appointment_type ? `${appointment_type.title} w/ ${patient.name}` : patient.name}</Text>
+                                    <Pressable
+                                        style={{
+                                            flex: 1,
+                                            alignItems: 'flex-end'
+                                        }}
+                                        onPress={() => {
+                                            if (initialAppointmentPatientIds.has(patient.id)) {
+                                                setAppointmentPatientsToDelete(prev => {
+                                                    const next = new Set(prev);
+                                                    next.add(patient.id);
+                                                    return next;
+                                                });
+                                            }
+                                            setAppointmentPatients(prev => {
+                                                const next = { ...prev };
+                                                delete next[patient.id];
+                                                return next;
+                                            });
+
+                                            if (Object.keys(appointmentPatients).length === 1) {
+                                                setCustomer(null);
+                                            }
+                                        }}
+                                    >
+                                        <X size={20} color='#FFFFFF75' />
+                                    </Pressable>
                                 </View>
                             )})}
                     </SectionedCard>
@@ -313,8 +347,9 @@ export default function EditAppointment() {
                         isVisible={showPatientModal}
                         closeModal={() => setShowPatientModal(false)}
                         setPatient={patient => {
-                            console.log('patient', patient);
-                            setCustomer(patient.customer);
+                            if (customer?.id !== patient.customer_id) {
+                                setCustomer(patient.customer);
+                            }
                             
                             setAppointmentPatients(prev => {
                                 const next = { ...prev };
@@ -322,6 +357,11 @@ export default function EditAppointment() {
                                     patient,
                                     appointment_type: null
                                 };
+                                return next;
+                            });
+                            setAppointmentPatientsToDelete(prev => {
+                                const next = new Set(prev);
+                                next.delete(patient.id);
                                 return next;
                             });
 
@@ -340,7 +380,7 @@ export default function EditAppointment() {
                     }}
                     disabled={invalidInputs.size > 0}
                     onPress={async () => {
-                        
+                        // TODO: save/create appointment logic
                     }}
                 />
              </LinearGradient>
