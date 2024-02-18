@@ -14,7 +14,9 @@ export function makeDateDisplay(date) {
 export function makeTimeDisplay(date) {
     const hours = date.getHours();
     const minutes = date.getMinutes();
-    const ampm = hours >= 12 ? "PM" : "AM";
+    
+    const minutesString = minutes < 10 ? `0${minutes}` : minutes;
+    const ampm = hours >= 12 ? "pm" : "am";
     const hours12 = hours > 12 ? hours - 12 : hours;
-    return `${hours12}:${minutes} ${ampm}`;
+    return `${hours12}:${minutesString} ${ampm}`;
 }

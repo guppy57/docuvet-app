@@ -80,9 +80,15 @@ export default function Appointments() {
                 console.log('but no appointments found, recursively finding more');
                 if (activeTab === 'Upcoming' && start <= new Date(res.max_start_time)) {
                     fetchAppointments(getDateOneWeekLater(start), getDateOneWeekLater(end));
-                } else if (activeTab === 'Past' && end >= new Date(res.min_start_time)) {
-                    fetchAppointments(getDateOneWeekAgo(start), getDateOneWeekAgo(end));
+                    return;
                 }
+                
+                if (activeTab === 'Past' && end >= new Date(res.min_start_time)) {
+                    fetchAppointments(getDateOneWeekAgo(start), getDateOneWeekAgo(end));
+                    return;
+                }
+
+                setLoading(false);
 
                 return;
             };
@@ -127,7 +133,10 @@ export default function Appointments() {
 
     async function getEarlierAppointments() {
         console.log('getting earlier appointments')
-        if (minFetchedStartTime <= minStartTime) return;
+        if (minFetchedStartTime <= minStartTime) {
+            setLoading(false);
+            return;
+        }
 
         if (activeTabOnLastFetch !== activeTab) {
             setEndDate(getDateOneMinuteBefore(minFetchedStartTime));

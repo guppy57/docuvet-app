@@ -14,6 +14,7 @@ import {
 import { router } from 'expo-router';
 import { setItem } from '../utils/async-storage';
 import { createIconImage, APPOINTMENT_STATUS_ICONS } from '../utils/icons';
+import { makeTimeDisplay } from '../utils/dates';
 
 export const APPOINTMENT_STATUS_PILL_PROPS = {
     [NOT_STARTED]: {
@@ -50,16 +51,7 @@ export default function Appointment({appointment}) {
         status
     } = appointment;
 
-    const timeText = useMemo(() => {
-        const startTime = new Date(start_time);
-        const hours = startTime.getHours();
-        const minutes = startTime.getMinutes();
-        
-        const minutesString = minutes < 10 ? `0${minutes}` : minutes;
-        const ampm = hours >= 12 ? "pm" : "am";
-        const hours12 = hours > 12 ? hours - 12 : hours;
-        return `${hours12}:${minutesString} ${ampm}`;
-    }, [start_time]);
+    const timeText = useMemo(() => makeTimeDisplay(new Date(start_time)), [start_time]);
 
     const { patientsDisplay, appointmentTypeTitle } = useMemo(() => {
         const patients = appointment_patients.map(({patient}) => patient)

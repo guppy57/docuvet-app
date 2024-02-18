@@ -16,7 +16,8 @@ export default function PatientSelectModal({
     isVisible,
     closeModal,
     setPatient,
-    customerId
+    customerId,
+    selectedPatientsIds = new Set()
 }) {
     const [patients, setPatients] = useState([]);
 
@@ -24,7 +25,8 @@ export default function PatientSelectModal({
         getPatients().then(({patients}) => setPatients(patients));
     }, []);
 
-    const filteredPatients = useMemo(() => patients.filter(patient => !customerId || (patient.customer_id === customerId)), [patients, customerId]);
+    // only display unselected patients and of the same customer
+    const filteredPatients = useMemo(() => patients.filter(patient => !selectedPatientsIds.has(patient.id) && (!customerId || (patient.customer_id === customerId))), [patients, customerId]);
 
     return (
         <SearchModal

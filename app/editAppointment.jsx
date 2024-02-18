@@ -36,6 +36,7 @@ export default function EditAppointment() {
     const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [customer, setCustomer] = useState(null);
     const [showPatientModal, setShowPatientModal] = useState(false);
+    // appointment patients in the shape of { [patient.id]: {...} }
     const [appointmentPatients, setAppointmentPatients] = useState([]);
     const [appointmentDate, setAppointmentDate] = useState(new Date());
     const [startTime, setStartTime] = useState(new Date());
@@ -55,7 +56,17 @@ export default function EditAppointment() {
             setIsEdit(true);
             setAppointmentId(appointment.id);
             setCustomer(appointment.customer);
-            setAppointmentPatients(appointment.appointment_patients);
+            setAppointmentPatients(appointment.appointment_patients.reduce((aps, {
+                patient,
+                appointment_type
+            }) => {
+                aps[patient.id] = {
+                    patient,
+                    appointment_type
+                }
+
+                return aps;
+            }, {}));
             setAppointmentDate(new Date(appointment.start_time));
             setStartTime(new Date(appointment.start_time));
             setEndTime(new Date(appointment.end_time));
@@ -283,10 +294,19 @@ export default function EditAppointment() {
                             console.log('patient', patient);
                             setCustomer(patient.customer);
                             
-                            // TODO: add patient to appointmentPatients
+                            setAppointmentPatients(prev => {
+                                const next = { ...prev };
+                                next[patient.id] = {
+                                    patient,
+                                    appointment_type: null
+                                };
+                                return next;
+                            });
+
                             setShowPatientModal(false);
                         }}
                         customerId={customer?.id}
+                        selectedPatientsIds={new Set(Object.keys(appointmentPatients))}
                     />
                 </ScrollView>
                 <FormSubmitButton
