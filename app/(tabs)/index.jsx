@@ -19,23 +19,29 @@ import { setItem } from '../../utils/async-storage';
 import { makeDateDisplay } from '../../utils/dates';
 import _ from 'lodash';
 
-function getDateOneWeekAgo() {
-    const date = new Date();
+function getDateOneWeekAgo(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
     date.setDate(date.getDate() - 7);
     date.setHours(0, 0, 0, 0);
     return date;
 }
 
-function getDateOneWeekLater() {
-    const date = new Date();
+function getDateOneWeekLater(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
     date.setDate(date.getDate() + 7);
     date.setHours(23, 59, 59, 999);
     return date;
 }
 
-function getEOD() {
-    const date = new Date();
-    date.setHours(23, 59, 59, 999);
+function getDateOneMinuteLater(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
+    date.setMinutes(date.getMinutes() + 1);
+    return date;
+}
+
+function getDateOneMinuteBefore(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
+    date.setMinutes(date.getMinutes() - 1);
     return date;
 }
 
@@ -49,26 +55,95 @@ const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 
 
 export default function Appointments() {
     const [appointments, setAppointments] = useState([]);
-    const [startDate, setStartDate] = useState(getStartOfDay);
-    const [endDate, setEndDate] = useState(getEOD);
+
+    // dates used for fetching
+    const [startDate, setStartDate] = useState(getDateOneWeekAgo);
+    const [endDate, setEndDate] = useState(getDateOneWeekLater);
+
+    // dates to know when to stop "paginating"
+    const [minStartTime, setMinStartTime] = useState();
+    const [maxStartTime, setMaxStartTime] = useState();
+
+    // keep track of the range of dates we've fetched
+    const [minFetchedStartTime, setMinFetchedStartTime] = useState(getDateOneWeekAgo);
+    const [maxFetchedStartTime, setMaxFetchedStartTime] = useState(getDateOneWeekLater);
+
+    const [activeTabOnLastFetch, setActiveTabOnLastFetch] = useState('Upcoming');
     const [activeTab, setActiveTab] = useState('Upcoming');
 
-    useEffect(() => {
-        getCurrentVetAppointments(getDateOneWeekAgo().toISOString(), getDateOneWeekLater().toISOString()).then(res => {
+    const [loading, setLoading] = useState(true);
+
+    function fetchAppointments(start, end) {
+        getCurrentVetAppointments(start.toISOString(), end.toISOString()).then(res => {
+            console.log('fetching appointments between: ', startDate, endDate);
+            if (res.appointments.length === 0) {
+                console.log('but no appointments found, recursively finding more');
+                if (activeTab === 'Upcoming' && start <= new Date(res.max_start_time)) {
+                    fetchAppointments(getDateOneWeekLater(start), getDateOneWeekLater(end));
+                } else if (activeTab === 'Past' && end >= new Date(res.min_start_time)) {
+                    fetchAppointments(getDateOneWeekAgo(start), getDateOneWeekAgo(end));
+                }
+
+                return;
+            };
+
             res.appointments.forEach((appointment) => {
                 appointment.start_time = new Date(appointment.start_time);
                 appointment.end_time = new Date(appointment.end_time);
             });
 
-            setAppointments(res.appointments);
+            setAppointments(prev => [...prev, ...res.appointments]);
+
+            if (start < minStartTime) setMinFetchedStartTime(start);
+            if (end > maxStartTime) setMaxFetchedStartTime(end);
+
+            setMinStartTime(new Date(res.min_start_time));
+            setMaxStartTime(new Date(res.max_start_time));
+
+            setActiveTabOnLastFetch(activeTab);
+            setLoading(false);
         });
-    }, []);
+    }
+
+    useEffect(() => {
+        setLoading(true);
+        fetchAppointments(startDate, endDate);
+    }, [startDate, endDate]);
+
+    async function getLaterAppointments() {
+        console.log('getting later appointments')
+        if (maxFetchedStartTime >= maxStartTime) return;
+
+        // if the active tab has changed since the last fetch, reset dates to the other side of the window
+        if (activeTabOnLastFetch !== activeTab) {
+            setStartDate(getDateOneMinuteLater(maxFetchedStartTime));
+            setEndDate(getDateOneWeekLater(maxFetchedStartTime));
+        } else {
+            // otherwise just increment the dates by a week
+            setStartDate(getDateOneMinuteLater(endDate));
+            setEndDate(getDateOneWeekLater(endDate));
+        }
+    }
+
+    async function getEarlierAppointments() {
+        console.log('getting earlier appointments')
+        if (minFetchedStartTime <= minStartTime) return;
+
+        if (activeTabOnLastFetch !== activeTab) {
+            setEndDate(getDateOneMinuteBefore(minFetchedStartTime));
+            setStartDate(getDateOneWeekAgo(minFetchedStartTime));
+        } else {
+            setEndDate(getDateOneMinuteBefore(startDate));
+            setStartDate(getDateOneWeekAgo(startDate));
+        }
+    }
 
     const filteredAppointments = useMemo(() => {
+        const cutoff = getStartOfDay();
         return appointments.filter(appointment => {
-            return appointment.start_time >= startDate && appointment.end_time <= endDate;
+            return activeTab === 'Upcoming' ? appointment.start_time >= cutoff : appointment.start_time < cutoff;
         });;
-    }, [appointments, startDate, endDate]);
+    }, [appointments, activeTab]);
 
     const groupedAppointments = useMemo(() => {
         const grouped = _.groupBy(filteredAppointments, (appointment) => {
@@ -92,8 +167,18 @@ export default function Appointments() {
             const dateObj = new Date(date);
 
             return dateObj.getTime();
-        }, activeTab === 'Past' ? 'desc' : 'asc');
-    }, [filteredAppointments, activeTab]);
+        }, activeTab === 'Upcoming' ? 'asc' : 'desc');
+    }, [filteredAppointments]);
+
+    function fetchMore() {
+        setLoading(true);
+
+        if (activeTab === 'Upcoming') {
+            getLaterAppointments();
+        } else {
+            getEarlierAppointments();
+        }
+    }
 
     return (
         <View
@@ -157,21 +242,13 @@ export default function Appointments() {
                     }}
                 >
                     <TopTab
-                        onPress={() => {
-                            setStartDate(getDateOneWeekAgo);
-                            setEndDate(getStartOfDay);
-                            setActiveTab('Past');
-                        }}
+                        onPress={() => setActiveTab('Past')}
                         active={activeTab === 'Past'}
                     >
                         Past
                     </TopTab>
                     <TopTab
-                        onPress={() => {
-                            setStartDate(getStartOfDay)
-                            setEndDate(getEOD)
-                            setActiveTab('Upcoming');
-                        }}
+                        onPress={() => setActiveTab('Upcoming')}
                         active={activeTab === 'Upcoming'}
                     >
                         Upcoming
@@ -184,7 +261,22 @@ export default function Appointments() {
                     flex: 5,
                 }}
             >
-                <FlatList
+                {groupedAppointments.length === 0 ? <Pressable
+                    style={{
+                        flex: 1,
+                        justifyContent: 'center',
+                        alignItems: 'center'
+                    }}
+                    onPress={fetchMore}
+                    disabled={loading}
+                >
+                    <Text style={{
+                        color: loading ? '#00000025' : 'black'
+                    }}>No appointments found until {makeDateDisplay(activeTab === 'Upcoming' ? maxFetchedStartTime : minFetchedStartTime).dateDisplay}</Text>
+                    <Text style={{
+                        color: loading ? '#00000025' : 'black'
+                    }}>Tap to expand range</Text>
+                </Pressable> : <FlatList
                     data={groupedAppointments}
                     renderItem={({item: day}) => {
                         const {
@@ -254,7 +346,8 @@ export default function Appointments() {
                         )
                     }}
                     keyExtractor={item => item.date}
-                />
+                    onEndReached={fetchMore}
+                />}
             </View>
         </View>
     );
