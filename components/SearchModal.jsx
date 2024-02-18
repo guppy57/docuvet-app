@@ -62,7 +62,7 @@ export default function SearchModal(props) {
                                 color: '#00000070'
                             }}>Close</Text>
                         </Pressable>
-                        <Pressable
+                        {addNew && <Pressable
                             style={{
                                 padding: 8
                             }}
@@ -71,7 +71,7 @@ export default function SearchModal(props) {
                             <Text style={{
                                 fontSize: 16
                             }}>Add New</Text>
-                        </Pressable>
+                        </Pressable>}
                     </View>
                     <View style={{
                         flexDirection: 'row',

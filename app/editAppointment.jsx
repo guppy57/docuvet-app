@@ -51,6 +51,7 @@ export default function EditAppointment() {
             };
             return next;
         });
+        setShowAppointmentTypeModal(false);
     }, [tappedPatient]);
     // appointment patients in the shape of { [patient.id]: {...} }
     const [appointmentPatients, setAppointmentPatients] = useState({});
