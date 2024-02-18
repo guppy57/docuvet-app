@@ -3,7 +3,8 @@ import {
     Text,
     Pressable,
     Keyboard,
-    TouchableWithoutFeedback
+    TouchableWithoutFeedback,
+    ScrollView
 } from 'react-native';
 import {
     useState,
@@ -18,12 +19,14 @@ import {
     AddressBook,
     Calendar,
     CalendarBlank,
-    CalendarCheck
+    CalendarCheck,
+    Plus
 } from 'phosphor-react-native';
 import SectionedCard from '../components/SectionedCard';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import CustomerSelectModal from '../components/CustomerSelectModal';
+import PatientSelectModal from '../components/PatientSelectModal';
 
 export default function EditAppointment() {
     const [isEdit, setIsEdit] = useState(false);
@@ -32,6 +35,7 @@ export default function EditAppointment() {
     // required fields
     const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [customer, setCustomer] = useState(null);
+    const [showPatientModal, setShowPatientModal] = useState(false);
     const [appointmentPatients, setAppointmentPatients] = useState([]);
     const [appointmentDate, setAppointmentDate] = useState(new Date());
     const [startTime, setStartTime] = useState(new Date());
@@ -102,7 +106,7 @@ export default function EditAppointment() {
                     padding: 20
                 }}
             >
-                <View>
+                <ScrollView>
                     <View style={{
                         flexDirection: 'row',
                         marginBottom: 40
@@ -165,6 +169,9 @@ export default function EditAppointment() {
                         }}
                     />
                     <SectionedCard
+                        style={{
+                            marginBottom: 16,
+                        }}
                         spacing={8}
                     >
                         <View style={{
@@ -248,8 +255,40 @@ export default function EditAppointment() {
                             />
                         </View>
                     </SectionedCard>
-                    
-                </View>
+                    <SectionedCard>
+                        <View style={{
+                            flexDirection: 'row',
+                            justifyContent: 'space-between',
+                            alignContent: 'center'
+                        }}>
+                            <Text style={{
+                                color: '#FFFFFF75',
+                                opacity: 0.7,
+                                fontSize: 16,
+                            }}>Patients</Text>
+                            <Pressable
+                                onPress={() => {
+                                    setShowPatientModal(true);
+                                }}
+                            >
+                                <Plus size={20} color='#FFFFFF75' />
+                            </Pressable>
+                        </View>
+                        {/* TODO: flatlist of appointment patients */}
+                    </SectionedCard>
+                    <PatientSelectModal
+                        isVisible={showPatientModal}
+                        closeModal={() => setShowPatientModal(false)}
+                        setPatient={patient => {
+                            console.log('patient', patient);
+                            setCustomer(patient.customer);
+                            
+                            // TODO: add patient to appointmentPatients
+                            setShowPatientModal(false);
+                        }}
+                        customerId={customer?.id}
+                    />
+                </ScrollView>
                 <FormSubmitButton
                     text={`${isEdit ? 'Save' : 'Create'} Appointment`}
                     color='white'

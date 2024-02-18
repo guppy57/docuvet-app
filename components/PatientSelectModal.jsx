@@ -16,9 +16,7 @@ export default function PatientSelectModal({
     isVisible,
     closeModal,
     setPatient,
-    patient: {
-        clinic_id: clinicId
-    }
+    customerId
 }) {
     const [patients, setPatients] = useState([]);
 
@@ -26,7 +24,7 @@ export default function PatientSelectModal({
         getPatients().then(({patients}) => setPatients(patients));
     }, []);
 
-    const filteredPatients = useMemo(() => patients.filter(patient => !clinicId || (patient.clinic_id === clinicId)), [patients, clinicId]);
+    const filteredPatients = useMemo(() => patients.filter(patient => !customerId || (patient.customer_id === customerId)), [patients, customerId]);
 
     return (
         <SearchModal
