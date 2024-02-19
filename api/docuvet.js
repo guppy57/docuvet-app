@@ -31,7 +31,7 @@ export async function tryRequest({path, method, data, headers, params}) {
     
     try {
         const response = await axios.request(requestConfig);
-        
+
         return response.data;
     }
     catch (error) {
@@ -39,7 +39,7 @@ export async function tryRequest({path, method, data, headers, params}) {
         switch (error.response?.status) {
             case UNAUTHORIZED:
             case FORBIDDEN:
-                router.replace('/index');
+                router.push('/forbidden');
                 break;
             case NOT_FOUND:
                 return {};
@@ -61,6 +61,17 @@ export async function getCurrentVet() {
 export async function getCurrentVetAppointments(startDateISO, endDateISO) {
     return tryRequest({
         path: `/veterinarians/appointments`,
+        method: GET,
+        params: {
+            start_time: startDateISO,
+            end_time: endDateISO
+        }
+    });
+}
+
+export async function getAppointments(startDateISO, endDateISO) {
+    return tryRequest({
+        path: '/appointments',
         method: GET,
         params: {
             start_time: startDateISO,
@@ -126,5 +137,46 @@ export async function getAppointmentTypes() {
     return tryRequest({
         path: '/appointment_types',
         method: GET
+    });
+}
+
+export async function createAppointment(appointment) {
+    return tryRequest({
+        path: '/appointments',
+        method: POST,
+        data: appointment
+    });
+}
+
+export async function deleteAppointment(appointmentId) {
+    return tryRequest({
+        path: `/appointments/${appointmentId}`,
+        method: 'DELETE'
+    });
+}
+
+export async function updateAppointment(appointment) {
+    return tryRequest({
+        path: `/appointments/${appointment.id}`,
+        method: PUT,
+        data: appointment
+    });
+}
+
+export async function upsertAppointmentPatient(appointmentId, patientId, appointmentTypeId) {
+    return tryRequest({
+        path: `/appointments/${appointmentId}/patients`,
+        method: PUT,
+        data: {
+            patient_id: patientId,
+            appointment_type_id: appointmentTypeId
+        }
+    });
+}
+
+export async function deleteAppointmentPatient(appointmentId, patientId) {
+    return tryRequest({
+        path: `/appointments/${appointmentId}/patients/${patientId}`,
+        method: 'DELETE'
     });
 }

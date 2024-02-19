@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
-import { getItem, setItem } from '../utils/async-storage';
+import { getItem } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import {
@@ -24,6 +24,12 @@ import {
     Plus,
     X
 } from 'phosphor-react-native';
+import {
+    createAppointment,
+    updateAppointment,
+    upsertAppointmentPatient,
+    deleteAppointmentPatient
+} from '../api/docuvet';
 import SectionedCard from '../components/SectionedCard';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -437,12 +443,43 @@ export default function EditAppointment() {
                     }}
                     disabled={invalidInputs.size > 0}
                     onPress={async () => {
-                        console.log('appointmentPatientsToDelete', appointmentPatientsToDelete);
-                        console.log('appointmentPatients', appointmentPatients);
-                        console.log('appointmentDate', appointmentDate);
-                        console.log('startTime', startTime);
-                        console.log('endTime', endTime);
-                        console.log('appointmentId', appointmentId);
+                        const { ksn } = await getItem('account');
+
+                        const newStartTime = new Date(appointmentDate);
+                        newStartTime.setHours(startTime.getHours(), startTime.getMinutes());
+                        const newEndTime = new Date(appointmentDate);
+                        newEndTime.setHours(endTime.getHours(), endTime.getMinutes());
+
+                        const appointment = {
+                            id: appointmentId,
+                            customer_id: customer.id,
+                            start_time: newStartTime.toISOString(),
+                            end_time: newEndTime.toISOString(),
+                            // TODO: make this a form field that defaults to the logged in user's ksn
+                            provider_id: ksn
+                        };
+
+                        if (isEdit) {
+                            await updateAppointment(appointment);
+                        } else {
+                            const { appointment: {id: newAppointmentId} } = await createAppointment(appointment);
+                            
+                            appointment.id = newAppointmentId;
+                        }
+
+                        for (const patientId of Object.keys(appointmentPatients)) {
+                            const { appointment_type } = appointmentPatients[patientId];
+                            await upsertAppointmentPatient(appointment.id, patientId, appointment_type.id);
+                        }
+
+                        for (const patientId of appointmentPatientsToDelete) {
+                            await deleteAppointmentPatient(appointment.id, patientId);
+                        };
+
+                        router.back();
+                        router.setParams({
+                            refresh: true
+                        });
                     }}
                 />
              </LinearGradient>

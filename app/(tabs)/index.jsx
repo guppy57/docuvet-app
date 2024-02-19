@@ -4,17 +4,17 @@ import {
     Pressable,
     FlatList
 } from 'react-native';
-import { getCurrentVetAppointments } from '../../api/docuvet';
+import { getAppointments } from '../../api/docuvet';
 import AppointmentCard from '../../components/AppointmentCard';
 import { useEffect, useState, useMemo } from 'react';
 import {
     UserCircle,
-    Gear,
+    ArrowsClockwise,
     Circle
 } from 'phosphor-react-native';
 import TopTab from '../../components/TopTab';
-import { FORREST, SEAFOAM } from '../../constants/colors';
-import { router } from 'expo-router';
+import { SEAFOAM } from '../../constants/colors';
+import { router, useLocalSearchParams } from 'expo-router';
 import { setItem } from '../../utils/async-storage';
 import { makeDateDisplay } from '../../utils/dates';
 import _ from 'lodash';
@@ -60,21 +60,44 @@ export default function Appointments() {
     const [startDate, setStartDate] = useState(getDateOneWeekAgo);
     const [endDate, setEndDate] = useState(getDateOneWeekLater);
 
-    // dates to know when to stop "paginating"
-    const [minStartTime, setMinStartTime] = useState();
-    const [maxStartTime, setMaxStartTime] = useState();
-
     // keep track of the range of dates we've fetched
     const [minFetchedStartTime, setMinFetchedStartTime] = useState(getDateOneWeekAgo);
     const [maxFetchedStartTime, setMaxFetchedStartTime] = useState(getDateOneWeekLater);
 
+    // dates to know when to stop "paginating"
+    const [minStartTime, setMinStartTime] = useState();
+    const [maxStartTime, setMaxStartTime] = useState();
+
+    // TODO: refactor tabs to separate components to simplify fetching/infinte scroll logic
     const [activeTabOnLastFetch, setActiveTabOnLastFetch] = useState('Upcoming');
     const [activeTab, setActiveTab] = useState('Upcoming');
 
     const [loading, setLoading] = useState(true);
 
+    function refreshAppointments() {
+        setAppointments([]);
+        setStartDate(getDateOneWeekAgo());
+        setEndDate(getDateOneWeekLater());
+        setMinFetchedStartTime(getDateOneWeekAgo());
+        setMaxFetchedStartTime(getDateOneWeekLater());
+        setMinStartTime(null);
+        setMaxStartTime(null);
+        setActiveTabOnLastFetch('Upcoming');
+        setActiveTab('Upcoming');
+    }
+
+    const {refresh} = useLocalSearchParams();
+
+    useEffect(() => {
+        if (refresh) {
+            refreshAppointments();
+            router.setParams({refresh: false});
+        }
+    }, [refresh]);
+
     function fetchAppointments(start, end) {
-        getCurrentVetAppointments(start.toISOString(), end.toISOString()).then(res => {
+        setLoading(true);
+        getAppointments(start.toISOString(), end.toISOString()).then(res => {
             if (res.appointments.length === 0) {
                 if (activeTab === 'Upcoming' && start <= new Date(res.max_start_time)) {
                     fetchAppointments(getDateOneWeekLater(start), getDateOneWeekLater(end));
@@ -105,12 +128,12 @@ export default function Appointments() {
             setMaxStartTime(new Date(res.max_start_time));
 
             setActiveTabOnLastFetch(activeTab);
+
             setLoading(false);
         });
     }
 
     useEffect(() => {
-        setLoading(true);
         fetchAppointments(startDate, endDate);
     }, [startDate, endDate]);
 
@@ -130,7 +153,6 @@ export default function Appointments() {
 
     async function getEarlierAppointments() {
         if (minFetchedStartTime <= minStartTime) {
-            setLoading(false);
             return;
         }
 
@@ -176,8 +198,6 @@ export default function Appointments() {
     }, [filteredAppointments]);
 
     function fetchMore() {
-        setLoading(true);
-
         if (activeTab === 'Upcoming') {
             getLaterAppointments();
         } else {
@@ -224,16 +244,21 @@ export default function Appointments() {
                             Appointments
                         </Text>
                     </View>
-                    <Pressable onPress={async () => {
-                        // TODO: menu with logout
-                        await setItem('token', null),
-                        await setItem('account', null)
-
-                        router.replace('/');
-                    }}>
-                        <Gear
-                            color={FORREST}
-                            size={24}
+                    <Pressable
+                        style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                        }}
+                        onPress={refreshAppointments}
+                    >
+                        <Text style={{
+                            fontSize: 16,
+                            marginRight: 4,
+                            color: loading ? '#00000025' : 'black'
+                        }}>Refresh</Text>
+                        <ArrowsClockwise
+                            size={20}
+                            color={loading ? '#00000025' : 'black'}
                         />
                     </Pressable>
                 </View>

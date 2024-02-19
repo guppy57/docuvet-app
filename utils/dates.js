@@ -17,6 +17,7 @@ export function makeTimeDisplay(date) {
     
     const minutesString = minutes < 10 ? `0${minutes}` : minutes;
     const ampm = hours >= 12 ? "pm" : "am";
-    const hours12 = hours > 12 ? hours - 12 : hours;
+    const hours12 = hours % 12 === 0 ? 12 : hours % 12;
+
     return `${hours12}:${minutesString} ${ampm}`;
 }
