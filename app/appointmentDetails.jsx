@@ -4,7 +4,7 @@ import {
     ScrollView,
     Pressable
 } from 'react-native';
-import { getItem } from '../utils/async-storage';
+import { getItem, setItem } from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -19,11 +19,13 @@ import {
     Trash,
     PencilLine,
 } from 'phosphor-react-native';
-import SectionedCard from '../components/SectionedCard';
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import { APPOINTMENT_STATUS_ICONS } from '../utils/icons';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
+import { updateAppointment } from '../api/docuvet';
+import FormSubmitButton from '../components/form/FormSubmitButton';
+import SectionedCard from '../components/SectionedCard';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -34,10 +36,14 @@ const APPOINTMENT_STATUS_VERBS = {
 
 export default function AppointmentDetails() {
     const [appointment, setAppointment] = useState(null);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setStatusBarStyle('light');
-        getItem('appointmentDetail').then(setAppointment);
+        getItem('appointmentDetail').then(appointment => {
+            setAppointment(appointment);
+            setLoading(false);
+        });
     }, []);
 
     const {
@@ -47,6 +53,7 @@ export default function AppointmentDetails() {
         status,
         // NOTE: This default is needed to prevent the first render from crashing.
         StatusIcon = PencilLine,
+        allowStart,
         customerPhone,
         customerEmail,
         patients = []
@@ -72,7 +79,7 @@ export default function AppointmentDetails() {
             customerName: `${appointment.customer.first_name} ${appointment.customer.last_name}`,
             status: appointment.status,
             StatusIcon: APPOINTMENT_STATUS_ICONS[appointment.status].IconType,
-            statusColor: APPOINTMENT_STATUS_ICONS[appointment.status].color,
+            allowStart: [NOT_STARTED, IN_PROGRESS].includes(appointment.status),
             customerPhone: appointment.customer.phone,
             customerEmail: appointment.customer.email,
             patients: appointment.appointment_patients.map(({patient, appointment_type}) => ({patient, appointmentType: appointment_type}))
@@ -90,7 +97,6 @@ export default function AppointmentDetails() {
         >
             <View
                 style={{
-                    flex: 1,
                     paddingTop: 20,
                     flexDirection: 'column'
                 }}
@@ -106,7 +112,8 @@ export default function AppointmentDetails() {
                 </Text>
                 <View style={{
                     flexDirection: 'row',
-                    alignItems: 'center'
+                    alignItems: 'center',
+                    marginBottom: 16
                 }}>
                     <Text style={{ color: 'white', opacity: 0.7, fontSize: 16 }}>
                         {APPOINTMENT_STATUS_VERBS[status]}
@@ -121,104 +128,120 @@ export default function AppointmentDetails() {
                     </Text>
                 </View>
             </View>
-            <View style={{
-                flex: 5
-            }}>
-                <ScrollView>
-                    <SectionedCard style={{
-                        marginBottom: 16,
-                    }}>
-                        {(customerPhone || customerEmail) && <View>
-                            <Text style={{
-                                color: 'white',
-                                fontSize: 16,
-                                marginBottom: 8
-                            }}>Contact</Text>
-                            {customerPhone && <Text style={{
-                                color: 'white',
-                                opacity: 0.7,
-                                fontSize: 16,
-                            }}>{customerPhone}</Text>}
-                            {customerEmail && <Text style={{
-                                color: 'white',
-                                opacity: 0.7,
-                                fontSize: 16,
-                            }}>{customerEmail}</Text>}
-                        </View>}
-                        <View>
-                            <Text style={{
-                                color: 'white',
-                                fontSize: 16,
-                                marginBottom: 8
-                            }}>{dateDisplay}</Text>
-                            <Text style={{
-                                color: 'white',
-                                opacity: 0.7,
-                                fontSize: 16,
-                            }}>{timeDisplay}</Text>
-                        </View>
-                    </SectionedCard>
-                    <SectionedCard style={{
-                        marginBottom: 16,
+            <ScrollView>
+                <SectionedCard style={{
+                    marginBottom: 16,
+                }}>
+                    {(customerPhone || customerEmail) && <View>
+                        <Text style={{
+                            color: 'white',
+                            fontSize: 16,
+                            marginBottom: 8
+                        }}>Contact</Text>
+                        {customerPhone && <Text style={{
+                            color: 'white',
+                            opacity: 0.7,
+                            fontSize: 16,
+                        }}>{customerPhone}</Text>}
+                        {customerEmail && <Text style={{
+                            color: 'white',
+                            opacity: 0.7,
+                            fontSize: 16,
+                        }}>{customerEmail}</Text>}
+                    </View>}
+                    <View>
+                        <Text style={{
+                            color: 'white',
+                            fontSize: 16,
+                            marginBottom: 8
+                        }}>{dateDisplay}</Text>
+                        <Text style={{
+                            color: 'white',
+                            opacity: 0.7,
+                            fontSize: 16,
+                        }}>{timeDisplay}</Text>
+                    </View>
+                </SectionedCard>
+                <SectionedCard style={{
+                    marginBottom: 16,
+                }}>
+                    <Text style={{
+                        color: 'white',
+                        opacity: 0.7,
+                        fontSize: 16,
+                    }}>Patients</Text>
+                    <View>
+                        {patients.map(({patient, appointmentType}, index) => (
+                            <View key={patient.id} style={{
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: index == patients.length - 1 ? 0 : 12
+                            }}>
+                                {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                                    marginRight: 4,
+                                    width: 28,
+                                    height: 28,
+                                    flex: 1
+                                })}
+                                <Text style={{
+                                    color: 'white',
+                                    fontSize: 16,
+                                    flex: 8,
+                                }}>{appointmentType.title} w/ {patient.name}</Text>
+                            </View>
+                        ))}
+                    </View>
+                </SectionedCard>
+                <SectionedCard>
+                    <View style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignContent: 'center'
                     }}>
                         <Text style={{
                             color: 'white',
                             opacity: 0.7,
                             fontSize: 16,
-                        }}>Patients</Text>
-                        <View>
-                            {patients.map(({patient, appointmentType}, index) => (
-                                <View key={patient.id} style={{
-                                    flexDirection: 'row',
-                                    justifyContent: 'space-between',
-                                    alignItems: 'center',
-                                    marginBottom: index == patients.length - 1 ? 0 : 12
-                                }}>
-                                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
-                                        marginRight: 4,
-                                        width: 28,
-                                        height: 28,
-                                        flex: 1
-                                    })}
-                                    <Text style={{
-                                        color: 'white',
-                                        fontSize: 16,
-                                        flex: 8,
-                                    }}>{appointmentType.title} w/ {patient.name}</Text>
-                                </View>
-                            ))}
-                        </View>
-                    </SectionedCard>
-                    <SectionedCard>
-                        <View style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignContent: 'center'
-                        }}>
-                            <Text style={{
-                                color: 'white',
-                                opacity: 0.7,
-                                fontSize: 16,
-                            }}>Edit Appointment</Text>
-                            <Pressable onPress={() => router.replace('/editAppointment')}>
-                                <PencilLine size={20} color='white' />
-                            </Pressable>
-                        </View>
-                        <View style={{
-                            flexDirection: 'row',
-                            justifyContent: 'space-between',
-                            alignContent: 'center'
-                        }}>
-                            <Text style={{
-                                color: 'white',
-                                opacity: 0.7,
-                                fontSize: 16,
-                            }}>Delete Appointment</Text>
-                            <Trash size={20} color='white' />
-                        </View>
-                    </SectionedCard>
-                </ScrollView>
-            </View>
+                        }}>Edit Appointment</Text>
+                        <Pressable onPress={() => router.replace('/editAppointment')}>
+                            <PencilLine size={20} color='white' />
+                        </Pressable>
+                    </View>
+                    <View style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignContent: 'center'
+                    }}>
+                        <Text style={{
+                            color: 'white',
+                            opacity: 0.7,
+                            fontSize: 16,
+                        }}>Delete Appointment</Text>
+                        <Trash size={20} color='white' />
+                    </View>
+                </SectionedCard>
+            </ScrollView>
+            <FormSubmitButton
+                text='Start appointment'
+                color='white'
+                textColor='black'
+                onPress={() => {
+                    console.log('start appointment');
+                    setLoading(true);
+                    updateAppointment({
+                        id: appointment.id,
+                        status: IN_PROGRESS
+                    }).then(({appointment: updatedAppointment}) => {
+                        setAppointment(updatedAppointment);
+                        setItem('appointmentDetail', updatedAppointment).then(() => {
+                            setLoading(false);
+                            router.push('/appointmentInProgress');
+                        });
+                    });
+                }}
+                disabled={!allowStart || loading}
+            />
         </LinearGradient>
   );
 }

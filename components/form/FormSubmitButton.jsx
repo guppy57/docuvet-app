@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 
 
-export default function DocuvetFormSubmitButton({
+export default function FormSubmitButton({
     text,
     color,
     textColor,
