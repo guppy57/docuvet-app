@@ -27,11 +27,10 @@ import { APPOINTMENT_STATUS_ICONS } from '../utils/icons';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import { Audio } from 'expo-av';
-import { updateAppointment } from '../api/docuvet';
+import { updateAppointment, uploadAppointmentPatientAudio } from '../api/docuvet';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
-import { deleteAsync } from 'expo-file-system';
-import { set } from 'lodash';
+import FileSystem, { deleteAsync, readAsStringAsync } from 'expo-file-system';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -43,6 +42,7 @@ const APPOINTMENT_STATUS_VERBS = {
 export default function AppointmentDetails() {
     const [appointment, setAppointment] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [invalidInputs, setInvalidInputs] = useState(new Set());
 
     const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
     const [recording, setRecording] = useState(null);
@@ -126,6 +126,18 @@ export default function AppointmentDetails() {
             patients: appointment.appointment_patients.map(({patient, appointment_type}) => ({patient, appointmentType: appointment_type}))
         };
     }, [appointment]);
+
+    // validate all patients have at least one recording
+    useEffect(() => {
+        const invalidPatientIds = patients.reduce((invalidIds, {patient}) => {
+            if (!appointmentPatientRecordings[patient.id]) {
+                invalidIds.push(patient.id);
+            }
+            return invalidIds;
+        }, []);
+
+        setInvalidInputs(new Set(invalidPatientIds));
+    }, [appointmentPatientRecordings]);
     
     return (
         <LinearGradient
@@ -291,6 +303,28 @@ export default function AppointmentDetails() {
                     );
                 })}
             </ScrollView>
+            <FormSubmitButton
+                text='Submit'
+                color='white'
+                textColor='black'
+                onPress={async () => {
+                    setLoading(true);
+                    Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
+                        const audioFileData = recordings.map(({uri}) => readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 }));
+                        await uploadAppointmentPatientAudio(appointment.id, patientId, audioFileData);
+
+                        // delete the files after they've been uploaded
+                        recordings.forEach(async ({uri}) => await deleteAsync(uri));
+                    });
+                    const { appointment: updatedAppointment } = await updateAppointment(appointment.id, {status: GENERATING});
+                    setItem('appointmentDetail', updatedAppointment);
+
+                    setLoading(false);
+                    router.replace('/appointmentDetails');
+                }}
+                disabled={invalidInputs.size > 0 || loading}
+                askConfirmation={true}
+            />
         </LinearGradient>
   );
 }

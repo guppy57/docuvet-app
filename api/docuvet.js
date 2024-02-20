@@ -180,3 +180,22 @@ export async function deleteAppointmentPatient(appointmentId, patientId) {
         method: 'DELETE'
     });
 }
+
+// PUT /api/audio takes form data with audio_files (list of audio files), appointment_id, and patient_id
+export async function uploadAppointmentPatientAudio(appointmentId, patientId, audioFiles) {
+    const formData = new FormData();
+    formData.append('appointment_id', appointmentId);
+    formData.append('patient_id', patientId);
+    audioFiles.forEach((audioFile) => {
+        formData.append('audio_files', audioFile);
+    });
+
+    return tryRequest({
+        path: '/audio',
+        method: PUT,
+        data: formData,
+        headers: {
+            'Content-Type': 'multipart/form-data'
+        }
+    });
+}
