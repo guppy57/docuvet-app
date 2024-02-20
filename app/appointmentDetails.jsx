@@ -259,23 +259,22 @@ export default function AppointmentDetails() {
                 onPress={async () => {
                     setLoading(true);
 
-                    if (status === IN_PROGRESS) {
-                        router.push('/appointmentInProgress');
-                        setLoading(false);
-                        return;
+                    let appointmentToStart = appointment;
+                    if (status !== IN_PROGRESS) {
+                        const {appointment: updatedAppointment } = updateAppointment({
+                            id: appointment.id,
+                            status: IN_PROGRESS
+                        });
+                        appointmentToStart = updatedAppointment;
                     }
 
-                    const {appointment: updatedAppointment } = updateAppointment({
-                        id: appointment.id,
-                        status: IN_PROGRESS
-                    });
 
-                    setAppointment(updatedAppointment);
-                    await setItem('appointmentDetails', updatedAppointment)
+                    setAppointment(appointmentToStart);
+                    await setItem('appointmentDetails', appointmentToStart)
 
                     if (inProgressAppointment && inProgressAppointment.id) {
                         await removeItem('appointmentPatientRecordings');
-                        setInProgressAppointment(updatedAppointment);
+                        setInProgressAppointment(appointmentToStart);
                     }
 
                     router.push('/appointmentInProgress');
