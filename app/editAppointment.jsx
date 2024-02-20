@@ -74,7 +74,7 @@ export default function EditAppointment() {
     const [invalidInputs, setInvalidInputs] = useState(new Set());
 
     useEffect(() => {
-        getItem('appointmentDetail').then(appointment => {
+        getItem('appointmentDetails').then(appointment => {
             if (!appointment) {
                 return;
             }

@@ -19,3 +19,7 @@ export async function getItem(key) {
         return value;
     }
 }
+
+export async function removeItem(key) {
+    await AsyncStorage.removeItem(key);
+}

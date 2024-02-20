@@ -4,7 +4,7 @@ import {
     ScrollView,
     Pressable
 } from 'react-native';
-import { getItem, setItem } from '../utils/async-storage';
+import { getItem, setItem, removeItem } from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -37,13 +37,18 @@ const APPOINTMENT_STATUS_VERBS = {
 export default function AppointmentDetails() {
     const [appointment, setAppointment] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [inProgressAppointment, setInProgressAppointment] = useState();
 
     useEffect(() => {
         setStatusBarStyle('light');
-        getItem('appointmentDetail').then(appointment => {
-            setAppointment(appointment);
-            setLoading(false);
-        });
+        Promise.all([
+            getItem('appointmentDetails').then(appointment => {
+                setAppointment(appointment);
+            }),
+            getItem('inProgressAppointment').then(appointment => {
+                setInProgressAppointment(appointment);
+            })
+        ]).then(() => setLoading(false));
     }, []);
 
     const {
@@ -222,32 +227,61 @@ export default function AppointmentDetails() {
                     </View>
                 </SectionedCard>
             </ScrollView>
-            <FormSubmitButton
-                text='Start appointment'
+            {inProgressAppointment && (inProgressAppointment.id !== appointment.id) && allowStart && <Pressable
+                style={{
+                    backgroundColor: 'red',
+                    padding: 16,
+                    borderRadius: 20,
+                }}
+                onPress={async () => {
+                    setLoading(true);
+
+                    await setItem('appointmentDetails', inProgressAppointment);
+
+                    router.replace('/appointmentDetails');
+                    setLoading(false);
+                }}
+                disabled={loading}
+            >
+                <Text style={{ color: 'white', fontSize: 16 }}>
+                    Warning: There is an appointment in progress. 
+                    Starting this appointment will delete any unsubmitted recordings!
+                </Text>
+                <Text style={{ color: 'white', fontSize: 16 }}>
+                    Tap to view the in progress appointment.
+                </Text>
+            </Pressable>}
+            {allowStart && <FormSubmitButton
+                text={`${inProgressAppointment && (inProgressAppointment.id === appointment.id) ? 'Continue' : 'Start'} appointment`}
                 color='white'
                 textColor='black'
-                onPress={() => {
+                onPress={async () => {
                     setLoading(true);
 
                     if (status === IN_PROGRESS) {
-                        setLoading(false);
                         router.push('/appointmentInProgress');
+                        setLoading(false);
                         return;
                     }
 
-                    updateAppointment({
+                    const {appointment: updatedAppointment } = updateAppointment({
                         id: appointment.id,
                         status: IN_PROGRESS
-                    }).then(({appointment: updatedAppointment}) => {
-                        setAppointment(updatedAppointment);
-                        setItem('appointmentDetail', updatedAppointment).then(() => {
-                            setLoading(false);
-                            router.push('/appointmentInProgress');
-                        });
                     });
+
+                    setAppointment(updatedAppointment);
+                    await setItem('appointmentDetails', updatedAppointment)
+
+                    if (inProgressAppointment && inProgressAppointment.id) {
+                        await removeItem('appointmentPatientRecordings');
+                        setInProgressAppointment(updatedAppointment);
+                    }
+
+                    router.push('/appointmentInProgress');
+                    setLoading(false);
                 }}
-                disabled={!allowStart || loading}
-            />
+                disabled={loading}
+            />}
         </LinearGradient>
   );
 }

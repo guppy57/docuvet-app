@@ -60,7 +60,7 @@ export default function TabsLayout() {
                 listeners={() => ({
                     tabPress: async (event) => {
                         event.preventDefault();
-                        await setItem('appointmentDetail', null);
+                        await setItem('appointmentDetails', null);
                         router.push('/editAppointment');
                     }
                 })}

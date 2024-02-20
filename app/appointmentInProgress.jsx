@@ -4,7 +4,7 @@ import {
     ScrollView,
     Pressable
 } from 'react-native';
-import { getItem, setItem } from '../utils/async-storage';
+import { getItem, setItem, removeItem } from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -31,6 +31,7 @@ import { updateAppointment, uploadAppointmentPatientAudio } from '../api/docuvet
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
 import * as FileSystem from 'expo-file-system';
+import { set } from 'lodash';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -43,6 +44,12 @@ async function getSoundForUri(uri) {
     const { sound } = await Audio.Sound.createAsync({uri});
 
     return sound;
+}
+
+function getDurationFormatted(milliseconds) {
+    const minutes = milliseconds / 1000 / 60;
+    const seconds = Math.round((minutes - Math.floor(minutes)) * 60);
+    return seconds < 10 ? `${Math.floor(minutes)}:0${seconds}` : `${Math.floor(minutes)}:${seconds}`
 }
 
 export default function AppointmentDetails() {
@@ -61,12 +68,6 @@ export default function AppointmentDetails() {
         playingSound: null,
     });
     const [appointmentPatientRecordings, setAppointmentPatientRecordings] = useState({});
-
-    function getDurationFormatted(milliseconds) {
-        const minutes = milliseconds / 1000 / 60;
-        const seconds = Math.round((minutes - Math.floor(minutes)) * 60);
-        return seconds < 10 ? `${Math.floor(minutes)}:0${seconds}` : `${Math.floor(minutes)}:${seconds}`
-      }
 
     async function startRecording(patientId) {
         if (recordingPermission.status !== 'granted') {
@@ -101,6 +102,9 @@ export default function AppointmentDetails() {
             const next = {...prev};
             const newUriList = next[patientId] ? [...next[patientId], recordingData] : [recordingData];
             next[patientId] = newUriList;
+
+            setItem('appointmentPatientRecordings', next).then(() => {});
+
             return next;
         })
 
@@ -110,10 +114,17 @@ export default function AppointmentDetails() {
 
     useEffect(() => {
         setStatusBarStyle('light');
-        getItem('appointmentDetail').then(appointment => {
-            setAppointment(appointment);
-            setLoading(false);
-        });
+        Promise.all([
+            getItem('appointmentDetails').then(async appointment => {
+                setAppointment(appointment);
+                await setItem('inProgressAppointment', appointment);
+            }),
+            getItem('appointmentPatientRecordings').then(savedRecordings => {
+                if (savedRecordings) {
+                    setAppointmentPatientRecordings(savedRecordings);
+                }
+            }),
+        ]).then(() => setLoading(false));
     }, []);
 
     const {
@@ -319,17 +330,19 @@ export default function AppointmentDetails() {
                     Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
                         const audioUris = recordings.map(({uri}) => uri);
                         await uploadAppointmentPatientAudio(appointment.id, patientId, audioUris);
+                        await removeItem('appointmentPatientRecordings');
 
                         // delete the files after they've been uploaded
                         recordings.forEach(async ({uri}) => await FileSystem.deleteAsync(uri));
                     });
+
                     // updating appointment status to GENERATING
-                    const appointmentPayload = {
+                    const { appointment: updatedAppointment } = await updateAppointment({
                         id: appointment.id,
                         status: GENERATING
-                    };
-                    const { appointment: updatedAppointment } = await updateAppointment(appointmentPayload);
-                    setItem('appointmentDetail', updatedAppointment);
+                    });
+                    await setItem('appointmentDetails', updatedAppointment);
+                    await removeItem('inProgressAppointment');
 
                     setLoading(false);
                     router.replace('/appointmentDetails');

@@ -31,7 +31,7 @@ export default function FormSubmitButton({
                 borderRadius: 20,
                 ...style
             }}
-            onPress={() => {
+            onPress={async () => {
                 if (!disabled) {
                     setShowConfirmation(false);
                 }
@@ -56,9 +56,9 @@ export default function FormSubmitButton({
                 borderRadius: 20,
                 ...style
             }}
-            onPress={() => {
+            onPress={async () => {
                 if (!disabled) {
-                    onPress();
+                    await onPress();
                 }
             }}
         >
@@ -80,13 +80,13 @@ export default function FormSubmitButton({
                 borderRadius: 20,
                 ...style
             }}
-            onPress={() => {
+            onPress={async () => {
                 if (!disabled) {
                     if (askConfirmation) {
                         setShowConfirmation(true);
                     }
                     else {
-                        onPress();
+                        await onPress();
                     }
                 }
             }}
