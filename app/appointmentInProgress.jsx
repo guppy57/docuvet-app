@@ -93,7 +93,6 @@ export default function AppointmentDetails() {
         );
 
         const uri = recording.getURI();
-        console.log('durationMillis', durationMillis)
         const recordingData = {
             uri,
             duration: getDurationFormatted(durationMillis)
@@ -319,12 +318,9 @@ export default function AppointmentDetails() {
                     setLoading(true);
                     Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
                         const audioUris = recordings.map(({uri}) => uri);
-                        const uploadRes = await uploadAppointmentPatientAudio(appointment.id, patientId, audioUris);
-
-                        console.log('uploadRes', uploadRes);
+                        await uploadAppointmentPatientAudio(appointment.id, patientId, audioUris);
 
                         // delete the files after they've been uploaded
-                        console.log('deleting audio files');
                         recordings.forEach(async ({uri}) => await FileSystem.deleteAsync(uri));
                     });
                     // updating appointment status to GENERATING
