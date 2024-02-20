@@ -227,7 +227,6 @@ export default function AppointmentDetails() {
                 color='white'
                 textColor='black'
                 onPress={() => {
-                    console.log('start appointment');
                     setLoading(true);
 
                     if (status === IN_PROGRESS) {
