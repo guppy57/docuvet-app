@@ -182,7 +182,7 @@ export default function EditCustomer() {
                     style={{
                         marginBottom: 20
                     }}
-                    disabled={invalidInputs.size > 0}
+                    disabled={invalidInputs.size > 0 || loading}
                     onPress={async () => {
                         setLoading(true);
 

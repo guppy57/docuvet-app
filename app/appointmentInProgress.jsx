@@ -30,7 +30,7 @@ import { Audio } from 'expo-av';
 import { updateAppointment, uploadAppointmentPatientAudio } from '../api/docuvet';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
-import FileSystem, { deleteAsync, readAsStringAsync } from 'expo-file-system';
+import * as FileSystem from 'expo-file-system';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -310,11 +310,11 @@ export default function AppointmentDetails() {
                 onPress={async () => {
                     setLoading(true);
                     Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
-                        const audioFileData = recordings.map(({uri}) => readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 }));
+                        const audioFileData = recordings.map(({uri}) => FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 }));
                         await uploadAppointmentPatientAudio(appointment.id, patientId, audioFileData);
 
                         // delete the files after they've been uploaded
-                        recordings.forEach(async ({uri}) => await deleteAsync(uri));
+                        recordings.forEach(async ({uri}) => await FileSystem.deleteAsync(uri));
                     });
                     const { appointment: updatedAppointment } = await updateAppointment(appointment.id, {status: GENERATING});
                     setItem('appointmentDetail', updatedAppointment);

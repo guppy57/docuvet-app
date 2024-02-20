@@ -41,6 +41,7 @@ export default function EditAppointment() {
     const [isEdit, setIsEdit] = useState(false);
     const [appointmentId, setAppointmentId] = useState(null);
     const [initialAppointmentPatientIds, setInitialAppointmentPatientIds] = useState(new Set())
+    const [loading, setLoading] = useState(false);
 
     // required fields
     const [showCustomerModal, setShowCustomerModal] = useState(false);
@@ -441,8 +442,10 @@ export default function EditAppointment() {
                     style={{
                         marginBottom: 20
                     }}
-                    disabled={invalidInputs.size > 0}
+                    disabled={invalidInputs.size > 0 || loading}
                     onPress={async () => {
+                        setLoading(true);
+
                         const { ksn } = await getItem('account');
 
                         const newStartTime = new Date(appointmentDate);
@@ -475,6 +478,8 @@ export default function EditAppointment() {
                         for (const patientId of appointmentPatientsToDelete) {
                             await deleteAppointmentPatient(appointment.id, patientId);
                         };
+
+                        setLoading(false);
 
                         router.back();
                         router.setParams({
