@@ -229,6 +229,13 @@ export default function AppointmentDetails() {
                 onPress={() => {
                     console.log('start appointment');
                     setLoading(true);
+
+                    if (status === IN_PROGRESS) {
+                        setLoading(false);
+                        router.push('/appointmentInProgress');
+                        return;
+                    }
+
                     updateAppointment({
                         id: appointment.id,
                         status: IN_PROGRESS

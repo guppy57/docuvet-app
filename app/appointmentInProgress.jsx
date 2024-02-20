@@ -20,7 +20,6 @@ import {
     Microphone,
     FileAudio,
     Play,
-    Plus,
     Record,
     Stop
 } from 'phosphor-react-native';
@@ -32,6 +31,7 @@ import { updateAppointment } from '../api/docuvet';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
 import { deleteAsync } from 'expo-file-system';
+import { set } from 'lodash';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -46,7 +46,14 @@ export default function AppointmentDetails() {
 
     const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
     const [recording, setRecording] = useState(null);
+
+    // i sincerely apologize for the following state management
     const [recordingPatientId, setRecordingPatientId] = useState(null);
+    const [patientRecordingThatIsBeingPlayed, setPatientRecordingThatIsBeingPlayed] = useState({
+        patientId: null,
+        recordingIndex: null,
+        playingSound: null
+    });
     const [appointmentPatientRecordings, setAppointmentPatientRecordings] = useState({});
 
     function getDurationFormatted(milliseconds) {
@@ -79,9 +86,6 @@ export default function AppointmentDetails() {
 
         const uri = recording.getURI();
         const { status, sound } = await recording.createNewLoadedSoundAsync()
-
-        console.log('recording uri', uri);
-
         const recordingData = {
             uri,
             duration: getDurationFormatted(status.durationMillis),
@@ -200,7 +204,6 @@ export default function AppointmentDetails() {
                                 <Pressable
                                     style={{ padding: 4 }}
                                     onPress={() => {
-                                        console.log('record thing pressed');
                                         if (loading || (recordingPatientId && !currentPatientIsRecording)) return;
 
                                         if (recording) {
@@ -215,6 +218,19 @@ export default function AppointmentDetails() {
                             </View>
                             <View>
                                 {patientRecordings.map((recording, index) => {
+                                    const {
+                                        patientId: patientIdBeingPlayed,
+                                        recordingIndex: recordingIndexBeingPlayed
+                                    } = patientRecordingThatIsBeingPlayed;
+
+                                    const aSoundIsPlaying = !!patientIdBeingPlayed;
+                                    const thisRecordingIsBeingPlayed = patientIdBeingPlayed === patient.id && recordingIndexBeingPlayed === index;
+                                    const recordingToPlay = {
+                                        patientId: patient.id,
+                                        recordingIndex: index,
+                                        playingSound: recording.sound
+                                    };
+
                                     return (
                                         <View
                                             key={`${audioKey}-recording-${index}`}
@@ -241,10 +257,28 @@ export default function AppointmentDetails() {
                                             <Pressable
                                                 style={{ padding: 4 }}
                                                 onPress={async () => {
+                                                    if (aSoundIsPlaying) {
+                                                        patientRecordingThatIsBeingPlayed.playingSound.stopAsync();
+                                                    }
+                                                    if (thisRecordingIsBeingPlayed) {
+                                                        setPatientRecordingThatIsBeingPlayed({});
+                                                        return;
+                                                    }
+
+                                                    setPatientRecordingThatIsBeingPlayed(recordingToPlay);
+
+                                                    recording.sound.setOnPlaybackStatusUpdate(({didJustFinish}) => {
+                                                        if (didJustFinish) {
+                                                            setPatientRecordingThatIsBeingPlayed({});
+                                                        }
+                                                    });
                                                     await recording.sound.playAsync();
                                                 }}
                                             >
-                                                <Play size={20} color='white' />
+                                                {thisRecordingIsBeingPlayed ? 
+                                                    <Stop size={20} color='white' /> :
+                                                    <Play size={20} color='white' />
+                                                }
                                             </Pressable>
                                         </View>
                                     );
