@@ -39,6 +39,12 @@ const APPOINTMENT_STATUS_VERBS = {
     [COMPLETED]: 'is'
 };
 
+async function getSoundForUri(uri) {
+    const { sound } = await Audio.Sound.createAsync({uri});
+
+    return sound;
+}
+
 export default function AppointmentDetails() {
     const [appointment, setAppointment] = useState(null);
     const [loading, setLoading] = useState(true);
@@ -49,10 +55,10 @@ export default function AppointmentDetails() {
 
     // i sincerely apologize for the following state management
     const [recordingPatientId, setRecordingPatientId] = useState(null);
-    const [patientRecordingThatIsBeingPlayed, setPatientRecordingThatIsBeingPlayed] = useState({
+    const [patientRecordingThatIsPlaying, setPatientRecordingThatIsPlaying] = useState({
         patientId: null,
         recordingIndex: null,
-        playingSound: null
+        playingSound: null,
     });
     const [appointmentPatientRecordings, setAppointmentPatientRecordings] = useState({});
 
@@ -77,6 +83,8 @@ export default function AppointmentDetails() {
     }
 
     async function stopRecording(patientId) {
+        const { durationMillis } = await recording.getStatusAsync()
+
         await recording.stopAndUnloadAsync();
         await Audio.setAudioModeAsync(
           {
@@ -85,11 +93,10 @@ export default function AppointmentDetails() {
         );
 
         const uri = recording.getURI();
-        const { status, sound } = await recording.createNewLoadedSoundAsync()
+        console.log('durationMillis', durationMillis)
         const recordingData = {
             uri,
-            duration: getDurationFormatted(status.durationMillis),
-            sound
+            duration: getDurationFormatted(durationMillis)
         };
         setAppointmentPatientRecordings(prev => {
             const next = {...prev};
@@ -232,15 +239,15 @@ export default function AppointmentDetails() {
                                 {patientRecordings.map((recording, index) => {
                                     const {
                                         patientId: patientIdBeingPlayed,
-                                        recordingIndex: recordingIndexBeingPlayed
-                                    } = patientRecordingThatIsBeingPlayed;
+                                        recordingIndex: recordingIndexBeingPlayed,
+                                        playingSound 
+                                    } = patientRecordingThatIsPlaying;
 
-                                    const aSoundIsPlaying = !!patientIdBeingPlayed;
                                     const thisRecordingIsBeingPlayed = patientIdBeingPlayed === patient.id && recordingIndexBeingPlayed === index;
                                     const recordingToPlay = {
                                         patientId: patient.id,
                                         recordingIndex: index,
-                                        playingSound: recording.sound
+                                        uri: recording.uri,
                                     };
 
                                     return (
@@ -269,22 +276,23 @@ export default function AppointmentDetails() {
                                             <Pressable
                                                 style={{ padding: 4 }}
                                                 onPress={async () => {
-                                                    if (aSoundIsPlaying) {
-                                                        patientRecordingThatIsBeingPlayed.playingSound.stopAsync();
+                                                    if (playingSound) {
+                                                        await playingSound.stopAsync();
                                                     }
                                                     if (thisRecordingIsBeingPlayed) {
-                                                        setPatientRecordingThatIsBeingPlayed({});
+                                                        setPatientRecordingThatIsPlaying({});
                                                         return;
                                                     }
 
-                                                    setPatientRecordingThatIsBeingPlayed(recordingToPlay);
+                                                    recordingToPlay.playingSound = await getSoundForUri(recordingToPlay.uri);
+                                                    setPatientRecordingThatIsPlaying(recordingToPlay);
 
-                                                    recording.sound.setOnPlaybackStatusUpdate(({didJustFinish}) => {
+                                                    recordingToPlay.playingSound.setOnPlaybackStatusUpdate(({didJustFinish}) => {
                                                         if (didJustFinish) {
-                                                            setPatientRecordingThatIsBeingPlayed({});
+                                                            setPatientRecordingThatIsPlaying({});
                                                         }
                                                     });
-                                                    await recording.sound.playAsync();
+                                                    await recordingToPlay.playingSound.playAsync();
                                                 }}
                                             >
                                                 {thisRecordingIsBeingPlayed ? 
@@ -310,13 +318,21 @@ export default function AppointmentDetails() {
                 onPress={async () => {
                     setLoading(true);
                     Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
-                        const audioFileData = recordings.map(({uri}) => FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 }));
-                        await uploadAppointmentPatientAudio(appointment.id, patientId, audioFileData);
+                        const audioUris = recordings.map(({uri}) => uri);
+                        const uploadRes = await uploadAppointmentPatientAudio(appointment.id, patientId, audioUris);
+
+                        console.log('uploadRes', uploadRes);
 
                         // delete the files after they've been uploaded
+                        console.log('deleting audio files');
                         recordings.forEach(async ({uri}) => await FileSystem.deleteAsync(uri));
                     });
-                    const { appointment: updatedAppointment } = await updateAppointment(appointment.id, {status: GENERATING});
+                    // updating appointment status to GENERATING
+                    const appointmentPayload = {
+                        id: appointment.id,
+                        status: GENERATING
+                    };
+                    const { appointment: updatedAppointment } = await updateAppointment(appointmentPayload);
                     setItem('appointmentDetail', updatedAppointment);
 
                     setLoading(false);

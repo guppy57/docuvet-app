@@ -35,6 +35,7 @@ export async function tryRequest({path, method, data, headers, params}) {
         return response.data;
     }
     catch (error) {
+        console.error(`error ${method} ${path}:`, error.response?.status, error.response?.data)
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:
@@ -182,12 +183,17 @@ export async function deleteAppointmentPatient(appointmentId, patientId) {
 }
 
 // PUT /api/audio takes form data with audio_files (list of audio files), appointment_id, and patient_id
-export async function uploadAppointmentPatientAudio(appointmentId, patientId, audioFiles) {
+export async function uploadAppointmentPatientAudio(appointmentId, patientId, audioUris) {
     const formData = new FormData();
     formData.append('appointment_id', appointmentId);
     formData.append('patient_id', patientId);
-    audioFiles.forEach((audioFile) => {
-        formData.append('audio_files', audioFile);
+
+    audioUris.forEach((uri, index) => {
+        formData.append('audio_files', {
+            uri,
+            name: `audio-${index}.m4a`,
+            type: 'audio/m4a'
+        });
     });
 
     return tryRequest({
