@@ -17,15 +17,21 @@ import {
 import { setStatusBarStyle } from 'expo-status-bar';
 import {
     Trash,
-    PencilLine,
+    Microphone,
+    FileAudio,
+    Play,
+    Plus,
+    Record,
+    Stop
 } from 'phosphor-react-native';
-import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import { APPOINTMENT_STATUS_ICONS } from '../utils/icons';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
+import { Audio } from 'expo-av';
 import { updateAppointment } from '../api/docuvet';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
+import { deleteAsync } from 'expo-file-system';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -37,6 +43,60 @@ const APPOINTMENT_STATUS_VERBS = {
 export default function AppointmentDetails() {
     const [appointment, setAppointment] = useState(null);
     const [loading, setLoading] = useState(true);
+
+    const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
+    const [recording, setRecording] = useState(null);
+    const [recordingPatientId, setRecordingPatientId] = useState(null);
+    const [appointmentPatientRecordings, setAppointmentPatientRecordings] = useState({});
+
+    function getDurationFormatted(milliseconds) {
+        const minutes = milliseconds / 1000 / 60;
+        const seconds = Math.round((minutes - Math.floor(minutes)) * 60);
+        return seconds < 10 ? `${Math.floor(minutes)}:0${seconds}` : `${Math.floor(minutes)}:${seconds}`
+      }
+
+    async function startRecording(patientId) {
+        if (recordingPermission.status !== 'granted') {
+            await requestPermission();
+        }
+        await Audio.setAudioModeAsync({
+            allowsRecordingIOS: true,
+            playsInSilentModeIOS: true,
+        });
+
+        const { recording: newRecording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+        setRecording(newRecording);
+        setRecordingPatientId(patientId);
+    }
+
+    async function stopRecording(patientId) {
+        await recording.stopAndUnloadAsync();
+        await Audio.setAudioModeAsync(
+          {
+            allowsRecordingIOS: false,
+          }
+        );
+
+        const uri = recording.getURI();
+        const { status, sound } = await recording.createNewLoadedSoundAsync()
+
+        console.log('recording uri', uri);
+
+        const recordingData = {
+            uri,
+            duration: getDurationFormatted(status.durationMillis),
+            sound
+        };
+        setAppointmentPatientRecordings(prev => {
+            const next = {...prev};
+            const newUriList = next[patientId] ? [...next[patientId], recordingData] : [recordingData];
+            next[patientId] = newUriList;
+            return next;
+        })
+
+        setRecording(undefined);
+        setRecordingPatientId(null);
+    }
 
     useEffect(() => {
         setStatusBarStyle('light');
@@ -50,7 +110,7 @@ export default function AppointmentDetails() {
         customerName,
         status,
         // NOTE: This default is needed to prevent the first render from crashing.
-        StatusIcon = PencilLine,
+        StatusIcon = Trash,
         patients = []
     } = useMemo(() => {
         if (!appointment) return {};
@@ -106,7 +166,96 @@ export default function AppointmentDetails() {
                 </View>
             </View>
             <ScrollView>
-                
+                {patients.map(({patient}) => {
+                    const audioKey = `appointment-${appointment.id}-patient-${patient.id}-audio`;
+                    const currentPatientIsRecording = (recordingPatientId === patient.id);
+                    const patientRecordings = appointmentPatientRecordings[patient.id] || [];
+
+                    return (
+                        <SectionedCard
+                            key={audioKey}
+                            style={{
+                                marginBottom: 16
+                            }}
+                        >
+                            <View style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'space-between'
+                            }}>
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                }}>
+                                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                                        marginRight: 8,
+                                        width: 28,
+                                        height: 28
+                                    })}
+                                    <Text style={{
+                                        color: 'white',
+                                        fontSize: 20
+                                    }}>{patient.name}</Text>
+                                </View>
+                                <Pressable
+                                    style={{ padding: 4 }}
+                                    onPress={() => {
+                                        console.log('record thing pressed');
+                                        if (loading || (recordingPatientId && !currentPatientIsRecording)) return;
+
+                                        if (recording) {
+                                            stopRecording(patient.id);
+                                        } else {
+                                            startRecording(patient.id);
+                                        }
+                                    }}
+                                >
+                                    {currentPatientIsRecording ? <Stop size={20} color='red' /> : <Microphone size={20} color='white' />}
+                                </Pressable>
+                            </View>
+                            <View>
+                                {patientRecordings.map((recording, index) => {
+                                    return (
+                                        <View
+                                            key={`${audioKey}-recording-${index}`}
+                                            style={{
+                                                flexDirection: 'row',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                marginVertical: 8
+                                            }}
+                                        >
+                                            <View style={{
+                                                flexDirection: 'row',
+                                                alignItems: 'center'
+                                            }}>
+                                                <FileAudio size={20} color='white' />
+                                                <Text style={{
+                                                    color: 'white',
+                                                    fontSize: 16,
+                                                    marginLeft: 8
+                                                }}>
+                                                    {recording.duration}
+                                                </Text>
+                                            </View>
+                                            <Pressable
+                                                style={{ padding: 4 }}
+                                                onPress={async () => {
+                                                    await recording.sound.playAsync();
+                                                }}
+                                            >
+                                                <Play size={20} color='white' />
+                                            </Pressable>
+                                        </View>
+                                    );
+                                })}
+                                {
+                                    currentPatientIsRecording && <Record size={20} color={'green'} />
+                                }
+                            </View>
+                        </SectionedCard>
+                    );
+                })}
             </ScrollView>
         </LinearGradient>
   );
