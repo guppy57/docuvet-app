@@ -232,6 +232,7 @@ export default function AppointmentDetails() {
                     backgroundColor: 'red',
                     padding: 16,
                     borderRadius: 20,
+                    marginBottom: 8
                 }}
                 onPress={async () => {
                     setLoading(true);
