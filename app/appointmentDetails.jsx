@@ -18,6 +18,7 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import {
     Trash,
     PencilLine,
+    ArrowRight
 } from 'phosphor-react-native';
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import { APPOINTMENT_STATUS_ICONS } from '../utils/icons';
@@ -134,6 +135,50 @@ export default function AppointmentDetails() {
                 </View>
             </View>
             <ScrollView>
+                {status === COMPLETED && <SectionedCard style={{
+                    marginBottom: 16,
+                }}>
+                    <Text style={{
+                        color: 'white',
+                        fontSize: 16,
+                    }}>View patient medical records</Text>
+                    {patients.map(({patient}, index) => (
+                            <Pressable
+                                key={patient.id}
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    marginBottom: index == patients.length - 1 ? 0 : 12
+                                }}
+                                onPress={async () => {
+                                    await setItem('appointmentPatientMedicalRecordsProps', {
+                                        appointmentId: appointment.id,
+                                        patient
+                                    });
+
+                                    router.push('/appointmentPatientMedicalRecords');
+                                }}
+                            >
+                                <View key={patient.id} style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    marginBottom: index == patients.length - 1 ? 0 : 12
+                                }}>
+                                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                                        marginRight: 8,
+                                        width: 28,
+                                        height: 28,
+                                    })}
+                                    <Text style={{
+                                        color: 'white',
+                                        fontSize: 16,
+                                    }}>{patient.name}</Text>
+                                </View>
+                                <ArrowRight size={20} color='white' />
+                            </Pressable>
+                        ))}
+                </SectionedCard>}
                 <SectionedCard style={{
                     marginBottom: 16,
                 }}>
@@ -167,7 +212,7 @@ export default function AppointmentDetails() {
                         }}>{timeDisplay}</Text>
                     </View>
                 </SectionedCard>
-                <SectionedCard style={{
+                {status !== COMPLETED && <SectionedCard style={{
                     marginBottom: 16,
                 }}>
                     <Text style={{
@@ -184,7 +229,7 @@ export default function AppointmentDetails() {
                                 marginBottom: index == patients.length - 1 ? 0 : 12
                             }}>
                                 {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
-                                    marginRight: 4,
+                                    marginRight: 8,
                                     width: 28,
                                     height: 28,
                                     flex: 1
@@ -197,8 +242,8 @@ export default function AppointmentDetails() {
                             </View>
                         ))}
                     </View>
-                </SectionedCard>
-                <SectionedCard>
+                </SectionedCard>}
+                {status !== COMPLETED && <SectionedCard>
                     <View style={{
                         flexDirection: 'row',
                         justifyContent: 'space-between',
@@ -225,7 +270,7 @@ export default function AppointmentDetails() {
                         }}>Delete Appointment</Text>
                         <Trash size={20} color='white' />
                     </View>
-                </SectionedCard>
+                </SectionedCard>}
             </ScrollView>
             {inProgressAppointment && (inProgressAppointment.id !== appointment.id) && allowStart && <Pressable
                 style={{

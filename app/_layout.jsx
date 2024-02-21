@@ -51,6 +51,13 @@ const RootLayout = () => {
                 }}
             />
             <Stack.Screen
+                name='appointmentPatientMedicalRecords'
+                options={{
+                    headerShown: false,
+                    presentation: 'modal'
+                }}
+            />
+            <Stack.Screen
                 name='forbidden'
                 options={{
                     headerShown: false,

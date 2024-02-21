@@ -35,6 +35,7 @@ export async function tryRequest({path, method, data, headers, params}) {
         return response.data;
     }
     catch (error) {
+        console.log('error', error.response?.status, error.response?.data);
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:
@@ -203,4 +204,11 @@ export async function uploadAppointmentPatientAudio(appointmentId, patientId, au
             'Content-Type': 'multipart/form-data'
         }
     });
+}
+
+export async function getAppointmentPatientRecords(appointmentId, patientId) {
+    return tryRequest({
+        path: `/appointments/${appointmentId}/patients/${patientId}/records`,
+        method: GET
+    });;
 }
