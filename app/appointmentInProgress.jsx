@@ -31,7 +31,6 @@ import { updateAppointment, uploadAppointmentPatientAudio } from '../api/docuvet
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
 import * as FileSystem from 'expo-file-system';
-import { set } from 'lodash';
 
 const APPOINTMENT_STATUS_VERBS = {
     [NOT_STARTED]: 'has',
@@ -314,7 +313,18 @@ export default function AppointmentDetails() {
                                     );
                                 })}
                                 {
-                                    currentPatientIsRecording && <Record size={20} color={'green'} />
+                                    currentPatientIsRecording && <View style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                    }}>
+                                        <Record size={20} color={'white'} />
+                                        <Text style={{
+                                            color: 'white',
+                                        }}>
+                                            Recording...
+                                        </Text>
+                                    </View>
                                 }
                             </View>
                         </SectionedCard>

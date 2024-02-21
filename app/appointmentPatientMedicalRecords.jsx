@@ -83,92 +83,93 @@ export default function AppointmentPatientMedicalRecords() {
     }
 
     return (
-        <ScrollView style={{
-            flex: 1,
-            paddingTop: 16,
-            paddingHorizontal: 16,
-            paddingBottom: 128
+        <View style={{
+            flex: 1
         }}>
-            <Text style={{
-                fontSize: 40,
-                fontWeight: 'bold',
-                marginBottom: 16,
+            <ScrollView style={{
+                padding: 16
             }}>
-                Your medical record is ready for review 🥳
-            </Text>
-            <View key={patient.id} style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                marginBottom: 16,
-            }}>
-                {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
-                    marginRight: 8,
-                    width: 28,
-                    height: 28,
-                })}
                 <Text style={{
-                    color: 'black',
-                    fontSize: 20,
-                }}>{patient.name}</Text>
-            </View>
-            {
-                fields.map((field, index) => {
-                    return (
-                        <View key={index} style={{
-                            marginBottom: 16,
-                        }}>
-                            <View style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'space-between'
+                    fontSize: 36,
+                    fontWeight: 'bold',
+                    marginBottom: 16,
+                }}>
+                    Your medical record is ready for review 🥳
+                </Text>
+                <View key={patient.id} style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    marginBottom: 16,
+                }}>
+                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                        marginRight: 8,
+                        width: 28,
+                        height: 28,
+                    })}
+                    <Text style={{
+                        color: 'black',
+                        fontSize: 20,
+                    }}>{patient.name}</Text>
+                </View>
+                {
+                    fields.map((field, index) => {
+                        return (
+                            <View key={index} style={{
+                                marginBottom: 16,
+                            }}>
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between'
+                                }}>
+                                    <Text style={{
+                                        fontSize: 20,
+                                        fontWeight: 'bold',
+                                    }}>{field.title}</Text>
+                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                        {copiedRecordIndex === index && <Text style={{
+                                            fontSize: 16
+                                        }}>
+                                            Copied!
+                                        </Text>}
+                                    <   Pressable
+                                            onPress={async () => {
+                                                await Clipboard.setStringAsync(field.value);
+                                                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                                setCopiedRecordIndex(index);
+                                            }}
+                                            style={{ padding: 4 }}
+                                        >
+                                            <ClipboardIcon size={20} weight='bold' />
+                                        </Pressable>
+                                    </View>
+            
+                                </View>
+                                <Text style={{
+                                    fontSize: 16
+                                }}>{field.value}</Text>
+                            </View>
+                        );
+                    })
+                }
+                {
+                    emptyFields.map((field, index) => {
+                        return (
+                            <View key={index} style={{
+                                marginBottom: index === emptyFields.length - 1 ? 0 : 16,
                             }}>
                                 <Text style={{
                                     fontSize: 20,
                                     fontWeight: 'bold',
                                 }}>{field.title}</Text>
-                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                    {copiedRecordIndex === index && <Text style={{
-                                        fontSize: 16
-                                    }}>
-                                        Copied!
-                                    </Text>}
-                                <   Pressable
-                                        onPress={async () => {
-                                            await Clipboard.setStringAsync(field.value);
-                                            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                                            setCopiedRecordIndex(index);
-                                        }}
-                                        style={{ padding: 4 }}
-                                    >
-                                        <ClipboardIcon size={20} weight='bold' />
-                                    </Pressable>
-                                </View>
-                                
+                                <Text style={{
+                                    fontSize: 16
+                                }}>{field.value}</Text>
                             </View>
-                            <Text style={{
-                                fontSize: 16
-                            }}>{field.value}</Text>
-                        </View>
-                    );
-                })
-            }
-            {
-                emptyFields.map((field, index) => {
-                    return (
-                        <View key={index} style={{
-                            marginBottom: index === emptyFields.length - 1 ? 0 : 16,
-                        }}>
-                            <Text style={{
-                                fontSize: 20,
-                                fontWeight: 'bold',
-                            }}>{field.title}</Text>
-                            <Text style={{
-                                fontSize: 16
-                            }}>{field.value}</Text>
-                        </View>
-                    );
-                })
-            }
-        </ScrollView>
+                        );
+                    })
+                }
+            </ScrollView>
+        </View>
     );
 }

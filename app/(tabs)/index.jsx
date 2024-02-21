@@ -246,18 +246,12 @@ export default function Appointments() {
                     </View>
                     <Pressable
                         style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
+                            paddingRight: 4
                         }}
                         onPress={refreshAppointments}
                     >
-                        <Text style={{
-                            fontSize: 16,
-                            marginRight: 4,
-                            color: loading ? '#00000025' : 'black'
-                        }}>Refresh</Text>
                         <ArrowsClockwise
-                            size={20}
+                            size={24}
                             color={loading ? '#00000025' : 'black'}
                         />
                     </Pressable>
