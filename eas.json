@@ -1,8 +1,22 @@
 {
     "build": {
         "preview": {
+            "node": "20.10.0",
+            "distribution": "internal"
+        },
+        "development": {
+            "node": "20.10.0",
+            "developmentClient": true,
             "distribution": "internal"
         }
+    },
+    "submit": {
+        "production": {
+            "android": {
+                "serviceAccountKeyPath": "vocal-seeker-415003-d12b64d91faf.json",
+                "track": "internal"
+            }
+         }  
     }
 }
   

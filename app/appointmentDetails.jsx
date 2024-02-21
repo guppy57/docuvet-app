@@ -243,7 +243,7 @@ export default function AppointmentDetails() {
                         ))}
                     </View>
                 </SectionedCard>}
-                {status !== COMPLETED && <SectionedCard>
+                {allowStart && <SectionedCard>
                     <View style={{
                         flexDirection: 'row',
                         justifyContent: 'space-between',

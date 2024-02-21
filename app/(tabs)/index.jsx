@@ -246,7 +246,7 @@ export default function Appointments() {
                     </View>
                     <Pressable
                         style={{
-                            paddingRight: 4
+                            marginRight: 8
                         }}
                         onPress={refreshAppointments}
                     >
