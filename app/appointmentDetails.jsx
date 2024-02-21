@@ -258,7 +258,7 @@ export default function AppointmentDetails() {
                             <PencilLine size={20} color='white' />
                         </Pressable>
                     </View>
-                    <View style={{
+                    {/* TODO: <View style={{
                         flexDirection: 'row',
                         justifyContent: 'space-between',
                         alignContent: 'center'
@@ -269,7 +269,7 @@ export default function AppointmentDetails() {
                             fontSize: 16,
                         }}>Delete Appointment</Text>
                         <Trash size={20} color='white' />
-                    </View>
+                    </View> */}
                 </SectionedCard>}
             </ScrollView>
             {inProgressAppointment && (inProgressAppointment.id !== appointment.id) && allowStart && <Pressable
