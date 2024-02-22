@@ -89,14 +89,16 @@ export default function EditPatient() {
                     }} >
                         <Pressable
                             style={{
-                                flex: 1
+                                flex: 1,
+                                alignItems: 'center',
+                                justifyContent: 'center'
                             }}
                             onPress={() => {
                                 router.back();
                             }}
                         >
                             <Text style={{
-                                fontSize: 20,
+                                fontSize: 16,
                                 color: '#5B5A5B'
                             }}>Cancel</Text>
                         </Pressable>

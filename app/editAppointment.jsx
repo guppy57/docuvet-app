@@ -179,18 +179,20 @@ export default function EditAppointment() {
                 <ScrollView>
                     <View style={{
                         flexDirection: 'row',
-                        marginBottom: 40
-                    }} >
+                        marginBottom: 36
+                    }}>
                         <Pressable
                             style={{
-                                flex: 1
+                                flex: 1,
+                                alignItems: 'center',
+                                justifyContent: 'center'
                             }}
                             onPress={() => {
                                 router.back();
                             }}
                         >
                             <Text style={{
-                                fontSize: 20,
+                                fontSize: 16,
                                 color: '#ffffff50'
                             }}>Cancel</Text>
                         </Pressable>

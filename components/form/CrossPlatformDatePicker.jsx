@@ -51,13 +51,7 @@ export default function CrossPlatformDatePicker({
             onPress={() => {
                 setPickerVisible(true)
             }}
-            style={{
-                borderRadius: 8,
-                paddingVertical: 4,
-                paddingHorizontal: 8,
-                backgroundColor: '#ffffff10',
-                ...style
-            }}
+            style={style}
         >
             {pickerVisible && (
                 <DateTimePicker
@@ -71,6 +65,10 @@ export default function CrossPlatformDatePicker({
             )}
             {Platform.OS === 'android' && (
                 <Text style={{
+                    borderRadius: 8,
+                    paddingVertical: 4,
+                    paddingHorizontal: 8,
+                    backgroundColor: '#ffffff10',
                     color: textColor
                 }}>
                     {displayDate}

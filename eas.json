@@ -15,7 +15,12 @@
             "android": {
                 "serviceAccountKeyPath": "vocal-seeker-415003-d12b64d91faf.json",
                 "track": "internal"
-            }
+            },
+            "ios": {
+                "appleId": "yarlescy@gmail.com",
+                "ascAppId": "6478257781",
+                "appleTeamId": "KHF932R29K"
+              }
          }  
     }
 }
