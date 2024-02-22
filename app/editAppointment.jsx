@@ -4,7 +4,8 @@ import {
     Pressable,
     Keyboard,
     TouchableWithoutFeedback,
-    ScrollView
+    ScrollView,
+    Platform
 } from 'react-native';
 import {
     useState,
@@ -32,16 +33,21 @@ import {
 } from '../api/docuvet';
 import SectionedCard from '../components/SectionedCard';
 import FormSubmitButton from '../components/form/FormSubmitButton';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import CustomerSelectModal from '../components/CustomerSelectModal';
 import PatientSelectModal from '../components/PatientSelectModal';
 import AppointmentTypeSelectModal from '../components/AppointmentTypeSelectModal';
+import CrossPlatformDatePicker from '../components/form/CrossPlatformDatePicker';
 
 export default function EditAppointment() {
     const [isEdit, setIsEdit] = useState(false);
     const [appointmentId, setAppointmentId] = useState(null);
     const [initialAppointmentPatientIds, setInitialAppointmentPatientIds] = useState(new Set())
     const [loading, setLoading] = useState(false);
+
+    // android specific state management
+    const [showDatePicker, setShowDatePicker] = useState(false);
+    const [showStartTimePicker, setShowStartTimePicker] = useState(false);
+    const [showEndTimePicker, setShowEndTimePicker] = useState(false);
 
     // required fields
     const [showCustomerModal, setShowCustomerModal] = useState(false);
@@ -254,7 +260,7 @@ export default function EditAppointment() {
                                     color: '#FFFFFF75'
                                 }}>Date</Text>
                             </View>
-                            <DateTimePicker
+                            <CrossPlatformDatePicker
                                 value={appointmentDate}
                                 mode='date'
                                 onChange={(_, selectedDate) => {
@@ -280,7 +286,7 @@ export default function EditAppointment() {
                                     color: '#FFFFFF75'
                                 }}>Start Time</Text>
                             </View>
-                            <DateTimePicker
+                            <CrossPlatformDatePicker
                                 value={startTime}
                                 mode='time'
                                 onChange={(_, selectedTime) => {
@@ -307,7 +313,7 @@ export default function EditAppointment() {
                                     color: '#FFFFFF75'
                                 }}>End Time</Text>
                             </View>
-                            <DateTimePicker
+                            <CrossPlatformDatePicker
                                 value={endTime}
                                 mode='time'
                                 onChange={(event, selectedTime) => {
