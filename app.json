@@ -17,7 +17,8 @@
     ],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.kreativeusa.docuvetapp"
+      "bundleIdentifier": "com.kreativeusa.docuvetapp",
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
