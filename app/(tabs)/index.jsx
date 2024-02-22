@@ -15,7 +15,6 @@ import {
 import TopTab from '../../components/TopTab';
 import { SEAFOAM } from '../../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
-import { setItem } from '../../utils/async-storage';
 import { makeDateDisplay } from '../../utils/dates';
 import _ from 'lodash';
 
@@ -209,22 +208,19 @@ export default function Appointments() {
         <View
             style={{
                 flex: 1,
-                paddingTop: 68,
+                paddingVertical: 64,
                 flexDirection: 'column'
             }}
         >
             <View
                 style={{
-                    flex: 1,
                     flexDirection: 'column',
                     paddingHorizontal: 16,
                     borderBottomWidth: 1,
                     borderBottomColor: '#EDEDED',
-
                 }}
             >
                 <View style={{
-                        flex: 2,
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'space-between',
@@ -257,7 +253,6 @@ export default function Appointments() {
                     </Pressable>
                 </View>
                 <View style={{
-                        flex: 1,
                         flexDirection: 'row',
                         alignItems: 'bottom',
                         justifyContent: 'center'
@@ -279,8 +274,7 @@ export default function Appointments() {
             </View>
             <View
                 style={{
-                    marginTop: 16,
-                    flex: 5,
+                    marginTop: 16
                 }}
             >
                 {groupedAppointments.length === 0 ? <Pressable
