@@ -8,6 +8,20 @@
             "node": "20.10.0",
             "developmentClient": true,
             "distribution": "internal"
+        },
+        "production": {
+            "ios": {
+                "image": "latest"
+            },
+            "node": "20.10.0"
+        },
+        "ios-simulator": {
+            "node": "20.10.0",
+            "developmentClient": true,
+            "ios": {
+                "simulator": true
+            },
+            "distribution": "internal"
         }
     },
     "submit": {
@@ -20,8 +34,7 @@
                 "appleId": "yarlescy@gmail.com",
                 "ascAppId": "6478257781",
                 "appleTeamId": "KHF932R29K"
-              }
-         }  
+            }
+        }
     }
 }
-  
