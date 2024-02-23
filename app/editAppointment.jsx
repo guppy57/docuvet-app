@@ -128,22 +128,24 @@ export default function EditAppointment() {
 
     // appointment patients validation
     useEffect(() => {
-        const allHaveAppointmentType = Object.keys(appointmentPatients).every(patientId => {
+        const appointmentPatientsKeys = Object.keys(appointmentPatients);
+
+        const allHaveAppointmentType = appointmentPatientsKeys.every(patientId => {
             const { appointment_type } = appointmentPatients[patientId];
 
             return appointment_type;
-        });
+        }) && appointmentPatientsKeys.length > 0;
 
         if (!allHaveAppointmentType) {
             setInvalidInputs(prev => {
                 const next = new Set(prev);
-                next.add('appointmentTypes');
+                next.add('appointmentPatientTypes');
                 return next;
             });
         } else {
             setInvalidInputs(prev => {
                 const next = new Set(prev);
-                next.delete('appointmentTypes');
+                next.delete('appointmentPatientTypes');
                 return next;
             });
         };

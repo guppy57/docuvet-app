@@ -18,14 +18,15 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kreativeusa.docuvetapp",
-      "buildNumber": "3"
+      "buildNumber": "4"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.kreativeusa.docuvetapp"
+      "package": "com.kreativeusa.docuvetapp",
+      "versionCode": 1.01
     },
     "web": {
       "favicon": "./assets/favicon.png"
