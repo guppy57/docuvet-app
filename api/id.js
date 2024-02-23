@@ -5,7 +5,7 @@ const AIDN = 289473;
 
 const idApiClient = axios.create({
     baseURL: ID_API_URL,
-    timeout: 1000,
+    timeout: 5000,
     headers: {
         'Content-Type': 'application/json'
     }
@@ -23,6 +23,8 @@ export async function signin(email, password) {
         return response.data.data;
     }
     catch (error) {
-        return error.response.data;
+        return {
+            error: error.response
+        };
     }
 }

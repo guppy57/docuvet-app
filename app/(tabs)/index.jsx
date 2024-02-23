@@ -17,6 +17,7 @@ import { SEAFOAM } from '../../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
 import { makeDateDisplay } from '../../utils/dates';
 import _ from 'lodash';
+import { removeItem } from '../../utils/async-storage';
 
 function getDateOneWeekAgo(prevDate) {
     const date = prevDate ? new Date(prevDate) : new Date();
@@ -230,7 +231,13 @@ export default function Appointments() {
                         flexDirection: 'row',
                         alignItems: 'center',
                     }}>
-                        <UserCircle size={36} />
+                        <Pressable onPress={async () => {
+                            // await removeItem('token');
+                            // await removeItem('account');
+                            // router.replace('/');
+                        }}>
+                            <UserCircle size={36} />
+                        </Pressable>
                         <Text
                             style={{
                                 fontSize: 28,

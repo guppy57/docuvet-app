@@ -17,9 +17,21 @@ import { ArrowLineUpRight } from "phosphor-react-native";
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [errorMessage, setErrorMessage] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const handleSignin = async () => {
+        if (!email || !password) {
+            setLoading(false);
+            return setErrorMessage('Please enter a valid email and password');
+        }
+
         const signinData = await signin(email.toLowerCase(), password);
+        const { error } = signinData;
+
+        if (error) {
+            return setErrorMessage('We weren\'t able to sign you in. Please check your email and password and try again.');
+        }
 
         const {
             account,
@@ -61,7 +73,11 @@ export default function Login() {
                     mode='contained'
                     buttonColor='black'
                     textColor='white'
-                    onPress={handleSignin}
+                    onPress={async () => {
+                        setLoading(true);
+                        await handleSignin();
+                        setLoading(false);
+                    }}
                     contentStyle={{
                         width: 350,
                         height: 60,
@@ -69,9 +85,17 @@ export default function Login() {
                         justifyContent: 'center'
                     }}
                     style={styles.verticalMargin}
+                    disabled={loading}
                 >
                     <Text style={styles.signInButtonText}>Sign in and continue</Text>
                 </Button>
+                <Text style={{
+                    color: 'red',
+                    textAlign: 'center',
+                    paddingHorizontal: 20,
+                }}>
+                    {errorMessage}
+                </Text>
                 <Text>Forgot your password?&nbsp;
                     <Text
                         style={styles.greyText}

@@ -17,7 +17,7 @@ export default function DocuvetButton(props) {
         variant,
         buttonColor,
         rippleColor,    
-        textColor
+        textColor,
     } = props;
 
     props.buttonColor = VARIANT_BUTTON_COLOR_MAP[variant] || buttonColor;
