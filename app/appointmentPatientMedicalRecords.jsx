@@ -13,12 +13,11 @@ import {
 } from 'react';
 import {
     Clipboard as ClipboardIcon,
-    PencilLine
 } from 'phosphor-react-native';
 import { getAppointmentPatientRecords } from '../api/docuvet';
-import { getItem } from '../utils/async-storage';
+import { getAppointmentPatientMedicalRecordsProps } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
-import _, { set } from 'lodash';
+import _ from 'lodash';
 
 export default function AppointmentPatientMedicalRecords() {
     const [appointmentPatientMedicalRecords, setAppointmentPatientMedicalRecords] = useState([]);
@@ -27,7 +26,7 @@ export default function AppointmentPatientMedicalRecords() {
     const [copiedRecordIndex, setCopiedRecordIndex] = useState(-1);
 
     useEffect(() => {
-        getItem('appointmentPatientMedicalRecordsProps').then(({appointmentId, patient}) => {
+        getAppointmentPatientMedicalRecordsProps().then(({appointmentId, patient}) => {
             getAppointmentPatientRecords(appointmentId, patient.id).then(({records}) => {
                 setAppointmentPatientMedicalRecords(records);
                 setLoading(false);

@@ -12,7 +12,10 @@ import {
 import FormInput from '../components/form/FormInput';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
-import { getItem, setItem } from '../utils/async-storage';
+import {
+    getCustomerDetail,
+    setNewCustomer
+} from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import { createCustomer, updateCustomer } from '../api/docuvet';
@@ -38,7 +41,7 @@ export default function EditCustomer() {
     const [invalidInputs, setInvalidInputs] = useState(new Set());
 
     useEffect(() => {
-        getItem('customerDetail').then(customer => {
+        getCustomerDetail().then(customer => {
             if (!customer) {
                 const chance = new Chance();
 
@@ -199,13 +202,12 @@ export default function EditCustomer() {
 
                         if (isEdit) {
                             await updateCustomer(customer);
-
                             router.back();
                         } else {
                             const {customer: newCustomer} = await createCustomer(customer)
                             const newCustomerId = newCustomer.id;
                             
-                            await setItem('newCustomer', newCustomer);
+                            await setNewCustomer(newCustomer);
                             router.back();
                             router.setParams({
                                 newCustomerId

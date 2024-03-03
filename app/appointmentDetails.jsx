@@ -4,7 +4,12 @@ import {
     ScrollView,
     Pressable
 } from 'react-native';
-import { getItem, setItem, removeItem } from '../utils/async-storage';
+import {
+    getAppointmentDetails,
+    appointmentIsInProgress,
+    setAppointmentPatientMedicalRecordsProps,
+    setAppointmentDetails
+} from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,7 +21,6 @@ import {
 } from '../constants/appointment-statuses';
 import { setStatusBarStyle } from 'expo-status-bar';
 import {
-    Trash,
     PencilLine,
     ArrowRight
 } from 'phosphor-react-native';
@@ -38,18 +42,20 @@ const APPOINTMENT_STATUS_VERBS = {
 export default function AppointmentDetails() {
     const [appointment, setAppointment] = useState(null);
     const [loading, setLoading] = useState(true);
-    const [inProgressAppointment, setInProgressAppointment] = useState();
+    const [shouldShowContinue, setShouldShowContinue] = useState(false);
 
     useEffect(() => {
         setStatusBarStyle('light');
-        Promise.all([
-            getItem('appointmentDetails').then(appointment => {
-                setAppointment(appointment);
-            }),
-            getItem('inProgressAppointment').then(appointment => {
-                setInProgressAppointment(appointment);
-            })
-        ]).then(() => setLoading(false));
+        getAppointmentDetails().then(appointment => {
+            setAppointment(appointment);
+
+            return appointment;
+        }).then((appointment) => {
+            appointmentIsInProgress(appointment.id).then(isInProgress => {
+                setShouldShowContinue(isInProgress);
+                setLoading(false);
+            });
+        });
     }, []);
 
     const {
@@ -152,7 +158,7 @@ export default function AppointmentDetails() {
                                     marginBottom: index == patients.length - 1 ? 0 : 12
                                 }}
                                 onPress={async () => {
-                                    await setItem('appointmentPatientMedicalRecordsProps', {
+                                    await setAppointmentPatientMedicalRecordsProps({
                                         appointmentId: appointment.id,
                                         patient
                                     });
@@ -272,33 +278,8 @@ export default function AppointmentDetails() {
                     </View> */}
                 </SectionedCard>}
             </ScrollView>
-            {inProgressAppointment && (inProgressAppointment.id !== appointment.id) && allowStart && <Pressable
-                style={{
-                    backgroundColor: 'red',
-                    padding: 16,
-                    borderRadius: 20,
-                    marginBottom: 8
-                }}
-                onPress={async () => {
-                    setLoading(true);
-
-                    await setItem('appointmentDetails', inProgressAppointment);
-
-                    router.replace('/appointmentDetails');
-                    setLoading(false);
-                }}
-                disabled={loading}
-            >
-                <Text style={{ color: 'white', fontSize: 16 }}>
-                    Warning: There is an appointment in progress. 
-                    Starting this appointment will delete any unsubmitted recordings!
-                </Text>
-                <Text style={{ color: 'white', fontSize: 16 }}>
-                    Tap to view the in progress appointment.
-                </Text>
-            </Pressable>}
             {allowStart && <FormSubmitButton
-                text={`${inProgressAppointment && (inProgressAppointment.id === appointment.id) ? 'Continue' : 'Start'} appointment`}
+                text={`${shouldShowContinue ? 'Continue' : 'Start'} appointment`}
                 color='white'
                 textColor='black'
                 onPress={async () => {
@@ -315,14 +296,9 @@ export default function AppointmentDetails() {
 
 
                     setAppointment(appointmentToStart);
-                    await setItem('appointmentDetails', appointmentToStart)
+                    await setAppointmentDetails(appointmentToStart);
 
-                    if (inProgressAppointment && inProgressAppointment.id) {
-                        await removeItem('appointmentPatientRecordings');
-                        setInProgressAppointment(appointmentToStart);
-                    }
-
-                    router.push('/appointmentInProgress');
+                    router.push('/recordAppointment');
                     setLoading(false);
                 }}
                 disabled={loading}

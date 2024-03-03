@@ -23,3 +23,156 @@ export async function getItem(key) {
 export async function removeItem(key) {
     await AsyncStorage.removeItem(key);
 }
+
+export async function setAppointmentPatientMedicalRecordsProps(value) {
+    await setItem('appointmentPatientMedicalRecordsProps', value);
+}
+
+export async function getAppointmentPatientMedicalRecordsProps() {
+    return await getItem('appointmentPatientMedicalRecordsProps');
+}
+
+export async function removeAppointmentPatientMedicalRecordsProps() {
+    await removeItem('appointmentPatientMedicalRecordsProps');
+}
+
+export async function setAppointmentDetails(value) {
+    await setItem('appointmentDetails', value);
+}
+
+export async function getAppointmentDetails() {
+    return await getItem('appointmentDetails');
+}
+
+export async function removeAppointmentDetails() {
+    await removeItem('appointmentDetails');
+}
+
+export async function appointmentIsInProgress(appointmentId) {
+    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
+
+    return Boolean(appointmentPatientRecordings[appointmentId]);
+}
+
+export async function addAppointmentPatientRecording(
+    appointmentId,
+    patientId,
+    // recordingData has shape { uri: 'location of recording', duration: milliseconds }
+    newRecordingDataList
+) {
+    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
+
+    const newAppointmentPatientRecordings = appointmentPatientRecordings ? {
+        ...appointmentPatientRecordings,
+        [appointmentId]: {
+            ...(appointmentPatientRecordings[appointmentId] || {}),
+            [patientId]: newRecordingDataList
+        }
+    } : {
+        [appointmentId]: {
+            [patientId]: newRecordingDataList
+        }
+    };
+
+    await setItem('appointmentPatientRecordings', newAppointmentPatientRecordings);
+}
+
+export async function getAppointmentPatientRecordings() {
+    return await getItem('appointmentPatientRecordings');
+}
+
+export async function removeAppointmentRecordings(appointmentId) {
+    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
+
+    if (appointmentPatientRecordings) {
+        delete appointmentPatientRecordings[appointmentId];
+
+        await setItem('appointmentPatientRecordings', appointmentPatientRecordings);
+    }
+}
+
+export async function removeAppointmentPatientRecording(appointmentId, patientId) {
+    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
+
+    if (appointmentPatientRecordings) {
+        delete appointmentPatientRecordings[appointmentId][patientId];
+
+        await setItem('appointmentPatientRecordings', appointmentPatientRecordings);
+    }
+}
+
+export async function clearAppointmentPatientRecordings() {
+    await removeItem('appointmentPatientRecordings');
+}
+
+export async function setCustomerDetail(value) {
+    await setItem('customerDetail', value);
+}
+
+export async function getCustomerDetail() {
+    return await getItem('customerDetail');
+}
+
+export async function removeCustomerDetail() {
+    await removeItem('customerDetail');
+}
+
+export async function setNewCustomer(value) {
+    await setItem('newCustomer', value);
+}
+
+export async function getNewCustomer() {
+    return await getItem('newCustomer');
+}
+
+export async function removeNewCustomer() {
+    await removeItem('newCustomer');
+}
+
+export async function setPatientDetail(value) {
+    await setItem('patientDetail', value);
+}
+
+export async function getPatientDetail() {
+    return await getItem('patientDetail');
+}
+
+export async function removePatientDetail() {
+    await removeItem('patientDetail');
+}
+
+export async function setNewPatient(value) {
+    await setItem('newPatient', value);
+}
+
+export async function getNewPatient() {
+    return await getItem('newPatient');
+}
+
+export async function removeNewPatient() {
+    await removeItem('newPatient');
+}
+
+export async function setKreativeIdToken(value) {
+    await setItem('kreativeIdToken', value);
+}
+
+export async function getKreativeIdToken() {
+    return await getItem('kreativeIdToken');
+}
+
+export async function removeKreativeIdToken() {
+    await removeItem('kreativeIdToken');
+}
+
+export async function setAccount(value) {
+    await setItem('account', value);
+}
+
+export async function getAccount() {
+    return await getItem('account');
+}
+
+export async function removeAccount() {
+    await removeItem('account');
+}

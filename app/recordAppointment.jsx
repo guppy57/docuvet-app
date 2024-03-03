@@ -4,7 +4,13 @@ import {
     ScrollView,
     Pressable
 } from 'react-native';
-import { getItem, setItem, removeItem } from '../utils/async-storage';
+import {
+    getAppointmentDetails,
+    addAppointmentPatientRecording,
+    getAppointmentPatientRecordings,
+    // removeAppointmentPatientRecording,
+    setAppointmentDetails
+} from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -51,7 +57,7 @@ function getDurationFormatted(milliseconds) {
     return seconds < 10 ? `${Math.floor(minutes)}:0${seconds}` : `${Math.floor(minutes)}:${seconds}`
 }
 
-export default function AppointmentDetails() {
+export default function RecordAppointment() {
     const [appointment, setAppointment] = useState(null);
     const [loading, setLoading] = useState(true);
     const [invalidInputs, setInvalidInputs] = useState(new Set());
@@ -66,7 +72,26 @@ export default function AppointmentDetails() {
         recordingIndex: null,
         playingSound: null,
     });
-    const [appointmentPatientRecordings, setAppointmentPatientRecordings] = useState({});
+    const [patientRecordings, setPatientRecordings] = useState({});
+
+    useEffect(() => {
+        setStatusBarStyle('light');
+
+        // FAQ: why use Promise.all if RN is single-threaded?
+        // A: setLoading(false) must happen after ALL promises resolve, else we risk a race condition.
+        Promise.all([
+            getAppointmentDetails().then(appointment => {
+                setAppointment(appointment);
+            }),
+            getAppointmentPatientRecordings().then(appointmentPatientRecordings => {
+                if (appointmentPatientRecordings) {
+                    setPatientRecordings(
+                        appointmentPatientRecordings[appointment.id] || {}
+                    );
+                }
+            }),
+        ]).then(() => setLoading(false));
+    }, []);
 
     async function startRecording(patientId) {
         if (recordingPermission.status !== 'granted') {
@@ -97,12 +122,16 @@ export default function AppointmentDetails() {
             uri,
             duration: getDurationFormatted(durationMillis)
         };
-        setAppointmentPatientRecordings(prev => {
+        setPatientRecordings(prev => {
             const next = {...prev};
             const newUriList = next[patientId] ? [...next[patientId], recordingData] : [recordingData];
             next[patientId] = newUriList;
 
-            setItem('appointmentPatientRecordings', next).then(() => {});
+            addAppointmentPatientRecording(
+                appointment.id,
+                patientId,
+                newUriList
+            ).then(() => {});
 
             return next;
         })
@@ -110,21 +139,6 @@ export default function AppointmentDetails() {
         setRecording(undefined);
         setRecordingPatientId(null);
     }
-
-    useEffect(() => {
-        setStatusBarStyle('light');
-        Promise.all([
-            getItem('appointmentDetails').then(async appointment => {
-                setAppointment(appointment);
-                await setItem('inProgressAppointment', appointment);
-            }),
-            getItem('appointmentPatientRecordings').then(savedRecordings => {
-                if (savedRecordings) {
-                    setAppointmentPatientRecordings(savedRecordings);
-                }
-            }),
-        ]).then(() => setLoading(false));
-    }, []);
 
     const {
         customerName,
@@ -146,14 +160,14 @@ export default function AppointmentDetails() {
     // validate all patients have at least one recording
     useEffect(() => {
         const invalidPatientIds = patients.reduce((invalidIds, {patient}) => {
-            if (!appointmentPatientRecordings[patient.id]) {
+            if (!patientRecordings[patient.id]) {
                 invalidIds.push(patient.id);
             }
             return invalidIds;
         }, []);
 
         setInvalidInputs(new Set(invalidPatientIds));
-    }, [appointmentPatientRecordings]);
+    }, [patientRecordings]);
     
     return (
         <LinearGradient
@@ -201,7 +215,7 @@ export default function AppointmentDetails() {
                 {patients.map(({patient}) => {
                     const audioKey = `appointment-${appointment.id}-patient-${patient.id}-audio`;
                     const currentPatientIsRecording = (recordingPatientId === patient.id);
-                    const patientRecordings = appointmentPatientRecordings[patient.id] || [];
+                    const patientRecordings = patientRecordings[patient.id] || [];
 
                     return (
                         <SectionedCard
@@ -337,10 +351,10 @@ export default function AppointmentDetails() {
                 textColor='black'
                 onPress={async () => {
                     setLoading(true);
-                    Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
+                    Object.entries(patientRecordings).forEach(async ([patientId, recordings]) => {
                         const audioUris = recordings.map(({uri}) => uri);
                         await uploadAppointmentPatientAudio(appointment.id, patientId, audioUris);
-                        await removeItem('appointmentPatientRecordings');
+                        await removeAppointmentRecordings(appointment.id);
 
                         // delete the files after they've been uploaded
                         recordings.forEach(async ({uri}) => await FileSystem.deleteAsync(uri));
@@ -351,8 +365,7 @@ export default function AppointmentDetails() {
                         id: appointment.id,
                         status: GENERATING
                     });
-                    await setItem('appointmentDetails', updatedAppointment);
-                    await removeItem('inProgressAppointment');
+                    await setAppointmentDetails(updatedAppointment);
 
                     setLoading(false);
                     router.replace('/appointmentDetails');

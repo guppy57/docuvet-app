@@ -4,8 +4,7 @@ import {
     Pressable,
     Keyboard,
     TouchableWithoutFeedback,
-    ScrollView,
-    Platform
+    ScrollView
 } from 'react-native';
 import {
     useState,
@@ -14,7 +13,7 @@ import {
 } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
-import { getItem } from '../utils/async-storage';
+import { getAppointmentDetails } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import {
@@ -43,11 +42,6 @@ export default function EditAppointment() {
     const [appointmentId, setAppointmentId] = useState(null);
     const [initialAppointmentPatientIds, setInitialAppointmentPatientIds] = useState(new Set())
     const [loading, setLoading] = useState(false);
-
-    // android specific state management
-    const [showDatePicker, setShowDatePicker] = useState(false);
-    const [showStartTimePicker, setShowStartTimePicker] = useState(false);
-    const [showEndTimePicker, setShowEndTimePicker] = useState(false);
 
     // required fields
     const [showCustomerModal, setShowCustomerModal] = useState(false);
@@ -80,7 +74,7 @@ export default function EditAppointment() {
     const [invalidInputs, setInvalidInputs] = useState(new Set());
 
     useEffect(() => {
-        getItem('appointmentDetails').then(appointment => {
+        getAppointmentDetails().then(appointment => {
             if (!appointment) {
                 return;
             }
@@ -456,7 +450,7 @@ export default function EditAppointment() {
                     onPress={async () => {
                         setLoading(true);
 
-                        const { ksn } = await getItem('account');
+                        const { ksn } = await getAppointmentDetails('account');
 
                         const newStartTime = new Date(appointmentDate);
                         newStartTime.setHours(startTime.getHours(), startTime.getMinutes());

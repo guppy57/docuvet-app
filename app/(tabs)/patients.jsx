@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import { Plus } from 'phosphor-react-native';
 import { router } from 'expo-router';
-import { setItem } from '../../utils/async-storage';
+import { removePatientDetail } from '../../utils/async-storage';
 
 export default function Patients() {
     return (
@@ -18,7 +18,7 @@ export default function Patients() {
                 fontSize: 24,
             }}>Patient list coming soon 👀</Text>
             <Pressable onPress={async () => {
-                await setItem('patientDetail', null);
+                await removePatientDetail();
                 
                 router.push('../editPatient');
             }} >

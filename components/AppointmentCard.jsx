@@ -12,7 +12,7 @@ import {
     SEAFOAM
 } from '../constants/colors';
 import { router } from 'expo-router';
-import { setItem } from '../utils/async-storage';
+import { setAppointmentDetails } from '../utils/async-storage';
 import { createIconImage, APPOINTMENT_STATUS_ICONS } from '../utils/icons';
 import { makeTimeDisplay } from '../utils/dates';
 
@@ -133,7 +133,7 @@ export default function Appointment({appointment}) {
                 borderWidth: 4
             }}
             onPress={async () => {
-                await setItem('appointmentDetails', appointment);
+                await setAppointmentDetails(appointment);
                 router.push('../appointmentDetails');
             }}
         >

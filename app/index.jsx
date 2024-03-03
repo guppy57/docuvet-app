@@ -1,11 +1,11 @@
 import Login from '../components/Login';
-import { getItem } from '../utils/async-storage';
+import { getKreativeIdToken } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { useEffect } from 'react';
 
 export default function LoginScreen() {
    useEffect(() => {
-         getItem('token').then(token => {
+     getKreativeIdToken().then(token => {
               if (token) {
                 router.replace('(tabs)');
               }

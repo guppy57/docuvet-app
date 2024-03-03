@@ -25,7 +25,13 @@ import {
     updatePatient,
     createPatient
 } from '../api/docuvet';
-import { getItem, setItem } from '../utils/async-storage';
+import {
+    getNewCustomer,
+    getPatientDetail,
+    removeNewCustomer,
+    setNewPatient
+} from '../utils/async-storage';
+import { remove } from 'lodash';
 
 export default function EditPatient() {
     const [isEdit, setIsEdit] = useState(false);
@@ -47,7 +53,7 @@ export default function EditPatient() {
     const {newCustomerId} = useLocalSearchParams();
 
     useEffect(() => {
-        getItem('patientDetail').then(patient => {
+        getPatientDetail().then(patient => {
             if (patient) {
                 setIsEdit(true);
                 setName(patient.name);
@@ -64,10 +70,9 @@ export default function EditPatient() {
         if (newCustomerId) {
             setLoading(true);
 
-            getItem('newCustomer').then(newCustomer => {
+            getNewCustomer().then(newCustomer => {
                 setCustomer(newCustomer);
-                setItem('newCustomer', null);
-                setLoading(false);
+                removeNewCustomer().then(() => setLoading(false));
             });
         }
     }, [newCustomerId]);
@@ -287,12 +292,17 @@ export default function EditPatient() {
                         };
 
                         if (isEdit) {
-                            await updatePatient(patient)
+                            await updatePatient(patient);
+                            router.back();
                         } else {
-                            await createPatient(patient)
+                            const {patient: newPatient} = await createPatient(patient);
+                            const newPatientId = newPatient.id;
+
+                            await setNewPatient(newPatientId);
+                            router.back();
+                            router.setParams({newPatientId});
                         }
                         
-                        router.back();
                         setLoading(false);
                     }}
                 />

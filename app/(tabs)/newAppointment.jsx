@@ -9,7 +9,7 @@ export default function NewAppointment() {
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>i'm on my hi</Text>
+            }}>If you can see this, then something has gone terribly wrong ;_;</Text>
         </View>
     );
 }

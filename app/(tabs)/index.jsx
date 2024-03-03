@@ -17,7 +17,10 @@ import { SEAFOAM } from '../../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
 import { makeDateDisplay } from '../../utils/dates';
 import _ from 'lodash';
-import { removeItem } from '../../utils/async-storage';
+import {
+    removeKreativeIdToken,
+    removeAccount
+ } from '../../utils/async-storage';
 
 function getDateOneWeekAgo(prevDate) {
     const date = prevDate ? new Date(prevDate) : new Date();

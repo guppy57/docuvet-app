@@ -44,7 +44,7 @@ const RootLayout = () => {
                 }}
             />
             <Stack.Screen
-                name='appointmentInProgress'
+                name='recordAppointment'
                 options={{
                     headerShown: false,
                     presentation: 'modal'

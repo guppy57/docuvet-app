@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getItem } from '../utils/async-storage';
+import { getKreativeIdToken } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
 import {
@@ -12,7 +12,7 @@ const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
 // TODO: refactor into an api util
 export async function tryRequest({path, method, data, headers, params}) {
-    const token = await getItem('token');
+    const token = await getKreativeIdToken();
 
     if (!token) {
         router.replace('../index');

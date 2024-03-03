@@ -10,7 +10,10 @@ import TextInput from './form/TextInput'
 import Button from './form/Button'
 import { useState } from 'react';
 import { signin } from '../api/id';
-import { setItem } from '../utils/async-storage';
+import {
+    setKreativeIdToken,
+    setAccount
+} from '../utils/async-storage';
 import { router } from 'expo-router';
 import { ArrowLineUpRight } from "phosphor-react-native";
 
@@ -41,8 +44,8 @@ export default function Login() {
         } = signinData;
 
         // FAQ: why not just use Promise.all? React Native is single threaded
-        await setItem('account', account),
-        await setItem('token', key)
+        await setAccount(account),
+        await setKreativeIdToken(key)
 
         router.replace('(tabs)');
     };
