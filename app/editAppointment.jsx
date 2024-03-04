@@ -13,9 +13,14 @@ import {
 } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
-import { getAppointmentDetails } from '../utils/async-storage';
+import {
+    getAccount,
+    getAppointmentDetails,
+    getNewCustomer,
+    removeNewCustomer
+} from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import {
     AddressBook,
     Calendar,
@@ -102,6 +107,20 @@ export default function EditAppointment() {
             setEndTime(new Date(appointment.end_time));
         });
     }, []);
+
+    // TODO: make useNewCustomer & useNewPatient hooks
+    const {newCustomerId} = useLocalSearchParams();
+
+    useEffect(() => {
+        if (newCustomerId) {
+            setLoading(true);
+
+            getNewCustomer().then(newCustomer => {
+                setCustomer(newCustomer);
+                removeNewCustomer().then(() => setLoading(false));
+            });
+        }
+    }, [newCustomerId]);
 
     // customer validation
     useEffect(() => {
@@ -450,7 +469,7 @@ export default function EditAppointment() {
                     onPress={async () => {
                         setLoading(true);
 
-                        const { ksn } = await getAppointmentDetails('account');
+                        const { ksn } = await getAccount();
 
                         const newStartTime = new Date(appointmentDate);
                         newStartTime.setHours(startTime.getHours(), startTime.getMinutes());

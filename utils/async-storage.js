@@ -51,7 +51,7 @@ export async function removeAppointmentDetails() {
 export async function appointmentIsInProgress(appointmentId) {
     const appointmentPatientRecordings = await getAppointmentPatientRecordings();
 
-    return Boolean(appointmentPatientRecordings[appointmentId]);
+    return appointmentPatientRecordings ? appointmentPatientRecordings[appointmentId] : false;
 }
 
 export async function addAppointmentPatientRecording(

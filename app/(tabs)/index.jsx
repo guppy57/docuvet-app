@@ -235,9 +235,9 @@ export default function Appointments() {
                         alignItems: 'center',
                     }}>
                         <Pressable onPress={async () => {
-                            // await removeItem('token');
-                            // await removeItem('account');
-                            // router.replace('/');
+                            await removeKreativeIdToken();
+                            await removeAccount();
+                            router.replace('/');
                         }}>
                             <UserCircle size={36} />
                         </Pressable>

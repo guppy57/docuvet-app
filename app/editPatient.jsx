@@ -50,8 +50,6 @@ export default function EditPatient() {
     const [description, setDescription] = useState('');
     const [invalidInputs, setInvalidInputs] = useState(new Set());
 
-    const {newCustomerId} = useLocalSearchParams();
-
     useEffect(() => {
         getPatientDetail().then(patient => {
             if (patient) {
@@ -65,6 +63,8 @@ export default function EditPatient() {
             };
         });
     }, []);
+
+    const {newCustomerId} = useLocalSearchParams();
 
     useEffect(() => {
         if (newCustomerId) {

@@ -50,7 +50,8 @@ export default function AppointmentDetails() {
             setAppointment(appointment);
 
             return appointment;
-        }).then((appointment) => {
+        })
+        .then((appointment) => {
             appointmentIsInProgress(appointment.id).then(isInProgress => {
                 setShouldShowContinue(isInProgress);
                 setLoading(false);
@@ -293,7 +294,6 @@ export default function AppointmentDetails() {
                         });
                         appointmentToStart = updatedAppointment;
                     }
-
 
                     setAppointment(appointmentToStart);
                     await setAppointmentDetails(appointmentToStart);
