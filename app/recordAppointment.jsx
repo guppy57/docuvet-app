@@ -72,7 +72,7 @@ export default function RecordAppointment() {
         recordingIndex: null,
         playingSound: null,
     });
-    const [patientRecordings, setPatientRecordings] = useState({});
+    const [appointmentPatientRecordings, setAppointmentPatientRecordings] = useState({});
 
     useEffect(() => {
         setStatusBarStyle('light');
@@ -85,8 +85,8 @@ export default function RecordAppointment() {
             }),
             getAppointmentPatientRecordings().then(appointmentPatientRecordings => {
                 if (appointmentPatientRecordings) {
-                    setPatientRecordings(
-                        appointmentPatientRecordings[appointment.id] || {}
+                    setAppointmentPatientRecordings(
+                        appointmentPatientRecordings?.[appointment.id] || {}
                     );
                 }
             }),
@@ -122,7 +122,7 @@ export default function RecordAppointment() {
             uri,
             duration: getDurationFormatted(durationMillis)
         };
-        setPatientRecordings(prev => {
+        setAppointmentPatientRecordings(prev => {
             const next = {...prev};
             const newUriList = next[patientId] ? [...next[patientId], recordingData] : [recordingData];
             next[patientId] = newUriList;
@@ -160,14 +160,14 @@ export default function RecordAppointment() {
     // validate all patients have at least one recording
     useEffect(() => {
         const invalidPatientIds = patients.reduce((invalidIds, {patient}) => {
-            if (!patientRecordings[patient.id]) {
+            if (!appointmentPatientRecordings[patient.id]) {
                 invalidIds.push(patient.id);
             }
             return invalidIds;
         }, []);
 
         setInvalidInputs(new Set(invalidPatientIds));
-    }, [patientRecordings]);
+    }, [appointmentPatientRecordings]);
     
     return (
         <LinearGradient
@@ -215,7 +215,7 @@ export default function RecordAppointment() {
                 {patients.map(({patient}) => {
                     const audioKey = `appointment-${appointment.id}-patient-${patient.id}-audio`;
                     const currentPatientIsRecording = (recordingPatientId === patient.id);
-                    const patientRecordings = patientRecordings[patient.id] || [];
+                    const patientRecordings = appointmentPatientRecordings?.[patient.id] || [];
 
                     return (
                         <SectionedCard
@@ -351,12 +351,11 @@ export default function RecordAppointment() {
                 textColor='black'
                 onPress={async () => {
                     setLoading(true);
-                    Object.entries(patientRecordings).forEach(async ([patientId, recordings]) => {
+                    Object.entries(appointmentPatientRecordings).forEach(async ([patientId, recordings]) => {
                         const audioUris = recordings.map(({uri}) => uri);
                         await uploadAppointmentPatientAudio(appointment.id, patientId, audioUris);
                         await removeAppointmentRecordings(appointment.id);
 
-                        // delete the files after they've been uploaded
                         recordings.forEach(async ({uri}) => await FileSystem.deleteAsync(uri));
                     });
 

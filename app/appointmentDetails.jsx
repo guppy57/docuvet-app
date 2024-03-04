@@ -288,7 +288,7 @@ export default function AppointmentDetails() {
 
                     let appointmentToStart = appointment;
                     if (status !== IN_PROGRESS) {
-                        const {appointment: updatedAppointment } = updateAppointment({
+                        const {appointment: updatedAppointment } = await updateAppointment({
                             id: appointment.id,
                             status: IN_PROGRESS
                         });
