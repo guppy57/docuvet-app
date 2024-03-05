@@ -4,7 +4,7 @@ import {
     Pressable,
     FlatList
 } from 'react-native';
-import { getAppointments } from '../../api/docuvet';
+import { getCurrentVetAppointments } from '../../api/docuvet';
 import AppointmentCard from '../../components/AppointmentCard';
 import { useEffect, useState, useMemo } from 'react';
 import {
@@ -100,7 +100,7 @@ export default function Appointments() {
 
     function fetchAppointments(start, end) {
         setLoading(true);
-        getAppointments(start.toISOString(), end.toISOString()).then(res => {
+        getCurrentVetAppointments(start.toISOString(), end.toISOString()).then(res => {
             if (res.appointments.length === 0) {
                 if (activeTab === 'Upcoming' && start <= new Date(res.max_start_time)) {
                     fetchAppointments(getDateOneWeekLater(start), getDateOneWeekLater(end));

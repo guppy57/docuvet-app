@@ -77,20 +77,18 @@ export default function RecordAppointment() {
     useEffect(() => {
         setStatusBarStyle('light');
 
-        // FAQ: why use Promise.all if RN is single-threaded?
-        // A: setLoading(false) must happen after ALL promises resolve, else we risk a race condition.
-        Promise.all([
-            getAppointmentDetails().then(appointment => {
-                setAppointment(appointment);
-            }),
+        getAppointmentDetails().then(appointment => {
+            setAppointment(appointment);
+            return appointment
+        }).then(appointment => {
             getAppointmentPatientRecordings().then(appointmentPatientRecordings => {
                 if (appointmentPatientRecordings) {
                     setAppointmentPatientRecordings(
                         appointmentPatientRecordings?.[appointment.id] || {}
                     );
                 }
-            }),
-        ]).then(() => setLoading(false));
+            }
+        )}).then(() => setLoading(false));
     }, []);
 
     async function startRecording(patientId) {
@@ -365,6 +363,7 @@ export default function RecordAppointment() {
                         status: GENERATING
                     });
                     await setAppointmentDetails(updatedAppointment);
+                    await removeAppointmentRecordings(updatedAppointment.id);
 
                     setLoading(false);
                     router.replace('/appointmentDetails');
@@ -373,5 +372,5 @@ export default function RecordAppointment() {
                 askConfirmation={true}
             />
         </LinearGradient>
-  );
+    );
 }
