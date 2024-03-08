@@ -1,29 +1,52 @@
 import {
-    View,
-    Text,
-    Pressable
-} from 'react-native';
-import { Plus } from 'phosphor-react-native';
+    useState,
+    useEffect
+} from 'react';
+import {
+    setCustomerDetail,
+    removeCustomerDetail
+} from '../../utils/async-storage';
 import { router } from 'expo-router';
-import { removeCustomerDetail } from '../../utils/async-storage';
+import SearchList from '../../components/SearchList';
+import { getCustomers } from '../../api/docuvet';
+import CustomerRow from '../../components/CustomerRow';
+import { sortBy } from 'lodash';
 
 export default function Customers() {
+    const [customers, setCustomers] = useState([]);
+    const [refetch, setRefetch] = useState(0);
+
+    useEffect(() => {
+        getCustomers().then(({customers}) => setCustomers(
+            sortBy(customers, ['first_name', 'lsst_name'])
+        ));
+    }, [refetch]);
+
     return (
-        <View style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-        }}>
-            <Text style={{
-                fontSize: 24,
-            }}>Customer list coming soon 👀</Text>
-            <Pressable onPress={async () => {
-                await removeCustomerDetail();
-                
-                router.push('../editCustomer');
-            }} >
-                <Plus size={32} />
-            </Pressable>
-        </View>
+        <SearchList
+            data={customers}
+            renderDatum={customer => <CustomerRow
+                key={customer.id}
+                customer={customer}
+                onPress={() => {
+                    setCustomerDetail(customer);
+                    router.push('/editCustomer')
+                }}
+            />
+            }
+            addNew={() => {
+                removeCustomerDetail();
+                router.push('/editCustomer')
+            }}
+            triggerRefetch={() => {
+                setCustomers([]);
+                setRefetch(refetch + 1)
+            }}
+            style={{
+                paddingTop: 48,
+                padding: 16,
+                height: '100%'
+            }}
+        />
     );
 }
