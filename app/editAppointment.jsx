@@ -9,7 +9,8 @@ import {
 import {
     useState,
     useEffect,
-    useCallback
+    useCallback,
+    useMemo
 } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
@@ -77,6 +78,8 @@ export default function EditAppointment() {
 
     // form validation
     const [invalidInputs, setInvalidInputs] = useState(new Set());
+    const [customerHasNotChanged, setCustomerHasNotChanged] = useState(true);
+    const [timesHaveNotChanged, setTimesHaveNotChanged] = useState(true);
 
     useEffect(() => {
         getAppointmentDetails().then(appointment => {
@@ -87,7 +90,7 @@ export default function EditAppointment() {
             setIsEdit(true);
             setAppointmentId(appointment.id);
             setCustomer(appointment.customer);
-            
+
             const patientIds = [];
             setAppointmentPatients(appointment.appointment_patients.reduce((aps, {
                 patient,
@@ -109,7 +112,7 @@ export default function EditAppointment() {
     }, []);
 
     // TODO: make useNewCustomer & useNewPatient hooks
-    const {newCustomerId} = useLocalSearchParams();
+    const { newCustomerId } = useLocalSearchParams();
 
     useEffect(() => {
         if (newCustomerId) {
@@ -139,15 +142,20 @@ export default function EditAppointment() {
         }
     }, [customer]);
 
+    const showCustomerError = useMemo(
+        () => invalidInputs.has('customer') && !customerHasNotChanged,
+        [invalidInputs, customerHasNotChanged]
+    );
+
     // appointment patients validation
     useEffect(() => {
         const appointmentPatientsKeys = Object.keys(appointmentPatients);
 
-        const allHaveAppointmentType = appointmentPatientsKeys.every(patientId => {
+        const allHaveAppointmentType = appointmentPatientsKeys.length > 0 && appointmentPatientsKeys.every(patientId => {
             const { appointment_type } = appointmentPatients[patientId];
 
             return appointment_type;
-        }) && appointmentPatientsKeys.length > 0;
+        });
 
         if (!allHaveAppointmentType) {
             setInvalidInputs(prev => {
@@ -164,8 +172,8 @@ export default function EditAppointment() {
         };
     }, [appointmentPatients]);
 
-    function validateTimes(start, end) {
-        if (end < start) {
+    useEffect(() => {
+        if (endTime < startTime) {
             setInvalidInputs(prev => {
                 const next = new Set(prev);
                 next.add('endTime');
@@ -178,7 +186,12 @@ export default function EditAppointment() {
                 return next;
             });
         }
-    }
+    }, [startTime, endTime]);
+
+    const showEndTimeError = useMemo(
+        () => invalidInputs.has('endTime') && !timesHaveNotChanged,
+        [invalidInputs, timesHaveNotChanged]
+    );
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -221,13 +234,18 @@ export default function EditAppointment() {
                     </View>
                     <SectionedCard style={{
                         marginBottom: 16,
+                        borderWidth: showCustomerError ? 1 : 0,
+                        borderColor: 'red'
                     }}>
                         <Pressable
                             style={{
                                 flexDirection: 'row',
                                 alignItems: 'center'
                             }}
-                            onPress={() => setShowCustomerModal(true)}
+                            onPress={() => {
+                                setShowCustomerModal(true);
+                                setCustomerHasNotChanged(false);
+                            }}
                         >
                             {customer ? createIconImage(`customers/avatars/${customer.avatar_bg_int}.png`, {
                                 width: 20,
@@ -244,7 +262,7 @@ export default function EditAppointment() {
                             <Text style={{
                                 fontSize: 16,
                                 color: customer ? 'white' : '#FFFFFF75'
-                            }}>{customer ? `${customer.first_name} ${customer.last_name}` : 'Customer'}</Text>
+                            }}>{customer ? `${customer.first_name} ${customer.last_name}` : 'Select Customer'}</Text>
                         </Pressable>
                     </SectionedCard>
                     <CustomerSelectModal
@@ -258,6 +276,8 @@ export default function EditAppointment() {
                     <SectionedCard
                         style={{
                             marginBottom: 16,
+                            borderWidth: showEndTimeError ? 1 : 0,
+                            borderColor: 'red'
                         }}
                         spacing={8}
                     >
@@ -308,38 +328,45 @@ export default function EditAppointment() {
                                 mode='time'
                                 onChange={(_, selectedTime) => {
                                     setStartTime(selectedTime);
-                                    validateTimes(selectedTime, endTime);
+                                    setTimesHaveNotChanged(false);
                                 }}
                                 textColor='#FFFFFF'
                                 themeVariant='dark'
                             />
                         </View>
-                        <View style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'space-between'
-                        }}>
+                        <View>
                             <View style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
+                                justifyContent: 'space-between'
                             }}>
-                                <CalendarCheck size={20} color='#FFFFFF75' />
-                                <Text style={{
-                                    marginLeft: 8,
-                                    fontSize: 16,
-                                    color: '#FFFFFF75'
-                                }}>End Time</Text>
+                                <View style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                }}>
+                                    <CalendarCheck size={20} color='#FFFFFF75' />
+                                    <Text style={{
+                                        marginLeft: 8,
+                                        fontSize: 16,
+                                        color: '#FFFFFF75'
+                                    }}>End Time</Text>
+                                </View>
+                                <CrossPlatformDatePicker
+                                    value={endTime}
+                                    mode='time'
+                                    onChange={(event, selectedTime) => {
+                                        setEndTime(selectedTime);
+                                        setTimesHaveNotChanged(false);
+                                    }}
+                                    textColor='#FFFFFF'
+                                    themeVariant='dark'
+                                />
                             </View>
-                            <CrossPlatformDatePicker
-                                value={endTime}
-                                mode='time'
-                                onChange={(event, selectedTime) => {
-                                    setEndTime(selectedTime);
-                                    validateTimes(startTime, selectedTime);
-                                }}
-                                textColor='#FFFFFF'
-                                themeVariant='dark'
-                            />
+                            {showEndTimeError && <Text style={{
+                                color: 'red',
+                                fontSize: 16,
+                                textAlign: 'center'
+                            }}>End time must be after start time</Text>}
                         </View>
                     </SectionedCard>
                     <SectionedCard>
@@ -351,7 +378,7 @@ export default function EditAppointment() {
                             <Text style={{
                                 color: '#FFFFFF75',
                                 fontSize: 16,
-                            }}>Patients</Text>
+                            }}>Select Patients</Text>
                             <Pressable
                                 onPress={() => {
                                     setShowPatientModal(true);
@@ -362,7 +389,7 @@ export default function EditAppointment() {
                         </View>
                         {Object.keys(appointmentPatients).map((patientId, index) => {
                             const { patient, appointment_type } = appointmentPatients[patientId];
-                            
+
                             return (
                                 <View key={patient.id} style={{
                                     flexDirection: 'row',
@@ -387,7 +414,7 @@ export default function EditAppointment() {
                                     >
                                         {
                                             !appointment_type && <Text style={{
-                                                color: '#FFFFFF75',
+                                                color: 'red',
                                                 fontSize: 16,
                                             }}>Select Appointment Type</Text>
                                         }
@@ -423,7 +450,8 @@ export default function EditAppointment() {
                                         <X size={20} color='#FFFFFF75' />
                                     </Pressable>
                                 </View>
-                            )})}
+                            )
+                        })}
                     </SectionedCard>
                     <AppointmentTypeSelectModal
                         isVisible={showAppointmentTypeModal}
@@ -437,7 +465,7 @@ export default function EditAppointment() {
                             if (customer?.id !== patient.customer_id) {
                                 setCustomer(patient.customer);
                             }
-                            
+
                             setAppointmentPatients(prev => {
                                 const next = { ...prev };
                                 next[patient.id] = {
@@ -454,7 +482,7 @@ export default function EditAppointment() {
 
                             setShowPatientModal(false);
                         }}
-                        customerId={customer?.id}
+                        customer={customer}
                         selectedPatientsIds={new Set(Object.keys(appointmentPatients))}
                     />
                 </ScrollView>
@@ -488,8 +516,8 @@ export default function EditAppointment() {
                         if (isEdit) {
                             await updateAppointment(appointment);
                         } else {
-                            const { appointment: {id: newAppointmentId} } = await createAppointment(appointment);
-                            
+                            const { appointment: { id: newAppointmentId } } = await createAppointment(appointment);
+
                             appointment.id = newAppointmentId;
                         }
 
@@ -510,7 +538,7 @@ export default function EditAppointment() {
                         });
                     }}
                 />
-             </LinearGradient>
+            </LinearGradient>
         </TouchableWithoutFeedback>
     );
 }

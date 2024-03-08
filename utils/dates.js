@@ -8,7 +8,7 @@ export function makeDateDisplay(date) {
         isToday,
         isTomorrow,
         dateDisplay
-    }
+    };
 }
 
 export function makeTimeDisplay(date) {
@@ -16,7 +16,7 @@ export function makeTimeDisplay(date) {
     const minutes = date.getMinutes();
     
     const minutesString = minutes < 10 ? `0${minutes}` : minutes;
-    const ampm = hours >= 12 ? "pm" : "am";
+    const ampm = hours >= 12 ? 'pm' : 'am';
     const hours12 = hours % 12 === 0 ? 12 : hours % 12;
 
     return `${hours12}:${minutesString} ${ampm}`;

@@ -44,7 +44,7 @@ export async function tryRequest({path, method, data, headers, params}) {
             case NOT_FOUND:
                 return {};
             default:
-                router.push('/error')
+                router.push('/error');
         }
         /* eslint-enable indent */
     }
@@ -60,7 +60,7 @@ export async function getCurrentVet() {
 
 export async function getCurrentVetAppointments(startDateISO, endDateISO) {
     return tryRequest({
-        path: `/veterinarians/appointments`,
+        path: '/veterinarians/appointments',
         method: GET,
         params: {
             start_time: startDateISO,
@@ -209,5 +209,5 @@ export async function getAppointmentPatientRecords(appointmentId, patientId) {
     return tryRequest({
         path: `/appointments/${appointmentId}/patients/${patientId}/records`,
         method: GET
-    });;
+    });
 }

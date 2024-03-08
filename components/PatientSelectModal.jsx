@@ -16,7 +16,7 @@ export default function PatientSelectModal({
     isVisible,
     closeModal,
     setPatient,
-    customerId,
+    customer,
     selectedPatientsIds = new Set()
 }) {
     const [patients, setPatients] = useState([]);
@@ -26,7 +26,7 @@ export default function PatientSelectModal({
     }, []);
 
     // only display unselected patients and of the same customer
-    const filteredPatients = useMemo(() => patients.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customerId || (patient.customer_id === customerId))), [patients, customerId]);
+    const filteredPatients = useMemo(() => patients.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [patients, customer]);
 
     return (
         <SearchModal
@@ -78,6 +78,7 @@ export default function PatientSelectModal({
             }}
             closeModal={closeModal}
             searchPlaceholder='Search patients'
+            noDataMessage={`No more patients found${customer ? ` for ${customer.first_name} ${customer.last_name}` : ''}`}
         />
     )
 }

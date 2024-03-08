@@ -4,7 +4,7 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start --go",
-    "fixlint": "eslint --fix *.{js,jsx}"
+    "fixlint": "eslint --fix *.{js,jsx} ."
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "1.18.2",

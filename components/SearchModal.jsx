@@ -25,11 +25,12 @@ export default function SearchModal(props) {
         data = [],
         filter = () => data,
         renderDatum = () => 'hey soul sister',
+        noDataMessage = 'No data found',
         style,
         isVisible,
         closeModal,
         addNew,
-        triggerRefetch
+        triggerRefetch,
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -99,7 +100,13 @@ export default function SearchModal(props) {
                             <ArrowsClockwise />
                         </Pressable>}
                     </View>
-                    <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
+                    <ScrollView>
+                        {filteredData.map(renderDatum)}
+                        {filteredData.length === 0 && <Text style={{
+                            fontSize: 16,
+                            color: '#00000070'
+                        }}>{noDataMessage}</Text>}
+                    </ScrollView>
                 </View>
             </TouchableWithoutFeedback>
         </Modal>
