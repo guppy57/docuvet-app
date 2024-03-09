@@ -75,7 +75,7 @@ export default function TabsLayout() {
                     }} />
                 }}
             />
-            {/* <Tabs.Screen
+            <Tabs.Screen
                 name='notifications'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
@@ -84,7 +84,7 @@ export default function TabsLayout() {
                         color: chooseColor(focused)
                     }} />
                 }}
-            /> */}
+            />
         </Tabs>
     );
 };
