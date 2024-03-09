@@ -65,6 +65,12 @@ export default function Customers() {
                         router.push('/editCustomer');
                     }}
                 />}
+                filter={(customer, searchTerm) => {
+                    const search = searchTerm.toLowerCase();
+                    const customerFullName = `${customer.first_name} ${customer.last_name}`.toLowerCase();
+
+                    return customerFullName.includes(search);
+                }}
                 triggerRefetch={() => {
                     setCustomers([]);
                     setRefetch(refetch + 1);

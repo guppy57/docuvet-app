@@ -66,6 +66,10 @@ export default function Patients() {
                         router.push('/editPatient')
                     }}
                 />}
+                filter={(patient, searchTerm) => {
+                    const search = searchTerm.toLowerCase();
+                    return patient.name.toLowerCase().includes(search);
+                }}
                 triggerRefetch={() => {
                     setPatients([]);
                     setRefetch(refetch + 1)
