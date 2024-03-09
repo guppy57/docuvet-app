@@ -9,10 +9,6 @@ import {
     useState,
     useEffect
 } from 'react';
-import FormInput from '../components/form/FormInput';
-import FormSubmitButton from '../components/form/FormSubmitButton';
-import CustomerSelectModal from '../components/CustomerSelectModal';
-import SpeciesSelectModal from '../components/SpeciesSelectModal';
 import { FORREST } from '../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
@@ -31,6 +27,10 @@ import {
     removeNewCustomer,
     setNewPatient
 } from '../utils/async-storage';
+import FormInput from '../components/form/FormInput';
+import FormSubmitButton from '../components/form/FormSubmitButton';
+import CustomerSelectModal from '../components/CustomerSelectModal';
+import SpeciesSelectModal from '../components/SpeciesSelectModal';
 
 export default function EditPatient() {
     const [isEdit, setIsEdit] = useState(false);
@@ -75,8 +75,6 @@ export default function EditPatient() {
             });
         }
     }, [newCustomerId]);
-
-    console.log('invalidInputs', invalidInputs);
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -125,10 +123,7 @@ export default function EditPatient() {
                         onChange={text => {
                             setName(text);
                         }}
-                        validate={text => {
-                            
-                            return text && text.length > 0
-                        }}
+                        validate={text => text?.length > 0}
                         setInvalidInputs={setInvalidInputs}
                         placeholder='Patient Name'
                         placeholderColor='#838388'
@@ -236,7 +231,7 @@ export default function EditPatient() {
                             setBreed(text);
                         }}
                         setInvalidInputs={setInvalidInputs}
-                        validate={text => text.length <= 64}
+                        validate={text => text?.length <= 64}
                         placeholder='Breed'
                         placeholderColor='#838388'
                         textColor='black'
@@ -251,7 +246,7 @@ export default function EditPatient() {
                             setColor(text);
                         }}
                         setInvalidInputs={setInvalidInputs}
-                        validate={text => text.length <= 64}
+                        validate={text => text?.length <= 64}
                         placeholder='Color'
                         placeholderColor='#838388'
                         textColor='black'

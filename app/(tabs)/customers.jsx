@@ -48,7 +48,7 @@ export default function Customers() {
                         }}
                         onPress={async () => {
                             await removeCustomerDetail();
-                            router.push('/editCustomer')
+                            router.push('/editCustomer');
                         }}
                     >
                         <Plus size={24} />
@@ -65,10 +65,6 @@ export default function Customers() {
                         router.push('/editCustomer');
                     }}
                 />}
-                addNew={() => {
-                    removeCustomerDetail();
-                    router.push('/editCustomer')
-                }}
                 triggerRefetch={() => {
                     setCustomers([]);
                     setRefetch(refetch + 1);
