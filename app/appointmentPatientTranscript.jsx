@@ -29,7 +29,9 @@ export default function Transcript() {
 
     return (
         <View style={{
-            flex: 1
+            flex: 1,
+            paddingHorizontal: 16,
+            paddingVertical: 32
         }}>
             <Text style={{
                 fontSize: 12,

@@ -52,12 +52,21 @@ function separateEmptyFields(records) {
     };
 }
 
+function makeFieldDisplayText(field) {
+    const {
+        title: field_title,
+        value
+    } = field;
+
+    return `- ${field_title}: ${value}`;
+}
+
 export default function AppointmentPatientMedicalRecords() {
     const [appointmentPatientMedicalRecords, setAppointmentPatientMedicalRecords] = useState([]);
     const [sections, setSections] = useState([]);
     const [patient, setPatient] = useState({});
     const [loading, setLoading] = useState(true);
-    const [copiedRecordIndex, setCopiedRecordIndex] = useState(-1);
+    const [copiedSectionIndex, setCopiedSectionIndex] = useState(-1);
 
     useEffect(() => {
         getAppointmentPatientMedicalRecordsProps().then(({ appointmentId, patient }) => {
@@ -122,9 +131,13 @@ export default function AppointmentPatientMedicalRecords() {
                 }}>{patient.name}</Text>
             </View>
             {
-                sections.map(({ title: sectionTitle, id: sectionId }, index) => {
+                sections.map(({ title: sectionTitle, id: sectionId }, sectionIndex) => {
+                    const sectionRecords = sectionRecordsMap[sectionId]
+                    const copyableSectionRecord = sectionRecords.reduce((acc, field) => {
+                        return `${acc}${makeFieldDisplayText(field)}\n`;
+                    }, '');
                     return (
-                        <View key={index} style={{
+                        <View key={sectionId} style={{
                             marginBottom: 16,
                         }}>
                             <View style={{
@@ -137,16 +150,16 @@ export default function AppointmentPatientMedicalRecords() {
                                     fontWeight: 'bold',
                                 }}>{sectionTitle}</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                    {copiedRecordIndex === index && <Text style={{
+                                    {copiedSectionIndex === sectionIndex && <Text style={{
                                         fontSize: 16
                                     }}>
                                         Copied!
                                     </Text>}
                                     <Pressable
                                         onPress={async () => {
-                                            await Clipboard.setStringAsync(field.value);
+                                            await Clipboard.setStringAsync(copyableSectionRecord);
                                             await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                                            setCopiedRecordIndex(index);
+                                            setCopiedSectionIndex(sectionIndex);
                                         }}
                                         style={{ padding: 4 }}
                                     >
@@ -154,19 +167,14 @@ export default function AppointmentPatientMedicalRecords() {
                                     </Pressable>
                                 </View>
                             </View>
-                            {sectionRecordsMap[sectionId].map((field, index) => {
-                                const {
-                                    field_title,
-                                    value
-                                } = field;
-
+                            {sectionRecordsMap[sectionId].map((field, fieldIndex) => {
                                 return (
-                                    <View key={index} style={{
+                                    <View key={fieldIndex} style={{
                                         marginVertical: 8,
                                     }}>
                                         <Text style={{
                                             fontSize: 16
-                                        }}>{field_title}: {value}</Text>
+                                        }}>{makeFieldDisplayText(field)}</Text>
                                     </View>
                                 );
                             })}
