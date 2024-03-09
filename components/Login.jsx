@@ -1,5 +1,5 @@
 import {
-    StyleSheet, 
+    StyleSheet,
     View,
     Text,
     Keyboard,
@@ -44,7 +44,6 @@ export default function Login() {
         } = signinData;
 
         // FAQ: why not just use Promise.all? React Native is single threaded
-        console.log('account', account);
         await setAccount(account);
         await setKreativeIdToken(key);
 
