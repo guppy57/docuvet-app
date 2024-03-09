@@ -18,7 +18,9 @@ import {
     getAccount,
     getAppointmentDetails,
     getNewCustomer,
-    removeNewCustomer
+    removeNewCustomer,
+    getNewPatient,
+    removeNewPatient
 } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -112,8 +114,7 @@ export default function EditAppointment() {
     }, []);
 
     // TODO: make useNewCustomer & useNewPatient hooks
-    const { newCustomerId } = useLocalSearchParams();
-
+    const { newCustomerId, newPatientId } = useLocalSearchParams();
     useEffect(() => {
         if (newCustomerId) {
             setLoading(true);
@@ -124,6 +125,31 @@ export default function EditAppointment() {
             });
         }
     }, [newCustomerId]);
+
+    useEffect(() => {
+        setLoading(true);
+
+        getNewPatient().then(newPatient => {
+            if (!newPatient) {
+                return;
+            }
+
+            if (customer?.id !== newPatient.customer_id) {
+                setCustomer(newPatient.customer);
+            }
+
+            setAppointmentPatients(prev => {
+                const next = { ...prev };
+                next[newPatient.id] = {
+                    patient: newPatient,
+                    appointment_type: null
+                };
+                return next;
+            });
+
+            removeNewPatient().then(() => setLoading(false));
+        });
+    }, [newPatientId]);
 
     // customer validation
     useEffect(() => {

@@ -7,9 +7,11 @@ import {
     useState,
     useMemo
 } from 'react';
-import SearchModal from './SearchModal';
+import { router } from 'expo-router';
+import { removePatientDetail } from '../utils/async-storage';
 import { getPatients } from '../api/docuvet';
 import { createIconImage } from '../utils/icons';
+import SearchModal from './SearchModal';
 
 // TODO: support multiselect
 export default function PatientSelectModal({
@@ -69,6 +71,11 @@ export default function PatientSelectModal({
                 return patient.name.includes(searchTermLower);
             }}
             isVisible={isVisible}
+            addNew={async () => {
+                await removePatientDetail();
+                router.push('/editPatient')
+                closeModal();
+            }}
             style={{
                 height: '91%',
                 width: '100%',

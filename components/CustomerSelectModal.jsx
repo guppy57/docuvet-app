@@ -2,10 +2,11 @@ import {
     useEffect,
     useState
 } from 'react';
-import SearchModal from './SearchModal';
+import { removeCustomerDetail } from '../utils/async-storage';
 import { getCustomers } from '../api/docuvet';
 import { router } from 'expo-router';
 import CustomerRow from './CustomerRow';
+import SearchModal from './SearchModal';
 
 export default function CustomerSelectModal({
     isVisible,
@@ -47,7 +48,8 @@ export default function CustomerSelectModal({
             }}
             closeModal={closeModal}
             searchPlaceholder='Search customers'
-            addNew={() => {
+            addNew={async () => {
+                await removeCustomerDetail();
                 router.push('/editCustomer')
                 closeModal();
             }}

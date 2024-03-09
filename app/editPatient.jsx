@@ -297,7 +297,7 @@ export default function EditPatient() {
                             const {patient: newPatient} = await createPatient(patient);
                             const newPatientId = newPatient.id;
 
-                            await setNewPatient(newPatientId);
+                            await setNewPatient(newPatient);
                             router.back();
                             router.setParams({newPatientId});
                         }
