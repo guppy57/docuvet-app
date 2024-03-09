@@ -1,7 +1,6 @@
 import FormInput from "./form/FormInput";
 import {
     View,
-    Text,
     Pressable,
     ScrollView,
     TouchableWithoutFeedback,
@@ -25,8 +24,8 @@ export default function SearchList(props) {
         filter = () => data,
         renderDatum = () => 'hey soul sister',
         style,
-        addNew,
-        triggerRefetch
+        triggerRefetch,
+        loading
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -34,25 +33,7 @@ export default function SearchList(props) {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={{
-                backgroundColor: 'white',
-                ...style,
-            }}>
-                <View style={{
-                    flexDirection: 'row',
-                    justifyContent: 'flex-end'
-                }}>
-                    {addNew && <Pressable
-                        style={{
-                            padding: 8
-                        }}
-                        onPress={addNew}
-                    >
-                        <Text style={{
-                            fontSize: 16
-                        }}>Add New</Text>
-                    </Pressable>}
-                </View>
+            <View style={style}>
                 <View style={{
                     flexDirection: 'row',
                     marginBottom: 8
@@ -76,7 +57,7 @@ export default function SearchList(props) {
                             alignItems: 'center'
                         }}
                     >
-                        <ArrowsClockwise />
+                        <ArrowsClockwise color={loading ? '#00000025' : 'black'} />
                     </Pressable>}
                 </View>
                 <ScrollView>{filteredData.map(renderDatum)}</ScrollView>

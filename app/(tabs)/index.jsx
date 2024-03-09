@@ -7,7 +7,6 @@ import {
 import { getCurrentVetAppointments } from '../../api/docuvet';
 import { useEffect, useState, useMemo } from 'react';
 import {
-    UserCircle,
     ArrowsClockwise,
     Circle
 } from 'phosphor-react-native';
