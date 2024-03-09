@@ -54,7 +54,7 @@ export default function FormInput({
 
     useEffect(() => {
         checkValidity(value)
-    }, []);
+    }, [value]);
 
     return (
         <Pressable
@@ -87,7 +87,6 @@ export default function FormInput({
                 value={value}
                 onChangeText={text => {
                     setHasNotChanged(false);
-                    checkValidity(text);
                     onChange(text)
                 }}
                 placeholder={placeholder}

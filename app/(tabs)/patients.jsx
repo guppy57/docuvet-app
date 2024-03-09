@@ -1,29 +1,52 @@
 import {
-    View,
-    Text,
-    Pressable
-} from 'react-native';
-import { Plus } from 'phosphor-react-native';
+    useState,
+    useEffect
+} from 'react';
+import {
+    setPatientDetail,
+    removePatientDetail
+} from '../../utils/async-storage';
 import { router } from 'expo-router';
-import { removePatientDetail } from '../../utils/async-storage';
+import SearchList from '../../components/SearchList';
+import { getPatients } from '../../api/docuvet';
+import PatientRow from '../../components/PatientRow';
+import { sortBy } from 'lodash';
 
 export default function Patients() {
+    const [patients, setPatients] = useState([]);
+    const [refetch, setRefetch] = useState(0);
+
+    useEffect(() => {
+        getPatients().then(({patients}) => setPatients(
+            sortBy(patients, ['name'])
+        ));
+    }, [refetch]);
+
     return (
-        <View style={{
-            flex: 1,
-            justifyContent: 'center',
-            alignItems: 'center',
-        }}>
-            <Text style={{
-                fontSize: 24,
-            }}>Patient list coming soon 👀</Text>
-            <Pressable onPress={async () => {
-                await removePatientDetail();
-                
-                router.push('../editPatient');
-            }} >
-                <Plus size={32} />
-            </Pressable>
-        </View>
+        <SearchList
+            data={patients}
+            renderDatum={patient => <PatientRow
+                key={patient.id}
+                patient={patient}
+                onPress={() => {
+                    setPatientDetail(patient);
+                    router.push('/editPatient')
+                }}
+            />
+            }
+            addNew={() => {
+                removePatientDetail();
+                router.push('/editPatient')
+            }}
+            triggerRefetch={() => {
+                setPatients([]);
+                setRefetch(refetch + 1)
+            }}
+            style={{
+                paddingTop: 48,
+                padding: 16,
+                height: '100%'
+            }}
+        />
     );
 }

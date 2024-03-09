@@ -31,7 +31,6 @@ import {
     removeNewCustomer,
     setNewPatient
 } from '../utils/async-storage';
-import { remove } from 'lodash';
 
 export default function EditPatient() {
     const [isEdit, setIsEdit] = useState(false);
@@ -76,6 +75,8 @@ export default function EditPatient() {
             });
         }
     }, [newCustomerId]);
+
+    console.log('invalidInputs', invalidInputs);
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -124,7 +125,10 @@ export default function EditPatient() {
                         onChange={text => {
                             setName(text);
                         }}
-                        validate={text => text && text.length > 0}
+                        validate={text => {
+                            
+                            return text && text.length > 0
+                        }}
                         setInvalidInputs={setInvalidInputs}
                         placeholder='Patient Name'
                         placeholderColor='#838388'

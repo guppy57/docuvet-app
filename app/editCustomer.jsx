@@ -122,7 +122,7 @@ export default function EditCustomer() {
                             onChange={text => {
                                 setFirstName(text);
                             }}
-                            validate={text => text.length && text.length <= 48}
+                            validate={text => text?.length && text.length <= 48}
                             setInvalidInputs={setInvalidInputs}
                             placeholder='First name'
                             placeholderColor={'#ffffff75'}
@@ -137,7 +137,7 @@ export default function EditCustomer() {
                             onChange={text => {
                                 setLastName(text);
                             }}
-                            validate={text => text.length && text.length <= 48}
+                            validate={text => text?.length && text.length <= 48}
                             setInvalidInputs={setInvalidInputs}
                             placeholder='Last name'
                             placeholderColor={'#ffffff75'}
@@ -170,9 +170,9 @@ export default function EditCustomer() {
                         }}
                         validate={text => {
                             // remove all non-digits
-                            const digits = text.replace(/\D/g, '');
+                            const digits = text?.replace(/\D/g, '');
 
-                            return !text.length || (/^\d{10}$/.test(digits) && text.length <= 16)
+                            return !text?.length || (/^\d{10}$/.test(digits) && text.length <= 16)
                         }}
                         setInvalidInputs={setInvalidInputs}
                         placeholder='Phone number'

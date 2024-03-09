@@ -18,7 +18,7 @@ export default function Customers() {
 
     useEffect(() => {
         getCustomers().then(({customers}) => setCustomers(
-            sortBy(customers, ['first_name', 'lsst_name'])
+            sortBy(customers, ['first_name', 'last_name'])
         ));
     }, [refetch]);
 
