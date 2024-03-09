@@ -18,6 +18,7 @@ import { getAppointmentPatientRecords } from '../api/docuvet';
 import { getAppointmentPatientMedicalRecordsProps } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { sortBy } from 'lodash';
+import Loading from '../components/Loading';
 
 
 function separateEmptyFields(records) {
@@ -89,17 +90,7 @@ export default function AppointmentPatientMedicalRecords() {
     }, [appointmentPatientMedicalRecords, sections]);
 
     if (loading) {
-        return (
-            <View style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-            }}>
-                <Text style={{
-                    fontSize: 24,
-                }}>Loading...</Text>
-            </View>
-        )
+        return <Loading />;
     }
 
     return (

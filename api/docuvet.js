@@ -211,3 +211,14 @@ export async function getAppointmentPatientRecords(appointmentId, patientId) {
         method: GET
     });
 }
+
+export async function getTranscript(appointmentId, patientId) {
+    return tryRequest({
+        path: `/transcripts`,
+        method: GET,
+        params: {
+            appointment_id: appointmentId,
+            patient_id: patientId,
+        }
+    });
+}

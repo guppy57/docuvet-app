@@ -29,7 +29,7 @@ export async function setAppointmentPatientMedicalRecordsProps(value) {
 }
 
 export async function getAppointmentPatientMedicalRecordsProps() {
-    return await getItem('appointmentPatientMedicalRecordsProps');
+    return getItem('appointmentPatientMedicalRecordsProps');
 }
 
 export async function removeAppointmentPatientMedicalRecordsProps() {
@@ -41,7 +41,7 @@ export async function setAppointmentDetails(value) {
 }
 
 export async function getAppointmentDetails() {
-    return await getItem('appointmentDetails');
+    return getItem('appointmentDetails');
 }
 
 export async function removeAppointmentDetails() {
@@ -78,7 +78,7 @@ export async function addAppointmentPatientRecording(
 }
 
 export async function getAppointmentPatientRecordings() {
-    return await getItem('appointmentPatientRecordings');
+    return getItem('appointmentPatientRecordings');
 }
 
 export async function removeAppointmentRecordings(appointmentId) {
@@ -110,7 +110,7 @@ export async function setCustomerDetail(value) {
 }
 
 export async function getCustomerDetail() {
-    return await getItem('customerDetail');
+    return getItem('customerDetail');
 }
 
 export async function removeCustomerDetail() {
@@ -122,7 +122,7 @@ export async function setNewCustomer(value) {
 }
 
 export async function getNewCustomer() {
-    return await getItem('newCustomer');
+    return getItem('newCustomer');
 }
 
 export async function removeNewCustomer() {
@@ -134,7 +134,7 @@ export async function setPatientDetail(value) {
 }
 
 export async function getPatientDetail() {
-    return await getItem('patientDetail');
+    return getItem('patientDetail');
 }
 
 export async function removePatientDetail() {
@@ -146,7 +146,7 @@ export async function setNewPatient(value) {
 }
 
 export async function getNewPatient() {
-    return await getItem('newPatient');
+    return getItem('newPatient');
 }
 
 export async function removeNewPatient() {
@@ -158,7 +158,7 @@ export async function setKreativeIdToken(value) {
 }
 
 export async function getKreativeIdToken() {
-    return await getItem('kreativeIdToken');
+    return getItem('kreativeIdToken');
 }
 
 export async function removeKreativeIdToken() {
@@ -170,9 +170,17 @@ export async function setAccount(value) {
 }
 
 export async function getAccount() {
-    return await getItem('account');
+    return getItem('account');
 }
 
 export async function removeAccount() {
     await removeItem('account');
+}
+
+export async function setTranscriptProps(value) {
+    await setItem('transcriptProps', value);
+}
+
+export async function getTranscriptProps() {
+    return getItem('transcriptProps');
 }
