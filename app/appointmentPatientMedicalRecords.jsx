@@ -17,55 +17,76 @@ import {
 import { getAppointmentPatientRecords } from '../api/docuvet';
 import { getAppointmentPatientMedicalRecordsProps } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
-import _ from 'lodash';
+import { sortBy } from 'lodash';
+
+
+function separateEmptyFields(records) {
+    const emptyFields = []
+    const fields = [];
+
+    records.forEach(record => {
+        const {
+            value,
+            field: {
+                title,
+                section_id
+            }
+        } = record;
+        const field = {
+            title,
+            section_id,
+            value
+        };
+
+        if (value && value !== 'NA') {
+            fields.push(field);
+        } else {
+            emptyFields.push(field);
+        }
+    });
+
+    return {
+        fields: sortBy(fields, 'title'),
+        emptyFields: sortBy(emptyFields, 'title')
+    };
+}
 
 export default function AppointmentPatientMedicalRecords() {
     const [appointmentPatientMedicalRecords, setAppointmentPatientMedicalRecords] = useState([]);
+    const [sections, setSections] = useState([]);
     const [patient, setPatient] = useState({});
     const [loading, setLoading] = useState(true);
     const [copiedRecordIndex, setCopiedRecordIndex] = useState(-1);
 
     useEffect(() => {
-        getAppointmentPatientMedicalRecordsProps().then(({appointmentId, patient}) => {
-            getAppointmentPatientRecords(appointmentId, patient.id).then(({records}) => {
+        getAppointmentPatientMedicalRecordsProps().then(({ appointmentId, patient }) => {
+            setPatient(patient);
+            getAppointmentPatientRecords(appointmentId, patient.id).then(({ records, sections }) => {
                 setAppointmentPatientMedicalRecords(records);
+                setSections(sections);
                 setLoading(false);
             });
-            setPatient(patient);
         });
     }, []);
 
-    const {
-        fields,
-        emptyFields
-    } = useMemo(() => {
-        const emptyFields = []
-        const fields = [];
-        
-        appointmentPatientMedicalRecords.forEach(record => {
-            const {
-                value,
-                field: {
-                    title
-                }
-            } = record;
-            const field = {
-                title,
-                value
-            };
+    const sectionRecordsMap = useMemo(() => {
+        const sectionRecordsMap = sections.reduce((acc, section) => {
+            acc[section.id] = [];
+            return acc;
+        }, {});
 
-            if (value && value !== 'NA') {
-                fields.push(field);
-            } else {
-                emptyFields.push(field);
-            }
+        const {
+            fields,
+            emptyFields
+        } = separateEmptyFields(appointmentPatientMedicalRecords);
+
+        [...fields, ...emptyFields].forEach(field => {
+            const sectionId = field.field.section_id;
+            sectionRecordsMap[sectionId].push(field);
         });
 
-        return {
-            fields: _.sortBy(fields, 'title'),
-            emptyFields: _.sortBy(emptyFields, 'title')
-        };
-    }, [appointmentPatientMedicalRecords]);
+        return sectionRecordsMap;
+    }, [appointmentPatientMedicalRecords, sections]);
 
     if (loading) {
         return (
@@ -110,7 +131,7 @@ export default function AppointmentPatientMedicalRecords() {
                 }}>{patient.name}</Text>
             </View>
             {
-                fields.map((field, index) => {
+                sections.map(({ title: sectionTitle, id: sectionId }, index) => {
                     return (
                         <View key={index} style={{
                             marginBottom: 16,
@@ -123,14 +144,14 @@ export default function AppointmentPatientMedicalRecords() {
                                 <Text style={{
                                     fontSize: 20,
                                     fontWeight: 'bold',
-                                }}>{field.title}</Text>
+                                }}>{sectionTitle}</Text>
                                 <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                                     {copiedRecordIndex === index && <Text style={{
                                         fontSize: 16
                                     }}>
                                         Copied!
                                     </Text>}
-                                <   Pressable
+                                    <Pressable
                                         onPress={async () => {
                                             await Clipboard.setStringAsync(field.value);
                                             await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -141,28 +162,26 @@ export default function AppointmentPatientMedicalRecords() {
                                         <ClipboardIcon size={20} weight='bold' />
                                     </Pressable>
                                 </View>
-        
                             </View>
-                            <Text style={{
+                            {sectionRecordsMap[sectionId].map((field, index) => {
+                                const {
+                                    field_title,
+                                    value
+                                } = field;
+
+                                return (
+                                    <View key={index} style={{
+                                        marginVertical: 8,
+                                    }}>
+                                        <Text style={{
+                                            fontSize: 16
+                                        }}>{field_title}: {value}</Text>
+                                    </View>
+                                );
+                            })}
+                            {/* <Text style={{
                                 fontSize: 16
-                            }}>{field.value}</Text>
-                        </View>
-                    );
-                })
-            }
-            {
-                emptyFields.map((field, index) => {
-                    return (
-                        <View key={index} style={{
-                            marginBottom: index === emptyFields.length - 1 ? 0 : 16,
-                        }}>
-                            <Text style={{
-                                fontSize: 20,
-                                fontWeight: 'bold',
-                            }}>{field.title}</Text>
-                            <Text style={{
-                                fontSize: 16
-                            }}>{field.value}</Text>
+                            }}>{field.value}</Text> */}
                         </View>
                     );
                 })
