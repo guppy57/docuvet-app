@@ -5,22 +5,19 @@ import {
     FlatList
 } from 'react-native';
 import { getCurrentVetAppointments } from '../../api/docuvet';
-import AppointmentCard from '../../components/AppointmentCard';
 import { useEffect, useState, useMemo } from 'react';
 import {
     UserCircle,
     ArrowsClockwise,
     Circle
 } from 'phosphor-react-native';
-import TopTab from '../../components/TopTab';
 import { SEAFOAM } from '../../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
 import { makeDateDisplay } from '../../utils/dates';
+import TopTab from '../../components/TopTab';
+import AppointmentCard from '../../components/AppointmentCard';
+import Helmet from '../../components/Helmet';
 import _ from 'lodash';
-import {
-    removeKreativeIdToken,
-    removeAccount
- } from '../../utils/async-storage';
 
 function getDateOneWeekAgo(prevDate) {
     const date = prevDate ? new Date(prevDate) : new Date();
@@ -89,12 +86,12 @@ export default function Appointments() {
         setActiveTab('Upcoming');
     }
 
-    const {refresh} = useLocalSearchParams();
+    const { refresh } = useLocalSearchParams();
 
     useEffect(() => {
         if (refresh) {
             refreshAppointments();
-            router.setParams({refresh: false});
+            router.setParams({ refresh: false });
         }
     }, [refresh]);
 
@@ -106,7 +103,7 @@ export default function Appointments() {
                     fetchAppointments(getDateOneWeekLater(start), getDateOneWeekLater(end));
                     return;
                 }
-                
+
                 if (activeTab === 'Past' && end >= new Date(res.min_start_time)) {
                     fetchAppointments(getDateOneWeekAgo(start), getDateOneWeekAgo(end));
                     return;
@@ -178,22 +175,22 @@ export default function Appointments() {
     const groupedAppointments = useMemo(() => {
         const grouped = _.groupBy(filteredAppointments, (appointment) => {
             const startDate = new Date(appointment.start_time);
-            
+
             startDate.setHours(0, 0, 0, 0);
             return startDate;
         });
         const groupsArray = Object.keys(grouped).map(key => {
             return {
                 date: key,
-                appointments: _.orderBy(grouped[key], ({start_time}) => {
+                appointments: _.orderBy(grouped[key], ({ start_time }) => {
                     const dateObj = new Date(start_time);
-        
+
                     return dateObj.getTime();
                 }, 'asc')
             };
         });
 
-        return _.orderBy(groupsArray, ({date}) => {
+        return _.orderBy(groupsArray, ({ date }) => {
             const dateObj = new Date(date);
 
             return dateObj.getTime();
@@ -224,32 +221,7 @@ export default function Appointments() {
                     borderBottomColor: '#EDEDED',
                 }}
             >
-                <View style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                    }}
-                >
-                    <View style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                    }}>
-                        <Pressable onPress={async () => {
-                            await removeKreativeIdToken();
-                            await removeAccount();
-                            router.replace('/');
-                        }}>
-                            <UserCircle size={36} />
-                        </Pressable>
-                        <Text
-                            style={{
-                                fontSize: 28,
-                                marginLeft: 8,
-                            }}
-                        >
-                            Appointments
-                        </Text>
-                    </View>
+                <Helmet title='Appointments'>
                     <Pressable
                         style={{
                             marginRight: 8
@@ -261,12 +233,12 @@ export default function Appointments() {
                             color={loading ? '#00000025' : 'black'}
                         />
                     </Pressable>
-                </View>
+                </Helmet>
                 <View style={{
-                        flexDirection: 'row',
-                        alignItems: 'bottom',
-                        justifyContent: 'center'
-                    }}
+                    flexDirection: 'row',
+                    alignItems: 'bottom',
+                    justifyContent: 'center'
+                }}
                 >
                     <TopTab
                         onPress={() => setActiveTab('Past')}
@@ -304,7 +276,7 @@ export default function Appointments() {
                     }}>Tap to expand range</Text>
                 </Pressable> : <FlatList
                     data={groupedAppointments}
-                    renderItem={({item: day}) => {
+                    renderItem={({ item: day }) => {
                         const {
                             date: dateString,
                             appointments: appointmentsForDay
@@ -360,7 +332,7 @@ export default function Appointments() {
                                 >
                                     <FlatList
                                         data={appointmentsForDay}
-                                        renderItem={({item: appointment}) => {
+                                        renderItem={({ item: appointment }) => {
                                             return (
                                                 <AppointmentCard appointment={appointment} />
                                             );
