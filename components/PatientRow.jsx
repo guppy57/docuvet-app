@@ -22,7 +22,9 @@ export default function PatientRow({ patient, onPress }) {
             style={{
                 flexDirection: 'row',
                 paddingVertical: 8,
-                alignItems: 'center'
+                alignItems: 'center',
+                borderBottomWidth: 1,
+                borderColor: '#DBDBDB'
             }}
             onPress={onPress}
         >
