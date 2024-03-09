@@ -25,7 +25,8 @@ export default function SearchList(props) {
         renderDatum = () => 'hey soul sister',
         style,
         triggerRefetch,
-        loading
+        loading,
+        children
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -60,6 +61,7 @@ export default function SearchList(props) {
                         <ArrowsClockwise color={loading ? '#00000025' : 'black'} />
                     </Pressable>}
                 </View>
+                {children}
                 <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
             </View>
         </TouchableWithoutFeedback>

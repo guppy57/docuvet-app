@@ -4,7 +4,8 @@ import {
 } from 'react';
 import {
     View,
-    Pressable
+    Pressable,
+    Text
 } from 'react-native';
 import { Plus } from 'phosphor-react-native';
 import {
@@ -75,7 +76,17 @@ export default function Patients() {
                     setRefetch(refetch + 1)
                 }}
                 loading={loading}
-            />
+            >
+                <View style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    paddingVertical: 8,
+                }}>
+                    <Text>Name</Text>
+                    <Text>Owner</Text>
+                </View>
+            </SearchList>
         </View>
     );
 }
