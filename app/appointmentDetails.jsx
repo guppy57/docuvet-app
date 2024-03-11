@@ -51,12 +51,12 @@ export default function AppointmentDetails() {
 
             return appointment;
         })
-        .then((appointment) => {
-            appointmentIsInProgress(appointment.id).then(isInProgress => {
-                setShouldShowContinue(isInProgress);
-                setLoading(false);
+            .then((appointment) => {
+                appointmentIsInProgress(appointment.id).then(isInProgress => {
+                    setShouldShowContinue(isInProgress);
+                    setLoading(false);
+                });
             });
-        });
     }, []);
 
     const {
@@ -79,7 +79,7 @@ export default function AppointmentDetails() {
         } = appointment;
         const startTime = new Date(start_time);
         const endTime = new Date(end_time);
-        const {dateDisplay} = makeDateDisplay(startTime);
+        const { dateDisplay } = makeDateDisplay(startTime);
 
         // display appointment start_time and end_time as a range like the format "3:00 PM to 4:00 PM"
         const startTimeDisplay = makeTimeDisplay(startTime);
@@ -95,10 +95,10 @@ export default function AppointmentDetails() {
             allowStart: [NOT_STARTED, IN_PROGRESS].includes(appointment.status),
             customerPhone: appointment.customer.phone,
             customerEmail: appointment.customer.email,
-            patients: appointment.appointment_patients.map(({patient, appointment_type}) => ({patient, appointmentType: appointment_type}))
+            patients: appointment.appointment_patients.map(({ patient, appointment_type }) => ({ patient, appointmentType: appointment_type }))
         };
     }, [appointment]);
-    
+
     return (
         <LinearGradient
             colors={[FORREST, MEDICAL_BLUE]}
@@ -149,42 +149,42 @@ export default function AppointmentDetails() {
                         color: 'white',
                         fontSize: 16,
                     }}>View patient medical records</Text>
-                    {patients.map(({patient}, index) => (
-                            <Pressable
-                                key={patient.id}
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    marginBottom: index == patients.length - 1 ? 0 : 12
-                                }}
-                                onPress={async () => {
-                                    await setAppointmentPatientMedicalRecordsProps({
-                                        appointmentId: appointment.id,
-                                        patient
-                                    });
+                    {patients.map(({ patient }, index) => (
+                        <Pressable
+                            key={patient.id}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                marginBottom: index == patients.length - 1 ? 0 : 12
+                            }}
+                            onPress={async () => {
+                                await setAppointmentPatientMedicalRecordsProps({
+                                    appointmentId: appointment.id,
+                                    patient
+                                });
 
-                                    router.push('/appointmentPatientMedicalRecords');
-                                }}
-                            >
-                                <View key={patient.id} style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    marginBottom: index == patients.length - 1 ? 0 : 12
-                                }}>
-                                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
-                                        marginRight: 8,
-                                        width: 28,
-                                        height: 28,
-                                    })}
-                                    <Text style={{
-                                        color: 'white',
-                                        fontSize: 16,
-                                    }}>{patient.name}</Text>
-                                </View>
-                                <ArrowRight size={20} color='white' />
-                            </Pressable>
-                        ))}
+                                router.push('/appointmentPatientMedicalRecords');
+                            }}
+                        >
+                            <View key={patient.id} style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                marginBottom: index == patients.length - 1 ? 0 : 12
+                            }}>
+                                {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                                    marginRight: 8,
+                                    width: 28,
+                                    height: 28,
+                                })}
+                                <Text style={{
+                                    color: 'white',
+                                    fontSize: 16,
+                                }}>{patient.name}</Text>
+                            </View>
+                            <ArrowRight size={20} color='white' />
+                        </Pressable>
+                    ))}
                 </SectionedCard>}
                 <SectionedCard style={{
                     marginBottom: 16,
@@ -228,7 +228,7 @@ export default function AppointmentDetails() {
                         fontSize: 16,
                     }}>Patients</Text>
                     <View>
-                        {patients.map(({patient, appointmentType}, index) => (
+                        {patients.map(({ patient, appointmentType }, index) => (
                             <View key={patient.id} style={{
                                 flexDirection: 'row',
                                 justifyContent: 'space-between',
@@ -288,7 +288,7 @@ export default function AppointmentDetails() {
 
                     let appointmentToStart = appointment;
                     if (status !== IN_PROGRESS) {
-                        const {appointment: updatedAppointment } = await updateAppointment({
+                        const { appointment: updatedAppointment } = await updateAppointment({
                             id: appointment.id,
                             status: IN_PROGRESS
                         });
@@ -304,5 +304,5 @@ export default function AppointmentDetails() {
                 disabled={loading}
             />}
         </LinearGradient>
-  );
+    );
 }

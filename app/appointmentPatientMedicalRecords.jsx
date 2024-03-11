@@ -11,11 +11,16 @@ import {
     useEffect,
     useMemo
 } from 'react';
+import { router } from 'expo-router';
 import {
     Clipboard as ClipboardIcon,
+    ArrowRight
 } from 'phosphor-react-native';
 import { getAppointmentPatientRecords } from '../api/docuvet';
-import { getAppointmentPatientMedicalRecordsProps } from '../utils/async-storage';
+import {
+    getAppointmentPatientMedicalRecordsProps,
+    setTranscriptProps
+} from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { sortBy } from 'lodash';
 import Loading from '../components/Loading';
@@ -36,7 +41,8 @@ function separateEmptyFields(records) {
         const field = {
             title,
             section_id,
-            value
+            // remove first occurence of "- " in value
+            value: value.replace(/- /, '')
         };
 
         if (value && value !== 'NA') {
@@ -65,12 +71,14 @@ export default function AppointmentPatientMedicalRecords() {
     const [appointmentPatientMedicalRecords, setAppointmentPatientMedicalRecords] = useState([]);
     const [sections, setSections] = useState([]);
     const [patient, setPatient] = useState({});
+    const [appointmentId, setAppointmentId] = useState();
     const [loading, setLoading] = useState(true);
     const [copiedSectionIndex, setCopiedSectionIndex] = useState(-1);
 
     useEffect(() => {
         getAppointmentPatientMedicalRecordsProps().then(({ appointmentId, patient }) => {
             setPatient(patient);
+            setAppointmentId(appointmentId);
             getAppointmentPatientRecords(appointmentId, patient.id).then(({ records, sections }) => {
                 setAppointmentPatientMedicalRecords(records);
                 setSections(sections);
@@ -80,6 +88,10 @@ export default function AppointmentPatientMedicalRecords() {
     }, []);
 
     const sectionRecordsMap = useMemo(() => {
+        if (sections.length === 0) {
+            return {};
+        }
+
         const sectionRecordsMap = sections.reduce((acc, section) => {
             acc[section.id] = [];
             return acc;
@@ -91,7 +103,7 @@ export default function AppointmentPatientMedicalRecords() {
         } = separateEmptyFields(appointmentPatientMedicalRecords);
 
         [...fields, ...emptyFields].forEach(field => {
-            const sectionId = field.field.section_id;
+            const sectionId = field.section_id;
             sectionRecordsMap[sectionId].push(field);
         });
 
@@ -118,24 +130,49 @@ export default function AppointmentPatientMedicalRecords() {
             <View key={patient.id} style={{
                 flexDirection: 'row',
                 alignItems: 'center',
+                justifyContent: 'space-between',
                 marginBottom: 16,
             }}>
-                {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
-                    marginRight: 8,
-                    width: 28,
-                    height: 28,
-                })}
-                <Text style={{
-                    color: 'black',
-                    fontSize: 20,
-                }}>{patient.name}</Text>
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                }}>
+                    {createIconImage(`patients/${patient.species.name.toLowerCase()}/${patient.species.name.toLowerCase()}_${patient.icon_int}.svg`, {
+                        marginRight: 8,
+                        width: 28,
+                        height: 28,
+                    })}
+                    <Text style={{
+                        color: 'black',
+                        fontSize: 20,
+                    }}>{patient.name}</Text>
+                </View>
+                <Pressable
+                    onPress={async () => {
+                        await setTranscriptProps({ appointmentId: appointmentId, patientId: patient.id });
+                        router.push('/appointmentPatientTranscript');
+                    }}
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'flex-end'
+                    }}
+                >
+                    <Text style={{
+                        color: '#9A999A',
+                        fontSize: 16,
+                    }}>Transcript </Text>
+                    <ArrowRight size={16} color='#9A999A' />
+                </Pressable>
             </View>
             {
                 sections.map(({ title: sectionTitle, id: sectionId }, sectionIndex) => {
                     const sectionRecords = sectionRecordsMap[sectionId]
-                    const copyableSectionRecord = sectionRecords.reduce((acc, field) => {
+                    const copyableSectionRecordFields = sectionRecords.reduce((acc, field) => {
                         return `${acc}${makeFieldDisplayText(field)}\n`;
                     }, '');
+                    const copyableSectionRecord = `${sectionTitle}\n${copyableSectionRecordFields}`;
+
                     return (
                         <View key={sectionId} style={{
                             marginBottom: 16,

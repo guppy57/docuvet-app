@@ -11,7 +11,7 @@ import {
 const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
 
 // TODO: refactor into an api util
-export async function tryRequest({path, method, data, headers, params}) {
+export async function tryRequest({ path, method, data, headers, params }) {
     const token = await getKreativeIdToken();
 
     if (!token) {
@@ -28,7 +28,7 @@ export async function tryRequest({path, method, data, headers, params}) {
             'Kreative-Id-Key': token
         }
     };
-    
+
     try {
         const response = await axios.request(requestConfig);
 

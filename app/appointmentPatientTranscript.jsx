@@ -10,13 +10,13 @@ import { getTranscript } from '../api/docuvet';
 import { getTranscriptProps } from '../utils/async-storage';
 import Loading from '../components/Loading';
 
-export default function Transcript() {
+export default function AppointmentPatientTranscript() {
     const [transcript, setTranscript] = useState('');
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        getTranscriptProps().then(({appointmentId, patientId}) => {
-            getTranscript(appointmentId, patientId).then(({transcript}) => {
+        getTranscriptProps().then(({ appointmentId, patientId }) => {
+            getTranscript(appointmentId, patientId).then(({ transcript }) => {
                 setTranscript(transcript);
                 setLoading(false);
             });
@@ -34,7 +34,7 @@ export default function Transcript() {
             paddingVertical: 32
         }}>
             <Text style={{
-                fontSize: 12,
+                fontSize: 14,
             }}>
                 {transcript}
             </Text>
