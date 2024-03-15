@@ -8,7 +8,7 @@ import {
     getAppointmentDetails,
     addAppointmentPatientRecording,
     getAppointmentPatientRecordings,
-    // removeAppointmentPatientRecording,
+    removeAppointmentRecordings,
     setAppointmentDetails
 } from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';

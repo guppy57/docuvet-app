@@ -127,28 +127,30 @@ export default function EditAppointment() {
     }, [newCustomerId]);
 
     useEffect(() => {
-        setLoading(true);
+        if (newPatientId) {
+            setLoading(true);
 
-        getNewPatient().then(newPatient => {
-            if (!newPatient) {
-                return;
-            }
+            getNewPatient().then(newPatient => {
+                if (!newPatient) {
+                    return;
+                }
 
-            if (customer?.id !== newPatient.customer_id) {
-                setCustomer(newPatient.customer);
-            }
+                if (customer?.id !== newPatient.customer_id) {
+                    setCustomer(newPatient.customer);
+                }
 
-            setAppointmentPatients(prev => {
-                const next = { ...prev };
-                next[newPatient.id] = {
-                    patient: newPatient,
-                    appointment_type: null
-                };
-                return next;
+                setAppointmentPatients(prev => {
+                    const next = { ...prev };
+                    next[newPatient.id] = {
+                        patient: newPatient,
+                        appointment_type: null
+                    };
+                    return next;
+                });
+
+                removeNewPatient().then(() => setLoading(false));
             });
-
-            removeNewPatient().then(() => setLoading(false));
-        });
+        }
     }, [newPatientId]);
 
     // customer validation
