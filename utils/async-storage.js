@@ -24,16 +24,16 @@ export async function removeItem(key) {
     await AsyncStorage.removeItem(key);
 }
 
-export async function setAppointmentPatientMedicalRecordsProps(value) {
-    await setItem('appointmentPatientMedicalRecordsProps', value);
+export async function setAppointmentPatientRecordsProps(value) {
+    await setItem('appointmentPatientRecordsProps', value);
 }
 
-export async function getAppointmentPatientMedicalRecordsProps() {
-    return getItem('appointmentPatientMedicalRecordsProps');
+export async function getAppointmentPatientRecordsProps() {
+    return getItem('appointmentPatientRecordsProps');
 }
 
-export async function removeAppointmentPatientMedicalRecordsProps() {
-    await removeItem('appointmentPatientMedicalRecordsProps');
+export async function removeappointmentPatientRecordsProps() {
+    await removeItem('appointmentPatientRecordsProps');
 }
 
 export async function setAppointmentDetails(value) {

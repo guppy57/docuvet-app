@@ -8,6 +8,7 @@ import {
     removeKreativeIdToken,
     removeAccount
 } from '../utils/async-storage';
+import { router } from 'expo-router'
 
 export default function Helmet({
     children,

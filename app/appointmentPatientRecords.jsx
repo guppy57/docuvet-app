@@ -18,7 +18,7 @@ import {
 } from 'phosphor-react-native';
 import { getAppointmentPatientRecords } from '../api/docuvet';
 import {
-    getAppointmentPatientMedicalRecordsProps,
+    getAppointmentPatientRecordsProps,
     setTranscriptProps
 } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
@@ -67,8 +67,8 @@ function makeFieldDisplayText(field) {
     return `- ${field_title}: ${value}`;
 }
 
-export default function AppointmentPatientMedicalRecords() {
-    const [appointmentPatientMedicalRecords, setAppointmentPatientMedicalRecords] = useState([]);
+export default function appointmentPatientRecords() {
+    const [appointmentPatientRecords, setappointmentPatientRecords] = useState([]);
     const [sections, setSections] = useState([]);
     const [patient, setPatient] = useState({});
     const [appointmentId, setAppointmentId] = useState();
@@ -76,11 +76,11 @@ export default function AppointmentPatientMedicalRecords() {
     const [copiedSectionIndex, setCopiedSectionIndex] = useState(-1);
 
     useEffect(() => {
-        getAppointmentPatientMedicalRecordsProps().then(({ appointmentId, patient }) => {
+        getAppointmentPatientRecordsProps().then(({ appointmentId, patient }) => {
             setPatient(patient);
             setAppointmentId(appointmentId);
             getAppointmentPatientRecords(appointmentId, patient.id).then(({ records, sections }) => {
-                setAppointmentPatientMedicalRecords(records);
+                setappointmentPatientRecords(records);
                 setSections(sections);
                 setLoading(false);
             });
@@ -100,7 +100,7 @@ export default function AppointmentPatientMedicalRecords() {
         const {
             fields,
             emptyFields
-        } = separateEmptyFields(appointmentPatientMedicalRecords);
+        } = separateEmptyFields(appointmentPatientRecords);
 
         [...fields, ...emptyFields].forEach(field => {
             const sectionId = field.section_id;
@@ -108,7 +108,7 @@ export default function AppointmentPatientMedicalRecords() {
         });
 
         return sectionRecordsMap;
-    }, [appointmentPatientMedicalRecords, sections]);
+    }, [appointmentPatientRecords, sections]);
 
     if (loading) {
         return <Loading />;
@@ -127,10 +127,9 @@ export default function AppointmentPatientMedicalRecords() {
             }}>
                 Your medical record is ready for review 🥳
             </Text>
-            <View key={patient.id} style={{
+            <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                justifyContent: 'space-between',
                 marginBottom: 16,
             }}>
                 <View style={{
@@ -147,6 +146,13 @@ export default function AppointmentPatientMedicalRecords() {
                         fontSize: 20,
                     }}>{patient.name}</Text>
                 </View>
+            </View>
+            <View style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                marginBottom: 16,
+            }}>
                 <Pressable
                     onPress={async () => {
                         await setTranscriptProps({ appointmentId: appointmentId, patientId: patient.id });

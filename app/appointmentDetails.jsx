@@ -7,7 +7,7 @@ import {
 import {
     getAppointmentDetails,
     appointmentIsInProgress,
-    setAppointmentPatientMedicalRecordsProps,
+    setAppointmentPatientRecordsProps,
     setAppointmentDetails
 } from '../utils/async-storage';
 import { useState, useEffect, useMemo } from 'react';
@@ -159,12 +159,12 @@ export default function AppointmentDetails() {
                                 marginBottom: index == patients.length - 1 ? 0 : 12
                             }}
                             onPress={async () => {
-                                await setAppointmentPatientMedicalRecordsProps({
+                                await setAppointmentPatientRecordsProps({
                                     appointmentId: appointment.id,
                                     patient
                                 });
 
-                                router.push('/appointmentPatientMedicalRecords');
+                                router.push('/appointmentPatientRecords');
                             }}
                         >
                             <View key={patient.id} style={{
