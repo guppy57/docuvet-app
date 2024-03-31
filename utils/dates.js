@@ -21,3 +21,37 @@ export function makeTimeDisplay(date) {
 
     return `${hours12}:${minutesString} ${ampm}`;
 }
+
+export function getDateOneWeekAgo(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
+    date.setDate(date.getDate() - 7);
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
+
+export function getDateOneWeekLater(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
+    date.setDate(date.getDate() + 7);
+    date.setHours(23, 59, 59, 999);
+    return date;
+}
+
+export function getDateOneMinuteLater(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
+    date.setMinutes(date.getMinutes() + 1);
+    return date;
+}
+
+export function getDateOneMinuteBefore(prevDate) {
+    const date = prevDate ? new Date(prevDate) : new Date();
+    date.setMinutes(date.getMinutes() - 1);
+    return date;
+}
+
+export function getStartOfDay() {
+    const date = new Date();
+    date.setHours(0, 0, 0, 0);
+    return date;
+}
+
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

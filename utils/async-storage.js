@@ -24,6 +24,42 @@ export async function removeItem(key) {
     await AsyncStorage.removeItem(key);
 }
 
+export async function getAppointments() {
+    return getItem('appointments');
+}
+
+export async function setAppointments(value) {
+    await setItem('appointments', value);
+}
+
+export async function removeAppointments() {
+    await removeItem('appointments');
+}
+
+export async function getAppointmentsMaxDate() {
+    return getItem('appointmentsMaxDate');
+}
+
+export async function setAppointmentsMaxDate(value) {
+    await setItem('appointmentsMaxDate', value);
+}
+
+export async function removeAppointmentsMaxDate() {
+    await removeItem('appointmentsMaxDate');
+}
+
+export async function getAppointmentsMinDate() {
+    return getItem('appointmentsMinDate');
+}
+
+export async function setAppointmentsMinDate(value) {
+    await setItem('appointmentsMinDate', value);
+}
+
+export async function removeAppointmentsMinDate() {
+    await removeItem('appointmentsMinDate');
+}
+
 export async function setAppointmentPatientRecordsProps(value) {
     await setItem('appointmentPatientRecordsProps', value);
 }
