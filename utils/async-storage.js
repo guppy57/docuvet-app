@@ -24,16 +24,28 @@ export async function removeItem(key) {
     await AsyncStorage.removeItem(key);
 }
 
-export async function getAppointments() {
-    return getItem('appointments');
+export async function getUpcomingAppointments() {
+    return getItem('upcomingAppointments');
 }
 
-export async function setAppointments(value) {
-    await setItem('appointments', value);
+export async function setUpcomingAppointments(value) {
+    await setItem('upcomingAppointments', value);
 }
 
-export async function removeAppointments() {
-    await removeItem('appointments');
+export async function removeUpcomingAppointments() {
+    await removeItem('upcomingAppointments');
+}
+
+export async function getPastAppointments() {
+    return getItem('pastAppointments');
+}
+
+export async function setPastAppointments(value) {
+    await setItem('pastAppointments', value);
+}
+
+export async function removePastAppointments() {
+    await removeItem('pastAppointments');
 }
 
 export async function getAppointmentsMaxDate() {

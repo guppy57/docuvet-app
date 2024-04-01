@@ -5,13 +5,14 @@ import {
     useMemo
 } from "react";
 import {
-    getAppointments as getStoredAppointments,
-    setAppointments as setStoredAppointments,
+    getUpcomingAppointments as getStoredUpcomingAppointments,
+    setUpcomingAppointments as setStoredUpcomingAppointments,
+    getPastAppointments as getStoredPastAppointments,
+    setPastAppointments as setStoredPastAppointments,
     getAppointmentsMaxDate,
     setAppointmentsMaxDate,
-    getAppointmentMinDate,
-    setAppointmentMinDate,
-    removeAppointmentsMaxDate,
+    getAppointmentsMinDate,
+    setAppointmentsMinDate,
 } from "../utils/async-storage";
 import { getCurrentVetAppointments } from '../api/docuvet';
 import {
@@ -33,7 +34,7 @@ export function useUpcomingAppointments(setLoading) {
     // initial fetch
     useEffect(() => {
         setLoading(true);
-        getStoredAppointments().then((storedAppointments) => {
+        getStoredUpcomingAppointments().then((storedAppointments) => {
             if (!storedAppointments?.length) {
                 getCurrentVetAppointments(
                     dateCursor.toISOString(),
@@ -49,7 +50,7 @@ export function useUpcomingAppointments(setLoading) {
                     }, 'asc');
 
                     setAppointments(sortedAppointments);
-                    setStoredAppointments(sortedAppointments);
+                    setStoredUpcomingAppointments(sortedAppointments);
                     setMaxStartTime(new Date(max_start_time));
                     setAppointmentsMaxDate(max_start_time);
                     setLoading(false);
@@ -73,7 +74,7 @@ export function useUpcomingAppointments(setLoading) {
             return;
         }
 
-        if (maxStartTime && maxStartTime.getTime() < dateCursor.getTime()) {
+        if (maxStartTime && new Date(maxStartTime).getTime() < dateCursor.getTime()) {
             return;
         }
 
@@ -84,7 +85,6 @@ export function useUpcomingAppointments(setLoading) {
             appointments: moreAppointments,
             max_start_time
         }) => {
-            console.log('moreAppointments', moreAppointments);
             const sortedAppointments = _.orderBy(moreAppointments, ({ start_time }) => {
                 const dateObj = new Date(start_time);
 
@@ -93,7 +93,7 @@ export function useUpcomingAppointments(setLoading) {
 
             const newAppointments = [...appointments, ...sortedAppointments];
             setAppointments(newAppointments);
-            setStoredAppointments(newAppointments);
+            setStoredUpcomingAppointments(newAppointments);
             setMaxStartTime(new Date(max_start_time));
             setAppointmentsMaxDate(max_start_time);
             setLoading(false);
@@ -105,7 +105,7 @@ export function useUpcomingAppointments(setLoading) {
     }
 
     function refreshAppointments() {
-        setStoredAppointments([]);
+        setStoredUpcomingAppointments([]);
         setAppointments([]);
         setMaxStartTime(null);
         setDateCursor(getStartOfDay);
@@ -119,13 +119,96 @@ export function useUpcomingAppointments(setLoading) {
     };
 }
 
-export function usePastAppointments() {
+export function usePastAppointments(setLoading) {
     const [appointments, setAppointments] = useState([]);
-    const [dateCursor, setDateCursor] = useState(getStartOfDay);
+    const [dateCursor, setDateCursor] = useState(getDateOneMinuteBefore(getStartOfDay()));
     const [minStartTime, setMinStartTime] = useState(null);
     const [isSetup, setIsSetup] = useState(true);
 
-    // TODO: implement
+    // initial fetch
+    useEffect(() => {
+        setLoading(true);
+        getStoredPastAppointments().then((storedAppointments) => {
+            if (!storedAppointments?.length) {
+                getCurrentVetAppointments(
+                    getDateOneWeekAgo(dateCursor).toISOString(),
+                    dateCursor.toISOString()
+                ).then(({
+                    appointments: moreAppointments,
+                    min_start_time
+                }) => {
+                    const sortedAppointments = _.orderBy(moreAppointments, ({ start_time }) => {
+                        const dateObj = new Date(start_time);
 
-    return {}
+                        return dateObj.getTime();
+                    }, 'desc');
+
+                    setAppointments(sortedAppointments);
+                    setStoredPastAppointments(sortedAppointments);
+                    setMinStartTime(new Date(min_start_time));
+                    setAppointmentsMinDate(min_start_time);
+                    setLoading(false);
+                });
+
+                return;
+            }
+
+            setAppointments(storedAppointments);
+            const lastAppointment = storedAppointments[storedAppointments.length - 1];
+            setDateCursor(getDateOneMinuteBefore(lastAppointment.start_time));
+            getAppointmentsMinDate().then((max) => setMinStartTime(max));
+            setLoading(false);
+        });
+    }, []);
+
+    // fetch more appointments when dateCursor is decremented
+    useEffect(() => {
+        if (isSetup) {
+            setIsSetup(false);
+            return;
+        }
+
+        if (minStartTime && new Date(minStartTime).getTime() > dateCursor.getTime()) {
+            return;
+        }
+
+        setLoading(true);
+
+        const nextDateCursor = getDateOneWeekAgo(dateCursor);
+        getCurrentVetAppointments(nextDateCursor.toISOString(), dateCursor.toISOString()).then(({
+            appointments: moreAppointments,
+            min_start_time
+        }) => {
+            const sortedAppointments = _.orderBy(moreAppointments, ({ start_time }) => {
+                const dateObj = new Date(start_time);
+
+                return dateObj.getTime();
+            }, 'desc');
+
+            const newAppointments = [...appointments, ...sortedAppointments];
+            setAppointments(newAppointments);
+            setStoredPastAppointments(newAppointments);
+            setMinStartTime(new Date(min_start_time));
+            setAppointmentsMinDate(min_start_time);
+            setLoading(false);
+        });
+    }, [dateCursor]);
+
+    function fetchMoreAppointments() {
+        setDateCursor(getDateOneWeekAgo(dateCursor));
+    }
+
+    function refreshAppointments() {
+        setStoredPastAppointments([]);
+        setAppointments([]);
+        setMinStartTime(null);
+        setDateCursor(getDateOneMinuteBefore(getStartOfDay()));
+    }
+
+    return {
+        appointments,
+        dateCursor,
+        fetchMoreAppointments,
+        refreshAppointments,
+    };
 }

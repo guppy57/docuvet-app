@@ -17,7 +17,9 @@ import { SEAFOAM } from '../../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
     makeDateDisplay,
-    DAYS
+    DAYS,
+    getDateOneWeekLater,
+    getDateOneWeekAgo
 } from '../../utils/dates';
 import TopTab from '../../components/TopTab';
 import AppointmentCard from '../../components/AppointmentCard';
@@ -46,14 +48,19 @@ export default function Appointments() {
 
     useEffect(() => {
         if (refresh) {
-            refreshAppointments();
+            if (activeTab === 'Upcoming') {
+                refreshUpcoming();
+            } else {
+                refreshPast();
+            }
+
             router.setParams({ refresh: false });
         }
     }, [refresh]);
 
     const appointmentsToShow = useMemo(() => {
         return activeTab === 'Upcoming' ? upcomingAppointments : pastAppointments;
-    }, [activeTab, upcomingAppointments]);
+    }, [activeTab, upcomingAppointments, pastAppointments]);
 
     const groupedAppointments = useMemo(() => {
         const grouped = _.groupBy(appointmentsToShow, (appointment) => {
@@ -76,11 +83,18 @@ export default function Appointments() {
         }, activeTab === 'Upcoming' ? 'asc' : 'desc');
     }, [appointmentsToShow]);
 
+    const noDataMessage = useMemo(() => {
+        const activeDateCursor = activeTab === 'Upcoming' ? upcomingDateCursor : pastDateCursor;
+        const { dateDisplay } = makeDateDisplay(getDateOneWeekLater(activeDateCursor));
+
+        return `No appointments found until ${dateDisplay}`;
+    }, [activeTab, upcomingDateCursor, pastDateCursor]);
+
     return (
         <View
             style={{
                 flex: 1,
-                paddingVertical: 64,
+                paddingTop: 64,
                 flexDirection: 'column'
             }}
         >
@@ -133,7 +147,8 @@ export default function Appointments() {
             </View>
             <View
                 style={{
-                    marginTop: 16
+                    marginTop: 16,
+                    flex: 1
                 }}
             >
                 {groupedAppointments.length === 0 ? <Pressable
@@ -153,7 +168,7 @@ export default function Appointments() {
                 >
                     <Text style={{
                         color: loading ? '#00000025' : 'black'
-                    }}>No appointments found until {makeDateDisplay(activeTab === 'Upcoming' ? upcomingDateCursor : pastDateCursor).dateDisplay}</Text>
+                    }}>{noDataMessage}</Text>
                     <Text style={{
                         color: loading ? '#00000025' : 'black'
                     }}>Tap to expand range</Text>
