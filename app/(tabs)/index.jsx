@@ -11,16 +11,19 @@ import {
 } from '../../hooks/useAppointments';
 import {
     ArrowsClockwise,
-    Circle
+    Circle,
+    Plus
 } from 'phosphor-react-native';
 import { SEAFOAM } from '../../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
 import {
     makeDateDisplay,
     DAYS,
-    getDateOneWeekLater,
-    getDateOneWeekAgo
+    getDateOneWeekLater
 } from '../../utils/dates';
+import {
+    removeAppointmentDetails
+} from '../../utils/async-storage';
 import TopTab from '../../components/TopTab';
 import AppointmentCard from '../../components/AppointmentCard';
 import Helmet from '../../components/Helmet';
@@ -107,23 +110,39 @@ export default function Appointments() {
                 }}
             >
                 <Helmet title='Appointments'>
-                    <Pressable
-                        style={{
-                            marginRight: 8
-                        }}
-                        onPress={() => {
-                            if (activeTab === 'Upcoming') {
-                                refreshUpcoming();
-                            } else {
-                                refreshPast();
-                            }
-                        }}
-                    >
-                        <ArrowsClockwise
-                            size={24}
-                            color={loading ? '#00000025' : 'black'}
-                        />
-                    </Pressable>
+                    <View style={{
+                        flex: 1,
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        paddingLeft: 8
+                    }}>
+                        <Pressable
+                            onPress={() => {
+                                if (activeTab === 'Upcoming') {
+                                    refreshUpcoming();
+                                } else {
+                                    refreshPast();
+                                }
+                            }}
+                        >
+                            <ArrowsClockwise
+                                size={24}
+                                color={loading ? '#00000025' : 'black'}
+                            />
+                        </Pressable>
+                        <Pressable
+                            onPress={async () => {
+                                await removeAppointmentDetails();
+                                router.push('/editAppointment');
+                            }}
+                        >
+                            <Plus
+                                size={24}
+                                color={loading ? '#00000025' : 'black'}
+                            />
+                        </Pressable>
+                    </View>
                 </Helmet>
                 <View style={{
                     flexDirection: 'row',
