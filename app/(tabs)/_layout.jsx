@@ -49,7 +49,7 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='newAppointment'
+                name='newDocustream'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <PlusCircle {...{
@@ -61,7 +61,7 @@ export default function TabsLayout() {
                     tabPress: async (event) => {
                         event.preventDefault();
                         await removeAppointmentDetails();
-                        router.push('/editAppointment');
+                        router.push('/recordDocustream');
                     }
                 })}
             />

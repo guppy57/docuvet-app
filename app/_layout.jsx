@@ -1,19 +1,19 @@
 import { Stack } from 'expo-router';
 
-const SHARED_SCREEN_OPTIONS = {
-    headerShown: false,
-};
-
 const RootLayout = () => {
     return (
         <Stack>
             <Stack.Screen
                 name='index'
-                options={SHARED_SCREEN_OPTIONS}
+                options={{
+                    headerShown: false,
+                }}
             />
             <Stack.Screen
                 name='(tabs)'
-                options={SHARED_SCREEN_OPTIONS}
+                options={{
+                    headerShown: false,
+                }}
             />
             <Stack.Screen
                 name='appointmentDetails'
@@ -66,6 +66,13 @@ const RootLayout = () => {
             />
             <Stack.Screen
                 name='appointmentPatientTranscript'
+                options={{
+                    headerShown: false,
+                    presentation: 'modal'
+                }}
+            />
+            <Stack.Screen
+                name='recordDocustream'
                 options={{
                     headerShown: false,
                     presentation: 'modal'
