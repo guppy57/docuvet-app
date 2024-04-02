@@ -32,20 +32,20 @@ export default function TabsLayout() {
     return (
         <Tabs>
             <Tabs.Screen
-                name='index'
+                name='notifications'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <House {...{
+                    tabBarIcon: ({focused}) => <Bell {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />
                 }}
             />
             <Tabs.Screen
-                name='customers'
+                name='index'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <AddressBook {...{
+                    tabBarIcon: ({focused}) => <House {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused),
                         style: {
@@ -66,7 +66,6 @@ export default function TabsLayout() {
                             borderWidth: 1,
                             backgroundColor: '#ECFFF3',
                             borderColor: '#0B846440'
-
                         }}>
                             <Microphone {...{
                                 size: 48,
@@ -84,10 +83,10 @@ export default function TabsLayout() {
                 })}
             />
             <Tabs.Screen
-                name='patients'
+                name='customers'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Stethoscope {...{
+                    tabBarIcon: ({focused}) => <AddressBook {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused),
                         style: {
@@ -97,10 +96,10 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='notifications'
+                name='patients'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Bell {...{
+                    tabBarIcon: ({focused}) => <Stethoscope {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />
