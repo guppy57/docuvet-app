@@ -1,9 +1,12 @@
+import {
+    View
+} from 'react-native';
 import { Tabs } from 'expo-router';
 import {
     House,
     AddressBook,
     Stethoscope,
-    PlusCircle,
+    Microphone,
     Bell
 } from 'phosphor-react-native';
 import { router } from 'expo-router';
@@ -44,7 +47,10 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <AddressBook {...{
                         ...TAB_ICON_PROPS,
-                        color: chooseColor(focused)
+                        color: chooseColor(focused),
+                        style: {
+                            marginLeft: -20
+                        }
                     }} />
                 }}
             />
@@ -52,10 +58,22 @@ export default function TabsLayout() {
                 name='newDocustream'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <PlusCircle {...{
-                        ...TAB_ICON_PROPS,
-                        color: chooseColor(focused)
-                    }} />
+                    tabBarIcon: ({focused}) => {
+                        return <View style={{
+                            marginTop: -24,
+                            padding: 16,
+                            borderRadius: 48,
+                            borderWidth: 1,
+                            backgroundColor: '#ECFFF3',
+                            borderColor: '#0B846440'
+
+                        }}>
+                            <Microphone {...{
+                                size: 48,
+                                color: chooseColor(focused),
+                            }} />
+                        </View>
+                    }
                 }}
                 listeners={() => ({
                     tabPress: async (event) => {
@@ -71,7 +89,10 @@ export default function TabsLayout() {
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <Stethoscope {...{
                         ...TAB_ICON_PROPS,
-                        color: chooseColor(focused)
+                        color: chooseColor(focused),
+                        style: {
+                            marginRight: -20
+                        }
                     }} />
                 }}
             />
