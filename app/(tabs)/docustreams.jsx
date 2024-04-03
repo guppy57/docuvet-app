@@ -1,6 +1,6 @@
 import {View, Text} from 'react-native';
 
-export default function NewDocustream() {
+export default function Docustreams() {
     return (
         <View style={{
             flex: 1,
@@ -9,7 +9,7 @@ export default function NewDocustream() {
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>If you can see this, then something has gone terribly wrong ;_;</Text>
+            }}>Docustreams coming soon 👀</Text>
         </View>
     );
 }

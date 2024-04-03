@@ -3,11 +3,11 @@ import {
 } from 'react-native';
 import { Tabs } from 'expo-router';
 import {
-    House,
+    Spinner,
     AddressBook,
-    Stethoscope,
+    Tray,
     Microphone,
-    Bell
+    CalendarBlank
 } from 'phosphor-react-native';
 import { router } from 'expo-router';
 import { removeAppointmentDetails } from '../../utils/async-storage';
@@ -32,20 +32,20 @@ export default function TabsLayout() {
     return (
         <Tabs>
             <Tabs.Screen
-                name='notifications'
+                name='docustreamsInProgress'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Bell {...{
+                    tabBarIcon: ({focused}) => <Tray {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />
                 }}
             />
             <Tabs.Screen
-                name='patients'
+                name='docustreams'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Stethoscope {...{
+                    tabBarIcon: ({focused}) => <Spinner {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused),
                         style: {
@@ -55,7 +55,7 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='newDocustream'
+                name='recordDocustream'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => {
@@ -99,7 +99,7 @@ export default function TabsLayout() {
                 name='index'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <House {...{
+                    tabBarIcon: ({focused}) => <CalendarBlank {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />

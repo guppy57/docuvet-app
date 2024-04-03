@@ -1,6 +1,6 @@
 import {View, Text} from 'react-native';
 
-export default function Notifications() {
+export default function DocustreamsInProgress() {
     return (
         <View style={{
             flex: 1,
@@ -9,7 +9,7 @@ export default function Notifications() {
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>Notifications coming soon 👀</Text>
+            }}>Docustreams in progress coming soon 👀</Text>
         </View>
     );
 }
