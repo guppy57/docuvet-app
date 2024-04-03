@@ -218,7 +218,7 @@ export async function getAppointmentPatientRecords(appointmentId, patientId) {
 
 export async function getTranscript(appointmentId, patientId) {
     return tryRequest({
-        path: `/transcripts`,
+        path: '/transcripts',
         method: GET,
         params: {
             appointment_id: appointmentId,
@@ -230,5 +230,5 @@ export async function getTranscript(appointmentId, patientId) {
 export async function upsertAppointmentPatientField() {
     return tryRequest({
         
-    })
+    });
 }

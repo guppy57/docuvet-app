@@ -1,6 +1,6 @@
 import {View, Text} from 'react-native';
 
-export default function NewDocustream() {
+export default function RecordDocustream() {
     return (
         <View style={{
             flex: 1,
