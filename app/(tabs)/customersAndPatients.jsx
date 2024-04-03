@@ -1,6 +1,5 @@
 import {
     useState,
-    useMemo
 } from 'react';
 import {
     View,
@@ -20,8 +19,6 @@ const CUSTOMER_TAB = 'Customers';
 
 export default function CustomersAndPatients() {
     const [activeTab, setActiveTab] = useState(PATIENT_TAB);
-
-    const ActiveList = useMemo(() => activeTab === CUSTOMER_TAB ? <CustomerList /> : <PatientList />, [activeTab]);
 
     return (
         <View style={{
@@ -53,7 +50,17 @@ export default function CustomersAndPatients() {
                     <Plus size={24} />
                 </Pressable>
             </View>
-            {ActiveList}
+            {/* Q: Why not just conditionally render? A: Re-rendering due to tab change causes refetch of data. Render both to prevent refetches */}
+            <View style={{
+                display: activeTab === PATIENT_TAB ? 'flex' : 'none'
+            }}>
+                <PatientList />
+            </View>
+            <View style={{
+                display: activeTab === CUSTOMER_TAB ? 'flex' : 'none'
+            }}>
+                <CustomerList />
+            </View>
         </View>
     );
 }
