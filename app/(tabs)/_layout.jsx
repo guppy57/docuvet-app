@@ -42,10 +42,10 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='index'
+                name='patients'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <House {...{
+                    tabBarIcon: ({focused}) => <Stethoscope {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused),
                         style: {
@@ -83,7 +83,7 @@ export default function TabsLayout() {
                 })}
             />
             <Tabs.Screen
-                name='customers'
+                name='customersAndPatients'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({focused}) => <AddressBook {...{
@@ -96,10 +96,10 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='patients'
+                name='index'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Stethoscope {...{
+                    tabBarIcon: ({focused}) => <House {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />
