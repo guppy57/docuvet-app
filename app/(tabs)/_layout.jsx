@@ -35,7 +35,7 @@ export default function TabsLayout() {
                 name='docustreamsInProgress'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Tray {...{
+                    tabBarIcon: ({ focused }) => <Tray {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />
@@ -45,7 +45,7 @@ export default function TabsLayout() {
                 name='docustreams'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <Spinner {...{
+                    tabBarIcon: ({ focused }) => <Spinner {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused),
                         style: {
@@ -58,7 +58,7 @@ export default function TabsLayout() {
                 name='recordDocustream'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => {
+                    tabBarIcon: ({ focused }) => {
                         return <View style={{
                             marginTop: -24,
                             padding: 16,
@@ -77,8 +77,7 @@ export default function TabsLayout() {
                 listeners={() => ({
                     tabPress: async (event) => {
                         event.preventDefault();
-                        await removeAppointmentDetails();
-                        router.push('/recordDocustream');
+                        router.push('recordDocustream');
                     }
                 })}
             />
@@ -86,7 +85,7 @@ export default function TabsLayout() {
                 name='customersAndPatients'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <AddressBook {...{
+                    tabBarIcon: ({ focused }) => <AddressBook {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused),
                         style: {
@@ -99,7 +98,7 @@ export default function TabsLayout() {
                 name='index'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: ({focused}) => <CalendarBlank {...{
+                    tabBarIcon: ({ focused }) => <CalendarBlank {...{
                         ...TAB_ICON_PROPS,
                         color: chooseColor(focused)
                     }} />
