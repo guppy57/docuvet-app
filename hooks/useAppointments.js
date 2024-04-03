@@ -1,9 +1,7 @@
 import {
     useState,
-    useEffect,
-    useCallback,
-    useMemo
-} from "react";
+    useEffect
+} from 'react';
 import {
     getUpcomingAppointments as getStoredUpcomingAppointments,
     setUpcomingAppointments as setStoredUpcomingAppointments,
@@ -13,10 +11,9 @@ import {
     setAppointmentsMaxDate,
     getAppointmentsMinDate,
     setAppointmentsMinDate,
-} from "../utils/async-storage";
+} from '../utils/async-storage';
 import { getCurrentVetAppointments } from '../api/docuvet';
 import {
-    makeDateDisplay,
     getDateOneMinuteBefore,
     getDateOneMinuteLater,
     getDateOneWeekAgo,
