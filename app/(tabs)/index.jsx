@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
     useUpcomingAppointments,
     usePastAppointments
-} from '../../hooks/useAppointments';
+} from '../../hooks/use-appointments';
 import {
     ArrowsClockwise,
     Circle,

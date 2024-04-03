@@ -1,6 +1,7 @@
 import {
     useState,
-    useEffect
+    useEffect,
+    useCallback
 } from 'react';
 import {
     getUpcomingAppointments as getStoredUpcomingAppointments,
@@ -97,9 +98,9 @@ export function useUpcomingAppointments(setLoading) {
         });
     }, [dateCursor]);
 
-    function fetchMoreAppointments() {
+    const fetchMoreAppointments = useCallback(() => {
         setDateCursor(getDateOneWeekLater(dateCursor));
-    }
+    }, [dateCursor]);
 
     function refreshAppointments() {
         setStoredUpcomingAppointments([]);
