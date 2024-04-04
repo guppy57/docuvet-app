@@ -6,7 +6,7 @@ export default function DocuStreamSkeleton() {
     <View
       style={{
         flexDirection: "row",
-        alignItems: "center",
+        alignItems: "start",
         paddingVertical: 8,
       }}
     >
@@ -21,6 +21,9 @@ export default function DocuStreamSkeleton() {
           <Skeleton height={6} width={28} rounded={4} />
         </View>
         <Skeleton height={4} width={52} rounded={4} />
+        <View style={{ marginTop: 8 }}>
+          <Skeleton height={6} width={42} rounded={4} />
+        </View>
       </View>
     </View>
   );

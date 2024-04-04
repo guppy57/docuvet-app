@@ -75,9 +75,10 @@ export default function TabsLayout() {
                 }}
               >
                 <Microphone
+                  weight="bold"
                   {...{
                     size: 48,
-                    color: chooseColor(focused),
+                    color: "#0B7E5B",
                   }}
                 />
               </View>
