@@ -241,3 +241,10 @@ export async function getDocuStreams(statuses) {
     method: GET,
   });
 }
+
+export async function getDocuStreamById(id) {
+  return tryRequest({
+    path: `/docustreams/${id}`,
+    method: GET,
+  });
+}

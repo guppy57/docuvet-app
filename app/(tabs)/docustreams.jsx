@@ -7,6 +7,7 @@ import { getDocuStreams } from "../../api/docuvet";
 import DocuStreamSkeleton from "../../components/docustreams/DocuStreamSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import File from "../../components/docustreams/File";
+import { setDocuStream } from "../../utils/async-storage";
 
 export default function Docustreams() {
   const { data, isLoading, isSuccess } = useQuery({
@@ -186,13 +187,14 @@ export default function Docustreams() {
           <View>
             {getGroupedDocuStreams()["Ready"].map((docuStream) => (
               <Pressable
+                key={docuStream.id}
                 onPress={() => {
-                  // navigate to docustream details
-                  router.push("../docustreamDetails");
+                  setDocuStream(docuStream).then(() => {
+                    router.push("../docustreamDetails");
+                  });
                 }}
               >
                 <File
-                  key={docuStream.id}
                   title={docuStream.title}
                   startTime={docuStream.start_time}
                   timeUploaded={docuStream.time_uploaded}
@@ -271,9 +273,15 @@ export default function Docustreams() {
         {isSuccess && data && (
           <View>
             {getGroupedDocuStreams()["Completed"].map((docuStream) => (
-              <Pressable>
+              <Pressable
+                key={docuStream.id}
+                onPress={() => {
+                  setDocuStream(docuStream).then(() => {
+                    router.push("../docustreamDetails");
+                  });
+                }}
+              >
                 <File
-                  key={docuStream.id}
                   title={docuStream.title}
                   startTime={docuStream.start_time}
                   timeUploaded={docuStream.time_uploaded}
