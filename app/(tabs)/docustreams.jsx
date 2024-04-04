@@ -1,28 +1,24 @@
 import _ from "lodash";
-import { useEffect, useMemo, useState } from "react";
 import { View, Text, Pressable } from "react-native";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
 import { getDocuStreams } from "../../api/docuvet";
 import DocuStreamSkeleton from "../../components/docustreams/DocuStreamSkeleton";
+import { useQuery } from "@tanstack/react-query";
+import File from "../../components/docustreams/File";
 
 export default function Docustreams() {
-  const [loading, setLoading] = useState(true);
-  const [generating, setGenerating] = useState([]);
-  const [ready, setReady] = useState([]);
-  const [completed, setCompleted] = useState([]);
 
-  useEffect(() => {
-    // const statuses = ['Generating', 'Ready', 'Completed'];
-    setLoading(true);
-    getDocuStreams().then((data) => {
-      const grouped = _.groupBy(data.docustreams, "status");
-      setGenerating(grouped["Generating"] || []);
-      setReady(grouped["Ready"] || []);
-      setCompleted(grouped["Completed"] || []);
-      setLoading(false);
-    });
-  }, []);
+  const { data, isLoading, isSuccess } = useQuery({
+    queryKey: ["docustreams"],
+    queryFn: getDocuStreams,
+  });
+
+  const getGroupedDocuStreams = () => {
+    // rewrite this using useMemo
+    const groupedDocuStreams = _.groupBy(data.docustreams, "status");
+    return groupedDocuStreams;
+  }
 
   return (
     <View
@@ -73,7 +69,7 @@ export default function Docustreams() {
               GENERATING
             </Text>
           </View>
-          {!loading && (
+          {isSuccess && data && (
             <View
               style={{
                 marginTop: -2,
@@ -94,69 +90,28 @@ export default function Docustreams() {
                   color: "white",
                 }}
               >
-                {generating.length}
+                {getGroupedDocuStreams()["Generating"].length}
               </Text>
             </View>
           )}
         </View>
-        {loading && (
-          <View>
+        {isLoading && (
+        <View>
             <DocuStreamSkeleton />
             <DocuStreamSkeleton />
           </View>
         )}
-        {/* {!loading && generating.length === 0 && (
-          <Text
-            style={{
-              fontSize: 16,
-              letterSpacing: 0.1,
-              marginVertical: 8,
-              color: "#9a999a",
-            }}
-          >
-            No docustreams are currently generating!
-          </Text>
-        )} */}
-        {!loading && (
+        {isSuccess && data && (
           <View>
-            {generating.map((docuStream) => (
-              <Pressable
+            {getGroupedDocuStreams()["Generating"].map((docuStream) => (
+              <File
                 key={docuStream.id}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingVertical: 8,
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: "column",
-                    marginLeft: 8,
-                  }}
-                >
-                  <View style={{ marginBottom: 6 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "bold",
-                        letterSpacing: 0.1,
-                        color: "#0C6F75",
-                      }}
-                    >
-                      {docuStream.title}
-                    </Text>
-                  </View>
-                  <Text
-                    style={{
-                      fontSize: 14,
-                      letterSpacing: 0.1,
-                      color: "#0C6F75",
-                    }}
-                  >
-                    {docuStream.description}
-                  </Text>
-                </View>
-              </Pressable>
+                title={docuStream.title}
+                startTime={docuStream.start_time}
+                timeSubmitted={docuStream.time_submitted}
+                length={docuStream.length}
+                apptTypeTitle={docuStream.appointment_type.title}
+              />
             ))}
           </View>
         )}
@@ -196,7 +151,7 @@ export default function Docustreams() {
               READY FOR REVIEW
             </Text>
           </View>
-          {!loading && (
+          {!isLoading && (
             <View
               style={{
                 marginTop: -2,
@@ -217,20 +172,20 @@ export default function Docustreams() {
                   color: "white",
                 }}
               >
-                {ready.length}
+                {getGroupedDocuStreams()["Ready"].length}
               </Text>
             </View>
           )}
         </View>
-        {loading && (
+        {isLoading && (
           <View>
             <DocuStreamSkeleton />
             <DocuStreamSkeleton />
           </View>
         )}
-        {!loading && (
+        {isSuccess && data && (
           <View>
-            {ready.map((docuStream) => (
+            {getGroupedDocuStreams()["Ready"].map((docuStream) => (
               <Pressable
                 key={docuStream.id}
                 style={{
@@ -294,7 +249,7 @@ export default function Docustreams() {
               MARKED COMPLETE
             </Text>
           </View>
-          {!loading && (
+          {isSuccess && data && (
             <View
               style={{
                 marginTop: -2,
@@ -315,15 +270,49 @@ export default function Docustreams() {
                   color: "white",
                 }}
               >
-                {completed.length}
+                {getGroupedDocuStreams()["Completed"].length}
               </Text>
             </View>
           )}
         </View>
-        {loading && (
+        {isLoading && (
           <View>
             <DocuStreamSkeleton />
             <DocuStreamSkeleton />
+          </View>
+        )}
+        {isSuccess && data && (
+          <View>
+            {getGroupedDocuStreams()["Completed"].map((docuStream) => (
+              <Pressable
+                key={docuStream.id}
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  paddingVertical: 8,
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "column",
+                    marginLeft: 8,
+                  }}
+                >
+                  <View style={{ marginBottom: 6 }}>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontWeight: "bold",
+                        letterSpacing: 0.1,
+                        color: "#0C6F75",
+                      }}
+                    >
+                      {docuStream.title}
+                    </Text>
+                  </View>
+                </View>
+              </Pressable>
+            ))}
           </View>
         )}
       </View>
