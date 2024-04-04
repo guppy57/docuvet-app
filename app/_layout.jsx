@@ -95,6 +95,13 @@ const RootLayout = () => {
             presentation: "modal",
           }}
         />
+        <Stack.Screen
+          name="docustreamDetails"
+          options={{
+            headerShown: false,
+            presentation: "modal",
+          }}
+        />
       </Stack>
     </QueryClientProvider>
   );

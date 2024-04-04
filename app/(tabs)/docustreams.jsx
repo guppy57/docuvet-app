@@ -1,4 +1,5 @@
 import _ from "lodash";
+import { router } from "expo-router";
 import { View, Text, Pressable } from "react-native";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
@@ -184,15 +185,22 @@ export default function Docustreams() {
         {isSuccess && data && (
           <View>
             {getGroupedDocuStreams()["Ready"].map((docuStream) => (
-              <File
-                key={docuStream.id}
-                title={docuStream.title}
-                startTime={docuStream.start_time}
-                timeUploaded={docuStream.time_uploaded}
-                length={docuStream.length}
-                apptTypeTitle={docuStream.appointment_type.title}
-                status={docuStream.status}
-              />
+              <Pressable
+                onPress={() => {
+                  // navigate to docustream details
+                  router.push("../docustreamDetails");
+                }}
+              >
+                <File
+                  key={docuStream.id}
+                  title={docuStream.title}
+                  startTime={docuStream.start_time}
+                  timeUploaded={docuStream.time_uploaded}
+                  length={docuStream.length}
+                  apptTypeTitle={docuStream.appointment_type.title}
+                  status={docuStream.status}
+                />
+              </Pressable>
             ))}
           </View>
         )}
@@ -263,15 +271,17 @@ export default function Docustreams() {
         {isSuccess && data && (
           <View>
             {getGroupedDocuStreams()["Completed"].map((docuStream) => (
-              <File
-                key={docuStream.id}
-                title={docuStream.title}
-                startTime={docuStream.start_time}
-                timeUploaded={docuStream.time_uploaded}
-                length={docuStream.length}
-                apptTypeTitle={docuStream.appointment_type.title}
-                status={docuStream.status}
-              />
+              <Pressable>
+                <File
+                  key={docuStream.id}
+                  title={docuStream.title}
+                  startTime={docuStream.start_time}
+                  timeUploaded={docuStream.time_uploaded}
+                  length={docuStream.length}
+                  apptTypeTitle={docuStream.appointment_type.title}
+                  status={docuStream.status}
+                />
+              </Pressable>
             ))}
           </View>
         )}
