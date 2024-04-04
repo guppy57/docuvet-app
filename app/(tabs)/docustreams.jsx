@@ -8,7 +8,6 @@ import { useQuery } from "@tanstack/react-query";
 import File from "../../components/docustreams/File";
 
 export default function Docustreams() {
-
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
     queryFn: getDocuStreams,
@@ -18,7 +17,7 @@ export default function Docustreams() {
     // rewrite this using useMemo
     const groupedDocuStreams = _.groupBy(data.docustreams, "status");
     return groupedDocuStreams;
-  }
+  };
 
   return (
     <View
@@ -32,8 +31,6 @@ export default function Docustreams() {
         style={{
           flexDirection: "column",
           paddingHorizontal: 16,
-          borderBottomWidth: 1,
-          borderBottomColor: "#EDEDED",
         }}
       >
         <Helmet title="Pipeline" />
@@ -96,7 +93,7 @@ export default function Docustreams() {
           )}
         </View>
         {isLoading && (
-        <View>
+          <View>
             <DocuStreamSkeleton />
             <DocuStreamSkeleton />
           </View>
@@ -108,9 +105,10 @@ export default function Docustreams() {
                 key={docuStream.id}
                 title={docuStream.title}
                 startTime={docuStream.start_time}
-                timeSubmitted={docuStream.time_submitted}
+                timeUploaded={docuStream.time_uploaded}
                 length={docuStream.length}
                 apptTypeTitle={docuStream.appointment_type.title}
+                status={docuStream.status}
               />
             ))}
           </View>
@@ -186,34 +184,15 @@ export default function Docustreams() {
         {isSuccess && data && (
           <View>
             {getGroupedDocuStreams()["Ready"].map((docuStream) => (
-              <Pressable
+              <File
                 key={docuStream.id}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingVertical: 8,
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: "column",
-                    marginLeft: 8,
-                  }}
-                >
-                  <View style={{ marginBottom: 6 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "bold",
-                        letterSpacing: 0.1,
-                        color: "#0C6F75",
-                      }}
-                    >
-                      {docuStream.title}
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
+                title={docuStream.title}
+                startTime={docuStream.start_time}
+                timeUploaded={docuStream.time_uploaded}
+                length={docuStream.length}
+                apptTypeTitle={docuStream.appointment_type.title}
+                status={docuStream.status}
+              />
             ))}
           </View>
         )}
@@ -284,34 +263,15 @@ export default function Docustreams() {
         {isSuccess && data && (
           <View>
             {getGroupedDocuStreams()["Completed"].map((docuStream) => (
-              <Pressable
+              <File
                 key={docuStream.id}
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  paddingVertical: 8,
-                }}
-              >
-                <View
-                  style={{
-                    flexDirection: "column",
-                    marginLeft: 8,
-                  }}
-                >
-                  <View style={{ marginBottom: 6 }}>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "bold",
-                        letterSpacing: 0.1,
-                        color: "#0C6F75",
-                      }}
-                    >
-                      {docuStream.title}
-                    </Text>
-                  </View>
-                </View>
-              </Pressable>
+                title={docuStream.title}
+                startTime={docuStream.start_time}
+                timeUploaded={docuStream.time_uploaded}
+                length={docuStream.length}
+                apptTypeTitle={docuStream.appointment_type.title}
+                status={docuStream.status}
+              />
             ))}
           </View>
         )}

@@ -105,8 +105,6 @@ export default function Appointments() {
                 style={{
                     flexDirection: 'column',
                     paddingHorizontal: 16,
-                    borderBottomWidth: 1,
-                    borderBottomColor: '#EDEDED',
                 }}
             >
                 <Helmet title='Appointments'>
