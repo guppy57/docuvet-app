@@ -23,7 +23,7 @@ export default function CustomersAndPatients() {
     return (
         <View style={{
             flex: 1,
-            paddingTop: 48,
+            paddingTop: 64,
             padding: 16,
             backgroundColor: 'white'
         }}>
