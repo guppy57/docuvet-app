@@ -1,6 +1,7 @@
 import { View, Text } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
+import Handlebar from "../components/Handlebar";
 
 export default function DocuStreamDetails() {
   return (
@@ -9,12 +10,12 @@ export default function DocuStreamDetails() {
       style={{
         flex: 1,
         flexDirection: "column",
-        padding: 20,
+        paddingHorizontal: 20,
       }}
     >
+      <Handlebar />
       <View
         style={{
-          paddingTop: 20,
           flexDirection: "column",
         }}
       >
