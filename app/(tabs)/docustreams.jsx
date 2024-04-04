@@ -4,8 +4,9 @@ export default function Docustreams() {
     return (
         <View style={{
             flex: 1,
-            justifyContent: 'center',
+            justifyContent: 'start',
             alignItems: 'center',
+            paddingTop: 64,
         }}>
             <Text style={{
                 fontSize: 24,

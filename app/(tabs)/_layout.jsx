@@ -22,8 +22,8 @@ const TAB_ICON_PROPS = {
     size: 28,
     weight: 'bold'
 };
-const ACTIVE_COLOR = '#232221'
-const INACTIVE_COLOR = '#B1ABA7'
+const ACTIVE_COLOR = '#232221';
+const INACTIVE_COLOR = '#B1ABA7';
 const chooseColor = (focused) => focused ? ACTIVE_COLOR : INACTIVE_COLOR;
 
 
@@ -31,7 +31,7 @@ export default function TabsLayout() {
     return (
         <Tabs>
             <Tabs.Screen
-                name='docustreamsInProgress'
+                name='index'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({ focused }) => <Tray {...{
@@ -70,7 +70,7 @@ export default function TabsLayout() {
                                 size: 48,
                                 color: chooseColor(focused),
                             }} />
-                        </View>
+                        </View>;
                     }
                 }}
                 listeners={() => ({
@@ -94,7 +94,7 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='index'
+                name='appointments'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({ focused }) => <CalendarBlank {...{
@@ -105,4 +105,4 @@ export default function TabsLayout() {
             />
         </Tabs>
     );
-};
+}
