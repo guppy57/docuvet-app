@@ -22,7 +22,7 @@ export default function DocuStreamSkeleton() {
         </View>
         <Skeleton height={4} width={52} rounded={4} />
         <View style={{ marginTop: 8 }}>
-          <Skeleton height={6} width={42} rounded={4} />
+          <Skeleton height={4} width={42} rounded={4} />
         </View>
       </View>
     </View>

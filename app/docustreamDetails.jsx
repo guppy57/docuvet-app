@@ -1,13 +1,14 @@
 // TODO: Implement a Skeleton for the loading state
 
 import { useState, useEffect } from "react";
-import { View, Text, Image } from "react-native";
+import { View, Text, Image, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { ArrowRight, TrashSimple, PencilSimpleLine } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import Handlebar from "../components/Handlebar";
 import { getDocuStream } from "../utils/async-storage";
 import { getDocuStreamById } from "../api/docuvet";
-import { getMonth, makeTimeDisplay } from "../utils/dates";
+import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
 import SectionedInfoCard from "../components/SectionedCard";
 import { createIconImage } from "../utils/icons";
 import CalendarIcon from "../components/CalendarIcon";
@@ -142,91 +143,189 @@ export default function DocuStreamDetails() {
               </Text>
             </View>
           </View>
-          <View style={{ marginTop: 32 }}>
-            <SectionedInfoCard style={{ marginBottom: 12 }}>
-              <View
+          <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+              }}
+            >
+              <CalendarIcon month={"Mar"} date={28} />
+              <View style={{ marginLeft: 12 }}>
+                <Text
+                  style={{
+                    color: "rgba(255, 255, 255, 0.77)",
+                    fontSize: 15,
+                    fontWeight: "500",
+                    marginBottom: 4,
+                    letterSpacing: -0.4,
+                  }}
+                >
+                  {`${getDay(
+                    new Date(docustream.start_time).getDay()
+                  )}, ${getMonth(
+                    new Date(docustream.start_time).getMonth()
+                  )} ${new Date(docustream.start_time).getDate()} `}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 16,
+                    fontWeight: "500",
+                    color: "white",
+                    letterSpacing: -0.5,
+                  }}
+                >
+                  {makeTimeDisplay(new Date(docustream.start_time))}{" "}
+                  <Text style={{ fontWeight: "400", color: "#DDDDDD" }}>→</Text>{" "}
+                  {makeTimeDisplay(new Date(docustream.time_uploaded))}{" "}
+                  <Text style={{ fontWeight: "400", color: "#DDDDDD" }}>·</Text>{" "}
+                  {`${Math.floor(docustream.length / 60)}m ${
+                    docustream.length % 60
+                  }s`}
+                </Text>
+              </View>
+            </View>
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              {createIconImage(
+                `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                {
+                  width: 52,
+                  height: 52,
+                  marginRight: 12,
+                }
+              )}
+              <View>
+                <Text
+                  style={{
+                    color: "rgba(255, 255, 255, 0.77)",
+                    fontSize: 15,
+                    fontWeight: "500",
+                    marginBottom: 4,
+                    letterSpacing: -0.4,
+                  }}
+                >
+                  Inferred Patient
+                </Text>
+                <Text
+                  style={{ color: "white", fontSize: 20, fontWeight: "bold" }}
+                >
+                  {docustream.inferred_patient_name}{" "}
+                  <Text style={{ color: "#DDDDDD", fontWeight: "400" }}>
+                    as{" "}
+                  </Text>
+                  {`${docustream.inferred_patient_species
+                    .substring(0, 1)
+                    .toUpperCase()}${docustream.inferred_patient_species.substring(
+                    1
+                  )}`}
+                </Text>
+              </View>
+            </View>
+          </SectionedInfoCard>
+          <SectionedInfoCard style={{ marginBottom: 12 }}>
+            <Pressable
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 3,
+              }}
+            >
+              <Text
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
+                  fontSize: 15,
+                  color: "white",
+                  fontWeight: "500",
+                  letterSpacing: -0.3,
                 }}
               >
-                <CalendarIcon month={"Mar"} date={28} />
-                <View style={{ marginLeft: 12 }}>
-                  <Text
-                    style={{
-                      color: "rgba(255, 255, 255, 0.77)",
-                      fontSize: 15,
-                      fontWeight: "500",
-                      marginBottom: 4,
-                      letterSpacing: -0.4,
-                    }}
-                  >
-                    {`${getMonth(
-                      new Date(docustream.start_time).getMonth()
-                    ).substring(0, 3)} ${new Date(
-                      docustream.start_time
-                    ).getDate()} `}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 15,
-                      fontWeight: "500",
-                      color: "white",
-                      letterSpacing: -0.5,
-                    }}
-                  >
-                    {makeTimeDisplay(new Date(docustream.start_time))}{" "}
-                    <Text style={{ fontWeight: "400", color: "#DDDDDD" }}>
-                      →
-                    </Text>{" "}
-                    {makeTimeDisplay(new Date(docustream.time_uploaded))}{" "}
-                    <Text style={{ fontWeight: "400", color: "#DDDDDD" }}>
-                      ·
-                    </Text>{" "}
-                    {`${Math.floor(docustream.length / 60)}m ${
-                      docustream.length % 60
-                    }s`}
-                  </Text>
-                </View>
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                {createIconImage(
-                  `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                  {
-                    width: 52,
-                    height: 52,
-                    marginRight: 12,
-                  }
-                )}
-                <View>
-                  <Text
-                    style={{
-                      color: "rgba(255, 255, 255, 0.77)",
-                      fontSize: 15,
-                      fontWeight: "500",
-                      marginBottom: 4,
-                      letterSpacing: -0.4,
-                    }}
-                  >
-                    Inferred Patient
-                  </Text>
-                  <Text
-                    style={{ color: "white", fontSize: 20, fontWeight: "bold" }}
-                  >
-                    {docustream.inferred_patient_name}{" "}
-                    <Text style={{ color: "#DDDDDD", fontWeight: "400" }}>
-                      as{" "}
-                    </Text>
-                    {`${docustream.inferred_patient_species
-                      .substring(0, 1)
-                      .toUpperCase()}${docustream.inferred_patient_species.substring(
-                      1
-                    )}`}
-                  </Text>
-                </View>
-              </View>
-            </SectionedInfoCard>
-          </View>
+                View transcript
+              </Text>
+              <ArrowRight size={18} color="white" />
+            </Pressable>
+            <Pressable
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 3,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: "white",
+                  fontWeight: "500",
+                  letterSpacing: -0.3,
+                }}
+              >
+                View AI-powered notes
+              </Text>
+              <ArrowRight size={18} color="white" />
+            </Pressable>
+            <Pressable
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 3,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: "white",
+                  fontWeight: "500",
+                  letterSpacing: -0.3,
+                }}
+              >
+                View client-facing email
+              </Text>
+              <ArrowRight size={18} color="white" />
+            </Pressable>
+          </SectionedInfoCard>
+          <SectionedInfoCard>
+            <Pressable
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 1,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: "white",
+                  fontWeight: "500",
+                  letterSpacing: -0.3,
+                }}
+              >
+                Edit this DocuStream
+              </Text>
+              <PencilSimpleLine size={20} color="white" />
+            </Pressable>
+            <Pressable
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                paddingVertical: 1,
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 15,
+                  color: "white",
+                  fontWeight: "500",
+                  letterSpacing: -0.3,
+                }}
+              >
+                Delete this DocuStream
+              </Text>
+              <TrashSimple size={20} color="white" />
+            </Pressable>
+          </SectionedInfoCard>
         </View>
       )}
     </LinearGradient>

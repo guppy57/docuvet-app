@@ -17,7 +17,7 @@ export default function SectionedInfoCard({
           paddingVertical: 20,
           flexDirection: "column",
           backgroundColor: "rgba(0, 0, 0, 0.1)",
-          borderRadius: 16,
+          borderRadius: 18,
           ...style,
         }}
       >

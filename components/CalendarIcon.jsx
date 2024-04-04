@@ -8,7 +8,7 @@ export default function CalendarIcon({ month, date }) {
         borderWidth: 2,
         borderColor: "#64BDA3",
         borderRadius: 12,
-        backgroundColor: "white",
+        backgroundColor: "rgba(255,255,255,0.95)",
       }}
     >
       <View
