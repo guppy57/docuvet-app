@@ -248,3 +248,24 @@ export async function getDocuStreamById(id) {
     method: GET,
   });
 }
+
+export async function getDSTranscript(id) {
+  return tryRequest({
+    path: `/transcripts/docustreams/${id}`,
+    method: GET,
+  });
+}
+
+export async function getDSNotes(id) {
+  return tryRequest({
+    path: `/docustreams/${id}/notes`,
+    method: GET,
+  });
+}
+
+export async function getDSEmail(id) {
+  return tryRequest({
+    path: `/docustreams/${id}/email`,
+    method: GET,
+  });
+}

@@ -1,5 +1,6 @@
 // TODO: Implement a Skeleton for the loading state
 
+import { router } from "expo-router";
 import { useState, useEffect } from "react";
 import { View, Text, Image, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
@@ -51,7 +52,7 @@ export default function DocuStreamDetails() {
         paddingHorizontal: 20,
       }}
     >
-      <Handlebar />
+      <Handlebar rgba={"rgba(255,255,255,0.3)"} />
       {(!docustream || !provider) && (
         <View>
           <Text>Loading</Text>
@@ -229,6 +230,9 @@ export default function DocuStreamDetails() {
                 alignItems: "center",
                 justifyContent: "space-between",
                 paddingVertical: 3,
+              }}
+              onPress={() => {
+                router.push("docustreamTranscript");
               }}
             >
               <Text

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-export default function Handlebar() {
+export default function Handlebar({ rgba }) {
   return (
     <View
       style={{
@@ -14,9 +14,8 @@ export default function Handlebar() {
         style={{
           width: 75,
           height: 4,
-          backgroundColor: "#fff",
+          backgroundColor: rgba,
           borderRadius: 100,
-          opacity: 0.3,
         }}
       />
     </View>
