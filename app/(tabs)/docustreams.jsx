@@ -1,25 +1,38 @@
 import _ from "lodash";
 import { router } from "expo-router";
 import { View, Text, Pressable } from "react-native";
+import { useMemo } from "react";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
-import { getDocuStreams } from "../../api/docuvet";
+import { getDocustreams } from "../../api/docuvet";
 import DocuStreamSkeleton from "../../components/docustreams/DocuStreamSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import File from "../../components/docustreams/File";
-import { setDocuStream } from "../../utils/async-storage";
+import { setDocustreamDetails } from "../../utils/async-storage";
+import {
+  GENERATING,
+  READY,
+  COMPLETED
+} from "../../constants/docustream-statuses";
+
+// TODO: implement pagination/infinite scroll/filtering by start_time
+async function getNotInProgressDocustreams() {
+  return await getDocustreams(null, null, [
+    GENERATING,
+    READY,
+    COMPLETED
+  ]);
+}
 
 export default function Docustreams() {
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
-    queryFn: getDocuStreams,
+    queryFn: getNotInProgressDocustreams,
   });
 
-  const getGroupedDocuStreams = () => {
-    // rewrite this using useMemo
-    const groupedDocuStreams = _.groupBy(data.docustreams, "status");
-    return groupedDocuStreams;
-  };
+  const docustreamsByStatus = useMemo(() => {
+    return _.groupBy(data?.docustreams || [], "status");
+  }, [data?.docustreams]);
 
   return (
     <View
@@ -89,7 +102,7 @@ export default function Docustreams() {
                   color: "white",
                 }}
               >
-                {getGroupedDocuStreams()["Generating"].length}
+                {docustreamsByStatus[GENERATING].length}
               </Text>
             </View>
           )}
@@ -102,7 +115,7 @@ export default function Docustreams() {
         )}
         {isSuccess && data && (
           <View>
-            {getGroupedDocuStreams()["Generating"].map((docuStream) => (
+            {docustreamsByStatus["Generating"].map((docuStream) => (
               <File
                 key={docuStream.id}
                 title={docuStream.title}
@@ -172,7 +185,7 @@ export default function Docustreams() {
                   color: "white",
                 }}
               >
-                {getGroupedDocuStreams()["Ready"].length}
+                {docustreamsByStatus[READY].length}
               </Text>
             </View>
           )}
@@ -185,11 +198,11 @@ export default function Docustreams() {
         )}
         {isSuccess && data && (
           <View>
-            {getGroupedDocuStreams()["Ready"].map((docuStream) => (
+            {docustreamsByStatus["Ready"].map((docuStream) => (
               <Pressable
                 key={docuStream.id}
                 onPress={() => {
-                  setDocuStream(docuStream).then(() => {
+                  setDocustreamDetails(docuStream).then(() => {
                     router.push("../docustreamDetails");
                   });
                 }}
@@ -259,7 +272,7 @@ export default function Docustreams() {
                   color: "white",
                 }}
               >
-                {getGroupedDocuStreams()["Completed"].length}
+                {docustreamsByStatus[COMPLETED].length}
               </Text>
             </View>
           )}
@@ -272,11 +285,11 @@ export default function Docustreams() {
         )}
         {isSuccess && data && (
           <View>
-            {getGroupedDocuStreams()["Completed"].map((docuStream) => (
+            {docustreamsByStatus["Completed"].map((docuStream) => (
               <Pressable
                 key={docuStream.id}
                 onPress={() => {
-                  setDocuStream(docuStream).then(() => {
+                  setDocustreamDetails(docuStream).then(() => {
                     router.push("../docustreamDetails");
                   });
                 }}

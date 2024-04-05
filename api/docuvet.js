@@ -234,11 +234,24 @@ export async function upsertAppointmentPatientField() {
   return tryRequest({});
 }
 
-export async function getDocuStreams(statuses) {
-	// TODO: implement filtering with statuses
+export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
+  params = {}
+  if (statuses) {
+    params.statuses = statuses.join(",");
+  }
+
+  if (startTimeISO) {
+    params.start_time = startTimeISO;
+  }
+
+  if (endTimeISO) {
+    params.end_time = endTimeISO;
+  }
+
   return tryRequest({
     path: "/docustreams",
     method: GET,
+    params,
   });
 }
 
@@ -267,5 +280,12 @@ export async function getDSEmail(id) {
   return tryRequest({
     path: `/docustreams/${id}/email`,
     method: GET,
+  });
+}
+
+export async function createDocustream() {
+  return tryRequest({
+    path: "/docustreams",
+    method: POST,
   });
 }

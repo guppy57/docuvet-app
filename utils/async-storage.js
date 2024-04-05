@@ -72,6 +72,18 @@ export async function removeAppointmentsMinDate() {
     await removeItem('appointmentsMinDate');
 }
 
+export async function getDocustreams() {
+    return getItem('docustreams');
+}
+
+export async function setDocustreams(value) {
+    await setItem('docustreams', value);
+}
+
+export async function removeDocustreams() {
+    await removeItem('docustreams');
+}
+
 export async function setAppointmentPatientRecordsProps(value) {
     await setItem('appointmentPatientRecordsProps', value);
 }
@@ -233,10 +245,22 @@ export async function getTranscriptProps() {
     return getItem('transcriptProps');
 }
 
-export async function setDocuStream(value) {
-    await setItem('docustream', value);
+export async function setDocustreamDetails(value) {
+    await setItem('docustreamDetails', value);
 }
 
-export async function getDocuStream(value) {
-    return getItem('docustream');
+export async function getDocustreamDetails(value) {
+    return getItem('docustreamDetails');
+}
+
+export async function setRecordDocustreamProps(value) {
+    await setItem('recordDocustreamProps', value);
+}
+
+export async function getRecordDocustreamProps() {
+    return getItem('recordDocustreamProps');
+}
+
+export async function removeRecordDocustreamProps() {
+    await removeItem('recordDocustreamProps');
 }
