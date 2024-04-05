@@ -11,22 +11,26 @@ export default function SectionedInfoCard({
     spacing = 16
 }) {
     return (
-        <View
-            style={{
-                paddingHorizontal: 20,
-                paddingVertical: 16,
-                flexDirection: 'column',
-                backgroundColor: '#00000020',
-                borderRadius: 12,
-                ...style
-            }}
-        >
-            {children.length === undefined ? children : children.map((child, index) => (
-                <View key={index}>
-                    {child}
-                    {index != children.length - 1 && <Divider style={{ marginVertical: spacing }} />}
-                </View>
+      <View
+        style={{
+          paddingHorizontal: 16,
+          paddingVertical: 20,
+          flexDirection: "column",
+          backgroundColor: "rgba(0, 0, 0, 0.1)",
+          borderRadius: 18,
+          ...style,
+        }}
+      >
+        {children.length === undefined
+          ? children
+          : children.map((child, index) => (
+              <View key={index}>
+                {child}
+                {index != children.length - 1 && (
+                  <Divider style={{ marginVertical: spacing }} />
+                )}
+              </View>
             ))}
-        </View>
+      </View>
     );
 }

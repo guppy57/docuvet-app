@@ -232,3 +232,11 @@ export async function setTranscriptProps(value) {
 export async function getTranscriptProps() {
     return getItem('transcriptProps');
 }
+
+export async function setDocuStream(value) {
+    await setItem('docustream', value);
+}
+
+export async function getDocuStream(value) {
+    return getItem('docustream');
+}

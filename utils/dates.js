@@ -1,3 +1,28 @@
+export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+export function getMonth(monthInt) {
+  const months = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+  return months[monthInt];
+};
+
+
+export function getDay(dayInt) {
+  return DAYS[dayInt];
+}
+
 export function makeDateDisplay(date) {
     const today = new Date();
     const isToday = date.getDate() === today.getDate() && date.getMonth() === today.getMonth() && date.getFullYear() === today.getFullYear();
@@ -53,5 +78,3 @@ export function getStartOfDay() {
     date.setHours(0, 0, 0, 0);
     return date;
 }
-
-export const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

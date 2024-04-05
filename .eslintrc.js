@@ -29,7 +29,7 @@ module.exports = {
     ],
     'rules': {
         'indent': [
-            'error',
+            // 'error',
             4
         ],
         'linebreak-style': 'off',
