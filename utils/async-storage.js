@@ -72,6 +72,18 @@ export async function removeAppointmentsMinDate() {
     await removeItem('appointmentsMinDate');
 }
 
+export async function getDocustreams() {
+    return getItem('docustreams');
+}
+
+export async function setDocustreams(value) {
+    await setItem('docustreams', value);
+}
+
+export async function removeDocustreams() {
+    await removeItem('docustreams');
+}
+
 export async function setAppointmentPatientRecordsProps(value) {
     await setItem('appointmentPatientRecordsProps', value);
 }

@@ -3,16 +3,30 @@ import { router } from "expo-router";
 import { View, Text, Pressable } from "react-native";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
-import { getDocuStreams } from "../../api/docuvet";
+import { getDocustreams } from "../../api/docuvet";
 import DocuStreamSkeleton from "../../components/docustreams/DocuStreamSkeleton";
 import { useQuery } from "@tanstack/react-query";
 import File from "../../components/docustreams/File";
 import { setDocuStream } from "../../utils/async-storage";
+import {
+  GENERATING,
+  READY,
+  COMPLETED
+} from "../../constants/docustream-statuses";
+
+// TODO: implement pagination/infinite scroll/filtering by start_time
+async function getNotInProgressDocustreams() {
+  return await getDocustreams(null, null, [
+    GENERATING,
+    READY,
+    COMPLETED
+  ]);
+}
 
 export default function Docustreams() {
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
-    queryFn: getDocuStreams,
+    queryFn: getNotInProgressDocustreams,
   });
 
   const getGroupedDocuStreams = () => {

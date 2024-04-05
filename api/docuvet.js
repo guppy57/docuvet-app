@@ -234,17 +234,24 @@ export async function upsertAppointmentPatientField() {
   return tryRequest({});
 }
 
-export async function getDocuStreams(statuses, startTimeISO, endTimeISO) {
-  // convert statuses to comma separated
-  const statusString = statuses.join(",");
+export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
+  params = {}
+  if (statuses) {
+    params.statuses = statuses.join(",");
+  }
+
+  if (startTimeISO) {
+    params.start_time = startTimeISO;
+  }
+
+  if (endTimeISO) {
+    params.end_time = endTimeISO;
+  }
+
   return tryRequest({
     path: "/docustreams",
     method: GET,
-    params: {
-      statuses: statusString,
-      start_time: startTimeISO,
-      end_time: endTimeISO,
-    },
+    params,
   });
 }
 
