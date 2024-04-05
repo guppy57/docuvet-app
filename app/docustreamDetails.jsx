@@ -6,7 +6,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { ArrowRight, TrashSimple, PencilSimpleLine } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import Handlebar from "../components/Handlebar";
-import { getDocuStream } from "../utils/async-storage";
+import { getDocustreamDetails } from "../utils/async-storage";
 import { getDocuStreamById } from "../api/docuvet";
 import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
 import SectionedInfoCard from "../components/SectionedCard";
@@ -19,7 +19,7 @@ export default function DocuStreamDetails() {
 
   useEffect(() => {
     const fetchDocustream = async () => {
-      const docustream = await getDocuStream();
+      const docustream = await getDocustreamDetails();
       setDocustream(docustream);
 
       // this is kinda dumb, I am fetching the docustream AND the provider

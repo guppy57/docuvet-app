@@ -261,3 +261,10 @@ export async function getDocuStreamById(id) {
     method: GET,
   });
 }
+
+export async function createDocustream() {
+  return tryRequest({
+    path: "/docustreams",
+    method: POST,
+  });
+}
