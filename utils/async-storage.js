@@ -264,3 +264,43 @@ export async function getRecordDocustreamProps() {
 export async function removeRecordDocustreamProps() {
     await removeItem('recordDocustreamProps');
 }
+
+export async function getDocustreamRecordings() {
+    return getItem('docustreamRecordings');
+}
+
+export async function addDocustreamRecording(docustreamId, recordingData) {
+    const docustreamRecordings = await getDocustreamRecordings();
+
+    const newDocustreamRecordings = docustreamRecordings ? {
+        ...docustreamRecordings,
+        [docustreamId]: [
+            ...(docustreamRecordings[docustreamId] || []),
+            recordingData
+        ]
+    } : {
+        [docustreamId]: [recordingData]
+    };
+
+    await setItem('docustreamRecordings', newDocustreamRecordings);
+}
+
+export async function removeDocustreamRecordings(docustreamId) {
+    const docustreamRecordings = await getDocustreamRecordings();
+
+    if (docustreamRecordings) {
+        delete docustreamRecordings[docustreamId];
+
+        await setItem('docustreamRecordings', docustreamRecordings);
+    }
+}
+
+export async function removeDocustreamRecording(docustreamId, index) {
+    const docustreamRecordings = await getDocustreamRecordings();
+
+    if (docustreamRecordings) {
+        docustreamRecordings[docustreamId].splice(index, 1);
+
+        await setItem('docustreamRecordings', docustreamRecordings);
+    }
+}
