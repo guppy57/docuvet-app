@@ -8,6 +8,7 @@ import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
 import { FORREST } from "../constants/colors";
 import PatientTag from "../components/docustreams/PatientTag";
+import { LinearGradient } from "expo-linear-gradient";
 
 function FormattedText({ text }) {
   const newText = text.split("\n").map((str, index) => {
@@ -44,7 +45,8 @@ export default function Transcript() {
   }, []);
 
   return (
-    <View
+    <LinearGradient
+    colors={["#f0f0f0", "#f0f0f0"]}
       style={{
         flex: 1,
         flexDirection: "column",
@@ -102,6 +104,6 @@ export default function Transcript() {
           </ScrollView>
         </View>
       )}
-    </View>
+    </LinearGradient>
   );
 }
