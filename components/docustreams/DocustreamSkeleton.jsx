@@ -1,7 +1,7 @@
 import { View } from "react-native";
 import Skeleton from "../Skeleton";
 
-export default function DocuStreamSkeleton() {
+export default function DocustreamSkeleton() {
   return (
     <View
       style={{
