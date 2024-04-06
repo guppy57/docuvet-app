@@ -38,7 +38,7 @@ export default function Transcript() {
       setPatient({
         name: docuStream.inferred_patient_name,
         species: docuStream.inferred_patient_species,
-      })
+      });
     }
     fetchTranscript();
   }, []);
@@ -96,7 +96,9 @@ export default function Transcript() {
           </View>
           <PatientTag name={patient.name} species={patient.species} />
           <ScrollView style={{ marginTop: 24 }}>
-            <FormattedText text={transcript} />
+            <View style={{ paddingBottom: 200 }}>
+              <FormattedText text={transcript} />
+            </View>
           </ScrollView>
         </View>
       )}

@@ -4,23 +4,46 @@ import { View, Text, Pressable, ScrollView } from "react-native";
 import { useState, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
 import { getDSNotes } from "../api/docuvet";
-import { X } from "phosphor-react-native";
+import { X, Copy, Check } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
 import { FORREST, DEEPOCEAN } from "../constants/colors";
 import PatientTag from "../components/docustreams/PatientTag";
+import { LinearGradient } from "expo-linear-gradient";
+import * as Clipboard from "expo-clipboard";
+import * as Haptics from "expo-haptics";
 
 export default function Notes() {
-  const [notes, setNotes] = useState(null);
+  const [notesAndSections, setNotesAndSections] = useState(null);
   const [patient, setPatient] = useState(null);
   const [apptType, setApptType] = useState(null);
+  const [clipboardText, setClipboardText] = useState("");
+  const [showCopy, setShowCopy] = useState(true);
 
   useEffect(() => {
     async function fetchNotes() {
       const docuStream = await getDocustreamDetails();
       if (!docuStream) return;
-      const dsNotes = await getDSNotes(docuStream.id);
-      setNotes(dsNotes.notes);
+      const dsNotesAndSections = await getDSNotes(docuStream.id);
+
+      let textToCopy = "";
+
+      dsNotesAndSections.sections.forEach((section) => {
+        textToCopy += `\n\n# ${section.title}`;
+        dsNotesAndSections.notes.forEach((note) => {
+          if (note.field.section_id === section.id) {
+            textToCopy += `\n\n${note.field.title}:\n${
+              note.value.includes("NA") || note.value.includes("N/A")
+                ? "Not mentioned"
+                : note.value.trim().replace(/\*/g, "-")
+            }`;
+          }
+        });
+      });
+
+      setClipboardText(textToCopy);
+
+      setNotesAndSections(dsNotesAndSections);
       setApptType(docuStream.appointment_type.title);
       setPatient({
         name: docuStream.inferred_patient_name,
@@ -31,19 +54,23 @@ export default function Notes() {
   }, []);
 
   function getGroupedRecords() {
-    const groupedRecords = _.groupBy(data.notes, "field.section_id");
+    const groupedRecords = _.groupBy(
+      notesAndSections.notes,
+      "field.section_id"
+    );
     return groupedRecords;
   }
 
   function getSortedSections() {
-    const sortedSections = _.sortBy(data.sections, (item) =>
+    const sortedSections = _.sortBy(notesAndSections.sections, (item) =>
       item.title.toLowerCase()
     );
     return sortedSections;
   }
 
   return (
-    <View
+    <LinearGradient
+      colors={["#f0f0f0", "#f0f0f0"]}
       style={{
         flex: 1,
         flexDirection: "column",
@@ -51,9 +78,9 @@ export default function Notes() {
       }}
     >
       <Handlebar rgba={"rgba(0,0,0,0.2)"} />
-      {!notes && !patient && !apptType && <TranscriptSkeleton />}
-      {notes && patient && apptType && (
-        <View style={{ marginTop: 16 }}>
+      {!notesAndSections && !patient && !apptType && <TranscriptSkeleton />}
+      {notesAndSections && patient && apptType && (
+        <View style={{ marginTop: 16, flexDirection: "column" }}>
           <View
             style={{
               flexDirection: "row",
@@ -86,7 +113,7 @@ export default function Notes() {
                 weight={"bold"}
                 size={18}
                 style={{
-                  marginRight: -20,
+                  marginRight: -36,
                   marginBottom: -4,
                   color: "#5B5A5B",
                 }}
@@ -94,84 +121,114 @@ export default function Notes() {
             </Pressable>
           </View>
           <PatientTag name={patient.name} species={patient.species} />
-          <View style={{ marginTop: 24 }}>
-            <Text
-              style={{ fontSize: 24, fontWeight: "bold", marginBottom: 16 }}
-            >
-              {apptType}
-            </Text>
-            <Text
+          <View style={{ marginTop: 24, marginBottom: 100 }}>
+            <View
               style={{
-                color: FORREST,
-                fontSize: 18,
-                fontWeight: "500",
-                letterSpacing: 0.2,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: 16,
               }}
             >
-              Notes go here
-            </Text>
-            {getSortedSections().map((section) => {
-              return (
-                <View key={section.id} style={{ marginBottom: 8 }}>
-                  <Text
-                    style={{
-                      color: FORREST,
-                      fontWeight: "bold",
-                      fontSize: 20,
-                      letterSpacing: 0.2,
-                    }}
-                  >
-                    {section.title}
-                  </Text>
-                  <View style={{ marginBottom: 6 }}>
-                    {getGroupedRecords()[section.id].map((field) => {
-                      return (
-                        <View key={field.title} style={{ paddingBottom: 6 }}>
-                          <Text
-                            style={{
-                              color: DEEPOCEAN,
-                              fontWeight: "bold",
-                              marginTop: 4,
-                              display:
-                                getGroupedRecords()[section.id].length > 1
-                                  ? "block"
-                                  : "none",
-                            }}
-                          >
-                            {field.field.title}
-                          </Text>
-                          <Text
-                            style={{
-                              color: "#413f40",
-                              // whitespace-pre-line??
-                            }}
-                          >
-                            {field.value.includes("NA") ||
-                            field.value.includes("N/A") ? (
+              <Text style={{ fontSize: 24, fontWeight: "bold" }}>
+                {apptType}
+              </Text>
+              {showCopy ? (
+                <Pressable
+                  onPress={async () => {
+                    await Clipboard.setStringAsync(clipboardText);
+                    await Haptics.notificationAsync(
+                      Haptics.NotificationFeedbackType.Success
+                    );
+                    setShowCopy(false);
+                  }}
+                  style={{ padding: 4 }}
+                >
+                  <Copy
+                    size={22}
+                    color={"#5B5A5B"}
+                    style={{ marginRight: 4 }}
+                  />
+                </Pressable>
+              ) : (
+                <View style={{ padding: 4 }}>
+                  <Check
+                    size={22}
+                    color={"#5B5A5B"}
+                    style={{ marginRight: 4 }}
+                  />
+                </View>
+              )}
+            </View>
+            <ScrollView>
+              <View style={{ flex: 1, paddingBottom: 200 }}>
+                {getSortedSections().map((section, index) => {
+                  return (
+                    <View key={index} style={{ marginBottom: 8 }}>
+                      <Text
+                        style={{
+                          color: FORREST,
+                          fontWeight: "bold",
+                          fontSize: 20,
+                          letterSpacing: 0.1,
+                        }}
+                      >
+                        {section.title}
+                      </Text>
+                      <View style={{ marginBottom: 12 }}>
+                        {getGroupedRecords()[section.id].map((field, index) => {
+                          return (
+                            <View key={index} style={{ paddingBottom: 6 }}>
                               <Text
                                 style={{
-                                  fontStyle: "italic",
-                                  color: "#6d6c6d",
+                                  fontSize: 16,
+                                  color: DEEPOCEAN,
+                                  fontWeight: "bold",
+                                  marginTop: 8,
+                                  display:
+                                    getGroupedRecords()[section.id].length > 1
+                                      ? "block"
+                                      : "none",
                                 }}
                               >
-                                Not mentioned
+                                {field.field.title}
                               </Text>
-                            ) : (
-                              <Text>
-                                {field.value.trim().replace(/\*/g, "-")}
+                              <Text
+                                style={{
+                                  marginTop: 6,
+                                  color: "#413f40",
+                                  fontSize: 15,
+                                  // whitespace-pre-line??
+                                }}
+                              >
+                                {field.value.includes("NA") ||
+                                field.value.includes("N/A") ? (
+                                  <Text
+                                    style={{
+                                      fontStyle: "italic",
+                                      color: "#6d6c6d",
+                                    }}
+                                  >
+                                    Not mentioned
+                                  </Text>
+                                ) : (
+                                  <Text>
+                                    {field.value.trim().replace(/\*/g, "-")}
+                                  </Text>
+                                )}
                               </Text>
-                            )}
-                          </Text>
-                        </View>
-                      );
-                    })}
-                  </View>
-                </View>
-              );
-            })}
+                            </View>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            </ScrollView>
           </View>
         </View>
       )}
-    </View>
+    </LinearGradient>
   );
 }
