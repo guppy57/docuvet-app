@@ -277,6 +277,9 @@ export default function DocuStreamDetails() {
                 justifyContent: "space-between",
                 paddingVertical: 3,
               }}
+              onPress={() => {
+                router.push("docustreamEmail");
+              }}
             >
               <Text
                 style={{
