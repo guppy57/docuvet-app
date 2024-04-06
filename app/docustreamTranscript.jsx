@@ -1,19 +1,44 @@
 import { router } from "expo-router";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, ScrollView } from "react-native";
 import { useState, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
 import { getDSTranscript } from "../api/docuvet";
+import { X } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
+import { FORREST } from "../constants/colors";
+import PatientTag from "../components/docustreams/PatientTag";
+
+function FormattedText({ text }) {
+  const newText = text.split("\n").map((str, index) => {
+    if (str.length === 12) return null;
+    return (
+      <Text key={index} style={{ marginBottom: 8, fontSize: 17 }}>
+        <Text style={{ fontWeight: "bold", color: FORREST }}>
+          {str.slice(0, 13).replace("_", " ")}
+        </Text>
+        {str.slice(13, str.length)}
+      </Text>
+    );
+  });
+
+  return newText;
+}
 
 export default function Transcript() {
-  const [transcript, setTranscript] = useState("");
+  const [transcript, setTranscript] = useState(null);
+  const [patient, setPatient] = useState(null);
 
   useEffect(() => {
     async function fetchTranscript() {
       const docuStream = await getDocustreamDetails();
       if (!docuStream) return;
       const dsTranscript = await getDSTranscript(docuStream.id);
+      setTranscript(dsTranscript.transcript);
+      setPatient({
+        name: docuStream.inferred_patient_name,
+        species: docuStream.inferred_patient_species,
+      })
     }
     fetchTranscript();
   }, []);
@@ -27,24 +52,27 @@ export default function Transcript() {
       }}
     >
       <Handlebar rgba={"rgba(0,0,0,0.2)"} />
-      {!transcript && <TranscriptSkeleton />}
-      {transcript && (
+      {!transcript && !patient && <TranscriptSkeleton />}
+      {transcript && patient && (
         <View style={{ marginTop: 16 }}>
-          <Text
-            style={{
-              fontWeight: "500",
-              letterSpacing: -0.5,
-              fontSize: 18,
-              textAlign: "center",
-            }}
-          >
-            Transcript
-          </Text>
           <View
             style={{
               flexDirection: "row",
+              marginBottom: 16,
             }}
           >
+            <View style={{ flex: 1 }} />
+            <Text
+              style={{
+                flex: 4,
+                fontWeight: "500",
+                letterSpacing: -0.5,
+                fontSize: 18,
+                textAlign: "center",
+              }}
+            >
+              Transcript
+            </Text>
             <Pressable
               style={{
                 flex: 1,
@@ -55,27 +83,21 @@ export default function Transcript() {
                 router.back();
               }}
             >
-              <Text
+              <X
+                weight={"bold"}
+                size={18}
                 style={{
-                  fontSize: 16,
-                  color: "#ffffff50",
+                  marginRight: -20,
+                  marginBottom: -4,
+                  color: "#5B5A5B",
                 }}
-              >
-                Cancel
-              </Text>
+              />
             </Pressable>
-            <Text
-              style={{
-                flex: 4,
-                textAlign: "center",
-                fontSize: 20,
-                color: "white",
-              }}
-            >
-              Customer
-            </Text>
-            <View style={{ flex: 1 }} />
           </View>
+          <PatientTag name={patient.name} species={patient.species} />
+          <ScrollView style={{ marginTop: 24 }}>
+            <FormattedText text={transcript} />
+          </ScrollView>
         </View>
       )}
     </View>
