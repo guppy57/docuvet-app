@@ -2,7 +2,7 @@ import axios from "axios";
 import { getKreativeIdToken } from "../utils/async-storage";
 import { router } from "expo-router";
 import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from "../constants/status-codes";
-import { GET, POST, PUT } from "../constants/http-methods";
+import { GET, POST, PUT, DELETE } from "../constants/http-methods";
 
 // dev
 const DOCUVET_API_URL = "https://mm3prw2cp8.us-east-1.awsapprunner.com/api";
@@ -150,7 +150,7 @@ export async function createAppointment(appointment) {
 export async function deleteAppointment(appointmentId) {
   return tryRequest({
     path: `/appointments/${appointmentId}`,
-    method: "DELETE",
+    method: DELETE,
   });
 }
 
@@ -180,7 +180,7 @@ export async function upsertAppointmentPatient(
 export async function deleteAppointmentPatient(appointmentId, patientId) {
   return tryRequest({
     path: `/appointments/${appointmentId}/patients/${patientId}`,
-    method: "DELETE",
+    method: DELETE,
   });
 }
 
@@ -287,5 +287,20 @@ export async function createDocustream() {
   return tryRequest({
     path: "/docustreams",
     method: POST,
+  });
+}
+
+export async function deleteDocustream(docustreamId) {
+  return tryRequest({
+    path: `/docustreams/${docustreamId}`,
+    method: DELETE,
+  });
+}
+
+export async function updateDocustream(docustream) {
+  return tryRequest({
+    path: `/docustreams/${docustream.id}`,
+    method: PUT,
+    data: docustream,
   });
 }

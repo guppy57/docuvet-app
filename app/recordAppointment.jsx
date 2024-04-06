@@ -34,6 +34,10 @@ import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import { Audio } from 'expo-av';
 import { updateAppointment, uploadAppointmentPatientAudio } from '../api/docuvet';
+import {
+    getSoundForUri,
+    getDurationFormatted
+} from '../utils/av';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import SectionedCard from '../components/SectionedCard';
 import * as FileSystem from 'expo-file-system';
@@ -44,18 +48,6 @@ const APPOINTMENT_STATUS_VERBS = {
     [GENERATING]: 'is',
     [COMPLETED]: 'is'
 };
-
-async function getSoundForUri(uri) {
-    const { sound } = await Audio.Sound.createAsync({uri});
-
-    return sound;
-}
-
-function getDurationFormatted(milliseconds) {
-    const minutes = milliseconds / 1000 / 60;
-    const seconds = Math.round((minutes - Math.floor(minutes)) * 60);
-    return seconds < 10 ? `${Math.floor(minutes)}:0${seconds}` : `${Math.floor(minutes)}:${seconds}`
-}
 
 export default function RecordAppointment() {
     const [appointment, setAppointment] = useState(null);
