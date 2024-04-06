@@ -13,8 +13,10 @@ import {
     getDateOneMinuteLater,
     getStartOfDay
 } from '../utils/dates';
+import _ from 'lodash';
+import { IN_PROGRESS } from '../constants/docustream-statuses';
 
-export function useDocustreams(setLoading) {
+export function useInProgressDocustreams(setLoading) {
     const [docustreams, setDocustreams] = useState([]);
     const [dateCursor, setDateCursor] = useState(getStartOfDay);
     const [isSetup, setIsSetup] = useState(true);
@@ -25,8 +27,11 @@ export function useDocustreams(setLoading) {
         getStoredDocustreams().then((storedDocustreams) => {
             if (!storedDocustreams?.length) {
                 getDocustreams(
-                    dateCursor.toISOString(),
-                    getDateOneWeekLater(dateCursor).toISOString()
+                    // dateCursor.toISOString(),
+                    // getDateOneWeekLater(dateCursor).toISOString()
+                    null,
+                    null,
+                    [IN_PROGRESS]
                 ).then(({
                     docustreams: moreDocustreams
                 }) => {
@@ -45,41 +50,42 @@ export function useDocustreams(setLoading) {
             }
 
             setDocustreams(storedDocustreams);
-            const lastDocustream = storedDocustreams[storedDocustreams.length - 1];
-            setDateCursor(getDateOneMinuteLater(lastDocustream.start_time));
+            // const lastDocustream = storedDocustreams[storedDocustreams.length - 1];
+            // setDateCursor(getDateOneMinuteLater(lastDocustream.start_time));
             setLoading(false);
         });
-    }, []);
+    }, [dateCursor]);
+// }, []);
 
     // fetch more docustreams when dateCursor is incremented
-    useEffect(() => {
-        if (isSetup) {
-            setIsSetup(false);
-            return;
-        }
+    // useEffect(() => {
+    //     if (isSetup) {
+    //         setIsSetup(false);
+    //         return;
+    //     }
 
-        setLoading(true);
+    //     setLoading(true);
 
-        const nextDateCursor = getDateOneWeekLater(dateCursor);
-        getDocustreams(dateCursor.toISOString(), nextDateCursor.toISOString()).then(({
-            docustreams: moreDocustreams
-        }) => {
-            const sortedDocustreams = _.orderBy(moreDocustreams, ({ start_time }) => {
-                const dateObj = new Date(start_time);
+    //     const nextDateCursor = getDateOneWeekLater(dateCursor);
+    //     getDocustreams(dateCursor.toISOString(), nextDateCursor.toISOString()).then(({
+    //         docustreams: moreDocustreams
+    //     }) => {
+    //         const sortedDocustreams = _.orderBy(moreDocustreams, ({ start_time }) => {
+    //             const dateObj = new Date(start_time);
 
-                return dateObj.getTime();
-            }, 'asc');
+    //             return dateObj.getTime();
+    //         }, 'asc');
 
-            const newDocustreams = [...docustreams, ...sortedDocustreams];
-            setDocustreams(newDocustreams);
-            setStoredDocustreams(newDocustreams);
-            setLoading(false);
-        });
-    }, [dateCursor]);
+    //         const newDocustreams = [...docustreams, ...sortedDocustreams];
+    //         setDocustreams(newDocustreams);
+    //         setStoredDocustreams(newDocustreams);
+    //         setLoading(false);
+    //     });
+    // }, [dateCursor]);
 
-    const fetchMoreDocustreams = useCallback(() => {
-        setDateCursor(getDateOneWeekLater(dateCursor));
-    }, [dateCursor]);
+    // const fetchMoreDocustreams = useCallback(() => {
+    //     setDateCursor(getDateOneWeekLater(dateCursor));
+    // }, [dateCursor]);
 
     function refreshDocustreams() {
         setStoredDocustreams([]);
@@ -89,8 +95,8 @@ export function useDocustreams(setLoading) {
 
     return {
         docustreams,
-        dateCursor,
-        fetchMoreDocustreams,
+        // dateCursor,
+        // fetchMoreDocustreams,
         refreshDocustreams,
     };
 }

@@ -5,9 +5,9 @@ import { useMemo } from "react";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
 import { getDocustreams } from "../../api/docuvet";
-import DocuStreamSkeleton from "../../components/docustreams/DocuStreamSkeleton";
+import DocustreamSkeleton from "../../components/docustreams/DocustreamSkeleton";
 import { useQuery } from "@tanstack/react-query";
-import File from "../../components/docustreams/File";
+import DocustreamRow from "../../components/docustreams/DocustreamRow";
 import { setDocustreamDetails } from "../../utils/async-storage";
 import {
   GENERATING,
@@ -109,14 +109,14 @@ export default function Docustreams() {
         </View>
         {isLoading && (
           <View>
-            <DocuStreamSkeleton />
-            <DocuStreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
           </View>
         )}
         {isSuccess && data && (
           <View>
             {docustreamsByStatus["Generating"].map((docuStream) => (
-              <File
+              <DocustreamRow
                 key={docuStream.id}
                 title={docuStream.title}
                 startTime={docuStream.start_time}
@@ -192,8 +192,8 @@ export default function Docustreams() {
         </View>
         {isLoading && (
           <View>
-            <DocuStreamSkeleton />
-            <DocuStreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
           </View>
         )}
         {isSuccess && data && (
@@ -207,7 +207,7 @@ export default function Docustreams() {
                   });
                 }}
               >
-                <File
+                <DocustreamRow
                   title={docuStream.title}
                   startTime={docuStream.start_time}
                   timeUploaded={docuStream.time_uploaded}
@@ -279,8 +279,8 @@ export default function Docustreams() {
         </View>
         {isLoading && (
           <View>
-            <DocuStreamSkeleton />
-            <DocuStreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
           </View>
         )}
         {isSuccess && data && (
@@ -294,7 +294,7 @@ export default function Docustreams() {
                   });
                 }}
               >
-                <File
+                <DocustreamRow
                   title={docuStream.title}
                   startTime={docuStream.start_time}
                   timeUploaded={docuStream.time_uploaded}

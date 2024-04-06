@@ -9,8 +9,9 @@
 import { View, Text, Image } from "react-native";
 import { getMonth, makeTimeDisplay } from "../../utils/dates";
 import { ArrowRight } from "phosphor-react-native";
+import { READY, COMPLETED } from "../../constants/docustream-statuses";
 
-export default function File({ title, startTime, timeUploaded, length, apptTypeTitle, status }) {
+export default function DocustreamRow({ title, startTime, timeUploaded, length, apptTypeTitle, status }) {
   const month = getMonth(new Date(startTime).getMonth());
   const date = new Date(startTime).getDate();
   const min = Math.floor(length / 60);
@@ -67,19 +68,18 @@ export default function File({ title, startTime, timeUploaded, length, apptTypeT
             </Text>
           </View>
           <View>
-            {status === "Generating" && (
+            {[READY, COMPLETED].includes(status) ? (
+              <View style={{ paddingRight: 6 }}>
+                <ArrowRight weight="bold" size={24} color="#6D6C6D" />
+              </View>
+            ) : (
               <Text
                 style={{ fontSize: 16, color: "#6D6C6D" }}
               >{`${min}m ${sec}s`}</Text>
             )}
-            {status !== "Generating" && (
-              <View style={{ paddingRight: 6 }}>
-                <ArrowRight weight="bold" size={24} color="#6D6C6D" />
-              </View>
-            )}
           </View>
         </View>
-        <Text
+        {apptTypeTitle && <Text
           style={{
             fontSize: 16,
             color: "black",
@@ -89,7 +89,7 @@ export default function File({ title, startTime, timeUploaded, length, apptTypeT
         >
           <Text style={{ color: "#6D6C6D", fontWeight: "400" }}>for</Text>
           {` ${apptTypeTitle}`}
-        </Text>
+        </Text>}
       </View>
     </View>
   );
