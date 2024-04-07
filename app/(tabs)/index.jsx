@@ -49,11 +49,6 @@ export default function YourDocustreams() {
                         />
                     );
                 }}
-                filter={(docustream, searchTerm) => {
-                    const search = searchTerm.toLowerCase();
-                    return docustream.title.toLowerCase().includes(search);
-                }}
-                triggerRefetch={refreshDocustreams}
                 loading={loading}
             >
                 <View style={{

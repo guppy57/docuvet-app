@@ -21,7 +21,7 @@ export default function SearchList(props) {
         searchPlaceholderColor = '#838388',
         searchTextColor = 'black',
         data = [],
-        filter = () => data,
+        filter,
         renderDatum = () => 'hey soul sister',
         style,
         triggerRefetch,
@@ -30,16 +30,16 @@ export default function SearchList(props) {
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
-    const filteredData = useMemo(() => data.filter(datum => filter(datum, searchTerm)), [searchTerm, data]);
+    const filteredData = useMemo(() => data.filter(datum => !filter || filter(datum, searchTerm)), [searchTerm, data]);
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={style}>
-                <View style={{
-                    flexDirection: 'row',
+                {(filter || triggerRefetch) && <View style={{
+                    flexDirection: filter ? 'row' : 'row-reverse',
                     marginBottom: 8
                 }}>
-                    <FormInput
+                    {filter && <FormInput
                         value={searchTerm}
                         onChange={setSearchTerm}
                         placeholder={searchPlaceholder}
@@ -49,18 +49,18 @@ export default function SearchList(props) {
                         style={{
                             flex: 7
                         }}
-                    />
+                    />}
                     {triggerRefetch && <Pressable
                         onPress={triggerRefetch}
                         style={{
                             flex: 1,
                             justifyContent: 'center',
-                            alignItems: 'center'
+                            alignItems: 'flex-end'
                         }}
                     >
                         <ArrowsClockwise color={loading ? '#00000025' : 'black'} />
                     </Pressable>}
-                </View>
+                </View>}
                 {children}
                 <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
             </View>
