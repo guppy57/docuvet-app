@@ -1,11 +1,11 @@
-import axios from "axios";
-import { getKreativeIdToken } from "../utils/async-storage";
-import { router } from "expo-router";
-import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from "../constants/status-codes";
-import { GET, POST, PUT, DELETE } from "../constants/http-methods";
+import axios from 'axios';
+import { getKreativeIdToken } from '../utils/async-storage';
+import { router } from 'expo-router';
+import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
+import { GET, POST, PUT, DELETE } from '../constants/http-methods';
 
 // dev
-const DOCUVET_API_URL = "https://mm3prw2cp8.us-east-1.awsapprunner.com/api";
+const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
 
 // prod
 // const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
@@ -15,7 +15,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
   const token = await getKreativeIdToken();
 
   if (!token) {
-    router.replace("../index");
+    router.replace('../index');
   }
 
   const requestConfig = {
@@ -25,7 +25,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
     params,
     headers: {
       ...headers,
-      "Kreative-Id-Key": token,
+      'Kreative-Id-Key': token,
     },
   };
 
@@ -38,28 +38,28 @@ export async function tryRequest({ path, method, data, headers, params }) {
     switch (error.response?.status) {
       case UNAUTHORIZED:
       case FORBIDDEN:
-        router.push("/forbidden");
+        router.push('/forbidden');
         break;
       case NOT_FOUND:
         return {};
       default:
-        router.push("/error");
+        router.push('/error');
     }
     /* eslint-enable indent */
   }
 }
 
-// TODO: refactor into separate api files/"services"
+// TODO: refactor into separate api files/'services'
 export async function getCurrentVet() {
   return tryRequest({
-    path: "/veterinarians/me",
+    path: '/veterinarians/me',
     method: GET,
   });
 }
 
 export async function getCurrentVetAppointments(startDateISO, endDateISO) {
   return tryRequest({
-    path: "/veterinarians/appointments",
+    path: '/veterinarians/appointments',
     method: GET,
     params: {
       start_time: startDateISO,
@@ -70,7 +70,7 @@ export async function getCurrentVetAppointments(startDateISO, endDateISO) {
 
 export async function getAppointments(startDateISO, endDateISO) {
   return tryRequest({
-    path: "/appointments",
+    path: '/appointments',
     method: GET,
     params: {
       start_time: startDateISO,
@@ -81,7 +81,7 @@ export async function getAppointments(startDateISO, endDateISO) {
 
 export async function createCustomer(customer) {
   return tryRequest({
-    path: "/customers",
+    path: '/customers',
     method: POST,
     data: customer,
   });
@@ -97,14 +97,14 @@ export async function updateCustomer(customer) {
 
 export async function getCustomers() {
   return tryRequest({
-    path: "/customers",
+    path: '/customers',
     method: GET,
   });
 }
 
 export async function getSpecies() {
   return tryRequest({
-    path: "/species",
+    path: '/species',
     method: GET,
   });
 }
@@ -119,7 +119,7 @@ export async function updatePatient(patient) {
 
 export async function createPatient(patient) {
   return tryRequest({
-    path: "/patients",
+    path: '/patients',
     method: POST,
     data: patient,
   });
@@ -127,21 +127,21 @@ export async function createPatient(patient) {
 
 export async function getPatients() {
   return tryRequest({
-    path: "/patients",
+    path: '/patients',
     method: GET,
   });
 }
 
 export async function getAppointmentTypes() {
   return tryRequest({
-    path: "/appointment_types",
+    path: '/appointment_types',
     method: GET,
   });
 }
 
 export async function createAppointment(appointment) {
   return tryRequest({
-    path: "/appointments",
+    path: '/appointments',
     method: POST,
     data: appointment,
   });
@@ -191,23 +191,23 @@ export async function uploadAppointmentPatientAudio(
   audioUris
 ) {
   const formData = new FormData();
-  formData.append("appointment_id", appointmentId);
-  formData.append("patient_id", patientId);
+  formData.append('appointment_id', appointmentId);
+  formData.append('patient_id', patientId);
 
   audioUris.forEach((uri, index) => {
-    formData.append("audio_files", {
+    formData.append('audio_files', {
       uri,
       name: `audio-${index}.m4a`,
-      type: "audio/m4a",
+      type: 'audio/m4a',
     });
   });
 
   return tryRequest({
-    path: "/audio",
+    path: '/audio',
     method: PUT,
     data: formData,
     headers: {
-      "Content-Type": "multipart/form-data",
+      'Content-Type': 'multipart/form-data',
     },
   });
 }
@@ -221,7 +221,7 @@ export async function getAppointmentPatientRecords(appointmentId, patientId) {
 
 export async function getTranscript(appointmentId, patientId) {
   return tryRequest({
-    path: "/transcripts",
+    path: '/transcripts',
     method: GET,
     params: {
       appointment_id: appointmentId,
@@ -237,7 +237,7 @@ export async function upsertAppointmentPatientField() {
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
   params = {}
   if (statuses) {
-    params.statuses = statuses.join(",");
+    params.statuses = statuses.join(',');
   }
 
   if (startTimeISO) {
@@ -249,7 +249,7 @@ export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
   }
 
   return tryRequest({
-    path: "/docustreams",
+    path: '/docustreams',
     method: GET,
     params,
   });
@@ -285,7 +285,7 @@ export async function getDSEmail(id) {
 
 export async function createDocustream() {
   return tryRequest({
-    path: "/docustreams",
+    path: '/docustreams',
     method: POST,
   });
 }
@@ -302,5 +302,29 @@ export async function updateDocustream(docustream) {
     path: `/docustreams/${docustream.id}`,
     method: PUT,
     data: docustream,
+  });
+}
+
+export async function submitDocustreamAudio(
+  docustreamId,
+  audioUris
+) {
+  const formData = new FormData();
+
+  audioUris.forEach((uri, index) => {
+    formData.append('audio_files', {
+      uri,
+      name: `audio-${index}.m4a`,
+      type: 'audio/m4a',
+    });
+  });
+
+  return tryRequest({
+    path: `/docustreams/${docustreamId}/audio`,
+    method: PUT,
+    data: formData,
+    headers: {
+      'Content-Type': 'multipart/form-data',
+    },
   });
 }
