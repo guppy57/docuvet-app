@@ -15,8 +15,10 @@ import {
     getAppointmentTypes,
     updateDocustream
 } from "../api/docuvet";
+import { FORREST } from '../constants/colors'
 import ButtonSelectList from '../components/ButtonSelectList';
 import Loading from '../components/Loading';
+import Button from '../components/Button';
 
 export default function SubmitDocustream() {
     const [loading, setLoading] = useState(true);
@@ -61,7 +63,7 @@ export default function SubmitDocustream() {
                 fontWeight: 'bold'
             }}>What type of DocuStream is this?</Text>
             <Text style={{
-                fontSize: 15,
+                fontSize: 16,
                 fontWeight: "500",
                 color: "#413F40",
                 marginTop: 8,
@@ -97,6 +99,21 @@ export default function SubmitDocustream() {
                     paddingVertical: 16,
                     borderRadius: 16
                 }}
+            />
+            <Button
+                style={{
+                    width: '90%',
+                    marginBottom: 48,
+                    paddingVertical: 20,
+                    borderRadius: 32
+                }}
+                textStyle={{
+                    fontSize: 16,
+                }}
+                color={FORREST}
+                text='Nevermind and go back'
+                textColor='white'
+                onPress={() => router.back()}
             />
         </View>
     );
