@@ -288,11 +288,16 @@ export async function addDocustreamRecording(docustreamId, recordingData) {
 export async function removeDocustreamRecordings(docustreamId) {
     const docustreamRecordings = await getDocustreamRecordings();
 
-    if (docustreamRecordings) {
+    if (docustreamRecordings?.[docustreamId]) {
+        const removedRecordingData = docustreamRecordings[docustreamId];
         delete docustreamRecordings[docustreamId];
 
         await setItem('docustreamRecordings', docustreamRecordings);
+
+        return removedRecordingData;
     }
+
+    return [];
 }
 
 export async function removeDocustreamRecording(docustreamId, index) {

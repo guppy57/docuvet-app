@@ -16,7 +16,8 @@ import { useInProgressDocustreams } from '../../hooks/use-docustreams';
 import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
-    removeDocustreamRecording
+    removeDocustreamRecordings,
+    setDocustreams
 } from '../../utils/async-storage';
 import {
     deleteDocustream
@@ -26,6 +27,7 @@ import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import Button from '../../components/Button';
+import * as FileSystem from 'expo-file-system';
 
 export default function YourDocustreams() {
     const [loading, setLoading] = useState(true);
@@ -108,7 +110,10 @@ export default function YourDocustreams() {
                                     }}
                                     color='#5B5A5B'
                                     onPress={async () => {
-                                        await removeDocustreamRecording(docustream.id);
+                                        const removedRecordingData = await removeDocustreamRecordings(docustream.id);
+                                        for (const {uri} of removedRecordingData) {
+                                            await FileSystem.deleteAsync(uri);
+                                        }
                                         await deleteDocustream(docustream.id);
                                         refreshDocustreams();
                                     }}

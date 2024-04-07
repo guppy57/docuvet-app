@@ -1,3 +1,5 @@
+import { Audio } from 'expo-av';
+
 export async function getSoundForUri(uri) {
     const { sound } = await Audio.Sound.createAsync({uri});
 
