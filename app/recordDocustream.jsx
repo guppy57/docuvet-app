@@ -8,16 +8,14 @@ import {
     useMemo,
     useEffect
 } from 'react';
-import { router } from 'expo-router';
+import { router, useNavigation } from 'expo-router';
 import {
     getRecordDocustreamProps,
     addDocustreamRecording,
-    removeDocustreamRecordings
+    setSubmitDocustreamProps,
+    setRecordDocustreamProps
 } from '../utils/async-storage';
-import {
-    deleteDocustream,
-    updateDocustream
-} from '../api/docuvet';
+import { updateDocustream } from '../api/docuvet';
 import Loading from '../components/Loading';
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import {
@@ -28,10 +26,7 @@ import {
 } from 'phosphor-react-native'
 import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
-import {
-    getDurationFormatted,
-    getSoundForUri
-} from '../utils/av';
+import { getDurationFormatted } from '../utils/av';
 
 const PAUSE_PLAY_ICON_PROPS = {
     size: 24,
@@ -46,27 +41,7 @@ export default function RecordDocustream() {
     const [hasNewAudio, setHasNewAudio] = useState(false);
 
     const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
-
-    useEffect(() => {
-        getRecordDocustreamProps().then((docustream) => {
-            setDocustream(docustream);
-            setLoading(false);
-        });
-    }, []);
-
-    const {
-        id: docustreamId,
-        title,
-        dateDisplay,
-        timeDisplay
-    } = useMemo(() => {
-        return {
-            id: docustream.id,
-            title: docustream.title,
-            ...makeDateDisplay(new Date(docustream.start_time)),
-            timeDisplay: makeTimeDisplay(new Date(docustream.start_time))
-        };
-    }, [docustream]);
+    const navigation = useNavigation();
 
     async function startRecording() {
         if (recordingPermission.status !== 'granted') {
@@ -98,13 +73,52 @@ export default function RecordDocustream() {
         addDocustreamRecording(docustreamId, recordingData);
         setRecording(null);
         setHasNewAudio(true);
+
+        const newLength = docustream.length + durationMillis / 1000
         setDocustream({
             ...docustream,
-            length: docustream.length + durationMillis / 1000
+            length: newLength
         });
-
-        return durationMillis + docustream.length * 1000;
+        await updateDocustream({
+            id: docustreamId,
+            length: newLength,
+        });
     }
+
+    useEffect(() => {
+        getRecordDocustreamProps().then((docustream) => {
+            setDocustream(docustream);
+            setLoading(false);
+        });
+    }, []);
+
+    useEffect(() => {
+        if (recording) {
+            navigation.addListener('beforeRemove', (e) => {
+                e.preventDefault();
+
+                stopRecording().then(() => console.log('recording stopped'));
+
+                navigation.dispatch(e.data.action);
+            });
+        } else {
+            navigation.removeListener('beforeRemove');
+        }
+    }, [recording])
+
+    const {
+        id: docustreamId,
+        title,
+        dateDisplay,
+        timeDisplay
+    } = useMemo(() => {
+        return {
+            id: docustream.id,
+            title: docustream.title,
+            ...makeDateDisplay(new Date(docustream.start_time)),
+            timeDisplay: makeTimeDisplay(new Date(docustream.start_time))
+        };
+    }, [docustream]);
 
     if (loading) {
         return <Loading />;
@@ -139,13 +153,6 @@ export default function RecordDocustream() {
                 </Pressable>
                 <Pressable
                     onPress={async () => {
-                        if (hasNewAudio) {
-                            await updateDocustream({
-                                id: docustreamId,
-                                length: docustream.length,
-                            });
-                        }
-
                         router.back();
                     }}
                     style={{
@@ -158,9 +165,13 @@ export default function RecordDocustream() {
                 >
                     <Square size={48} color={'#FF000080'} />
                 </Pressable>
-                <CloudArrowUp size={24} onPress={async () => {
-                    // TODO: upload audio
-                }} />
+                <Pressable onPress={async () => {
+                    await setRecordDocustreamProps(docustream);
+
+                    router.push('/submitDocustream');
+                }}>
+                    <CloudArrowUp size={24} />
+                </Pressable>
             </View>
         </View>
     );
