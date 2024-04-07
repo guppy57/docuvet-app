@@ -5,34 +5,93 @@ import {
 } from 'react';
 import {
     getSubmitDocustreamProps,
+    getDocustreamRecordings,
+    removeDocustreamRecordings
 } from '../utils/async-storage';
+import { getMonth, makeTimeDisplay } from "../utils/dates";
+import {
+    submitDocustreamAudio,
+    getAppointmentTypes,
+    updateDocustream
+} from "../api/docuvet";
+import ButtonSelectList from '../components/ButtonSelectList';
 import Loading from '../components/Loading';
 
 export default function SubmitDocustream() {
     const [loading, setLoading] = useState(true);
-    const [docustream, setDocustream] = useState();
+    const [docustream, setDocustream] = useState({});
+    const [appointmentTypes, setAppointmentTypes] = useState([]);
 
     useEffect(() => {
-        getSubmitDocustreamProps()
-            .then(docustream => {
-                setDocustream(docustream);
-                setLoading(false);
-            });
+        setLoading(true);
+        Promise.all([
+            getSubmitDocustreamProps()
+                .then(docustream => setDocustream(docustream)),
+            getAppointmentTypes()
+                .then(({ appointment_types }) => setAppointmentTypes(appointment_types))
+        ]).then(() => setLoading(false));
     }, []);
+
+    const appointmentTypeButtons = appointmentTypes.map(({ id, title }) => ({
+        datum: id,
+        text: title
+    }), [appointmentTypes]);
 
     if (loading) {
         return <Loading />;
     }
 
+    const {
+        start_time: startTimeISO,
+    } = docustream
+    const startDateTime = new Date(startTimeISO);
+    const day = startDateTime.getDate();
+    const month = getMonth(startDateTime.getMonth());
+
     return (
         <View style={{
             flex: 1,
-            justifyContent: 'center',
+            paddingTop: 32,
             alignItems: 'center',
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>Submit Docustream {docustream.id}</Text>
+                fontWeight: 'bold'
+            }}>What type of DocuStream is this?</Text>
+            <Text style={{
+                fontSize: 15,
+                fontWeight: "500",
+                color: "#413F40",
+                marginTop: 8,
+                marginBottom: 16
+            }}>
+                {`${month.substring(0, 3)} ${day} `}
+                <Text style={{ color: "#6D6C6D", fontWeight: "400" }}>started at</Text>
+                {` ${makeTimeDisplay(new Date(startDateTime))} `}
+            </Text>
+            <ButtonSelectList
+                buttons={appointmentTypeButtons}
+                onSelect={async (appointmentTypeId) => {
+                    console.log('appointmentTypeId', appointmentTypeId);
+                    // const recordingData = await getDocustreamRecordings();
+
+                    // await updateDocustream({
+                    //     id: docustream.id,
+                    //     appointment_type_id: appointmentTypeId
+                    // });
+                    // await submitDocustreamAudio(
+                    //     docustream.id,
+                    //     recordingData.map(({ uri }) => uri)
+                    // );
+                    // await removeDocustreamRecordings(docustream.id);
+                }}
+                buttonStyle={{
+                    width: '90%',
+                    marginBottom: 8,
+                    paddingVertical: 16,
+                    borderRadius: 16
+                }}
+            />
         </View>
     );
 }
