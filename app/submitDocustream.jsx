@@ -54,6 +54,7 @@ export default function SubmitDocustream() {
             flex: 1,
             paddingTop: 32,
             alignItems: 'center',
+            justifyContent: 'space-between'
         }}>
             <Text style={{
                 fontSize: 24,
@@ -88,8 +89,10 @@ export default function SubmitDocustream() {
 
                     router.back()
                 }}
+                style={{
+                    width: '90%'
+                }}
                 buttonStyle={{
-                    width: '90%',
                     marginBottom: 8,
                     paddingVertical: 16,
                     borderRadius: 16
