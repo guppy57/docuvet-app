@@ -4,7 +4,13 @@ import { router } from "expo-router";
 import { useState, useEffect } from "react";
 import { View, Text, Image, Pressable } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { ArrowRight, TrashSimple, PencilSimpleLine } from "phosphor-react-native";
+import {
+  ArrowRight,
+  TrashSimple,
+  PencilSimpleLine,
+  SealCheck,
+  ArrowLineLeft,
+} from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import Handlebar from "../components/Handlebar";
 import { getDocustreamDetails } from "../utils/async-storage";
@@ -337,6 +343,70 @@ export default function DocuStreamDetails() {
             </Pressable>
           </SectionedInfoCard>
         </View>
+      )}
+      {docustream && provider && docustream.status === "Ready" && (
+        <Pressable
+          style={{
+            flex: 1,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: 24,
+            paddingVertical: 21,
+            backgroundColor: "white",
+            color: "black",
+            position: "absolute",
+            bottom: 42,
+            left: 20,
+            right: 20,
+            borderRadius: 300,
+          }}
+        >
+          <SealCheck weight={"bold"} size={22} color="rgba(52, 51, 48, 0.79)" />
+          <Text
+            style={{
+              fontSize: 17,
+              marginLeft: 8,
+              fontWeight: "500",
+              letterSpacing: 0.05,
+              color: "#333333",
+            }}
+          >
+            Mark this DocuStream complete
+          </Text>
+        </Pressable>
+      )}
+      {docustream && provider && docustream.status === "Completed" && (
+        <Pressable
+          style={{
+            flex: 1,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            paddingHorizontal: 24,
+            paddingVertical: 21,
+            backgroundColor: "white",
+            color: "black",
+            position: "absolute",
+            bottom: 42,
+            left: 20,
+            right: 20,
+            borderRadius: 300,
+          }}
+        >
+          <ArrowLineLeft weight={"bold"} size={22} color="rgba(52, 51, 48, 0.79)" />
+          <Text
+            style={{
+              fontSize: 17,
+              marginLeft: 8,
+              fontWeight: "500",
+              letterSpacing: 0.05,
+              color: "#333333",
+            }}
+          >
+            Move back to Review
+          </Text>
+        </Pressable>
       )}
     </LinearGradient>
   );
