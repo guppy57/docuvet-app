@@ -8,6 +8,7 @@ import {
     getDocustreamRecordings,
     removeDocustreamRecordings
 } from '../utils/async-storage';
+import { router } from 'expo-router';
 import { getMonth, makeTimeDisplay } from "../utils/dates";
 import {
     submitDocustreamAudio,
@@ -72,18 +73,20 @@ export default function SubmitDocustream() {
             <ButtonSelectList
                 buttons={appointmentTypeButtons}
                 onSelect={async (appointmentTypeId) => {
-                    console.log('appointmentTypeId', appointmentTypeId);
-                    // const recordingData = await getDocustreamRecordings();
+                    const allRecordingData = await getDocustreamRecordings();
+                    const recordingData = allRecordingData[docustream.id];
 
-                    // await updateDocustream({
-                    //     id: docustream.id,
-                    //     appointment_type_id: appointmentTypeId
-                    // });
-                    // await submitDocustreamAudio(
-                    //     docustream.id,
-                    //     recordingData.map(({ uri }) => uri)
-                    // );
-                    // await removeDocustreamRecordings(docustream.id);
+                    await updateDocustream({
+                        id: docustream.id,
+                        appointment_type_id: appointmentTypeId
+                    });
+                    await submitDocustreamAudio(
+                        docustream.id,
+                        recordingData.map(({ uri }) => uri)
+                    );
+                    await removeDocustreamRecordings(docustream.id);
+
+                    router.back()
                 }}
                 buttonStyle={{
                     width: '90%',
