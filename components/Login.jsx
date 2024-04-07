@@ -7,6 +7,7 @@ import {
     Linking
 } from 'react-native';
 import TextInput from './form/TextInput'
+// TODO: remove and replace uses with native react-native components
 import Button from './form/Button'
 import { useState } from 'react';
 import { signin } from '../api/id';

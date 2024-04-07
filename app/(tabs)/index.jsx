@@ -7,12 +7,19 @@ import {
     useMemo,
     useState
 } from 'react';
+import {
+    Play,
+    CloudArrowUp,
+    TrashSimple
+} from 'phosphor-react-native';
 import { useInProgressDocustreams } from '../../hooks/use-docustreams';
 import {IN_PROGRESS} from '../../constants/docustream-statuses';
+import { SEAFOAM, FORREST } from '../../constants/colors';
 import Loading from '../../components/Loading';
 import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import Button from '../../components/Button';
 
 export default function YourDocustreams() {
     const [loading, setLoading] = useState(true);
@@ -39,16 +46,67 @@ export default function YourDocustreams() {
                 data={inProgressDocustreams}
                 renderDatum={docustream => {
                     return (
-                        <DocustreamRow
+                        <Pressable
                             key={docustream.id}
-                            title={docustream.title}
-                            startTime={docustream.start_time}
-                            timeUploaded={docustream.time_uploaded}
-                            length={docustream.length}
-                            status={docustream.status}
-                        />
+                            onPress={() => setSelectedDocustreamId(docustream.id)}
+                        >
+                            <DocustreamRow
+                                title={docustream.title}
+                                startTime={docustream.start_time}
+                                timeUploaded={docustream.time_uploaded}
+                                length={docustream.length}
+                                status={docustream.status}
+                            />
+                            {docustream.id === selectedDocustreamId && <View style={{
+                                flexDirection: 'row',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                paddingVertical: 8,
+                            }}>
+                                <Button
+                                    icon={<Play
+                                        size={24}
+                                        color='white'
+                                    />}
+                                    text='Resume'
+                                    textColor='white'
+                                    textStyle={{
+                                        marginLeft: 8,
+                                        fontSize: 16
+                                    }}
+                                    color={SEAFOAM}
+                                />
+                                <Button
+                                    icon={<CloudArrowUp
+                                        size={24}
+                                        color='white'
+                                    />}
+                                    text='Submit'
+                                    textColor='white'
+                                    textStyle={{
+                                        marginLeft: 8,
+                                        fontSize: 16
+                                    }}
+                                    color={FORREST}
+                                />
+                                <Button
+                                    icon={<TrashSimple
+                                        size={24}
+                                        color='white'
+                                    />}
+                                    text='Discard'
+                                    textColor='white'
+                                    textStyle={{
+                                        marginLeft: 8,
+                                        fontSize: 16
+                                    }}
+                                    color='#5B5A5B'
+                                />
+                            </View>}
+                        </Pressable>
                     );
                 }}
+                triggerRefetch={refreshDocustreams}
                 loading={loading}
             >
                 <View style={{

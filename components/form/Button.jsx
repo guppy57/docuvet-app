@@ -11,6 +11,7 @@ const VARIANT_TEXT_COLOR_MAP = {
     'secondary': '#000000'
 };
 
+// TODO: remove and replace uses with native react-native components
 export default function DocuvetButton(props) {
     const {
         children,

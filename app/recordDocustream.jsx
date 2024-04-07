@@ -22,7 +22,7 @@ import Loading from '../components/Loading';
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import {
     Pause,
-    TrashSimple,
+    CloudArrowUp,
     Square,
     Play
 } from 'phosphor-react-native'
@@ -35,6 +35,7 @@ import {
 
 const PAUSE_PLAY_ICON_PROPS = {
     size: 24,
+    weight: 'bold',
     color: FORREST,
 };
 
@@ -42,7 +43,6 @@ export default function RecordDocustream() {
     const [loading, setLoading] = useState(true);
     const [docustream, setDocustream] = useState({});
     const [recording, setRecording] = useState(null);
-    const [totalMillis, setTotalMillis] = useState(0);
     const [hasNewAudio, setHasNewAudio] = useState(false);
 
     const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
@@ -83,16 +83,11 @@ export default function RecordDocustream() {
 
     async function stopRecording() {
         const { durationMillis } = await recording.getStatusAsync();
-        const newDurationMillis = durationMillis + totalMillis;
-
-        setTotalMillis(newDurationMillis);
 
         await recording.stopAndUnloadAsync();
-        await Audio.setAudioModeAsync(
-            {
-                allowsRecordingIOS: false,
-            }
-        );
+        await Audio.setAudioModeAsync({
+            allowsRecordingIOS: false,
+        });
 
         const uri = recording.getURI();
         const recordingData = {
@@ -103,8 +98,12 @@ export default function RecordDocustream() {
         addDocustreamRecording(docustreamId, recordingData);
         setRecording(null);
         setHasNewAudio(true);
+        setDocustream({
+            ...docustream,
+            length: docustream.length + durationMillis / 1000
+        });
 
-        return newDurationMillis
+        return durationMillis + docustream.length * 1000;
     }
 
     if (loading) {
@@ -128,7 +127,7 @@ export default function RecordDocustream() {
             <Text style={{
                 marginVertical: 16,
                 fontSize: 16,
-            }}>{getDurationFormatted(totalMillis)}</Text>
+            }}>{getDurationFormatted(docustream.length * 1000)}</Text>
             <View style={{
                 flexDirection: 'row',
                 alignItems: 'center',
@@ -161,9 +160,10 @@ export default function RecordDocustream() {
                 >
                     <Square size={48} color={'#FF000080'} />
                 </Pressable>
-                <TrashSimple size={24} onPress={async () => {
-                    await deleteDocustream(docustreamId);
-                    await removeDocustreamRecordings(docustreamId);
+                <CloudArrowUp size={24} onPress={async () => {
+                    // await deleteDocustream(docustreamId);
+                    // await removeDocustreamRecordings(docustreamId);
+                    // TODO: upload audio
                 }} />
             </View>
         </View>
