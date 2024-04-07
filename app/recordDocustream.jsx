@@ -139,12 +139,10 @@ export default function RecordDocustream() {
                 </Pressable>
                 <Pressable
                     onPress={async () => {
-                        const durationSeconds = (recording ? stopRecording() : totalMillis) / 1000;
-
                         if (hasNewAudio) {
                             await updateDocustream({
                                 id: docustreamId,
-                                length: durationSeconds,
+                                length: docustream.length,
                             });
                         }
 
@@ -161,8 +159,6 @@ export default function RecordDocustream() {
                     <Square size={48} color={'#FF000080'} />
                 </Pressable>
                 <CloudArrowUp size={24} onPress={async () => {
-                    // await deleteDocustream(docustreamId);
-                    // await removeDocustreamRecordings(docustreamId);
                     // TODO: upload audio
                 }} />
             </View>

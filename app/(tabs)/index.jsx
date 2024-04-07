@@ -17,11 +17,13 @@ import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
-    setDocustreams
+    setRecordDocustreamProps
 } from '../../utils/async-storage';
 import {
-    deleteDocustream
+    deleteDocustream,
+    submitDocustreamAudio
 } from '../../api/docuvet';
+import { router } from 'expo-router'
 import Loading from '../../components/Loading';
 import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
@@ -83,6 +85,11 @@ export default function YourDocustreams() {
                                         fontSize: 16
                                     }}
                                     color={SEAFOAM}
+                                    onPress={async () => {
+                                        await setRecordDocustreamProps(docustream);
+
+                                        router.push('/recordDocustream');
+                                    }}
                                 />
                                 <Button
                                     icon={<CloudArrowUp
@@ -111,7 +118,7 @@ export default function YourDocustreams() {
                                     color='#5B5A5B'
                                     onPress={async () => {
                                         const removedRecordingData = await removeDocustreamRecordings(docustream.id);
-                                        for (const {uri} of removedRecordingData) {
+                                        for (const { uri } of removedRecordingData) {
                                             await FileSystem.deleteAsync(uri);
                                         }
                                         await deleteDocustream(docustream.id);
