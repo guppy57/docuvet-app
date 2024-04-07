@@ -123,6 +123,13 @@ const RootLayout = () => {
             presentation: "modal",
           }}
         />
+        <Stack.Screen
+          name="submitDocustream"
+          options={{
+            headerShown: false,
+            presentation: "modal",
+          }}
+        />
       </Stack>
     </QueryClientProvider>
   );

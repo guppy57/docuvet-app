@@ -309,3 +309,11 @@ export async function removeDocustreamRecording(docustreamId, index) {
         await setItem('docustreamRecordings', docustreamRecordings);
     }
 }
+
+export async function setSubmitDocustreamProps(value) {
+    await setItem('submitDocustreamProps', value);
+}
+
+export async function getSubmitDocustreamProps() {
+    return getItem('submitDocustreamProps');
+}

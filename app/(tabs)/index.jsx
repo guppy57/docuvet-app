@@ -17,12 +17,10 @@ import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
-    setRecordDocustreamProps
+    setRecordDocustreamProps,
+    setSubmitDocustreamProps
 } from '../../utils/async-storage';
-import {
-    deleteDocustream,
-    submitDocustreamAudio
-} from '../../api/docuvet';
+import {deleteDocustream} from '../../api/docuvet';
 import { router } from 'expo-router'
 import Loading from '../../components/Loading';
 import Helmet from '../../components/Helmet';
@@ -103,6 +101,10 @@ export default function YourDocustreams() {
                                         fontSize: 16
                                     }}
                                     color={FORREST}
+                                    onPress={async () => {
+                                        await setSubmitDocustreamProps(docustream);
+                                        router.push('/submitDocustream');
+                                    }}
                                 />
                                 <Button
                                     icon={<TrashSimple
