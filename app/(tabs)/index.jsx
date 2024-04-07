@@ -13,8 +13,14 @@ import {
     TrashSimple
 } from 'phosphor-react-native';
 import { useInProgressDocustreams } from '../../hooks/use-docustreams';
-import {IN_PROGRESS} from '../../constants/docustream-statuses';
+import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
+import {
+    removeDocustreamRecording
+} from '../../utils/async-storage';
+import {
+    deleteDocustream
+} from '../../api/docuvet';
 import Loading from '../../components/Loading';
 import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
@@ -101,6 +107,11 @@ export default function YourDocustreams() {
                                         fontSize: 16
                                     }}
                                     color='#5B5A5B'
+                                    onPress={async () => {
+                                        await removeDocustreamRecording(docustream.id);
+                                        await deleteDocustream(docustream.id);
+                                        refreshDocustreams();
+                                    }}
                                 />
                             </View>}
                         </Pressable>

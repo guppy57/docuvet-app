@@ -298,7 +298,7 @@ export async function removeDocustreamRecordings(docustreamId) {
 export async function removeDocustreamRecording(docustreamId, index) {
     const docustreamRecordings = await getDocustreamRecordings();
 
-    if (docustreamRecordings) {
+    if (docustreamRecordings?.[docustreamId]) {
         docustreamRecordings[docustreamId].splice(index, 1);
 
         await setItem('docustreamRecordings', docustreamRecordings);
