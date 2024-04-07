@@ -1,7 +1,6 @@
 import {
     Pressable,
-    Text,
-    View,
+    Text
 } from 'react-native';
 export default function DocuvetButton(props) {
     const {

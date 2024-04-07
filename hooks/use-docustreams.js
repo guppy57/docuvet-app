@@ -1,7 +1,7 @@
 import {
     useState,
     useEffect,
-    useCallback
+    // useCallback
 } from 'react';
 import { getDocustreams } from '../api/docuvet';
 import {
@@ -9,8 +9,8 @@ import {
     setDocustreams as setStoredDocustreams,
 } from '../utils/async-storage';
 import {
-    getDateOneWeekLater,
-    getDateOneMinuteLater,
+    // getDateOneWeekLater,
+    // getDateOneMinuteLater,
     getStartOfDay
 } from '../utils/dates';
 import _ from 'lodash';
@@ -19,7 +19,7 @@ import { IN_PROGRESS } from '../constants/docustream-statuses';
 export function useInProgressDocustreams(setLoading) {
     const [docustreams, setDocustreams] = useState([]);
     const [dateCursor, setDateCursor] = useState(getStartOfDay);
-    const [isSetup, setIsSetup] = useState(true);
+    // const [isSetup, setIsSetup] = useState(true);
 
     // initial fetch
     useEffect(() => {
@@ -55,7 +55,7 @@ export function useInProgressDocustreams(setLoading) {
             setLoading(false);
         });
     }, [dateCursor]);
-// }, []);
+    // }, []);
 
     // fetch more docustreams when dateCursor is incremented
     // useEffect(() => {

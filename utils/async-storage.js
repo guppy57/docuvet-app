@@ -249,7 +249,7 @@ export async function setDocustreamDetails(value) {
     await setItem('docustreamDetails', value);
 }
 
-export async function getDocustreamDetails(value) {
+export async function getDocustreamDetails() {
     return getItem('docustreamDetails');
 }
 
