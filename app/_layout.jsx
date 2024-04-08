@@ -2,7 +2,14 @@ import { Stack } from "expo-router";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 
 const RootLayout = () => {
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 1 * (1000 * 60),
+        cacheTime: 5 * (1000 * 60),
+      },
+    },
+  });
   return (
     <QueryClientProvider client={queryClient}>
       <Stack>

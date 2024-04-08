@@ -12,27 +12,19 @@ import { setDocustreamDetails } from "../../utils/async-storage";
 import {
   GENERATING,
   READY,
-  COMPLETED
+  COMPLETED,
 } from "../../constants/docustream-statuses";
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
-async function getNotInProgressDocustreams() {
-  return await getDocustreams(null, null, [
-    GENERATING,
-    READY,
-    COMPLETED
-  ]);
-}
-
 export default function Docustreams() {
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
-    queryFn: getNotInProgressDocustreams,
+    queryFn: async () => await getDocustreams(null, null, [GENERATING, READY, COMPLETED]),
   });
 
   const docustreamsByStatus = useMemo(() => {
     return _.groupBy(data?.docustreams || [], "status");
-  }, [data?.docustreams]);
+  }, [data]);
 
   return (
     <View
