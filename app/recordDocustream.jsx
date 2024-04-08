@@ -1,19 +1,21 @@
 import {
     View,
     Text,
-    Pressable
+    Pressable,
+    TextInput,
+    TouchableWithoutFeedback
 } from 'react-native';
 import {
     useState,
     useMemo,
-    useEffect
+    useEffect,
+    useRef
 } from 'react';
 import { router, useNavigation } from 'expo-router';
 import {
     getRecordDocustreamProps,
     addDocustreamRecording,
-    setSubmitDocustreamProps,
-    setRecordDocustreamProps
+    setSubmitDocustreamProps
 } from '../utils/async-storage';
 import { updateDocustream } from '../api/docuvet';
 import Loading from '../components/Loading';
@@ -22,7 +24,8 @@ import {
     Pause,
     CloudArrowUp,
     Square,
-    Play
+    Play,
+    Pencil
 } from 'phosphor-react-native'
 import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
@@ -37,8 +40,12 @@ const PAUSE_PLAY_ICON_PROPS = {
 export default function RecordDocustream() {
     const [loading, setLoading] = useState(true);
     const [docustream, setDocustream] = useState({});
+    const [title, setTitle] = useState(null);
+    const [titleFocused, setTitleFocused] = useState(false);
     const [recording, setRecording] = useState(null);
     const [hasNewAudio, setHasNewAudio] = useState(false);
+
+    const editTitleRef = useRef(null);
 
     const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
     const navigation = useNavigation();
@@ -88,6 +95,7 @@ export default function RecordDocustream() {
     useEffect(() => {
         getRecordDocustreamProps().then((docustream) => {
             setDocustream(docustream);
+            setTitle(docustream.title);
             setLoading(false);
         });
     }, []);
@@ -108,13 +116,11 @@ export default function RecordDocustream() {
 
     const {
         id: docustreamId,
-        title,
         dateDisplay,
         timeDisplay
     } = useMemo(() => {
         return {
             id: docustream.id,
-            title: docustream.title,
             ...makeDateDisplay(new Date(docustream.start_time)),
             timeDisplay: makeTimeDisplay(new Date(docustream.start_time))
         };
@@ -125,58 +131,79 @@ export default function RecordDocustream() {
     }
 
     return (
-        <View style={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-        }}>
-            <Text style={{
-                fontSize: 24,
-                fontWeight: 'bold',
-                // TODO: better title?
-            }}>Stream on {dateDisplay}</Text>
-            <Text style={{
-                fontSize: 16,
-            }}>{dateDisplay} at {timeDisplay}</Text>
-            <Text style={{
-                marginVertical: 16,
-                fontSize: 16,
-            }}>{getDurationFormatted(docustream.length * 1000)}</Text>
+        <TouchableWithoutFeedback onPress={() => editTitleRef.current.blur()}>
             <View style={{
-                flexDirection: 'row',
+                flex: 1,
                 alignItems: 'center',
-                justifyContent: 'space-between',
-                width: '64%',
+                justifyContent: 'center',
             }}>
-                <Pressable onPress={recording ? stopRecording : startRecording}>
-                    {recording ? <Pause {...PAUSE_PLAY_ICON_PROPS} /> : <Play {...PAUSE_PLAY_ICON_PROPS} />}
-                </Pressable>
                 <Pressable
-                    onPress={async () => {
-                        router.back();
-                    }}
                     style={{
-                        padding: 16,
-                        borderRadius: 48,
-                        borderWidth: 1,
-                        backgroundColor: "#FFE9E9",
-                        borderColor: "#FF000040",
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        width: '80%'
                     }}
+                    onPress={() => editTitleRef.current.focus()}
                 >
-                    <Square size={48} color={'#FF000080'} />
+                    <TextInput
+                        ref={editTitleRef}
+                        style={{
+                            fontSize: 24,
+                            fontWeight: 'bold',
+                            textAlign: 'center',
+                            paddingBottom: 4,
+                            borderBottomWidth: titleFocused ? 1 : 0,
+                            borderBottomColor: FORREST
+                        }}
+                        value={title}
+                        onChangeText={setTitle}
+                        onFocus={() => setTitleFocused(true)}
+                        onBlur={() => setTitleFocused(false)}
+                    />
+                    <Pencil />
                 </Pressable>
-                <Pressable onPress={async () => {
-                    if (recording) {
-                        await stopRecording();
-                    }
-
-                    await setRecordDocustreamProps(docustream);
-
-                    router.push('/submitDocustream');
+                <Text style={{
+                    fontSize: 16,
+                }}>{dateDisplay} at {timeDisplay}</Text>
+                <Text style={{
+                    marginVertical: 16,
+                    fontSize: 16,
+                }}>{getDurationFormatted(docustream.length * 1000)}</Text>
+                <View style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: '64%',
                 }}>
-                    <CloudArrowUp size={24} />
-                </Pressable>
+                    <Pressable onPress={recording ? stopRecording : startRecording}>
+                        {recording ? <Pause {...PAUSE_PLAY_ICON_PROPS} /> : <Play {...PAUSE_PLAY_ICON_PROPS} />}
+                    </Pressable>
+                    <Pressable
+                        onPress={async () => {
+                            router.back();
+                        }}
+                        style={{
+                            padding: 16,
+                            borderRadius: 48,
+                            borderWidth: 1,
+                            backgroundColor: "#FFE9E9",
+                            borderColor: "#FF000040",
+                        }}
+                    >
+                        <Square size={48} color={'#FF000080'} />
+                    </Pressable>
+                    <Pressable onPress={async () => {
+                        if (recording) {
+                            await stopRecording();
+                        }
+                        await setSubmitDocustreamProps(docustream);
+                        router.push('/submitDocustream');
+                    }}>
+                        <CloudArrowUp size={24} />
+                    </Pressable>
+                </View>
             </View>
-        </View>
+        </TouchableWithoutFeedback>
     );
 }
