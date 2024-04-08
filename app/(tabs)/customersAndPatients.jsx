@@ -6,7 +6,8 @@ import {
     Pressable
 } from 'react-native';
 import {
-    removeCustomerDetail
+    removeCustomerDetail,
+    removePatientDetail
 } from '../../utils/async-storage';
 import { router } from 'expo-router';
 import { Plus } from 'phosphor-react-native';
@@ -43,8 +44,13 @@ export default function CustomersAndPatients() {
                         padding: 8
                     }}
                     onPress={async () => {
-                        await removeCustomerDetail();
-                        router.push('/editCustomer');
+                        if (activeTab === PATIENT_TAB) {
+                            await removePatientDetail();
+                            router.push('/editPatient');
+                        } else {
+                            await removeCustomerDetail();
+                            router.push('/editCustomer');
+                        }
                     }}
                 >
                     <Plus size={24} />
