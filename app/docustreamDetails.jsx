@@ -40,7 +40,7 @@ export default function DocuStreamDetails() {
       await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       router.push("docustreams");
     },
-  })
+  });
 
   useEffect(() => {
     const fetchDocustream = async () => {
@@ -55,7 +55,7 @@ export default function DocuStreamDetails() {
     };
 
     fetchDocustream();
-  }, []);
+  }, [getDocustreamDetails]);
 
   const calculateFontSize = () => {
     if (!docustream) return 36;
