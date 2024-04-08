@@ -28,6 +28,7 @@ import { createIconImage } from "../utils/icons";
 import CalendarIcon from "../components/CalendarIcon";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRefresh } from "../hooks/use-refresh";
+import SingleDocustreamSkeleton from "../components/docustreams/SingleDocustreamSkeleton";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -83,11 +84,7 @@ export default function DocuStreamDetails() {
       }}
     >
       <Handlebar rgba={"rgba(255,255,255,0.3)"} />
-      {(!docustream || !provider) && (
-        <View>
-          <Text>Loading</Text>
-        </View>
-      )}
+      {(!docustream || !provider) && <SingleDocustreamSkeleton />}
       {docustream && provider && (
         <View
           key={docustream.id}

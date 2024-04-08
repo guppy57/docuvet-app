@@ -3,7 +3,9 @@ import { View } from 'react-native';
 export default function Skeleton({
   height,
   width,
-  rounded,
+  rounded = 4,
+  top = 0,
+  bottom = 0,
   styles = {},
 }) {
   const newHeight = height * 4;
@@ -16,7 +18,9 @@ export default function Skeleton({
         height: newHeight,
         width: newWidth,
         borderRadius: rounded,
-        backgroundColor: "#D9D9D9",
+        backgroundColor: "rgba(0,0,0,0.2)",
+        marginBottom: bottom,
+        marginTop: top,
       }}
     />
   );
