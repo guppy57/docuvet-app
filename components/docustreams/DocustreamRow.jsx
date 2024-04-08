@@ -26,20 +26,9 @@ export default function DocustreamRow({ title, startTime, timeUploaded, length, 
         paddingVertical: 8,
       }}
     >
-      {/* <SvgXml
-        xml={AudioFileXml}
-        width={48}
-        height={64}
-        style={{
-          shadowColor: "#C1C1C1",
-          shadowOffset: { width: 0, height: 4 },
-          shadowOpacity: 0.8,
-          shadowRadius: 5,
-        }}
-      /> */}
       <Image
         style={{ height: 58, width: 58, marginLeft: -7, marginRight: 6 }}
-        source={require("../../assets/audio-file-w-shadow.png")}
+        source={require("../../assets/audio-file-v2-4x.png")}
       />
       <View style={{ flexGrow: 1 }}>
         <View
