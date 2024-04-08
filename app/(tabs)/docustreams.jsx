@@ -1,6 +1,6 @@
 import _ from "lodash";
 import { router } from "expo-router";
-import { View, Text, Pressable } from "react-native";
+import { View, Text, Pressable, ScrollView } from "react-native";
 import { useMemo } from "react";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
@@ -50,263 +50,265 @@ export default function Docustreams() {
       >
         <Helmet title="Pipeline" />
       </View>
-      <View
-        style={{
-          marginLeft: 16,
-          marginRight: 16,
-          marginTop: 8,
-          marginBottom: 12,
-        }}
-      >
+      <ScrollView>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 16,
+            marginLeft: 16,
+            marginRight: 16,
+            marginTop: 8,
+            marginBottom: 12,
           }}
         >
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <Brain weight="bold" size={26} style={{ color: "#0C6F75" }} />
-            <Text
-              style={{
-                fontSize: 22,
-                fontWeight: "bold",
-                letterSpacing: 0.1,
-                marginLeft: 6,
-                marginTop: -1,
-                color: "#0C6F75",
-              }}
-            >
-              GENERATING
-            </Text>
-          </View>
-          {isSuccess && data && (
-            <View
-              style={{
-                marginTop: -2,
-                marginLeft: 6,
-                height: 22,
-                width: 22,
-                backgroundColor: "#0C6F75",
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "center",
-                borderRadius: 100,
-              }}
-            >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: 16,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <Brain weight="bold" size={26} style={{ color: "#0C6F75" }} />
               <Text
                 style={{
-                  fontSize: 14,
+                  fontSize: 22,
                   fontWeight: "bold",
-                  color: "white",
+                  letterSpacing: 0.1,
+                  marginLeft: 6,
+                  marginTop: -1,
+                  color: "#0C6F75",
                 }}
               >
-                {docustreamsByStatus[GENERATING].length}
+                GENERATING
               </Text>
+            </View>
+            {isSuccess && data && (
+              <View
+                style={{
+                  marginTop: -2,
+                  marginLeft: 6,
+                  height: 22,
+                  width: 22,
+                  backgroundColor: "#0C6F75",
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 100,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    color: "white",
+                  }}
+                >
+                  {docustreamsByStatus[GENERATING].length}
+                </Text>
+              </View>
+            )}
+          </View>
+          {isLoading && (
+            <View>
+              <DocustreamSkeleton />
+              <DocustreamSkeleton />
+            </View>
+          )}
+          {isSuccess && data && (
+            <View>
+              {docustreamsByStatus["Generating"].map((docuStream) => (
+                <DocustreamRow
+                  key={docuStream.id}
+                  title={docuStream.title}
+                  startTime={docuStream.start_time}
+                  timeUploaded={docuStream.time_uploaded}
+                  length={docuStream.length}
+                  apptTypeTitle={docuStream.appointment_type.title}
+                  status={docuStream.status}
+                />
+              ))}
             </View>
           )}
         </View>
-        {isLoading && (
-          <View>
-            <DocustreamSkeleton />
-            <DocustreamSkeleton />
-          </View>
-        )}
-        {isSuccess && data && (
-          <View>
-            {docustreamsByStatus["Generating"].map((docuStream) => (
-              <DocustreamRow
-                key={docuStream.id}
-                title={docuStream.title}
-                startTime={docuStream.start_time}
-                timeUploaded={docuStream.time_uploaded}
-                length={docuStream.length}
-                apptTypeTitle={docuStream.appointment_type.title}
-                status={docuStream.status}
+        <View
+          style={{
+            marginLeft: 16,
+            marginRight: 16,
+            marginTop: 8,
+            marginBottom: 12,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: 16,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <FlagCheckered
+                weight="bold"
+                size={26}
+                style={{ color: "#0E8F68" }}
               />
-            ))}
-          </View>
-        )}
-      </View>
-      <View
-        style={{
-          marginLeft: 16,
-          marginRight: 16,
-          marginTop: 8,
-          marginBottom: 12,
-        }}
-      >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 16,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <FlagCheckered
-              weight="bold"
-              size={26}
-              style={{ color: "#0E8F68" }}
-            />
-            <Text
-              style={{
-                fontSize: 22,
-                fontWeight: "bold",
-                letterSpacing: 0.1,
-                marginLeft: 6,
-                marginTop: -1,
-                color: "#0E8F68",
-              }}
-            >
-              READY FOR REVIEW
-            </Text>
-          </View>
-          {!isLoading && (
-            <View
-              style={{
-                marginTop: -2,
-                marginLeft: 6,
-                height: 22,
-                width: 22,
-                backgroundColor: "#0E8F68",
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "center",
-                borderRadius: 100,
-              }}
-            >
               <Text
                 style={{
-                  fontSize: 14,
+                  fontSize: 22,
                   fontWeight: "bold",
-                  color: "white",
+                  letterSpacing: 0.1,
+                  marginLeft: 6,
+                  marginTop: -1,
+                  color: "#0E8F68",
                 }}
               >
-                {docustreamsByStatus[READY].length}
+                READY FOR REVIEW
               </Text>
             </View>
-          )}
-        </View>
-        {isLoading && (
-          <View>
-            <DocustreamSkeleton />
-            <DocustreamSkeleton />
-          </View>
-        )}
-        {isSuccess && data && (
-          <View>
-            {docustreamsByStatus["Ready"].map((docuStream) => (
-              <Pressable
-                key={docuStream.id}
-                onPress={() => {
-                  setDocustreamDetails(docuStream).then(() => {
-                    router.push("../docustreamDetails");
-                  });
+            {!isLoading && (
+              <View
+                style={{
+                  marginTop: -2,
+                  marginLeft: 6,
+                  height: 22,
+                  width: 22,
+                  backgroundColor: "#0E8F68",
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 100,
                 }}
               >
-                <DocustreamRow
-                  title={docuStream.title}
-                  startTime={docuStream.start_time}
-                  timeUploaded={docuStream.time_uploaded}
-                  length={docuStream.length}
-                  apptTypeTitle={docuStream.appointment_type.title}
-                  status={docuStream.status}
-                />
-              </Pressable>
-            ))}
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    color: "white",
+                  }}
+                >
+                  {docustreamsByStatus[READY].length}
+                </Text>
+              </View>
+            )}
           </View>
-        )}
-      </View>
-      <View
-        style={{
-          marginLeft: 16,
-          marginRight: 16,
-          marginTop: 8,
-          marginBottom: 12,
-        }}
-      >
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 16,
-          }}
-        >
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
-            <SealCheck weight="bold" size={26} style={{ color: "#4DAE2A" }} />
-            <Text
-              style={{
-                fontSize: 22,
-                fontWeight: "bold",
-                letterSpacing: 0.1,
-                marginLeft: 6,
-                marginTop: -1,
-                color: "#4DAE2A",
-              }}
-            >
-              MARKED COMPLETE
-            </Text>
-          </View>
+          {isLoading && (
+            <View>
+              <DocustreamSkeleton />
+              <DocustreamSkeleton />
+            </View>
+          )}
           {isSuccess && data && (
-            <View
-              style={{
-                marginTop: -2,
-                marginLeft: 6,
-                height: 22,
-                width: 22,
-                backgroundColor: "#4DAE2A",
-                flexDirection: "row",
-                justifyContent: "center",
-                alignItems: "center",
-                borderRadius: 100,
-              }}
-            >
-              <Text
-                style={{
-                  fontSize: 14,
-                  fontWeight: "bold",
-                  color: "white",
-                }}
-              >
-                {docustreamsByStatus[COMPLETED].length}
-              </Text>
+            <View>
+              {docustreamsByStatus["Ready"].map((docuStream) => (
+                <Pressable
+                  key={docuStream.id}
+                  onPress={() => {
+                    setDocustreamDetails(docuStream).then(() => {
+                      router.push("../docustreamDetails");
+                    });
+                  }}
+                >
+                  <DocustreamRow
+                    title={docuStream.title}
+                    startTime={docuStream.start_time}
+                    timeUploaded={docuStream.time_uploaded}
+                    length={docuStream.length}
+                    apptTypeTitle={docuStream.appointment_type.title}
+                    status={docuStream.status}
+                  />
+                </Pressable>
+              ))}
             </View>
           )}
         </View>
-        {isLoading && (
-          <View>
-            <DocustreamSkeleton />
-            <DocustreamSkeleton />
-          </View>
-        )}
-        {isSuccess && data && (
-          <View>
-            {docustreamsByStatus["Completed"].map((docuStream) => (
-              <Pressable
-                key={docuStream.id}
-                onPress={() => {
-                  setDocustreamDetails(docuStream).then(() => {
-                    router.push("../docustreamDetails");
-                  });
+        <View
+          style={{
+            marginLeft: 16,
+            marginRight: 16,
+            marginTop: 8,
+            marginBottom: 64,
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              marginBottom: 16,
+            }}
+          >
+            <View style={{ flexDirection: "row", alignItems: "center" }}>
+              <SealCheck weight="bold" size={26} style={{ color: "#4DAE2A" }} />
+              <Text
+                style={{
+                  fontSize: 22,
+                  fontWeight: "bold",
+                  letterSpacing: 0.1,
+                  marginLeft: 6,
+                  marginTop: -1,
+                  color: "#4DAE2A",
                 }}
               >
-                <DocustreamRow
-                  title={docuStream.title}
-                  startTime={docuStream.start_time}
-                  timeUploaded={docuStream.time_uploaded}
-                  length={docuStream.length}
-                  apptTypeTitle={docuStream.appointment_type.title}
-                  status={docuStream.status}
-                />
-              </Pressable>
-            ))}
+                MARKED COMPLETE
+              </Text>
+            </View>
+            {isSuccess && data && (
+              <View
+                style={{
+                  marginTop: -2,
+                  marginLeft: 6,
+                  height: 22,
+                  width: 22,
+                  backgroundColor: "#4DAE2A",
+                  flexDirection: "row",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  borderRadius: 100,
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    color: "white",
+                  }}
+                >
+                  {docustreamsByStatus[COMPLETED].length}
+                </Text>
+              </View>
+            )}
           </View>
-        )}
-      </View>
+          {isLoading && (
+            <View>
+              <DocustreamSkeleton />
+              <DocustreamSkeleton />
+            </View>
+          )}
+          {isSuccess && data && (
+            <View>
+              {docustreamsByStatus["Completed"].map((docuStream) => (
+                <Pressable
+                  key={docuStream.id}
+                  onPress={() => {
+                    setDocustreamDetails(docuStream).then(() => {
+                      router.push("../docustreamDetails");
+                    });
+                  }}
+                >
+                  <DocustreamRow
+                    title={docuStream.title}
+                    startTime={docuStream.start_time}
+                    timeUploaded={docuStream.time_uploaded}
+                    length={docuStream.length}
+                    apptTypeTitle={docuStream.appointment_type.title}
+                    status={docuStream.status}
+                  />
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </View>
+      </ScrollView>
     </View>
   );
 }
