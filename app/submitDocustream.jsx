@@ -29,6 +29,7 @@ import Loading from '../components/Loading';
 import Button from '../components/Button';
 // import PatientSelectModal from '../components/PatientSelectModal';
 // import PatientRow from '../components/PatientRow';
+import Handlebar from '../components/Handlebar';
 
 export default function SubmitDocustream() {
     const [loading, setLoading] = useState(true);
@@ -66,17 +67,19 @@ export default function SubmitDocustream() {
     return (
         <View style={{
             flex: 1,
-            paddingTop: 32,
+            paddingHorizontal: 20,
             alignItems: 'center',
             justifyContent: 'space-between',
         }}>
             <View style={{
-                width: '90%',
+                width: '100%',
                 alignItems: 'center',
                 justifyContent: 'center'
             }}>
+                <Handlebar rgba={"rgba(0,0,0,0.2)"} />
                 <Text style={{
-                    width: '111%',
+                    marginTop: 32,
+                    width: '100%',
                     textAlign: 'center',
                     fontSize: 24,
                     fontWeight: 'bold'
@@ -126,13 +129,19 @@ export default function SubmitDocustream() {
                 <Text style={{
                     marginTop: 16,
                     fontSize: 16,
-                    fontWeight: 'bold',
                     textAlign: 'center'
-                }}>Note:</Text>
-                <Text style={{
-                    fontSize: 16,
-                    textAlign: 'center'
-                }}>You cannot update your recordings after selecting an appointment type</Text>
+                }}>
+                    <Text style={{
+                        fontSize: 16,
+                        fontWeight: 'bold',
+                    }}>Note: </Text>
+                    You
+                    <Text style={{
+                        fontSize: 16,
+                        color: 'red'
+                    }}> cannot </Text>
+                    update your recordings after selecting an appointment type
+                </Text>
                 {/* <Text style={{
                     marginTop: 16,
                     fontSize: 16,

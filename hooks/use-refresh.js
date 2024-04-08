@@ -5,7 +5,6 @@ export function useRefresh(refreshFunc) {
     const { refresh } = useLocalSearchParams();
 
     useEffect(() => {
-        console.log('refresh', refresh);
         if (refresh) {
             refreshFunc();
 
