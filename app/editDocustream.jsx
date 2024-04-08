@@ -35,8 +35,9 @@ export default function EditDocuStream() {
       newDS.title = title;
       await setDocustreamDetails(newDS);
       await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+
+      router.back();
       router.setParams({ refresh: true });
-      router.push("docustreamDetails");
     },
   });
 
