@@ -27,6 +27,7 @@ import SectionedInfoCard from "../components/SectionedCard";
 import { createIconImage } from "../utils/icons";
 import CalendarIcon from "../components/CalendarIcon";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRefresh } from "../hooks/use-refresh";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -40,6 +41,11 @@ export default function DocuStreamDetails() {
       await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       router.push("docustreams");
     },
+  });
+
+  useRefresh(async () => {
+    const docustream = await getDocustreamDetails();
+    setDocustream(docustream);
   });
 
   useEffect(() => {
