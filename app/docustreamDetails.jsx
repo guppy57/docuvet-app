@@ -394,7 +394,11 @@ export default function DocuStreamDetails() {
             borderRadius: 300,
           }}
         >
-          <ArrowLineLeft weight={"bold"} size={22} color="rgba(52, 51, 48, 0.79)" />
+          <ArrowLineLeft
+            weight={"bold"}
+            size={22}
+            color="rgba(52, 51, 48, 0.79)"
+          />
           <Text
             style={{
               fontSize: 17,
