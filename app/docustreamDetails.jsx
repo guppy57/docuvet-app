@@ -84,7 +84,7 @@ export default function DocuStreamDetails() {
       }}
     >
       <Handlebar rgba={"rgba(255,255,255,0.3)"} />
-      {(docustream || !provider) && <SingleDocustreamSkeleton />}
+      {(!docustream || !provider) && <SingleDocustreamSkeleton />}
       {docustream && provider && (
         <View
           key={docustream.id}
