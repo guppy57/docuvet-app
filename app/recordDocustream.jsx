@@ -159,7 +159,17 @@ export default function RecordDocustream() {
                         value={title}
                         onChangeText={setTitle}
                         onFocus={() => setTitleFocused(true)}
-                        onBlur={() => setTitleFocused(false)}
+                        onBlur={async () => {
+                            setTitleFocused(false);
+
+                            if (title !== docustream.title) {
+                                const { docustream: updatedDocustream } = await updateDocustream({
+                                    id: docustreamId,
+                                    title
+                                });
+                                setDocustream(updatedDocustream);
+                            }
+                        }}
                     />
                     <Pencil />
                 </Pressable>

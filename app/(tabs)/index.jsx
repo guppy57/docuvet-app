@@ -20,7 +20,7 @@ import {
     setRecordDocustreamProps,
     setSubmitDocustreamProps
 } from '../../utils/async-storage';
-import {deleteDocustream} from '../../api/docuvet';
+import { deleteDocustream } from '../../api/docuvet';
 import { router } from 'expo-router'
 import Loading from '../../components/Loading';
 import Helmet from '../../components/Helmet';
@@ -56,7 +56,10 @@ export default function YourDocustreams() {
                     return (
                         <Pressable
                             key={docustream.id}
-                            onPress={() => setSelectedDocustreamId(docustream.id)}
+                            onPress={() => {
+                                const newSelectedDocustreamId = docustream.id === selectedDocustreamId ? null : docustream.id;
+                                setSelectedDocustreamId(newSelectedDocustreamId);
+                            }}
                         >
                             <DocustreamRow
                                 title={docustream.title}
