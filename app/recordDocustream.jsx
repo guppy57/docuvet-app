@@ -166,6 +166,10 @@ export default function RecordDocustream() {
                     <Square size={48} color={'#FF000080'} />
                 </Pressable>
                 <Pressable onPress={async () => {
+                    if (recording) {
+                        await stopRecording();
+                    }
+
                     await setRecordDocustreamProps(docustream);
 
                     router.push('/submitDocustream');
