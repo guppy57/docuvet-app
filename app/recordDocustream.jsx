@@ -97,6 +97,7 @@ export default function RecordDocustream() {
             setDocustream(docustream);
             setTitle(docustream.title);
             setLoading(false);
+            startRecording();
         });
     }, []);
 
