@@ -1,6 +1,6 @@
 import Button from './Button';
 import {
-    ScrollView
+    View
 } from 'react-native';
 
 export default function ButtonSelectList(props) {
@@ -12,7 +12,7 @@ export default function ButtonSelectList(props) {
     } = props;
 
     return (
-        <ScrollView style={style}>
+        <View style={style}>
             {buttons.map(({
                 datum,
                 text
@@ -36,6 +36,6 @@ export default function ButtonSelectList(props) {
                     />
                 );
             })}
-        </ScrollView>
+        </View>
     )
 }

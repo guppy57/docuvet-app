@@ -31,6 +31,7 @@ export default function SearchModal(props) {
         closeModal,
         addNew,
         triggerRefetch,
+        children
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
@@ -100,12 +101,12 @@ export default function SearchModal(props) {
                             <ArrowsClockwise />
                         </Pressable>}
                     </View>
+                    {children}
                     <ScrollView>
-                        {filteredData.map(renderDatum)}
-                        {filteredData.length === 0 && <Text style={{
+                        {filteredData.length === 0 ? <Text style={{
                             fontSize: 16,
                             color: '#00000070'
-                        }}>{noDataMessage}</Text>}
+                        }}>{noDataMessage}</Text> : filteredData.map(renderDatum)}
                     </ScrollView>
                 </View>
             </TouchableWithoutFeedback>

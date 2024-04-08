@@ -6,9 +6,13 @@ import {
 import { createIconImage } from '../utils/icons';
 
 
-export default function PatientRow({ patient, onPress }) {
+export default function PatientRow({
+    patient,
+    onPress,
+    showDivider,
+    style
+}) {
     const {
-        id,
         name,
         icon_int,
         species: {
@@ -24,14 +28,14 @@ export default function PatientRow({ patient, onPress }) {
 
     return (
         <Pressable
-            key={id}
             style={{
                 flexDirection: 'row',
                 paddingVertical: 8,
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                borderBottomWidth: 1,
-                borderColor: '#DBDBDB'
+                borderBottomWidth: showDivider ? 1 : 0,
+                borderColor: '#DBDBDB',
+                ...style
             }}
             onPress={onPress}
         >

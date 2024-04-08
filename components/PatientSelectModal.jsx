@@ -1,6 +1,6 @@
 import {
     Text,
-    Pressable
+    View
 } from 'react-native';
 import {
     useEffect,
@@ -10,10 +10,9 @@ import {
 import { router } from 'expo-router';
 import { removePatientDetail } from '../utils/async-storage';
 import { getPatients } from '../api/docuvet';
-import { createIconImage } from '../utils/icons';
 import SearchModal from './SearchModal';
+import PatientRow from './PatientRow';
 
-// TODO: support multiselect
 export default function PatientSelectModal({
     isVisible,
     closeModal,
@@ -24,7 +23,7 @@ export default function PatientSelectModal({
     const [patients, setPatients] = useState([]);
 
     useEffect(() => {
-        getPatients().then(({patients}) => setPatients(patients));
+        getPatients().then(({ patients }) => setPatients(patients));
     }, []);
 
     // only display unselected patients and of the same customer
@@ -33,38 +32,14 @@ export default function PatientSelectModal({
     return (
         <SearchModal
             data={filteredPatients}
-            renderDatum={patient => {
-                const {
-                    id,
-                    name,
-                    icon_int,
-                    species: {
-                        name: species_name
-                    }
-                } = patient;
-                const species_name_lower = species_name.toLowerCase();
-                
-                return (
-                    <Pressable
-                        key={id}
-                        style ={{
-                            flexDirection: 'row',
-                            paddingVertical: 8,
-                            alignItems: 'center'
-                        }}
-                        onPress={() => setPatient(patient)}
-                    >
-                        {createIconImage(`patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`, {
-                            width: 28,
-                            height: 28,
-                            marginRight: 8
-                        })}
-                        <Text style={{
-                            fontSize: 16
-                        }}>{name}</Text>
-                    </Pressable>
-                )
-            }}
+            renderDatum={(patient, index) => (
+                <PatientRow
+                    key={patient.id}
+                    patient={patient}
+                    onPress={() => setPatient(patient)}
+                    showDivider={index < filteredPatients.length - 1}
+                />
+            )}
             filter={(patient, searchTerm) => {
                 const searchTermLower = searchTerm.toLowerCase();
 
@@ -86,6 +61,16 @@ export default function PatientSelectModal({
             closeModal={closeModal}
             searchPlaceholder='Search patients'
             noDataMessage={`No more patients found${customer ? ` for ${customer.first_name} ${customer.last_name}` : ''}`}
-        />
+        >
+            <View style={{
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                paddingVertical: 8,
+            }}>
+                <Text>Name</Text>
+                <Text>Owner</Text>
+            </View>
+        </SearchModal>
     )
 }

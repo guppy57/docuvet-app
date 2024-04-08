@@ -36,13 +36,14 @@ export default function Patients() {
     return (
         <SearchList
             data={patients}
-            renderDatum={patient => <PatientRow
+            renderDatum={(patient, index) => <PatientRow
                 key={patient.id}
                 patient={patient}
                 onPress={async () => {
                     await setPatientDetail(patient);
-                    router.push('/editPatient')
+                    router.push('/editPatient');
                 }}
+                showDivider={index < patients.length - 1}
             />}
             filter={(patient, searchTerm) => {
                 const search = searchTerm.toLowerCase();
