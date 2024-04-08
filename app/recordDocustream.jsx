@@ -101,17 +101,17 @@ export default function RecordDocustream() {
     }, []);
 
     useEffect(() => {
-        if (recording) {
-            navigation.addListener('beforeRemove', (e) => {
-                e.preventDefault();
+        navigation.removeListener('beforeRemove');
+        navigation.addListener('beforeRemove', (e) => {
+            e.preventDefault();
 
+            if (recording) {
                 stopRecording().then(() => console.log('recording stopped'));
+            }
 
-                navigation.dispatch(e.data.action);
-            });
-        } else {
-            navigation.removeListener('beforeRemove');
-        }
+            navigation.dispatch(e.data.action);
+            router.setParams({ refresh: true });
+        });
     }, [recording])
 
     const {
@@ -190,7 +190,7 @@ export default function RecordDocustream() {
                         {recording ? <Pause {...PAUSE_PLAY_ICON_PROPS} /> : <Play {...PAUSE_PLAY_ICON_PROPS} />}
                     </Pressable>
                     <Pressable
-                        onPress={async () => {
+                        onPress={() => {
                             router.back();
                         }}
                         style={{

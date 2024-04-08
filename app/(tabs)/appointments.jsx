@@ -4,18 +4,24 @@ import {
     Pressable,
     FlatList
 } from 'react-native';
-import { useEffect, useMemo, useState } from 'react';
+import {
+    useEffect,
+    useMemo,
+    useState,
+    useCallback
+} from 'react';
 import {
     useUpcomingAppointments,
     usePastAppointments
 } from '../../hooks/use-appointments';
+import { useRefresh } from '../../hooks/use-refresh';
 import {
     ArrowsClockwise,
     Circle,
     Plus
 } from 'phosphor-react-native';
 import { SEAFOAM } from '../../constants/colors';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router } from 'expo-router';
 import {
     makeDateDisplay,
     DAYS,
@@ -47,19 +53,15 @@ export default function Appointments() {
 
     const [activeTab, setActiveTab] = useState('Upcoming');
 
-    const { refresh } = useLocalSearchParams();
-
-    useEffect(() => {
-        if (refresh) {
-            if (activeTab === 'Upcoming') {
-                refreshUpcoming();
-            } else {
-                refreshPast();
-            }
-
-            router.setParams({ refresh: false });
+    const refreshFunc = useCallback(() => {
+        if (activeTab === 'Upcoming') {
+            refreshUpcoming();
+        } else {
+            refreshPast();
         }
-    }, [refresh]);
+    }, [activeTab]);
+
+    useRefresh(refreshFunc);
 
     const appointmentsToShow = useMemo(() => {
         return activeTab === 'Upcoming' ? upcomingAppointments : pastAppointments;

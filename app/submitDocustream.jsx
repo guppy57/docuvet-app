@@ -89,7 +89,8 @@ export default function SubmitDocustream() {
                     );
                     await removeDocustreamRecordings(docustream.id);
 
-                    router.back()
+                    router.back();
+                    router.setParams({ refresh: true });
                 }}
                 style={{
                     width: '90%'

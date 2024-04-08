@@ -13,6 +13,7 @@ import {
     TrashSimple
 } from 'phosphor-react-native';
 import { useInProgressDocustreams } from '../../hooks/use-docustreams';
+import { useRefresh } from '../../hooks/use-refresh';
 import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
@@ -36,6 +37,8 @@ export default function YourDocustreams() {
         docustreams,
         refreshDocustreams
     } = useInProgressDocustreams(setLoading);
+
+    useRefresh(refreshDocustreams);
 
     const inProgressDocustreams = useMemo(
         () => docustreams.filter(docustream => docustream.status === IN_PROGRESS),
@@ -134,7 +137,7 @@ export default function YourDocustreams() {
                         </Pressable>
                     );
                 }}
-                triggerRefetch={refreshDocustreams}
+                // triggerRefetch={refreshDocustreams}
                 loading={loading}
             >
                 <View style={{

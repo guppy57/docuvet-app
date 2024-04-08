@@ -27,8 +27,6 @@ export function useInProgressDocustreams(setLoading) {
         getStoredDocustreams().then((storedDocustreams) => {
             if (!storedDocustreams?.length) {
                 getDocustreams(
-                    // dateCursor.toISOString(),
-                    // getDateOneWeekLater(dateCursor).toISOString()
                     null,
                     null,
                     [IN_PROGRESS]
