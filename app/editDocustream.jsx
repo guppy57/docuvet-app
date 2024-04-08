@@ -4,6 +4,7 @@ import {
   Pressable,
   Keyboard,
   TouchableWithoutFeedback,
+  ActivityIndicator,
 } from "react-native";
 import { useState, useEffect } from "react";
 import { router } from "expo-router";
@@ -127,9 +128,6 @@ export default function EditDocuStream() {
           onPress={async () => await mutateAsync()}
           style={{
             flex: 1,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
             paddingHorizontal: 24,
             paddingVertical: 21,
             backgroundColor: FORREST,
@@ -140,22 +138,53 @@ export default function EditDocuStream() {
             borderRadius: 300,
           }}
         >
-          <UploadSimple
-            weight={"bold"}
-            size={22}
-            color="rgba(255,255,255,0.79)"
-          />
-          <Text
-            style={{
-              fontSize: 17,
-              marginLeft: 8,
-              fontWeight: "500",
-              letterSpacing: -0.4,
-              color: "white",
-            }}
-          >
-            Update DocuStream
-          </Text>
+          {!isLoading ? (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <UploadSimple
+                weight={"bold"}
+                size={22}
+                color="rgba(255,255,255,0.79)"
+              />
+              <Text
+                style={{
+                  fontSize: 17,
+                  marginLeft: 8,
+                  fontWeight: "500",
+                  letterSpacing: -0.4,
+                  color: "white",
+                }}
+              >
+                Update DocuStream
+              </Text>
+            </View>
+          ) : (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ActivityIndicator style="small" color="white" />
+              <Text
+                style={{
+                  fontSize: 17,
+                  marginLeft: 8,
+                  fontWeight: "500",
+                  letterSpacing: -0.4,
+                  color: "white",
+                }}
+              >
+                Updating...
+              </Text>
+            </View>
+          )}
         </Pressable>
       </LinearGradient>
     </TouchableWithoutFeedback>
