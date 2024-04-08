@@ -2,7 +2,14 @@
 
 import { router } from "expo-router";
 import { useState, useEffect } from "react";
-import { View, Text, Image, Pressable } from "react-native";
+import {
+  View,
+  Text,
+  Image,
+  Pressable,
+  Alert,
+  ActivityIndicator,
+} from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import {
   ArrowRight,
@@ -14,15 +21,26 @@ import {
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import Handlebar from "../components/Handlebar";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDocuStreamById } from "../api/docuvet";
+import { getDocuStreamById, deleteDocustream } from "../api/docuvet";
 import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
 import SectionedInfoCard from "../components/SectionedCard";
 import { createIconImage } from "../utils/icons";
 import CalendarIcon from "../components/CalendarIcon";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
   const [provider, setProvider] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+  const queryClient = useQueryClient();
+
+  const deleteMutation = useMutation({
+    mutationFn: () => deleteDocustream(docustream.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+      router.push("docustreams");
+    },
+  })
 
   useEffect(() => {
     const fetchDocustream = async () => {
@@ -308,6 +326,9 @@ export default function DocuStreamDetails() {
                 justifyContent: "space-between",
                 paddingVertical: 1,
               }}
+              onPress={() => {
+                router.push("editDocustream");
+              }}
             >
               <Text
                 style={{
@@ -328,6 +349,25 @@ export default function DocuStreamDetails() {
                 justifyContent: "space-between",
                 paddingVertical: 1,
               }}
+              onPress={() => {
+                Alert.alert(
+                  "Are you sure?",
+                  "By deleting this DocuStream, you will not be able to recover any notes, transcripts, or audio you have.",
+                  [
+                    {
+                      text: "Nevermind",
+                      style: "cancel",
+                    },
+                    {
+                      text: "Yes, delete",
+                      onPress: () => {
+                        setDeleting(true);
+                        deleteMutation.mutateAsync();
+                      },
+                    },
+                  ]
+                );
+              }}
             >
               <Text
                 style={{
@@ -344,7 +384,7 @@ export default function DocuStreamDetails() {
           </SectionedInfoCard>
         </View>
       )}
-      {docustream && provider && docustream.status === "Ready" && (
+      {docustream && provider && !deleting && docustream.status === "Ready" && (
         <Pressable
           style={{
             flex: 1,
@@ -368,7 +408,7 @@ export default function DocuStreamDetails() {
               fontSize: 17,
               marginLeft: 8,
               fontWeight: "500",
-              letterSpacing: 0.05,
+              letterSpacing: -0.4,
               color: "#333333",
             }}
           >
@@ -376,8 +416,47 @@ export default function DocuStreamDetails() {
           </Text>
         </Pressable>
       )}
-      {docustream && provider && docustream.status === "Completed" && (
-        <Pressable
+      {docustream &&
+        provider &&
+        !deleting &&
+        docustream.status === "Completed" && (
+          <Pressable
+            style={{
+              flex: 1,
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 24,
+              paddingVertical: 21,
+              backgroundColor: "white",
+              color: "black",
+              position: "absolute",
+              bottom: 42,
+              left: 20,
+              right: 20,
+              borderRadius: 300,
+            }}
+          >
+            <ArrowLineLeft
+              weight={"bold"}
+              size={22}
+              color="rgba(52, 51, 48, 0.79)"
+            />
+            <Text
+              style={{
+                fontSize: 17,
+                marginLeft: 8,
+                fontWeight: "500",
+                letterSpacing: -0.4,
+                color: "#333333",
+              }}
+            >
+              Move back to Review
+            </Text>
+          </Pressable>
+        )}
+      {docustream && provider && deleting && (
+        <View
           style={{
             flex: 1,
             flexDirection: "row",
@@ -394,23 +473,19 @@ export default function DocuStreamDetails() {
             borderRadius: 300,
           }}
         >
-          <ArrowLineLeft
-            weight={"bold"}
-            size={22}
-            color="rgba(52, 51, 48, 0.79)"
-          />
+          <ActivityIndicator style="small" color={FORREST} />
           <Text
             style={{
               fontSize: 17,
               marginLeft: 8,
               fontWeight: "500",
-              letterSpacing: 0.05,
+              letterSpacing: -0.4,
               color: "#333333",
             }}
           >
-            Move back to Review
+            Deleting...
           </Text>
-        </Pressable>
+        </View>
       )}
     </LinearGradient>
   );
