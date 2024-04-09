@@ -1,35 +1,35 @@
 import {
-    View,
-    Text,
-    Pressable,
-    TextInput,
-    TouchableWithoutFeedback
+  View,
+  Text,
+  Pressable,
+  TextInput,
+  TouchableWithoutFeedback
 } from 'react-native';
 import {
-    useState,
-    useMemo,
-    useEffect,
-    useRef,
-    useCallback
+  useState,
+  useMemo,
+  useEffect,
+  useRef,
+  useCallback
 } from 'react';
 import { router, useNavigation } from 'expo-router';
 import {
-    getRecordDocustreamProps,
-    addDocustreamRecording,
-    setSubmitDocustreamProps
+  getRecordDocustreamProps,
+  addDocustreamRecording,
+  setSubmitDocustreamProps
 } from '../utils/async-storage';
 import { updateDocustream } from '../api/docuvet';
 import {
-    useQuery,
-    useQueryClient,
-    useMutation
+  useQuery,
+  useQueryClient,
+  useMutation
 } from "@tanstack/react-query";
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import {
-    Pause,
-    CloudArrowUp,
-    Square,
-    Play,
+  Pause,
+  CloudArrowUp,
+  Square,
+  Play,
 } from 'phosphor-react-native'
 import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
@@ -38,234 +38,237 @@ import Loading from "../components/Loading";
 import Handlebar from "../components/Handlebar";
 
 const PAUSE_PLAY_ICON_PROPS = {
-    size: 24,
-    weight: 'bold',
-    color: FORREST,
+  size: 24,
+  weight: 'bold',
+  color: FORREST,
 };
 
 export default function RecordDocustream() {
-    const [loading, setLoading] = useState(true);
-    const [docustream, setDocustream] = useState({});
-    const [title, setTitle] = useState(null);
-    const [titleFocused, setTitleFocused] = useState(false);
-    const [recording, setRecording] = useState(null);
-    const [intervalId, setIntervalId] = useState(null);
-    const [initiateRecording, setInitiateRecording] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [docustream, setDocustream] = useState({});
+  const [title, setTitle] = useState(null);
+  const [titleFocused, setTitleFocused] = useState(false);
+  const [recording, setRecording] = useState(null);
+  const [intervalId, setIntervalId] = useState(null);
+  const [initiateRecording, setInitiateRecording] = useState(false);
 
-    const editTitleRef = useRef(null);
+  const editTitleRef = useRef(null);
 
-    const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
-    const navigation = useNavigation();
+  const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
+  const navigation = useNavigation();
 
-    const startRecording = useCallback(async () => {
-        await requestPermission();
+  const queryClient = useQueryClient();
 
-        await Audio.setAudioModeAsync({
-            allowsRecordingIOS: true,
-            playsInSilentModeIOS: true,
-        });
+  const startRecording = useCallback(async () => {
+    await requestPermission();
 
-        const { recording: newRecording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-        setRecording(newRecording);
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: true,
+      playsInSilentModeIOS: true,
+    });
 
-        let currentLength = docustream.length;
-        const id = setInterval(() => {
-            //console.log('currentLength', currentLength);
-            setDocustream({
-                ...docustream,
-                length: ++currentLength
-            });
-        }, 1000);
-        setIntervalId(id);
-    }, [recordingPermission, docustream, setDocustream, requestPermission, setRecording]);
+    const { recording: newRecording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+    setRecording(newRecording);
 
-    const stopRecording = useCallback(async () => {
-        clearInterval(intervalId);
-        setIntervalId(null);
-        const { durationMillis } = await recording.getStatusAsync();
+    let currentLength = docustream.length;
+    const id = setInterval(() => {
+      setDocustream({
+        ...docustream,
+        length: ++currentLength
+      });
+    }, 1000);
+    setIntervalId(id);
+  }, [recordingPermission, docustream, setDocustream, requestPermission, setRecording]);
 
-        await recording.stopAndUnloadAsync();
-        await Audio.setAudioModeAsync({
-            allowsRecordingIOS: false,
-        });
+  const stopRecording = useCallback(async () => {
+    clearInterval(intervalId);
+    setIntervalId(null);
+    const { durationMillis } = await recording.getStatusAsync();
 
-        const uri = recording.getURI();
-        const recordingData = {
-            uri,
-            duration: durationMillis
-        };
+    await recording.stopAndUnloadAsync();
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+    });
 
-        addDocustreamRecording(docustreamId, recordingData);
-        setRecording(null);
+    const uri = recording.getURI();
+    const recordingData = {
+      uri,
+      duration: durationMillis
+    };
 
-        await updateDocustream({
-            id: docustreamId,
-            length: docustream.length,
-        });
-    }, [recording, docustreamId, docustream, addDocustreamRecording, setRecording, setDocustream, updateDocustream]);
+    addDocustreamRecording(docustreamId, recordingData);
+    setRecording(null);
 
-    useEffect(() => {
-        getRecordDocustreamProps().then((docustream) => {
-            setDocustream(docustream);
-            setTitle(docustream.title);
-            setLoading(false);
-            setInitiateRecording(true);
-        });
-    }, []);
+    await updateDocustream({
+      id: docustreamId,
+      length: docustream.length,
+    });
+    queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+  }, [recording, docustreamId, docustream, addDocustreamRecording, setRecording, setDocustream, updateDocustream]);
 
-    useEffect(() => {
-        if (initiateRecording) {
-            startRecording()
-        }
-    }, [initiateRecording]);
+  useEffect(() => {
+    getRecordDocustreamProps().then((docustream) => {
+      setDocustream(docustream);
+      setTitle(docustream.title);
+      setLoading(false);
+      setInitiateRecording(true);
+    });
+  }, []);
 
-    useEffect(() => {
-        navigation.removeListener('beforeRemove');
-        navigation.addListener('beforeRemove', (e) => {
-            e.preventDefault();
-
-            if (recording) {
-                stopRecording().then(() => console.log('recording stopped'));
-            }
-
-            navigation.dispatch(e.data.action);
-            router.setParams({ refresh: true });
-        });
-    }, [recording])
-
-    const {
-        id: docustreamId,
-        dateDisplay,
-        timeDisplay
-    } = useMemo(() => {
-        return {
-            id: docustream.id,
-            ...makeDateDisplay(new Date(docustream.start_time)),
-            timeDisplay: makeTimeDisplay(new Date(docustream.start_time))
-        };
-    }, [docustream]);
-
-    if (loading) {
-        return <Loading />;
+  useEffect(() => {
+    if (initiateRecording) {
+      startRecording()
     }
+  }, [initiateRecording]);
 
-    return (
-      <TouchableWithoutFeedback onPress={() => editTitleRef.current.blur()}>
+  useEffect(() => {
+    navigation.removeListener('beforeRemove');
+    navigation.addListener('beforeRemove', (e) => {
+      e.preventDefault();
+
+      if (recording) {
+        stopRecording().then(() => console.log('recording stopped'));
+      }
+
+      navigation.dispatch(e.data.action);
+      router.setParams({ refresh: true });
+    });
+  }, [recording])
+
+  const {
+    id: docustreamId,
+    dateDisplay,
+    timeDisplay
+  } = useMemo(() => {
+    return {
+      id: docustream.id,
+      ...makeDateDisplay(new Date(docustream.start_time)),
+      timeDisplay: makeTimeDisplay(new Date(docustream.start_time))
+    };
+  }, [docustream]);
+
+  if (loading) {
+    return <Loading />;
+  }
+
+  return (
+    <TouchableWithoutFeedback onPress={() => editTitleRef.current.blur()}>
+      <View
+        style={{
+          flex: 1,
+        }}
+      >
+        <Handlebar rgba={"rgba(0,0,0,0.3)"} />
         <View
           style={{
             flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
           }}
         >
-          <Handlebar rgba={"rgba(0,0,0,0.3)"} />
-          <View
+          <Pressable
             style={{
-              flex: 1,
+              flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
+              width: "80%",
+            }}
+            onPress={() => editTitleRef.current.focus()}
+          >
+            <TextInput
+              ref={editTitleRef}
+              style={{
+                fontSize: 24,
+                fontWeight: "bold",
+                textAlign: "center",
+                paddingBottom: 4,
+                borderBottomWidth: titleFocused ? 1 : 0,
+                borderBottomColor: FORREST,
+              }}
+              value={title}
+              onChangeText={setTitle}
+              onFocus={() => setTitleFocused(true)}
+              onBlur={async () => {
+                setTitleFocused(false);
+
+                if (title !== docustream.title) {
+                  const { docustream: updatedDocustream } = await updateDocustream({
+                    id: docustreamId,
+                    title,
+                  });
+                  queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+
+                  setDocustream(updatedDocustream);
+                }
+              }}
+            />
+          </Pressable>
+          <Text
+            style={{
+              fontSize: 20,
+              marginTop: 12,
+            }}
+          >
+            {dateDisplay} at {timeDisplay}
+          </Text>
+          <Text
+            style={{
+              marginBottom: 24,
+              marginTop: 18,
+              fontSize: 18,
+              color: "#13CA93",
+              fontWeight: "bold",
+            }}
+          >
+            {getDurationFormatted(docustream.length * 1000)}
+          </Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "64%",
             }}
           >
             <Pressable
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "80%",
-              }}
-              onPress={() => editTitleRef.current.focus()}
+              style={{ padding: 4 }}
+              onPress={recording ? stopRecording : startRecording}
             >
-              <TextInput
-                ref={editTitleRef}
-                style={{
-                  fontSize: 24,
-                  fontWeight: "bold",
-                  textAlign: "center",
-                  paddingBottom: 4,
-                  borderBottomWidth: titleFocused ? 1 : 0,
-                  borderBottomColor: FORREST,
-                }}
-                value={title}
-                onChangeText={setTitle}
-                onFocus={() => setTitleFocused(true)}
-                onBlur={async () => {
-                  setTitleFocused(false);
-
-                  if (title !== docustream.title) {
-                    const { docustream: updatedDocustream } =
-                      await updateDocustream({
-                        id: docustreamId,
-                        title,
-                      });
-                    setDocustream(updatedDocustream);
-                  }
-                }}
-              />
+              {recording ? (
+                <Pause {...PAUSE_PLAY_ICON_PROPS} />
+              ) : (
+                <Play {...PAUSE_PLAY_ICON_PROPS} />
+              )}
             </Pressable>
-            <Text
+            <Pressable
+              onPress={() => {
+                router.back();
+              }}
               style={{
-                fontSize: 20,
-                marginTop: 12,
+                padding: 16,
+                borderRadius: 48,
+                borderWidth: 1,
+                backgroundColor: "#FFE9E9",
+                borderColor: "#FF000040",
               }}
             >
-              {dateDisplay} at {timeDisplay}
-            </Text>
-            <Text
-              style={{
-                marginBottom: 24,
-                marginTop: 18,
-                fontSize: 18,
-                color: "#13CA93",
-                fontWeight: "bold",
+              <Square size={48} color={"#FF000080"} />
+            </Pressable>
+            <Pressable
+              style={{ padding: 4 }}
+              onPress={async () => {
+                if (recording) {
+                  await stopRecording();
+                }
+                await setSubmitDocustreamProps(docustream);
+                router.push("/submitDocustream");
               }}
             >
-              {getDurationFormatted(docustream.length * 1000)}
-            </Text>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "64%",
-              }}
-            >
-              <Pressable
-                style={{ padding: 4 }}
-                onPress={recording ? stopRecording : startRecording}
-              >
-                {recording ? (
-                  <Pause {...PAUSE_PLAY_ICON_PROPS} />
-                ) : (
-                  <Play {...PAUSE_PLAY_ICON_PROPS} />
-                )}
-              </Pressable>
-              <Pressable
-                onPress={() => {
-                  router.back();
-                }}
-                style={{
-                  padding: 16,
-                  borderRadius: 48,
-                  borderWidth: 1,
-                  backgroundColor: "#FFE9E9",
-                  borderColor: "#FF000040",
-                }}
-              >
-                <Square weight={"bold"} size={48} color={"#FF000080"} />
-              </Pressable>
-              <Pressable
-                style={{ padding: 4 }}
-                onPress={async () => {
-                  if (recording) {
-                    await stopRecording();
-                  }
-                  await setSubmitDocustreamProps(docustream);
-                  router.push("/submitDocustream");
-                }}
-              >
-                <CloudArrowUp size={24} />
-              </Pressable>
-            </View>
+              <CloudArrowUp size={24} />
+            </Pressable>
           </View>
         </View>
-      </TouchableWithoutFeedback>
-    );
+      </View>
+    </TouchableWithoutFeedback>
+  );
 }
