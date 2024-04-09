@@ -31,6 +31,7 @@ import {
 import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
 import { getDurationFormatted } from '../utils/av';
+import { set } from 'lodash';
 
 const PAUSE_PLAY_ICON_PROPS = {
     size: 24,
@@ -44,7 +45,8 @@ export default function RecordDocustream() {
     const [title, setTitle] = useState(null);
     const [titleFocused, setTitleFocused] = useState(false);
     const [recording, setRecording] = useState(null);
-    const [hasNewAudio, setHasNewAudio] = useState(false);
+    const [intervalId, setIntervalId] = useState(null);
+    const [initiateRecording, setInitiateRecording] = useState(false);
 
     const editTitleRef = useRef(null);
 
@@ -61,9 +63,21 @@ export default function RecordDocustream() {
 
         const { recording: newRecording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
         setRecording(newRecording);
-    }, [recordingPermission, requestPermission, setRecording]);
+
+        let currentLength = docustream.length;
+        const id = setInterval(() => {
+            console.log('currentLength', currentLength);
+            setDocustream({
+                ...docustream,
+                length: ++currentLength
+            });
+        }, 1000);
+        setIntervalId(id);
+    }, [recordingPermission, docustream, setDocustream, requestPermission, setRecording]);
 
     const stopRecording = useCallback(async () => {
+        clearInterval(intervalId);
+        setIntervalId(null);
         const { durationMillis } = await recording.getStatusAsync();
 
         await recording.stopAndUnloadAsync();
@@ -79,27 +93,27 @@ export default function RecordDocustream() {
 
         addDocustreamRecording(docustreamId, recordingData);
         setRecording(null);
-        setHasNewAudio(true);
 
-        const newLength = docustream.length + durationMillis / 1000
-        setDocustream({
-            ...docustream,
-            length: newLength
-        });
         await updateDocustream({
             id: docustreamId,
-            length: newLength,
+            length: docustream.length,
         });
-    }, [recording, docustreamId, docustream, addDocustreamRecording, setRecording, setHasNewAudio, setDocustream, updateDocustream]);
+    }, [recording, docustreamId, docustream, addDocustreamRecording, setRecording, setDocustream, updateDocustream]);
 
     useEffect(() => {
         getRecordDocustreamProps().then((docustream) => {
             setDocustream(docustream);
             setTitle(docustream.title);
             setLoading(false);
-            startRecording();
+            setInitiateRecording(true);
         });
     }, []);
+
+    useEffect(() => {
+        if (initiateRecording) {
+            startRecording()
+        }
+    }, [initiateRecording]);
 
     useEffect(() => {
         navigation.removeListener('beforeRemove');
