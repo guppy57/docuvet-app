@@ -6,16 +6,45 @@
 // import { SvgXml } from "react-native-svg";
 // import AudioFileXml from "./AudioFileXml";
 
-import { View, Text, Image } from "react-native";
+import { useState } from "react";
+import { View, Text, Image, TextInput } from "react-native";
 import { getMonth, makeTimeDisplay } from "../../utils/dates";
 import { ArrowRight } from "phosphor-react-native";
 import { READY, COMPLETED } from "../../constants/docustream-statuses";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { updateDocustream } from "../../api/docuvet";
 
-export default function DocustreamRow({ title, startTime, timeUploaded, length, apptTypeTitle, status }) {
+export default function DocustreamRow({
+  id,
+  title,
+  startTime,
+  timeUploaded,
+  length,
+  apptTypeTitle,
+  status,
+}) {
+  const [_title, setTitle] = useState(title);
   const month = getMonth(new Date(startTime).getMonth());
   const date = new Date(startTime).getDate();
   const min = Math.floor(length / 60);
   const sec = length % 60;
+  const queryClient = useQueryClient();
+  
+  const { mutate } = useMutation({
+    queryKey: ["docustreams", id],
+    mutationFn: async (title) => {
+      const response = await updateDocustream({ id, title});
+      console.log(response)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+    },
+  });
+
+  const handleChangeText = (text) => {
+    setTitle(text)
+    mutate(text);
+  }
 
   return (
     <View
@@ -41,9 +70,12 @@ export default function DocustreamRow({ title, startTime, timeUploaded, length, 
           }}
         >
           <View>
-            <Text style={{ fontSize: 16, fontWeight: "bold", marginBottom: 6 }}>
-              {title}
-            </Text>
+            <TextInput
+              editable
+              style={{ fontSize: 16, fontWeight: "bold", marginBottom: 6 }}
+              onChangeText={text => handleChangeText(text)}
+              value={_title}
+            />
             <Text style={{ fontSize: 15, fontWeight: "500", color: "#413F40" }}>
               {`${month.substring(0, 3)} ${date} `}
               <Text style={{ color: "#6D6C6D", fontWeight: "400" }}>from</Text>
@@ -68,17 +100,19 @@ export default function DocustreamRow({ title, startTime, timeUploaded, length, 
             )}
           </View>
         </View>
-        {apptTypeTitle && <Text
-          style={{
-            fontSize: 16,
-            color: "black",
-            fontWeight: "600",
-            marginTop: 6,
-          }}
-        >
-          <Text style={{ color: "#6D6C6D", fontWeight: "400" }}>for</Text>
-          {` ${apptTypeTitle}`}
-        </Text>}
+        {apptTypeTitle && (
+          <Text
+            style={{
+              fontSize: 16,
+              color: "black",
+              fontWeight: "600",
+              marginTop: 6,
+            }}
+          >
+            <Text style={{ color: "#6D6C6D", fontWeight: "400" }}>for</Text>
+            {` ${apptTypeTitle}`}
+          </Text>
+        )}
       </View>
     </View>
   );

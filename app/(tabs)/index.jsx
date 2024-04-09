@@ -30,6 +30,22 @@ import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import Button from '../../components/Button';
 import * as FileSystem from 'expo-file-system';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+
+function SkeletonList() {
+  return (
+    <View>
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+      <DocustreamSkeleton />
+    </View>
+  );
+}
 
 export default function YourDocustreams() {
     const [loading, setLoading] = useState(true);
@@ -54,7 +70,7 @@ export default function YourDocustreams() {
             flexDirection: 'column'
         }}>
             <Helmet title='Your DocuStreams' />
-            {loading ? <Loading /> : <SearchList
+            {loading ? <SkeletonList /> : <SearchList
                 data={inProgressDocustreams}
                 renderDatum={docustream => {
                     return (
@@ -66,6 +82,7 @@ export default function YourDocustreams() {
                             }}
                         >
                             <DocustreamRow
+                                id={docustream.id}
                                 title={docustream.title}
                                 startTime={docustream.start_time}
                                 timeUploaded={docustream.time_uploaded}
@@ -128,11 +145,11 @@ export default function YourDocustreams() {
                                     onPress={async () => {
                                         Alert.alert('Discard DocuStream', `Are you sure you want to discard ${docustream.title}? You will not be able to recover any recordings.`, [
                                             {
-                                                text: 'Cancel',
+                                                text: 'Nevermind',
                                                 style: 'cancel',
                                             },
                                             {
-                                                text: 'Yes',
+                                                text: 'Yes, delete',
                                                 onPress: async () => {
                                                     const removedRecordingData = await removeDocustreamRecordings(docustream.id);
                                                     for (const { uri } of removedRecordingData) {

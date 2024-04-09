@@ -110,6 +110,7 @@ export default function Docustreams() {
             <View>
               {docustreamsByStatus["Generating"].map((docuStream) => (
                 <DocustreamRow
+                  id={docuStream.id}
                   key={docuStream.id}
                   title={docuStream.title}
                   startTime={docuStream.start_time}
@@ -201,6 +202,7 @@ export default function Docustreams() {
                   }}
                 >
                   <DocustreamRow
+                    id={docuStream.id}
                     title={docuStream.title}
                     startTime={docuStream.start_time}
                     timeUploaded={docuStream.time_uploaded}
@@ -288,6 +290,7 @@ export default function Docustreams() {
                   }}
                 >
                   <DocustreamRow
+                    id={docuStream.id}
                     title={docuStream.title}
                     startTime={docuStream.start_time}
                     timeUploaded={docuStream.time_uploaded}
