@@ -9,7 +9,8 @@ import {
     useState,
     useMemo,
     useEffect,
-    useRef
+    useRef,
+    useCallback
 } from 'react';
 import { router, useNavigation } from 'expo-router';
 import {
@@ -50,10 +51,9 @@ export default function RecordDocustream() {
     const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
     const navigation = useNavigation();
 
-    async function startRecording() {
-        if (recordingPermission.status !== 'granted') {
-            await requestPermission();
-        }
+    const startRecording = useCallback(async () => {
+        await requestPermission();
+
         await Audio.setAudioModeAsync({
             allowsRecordingIOS: true,
             playsInSilentModeIOS: true,
@@ -61,9 +61,9 @@ export default function RecordDocustream() {
 
         const { recording: newRecording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
         setRecording(newRecording);
-    }
+    }, [recordingPermission, requestPermission, setRecording]);
 
-    async function stopRecording() {
+    const stopRecording = useCallback(async () => {
         const { durationMillis } = await recording.getStatusAsync();
 
         await recording.stopAndUnloadAsync();
@@ -90,7 +90,7 @@ export default function RecordDocustream() {
             id: docustreamId,
             length: newLength,
         });
-    }
+    }, [recording, docustreamId, docustream, addDocustreamRecording, setRecording, setHasNewAudio, setDocustream, updateDocustream]);
 
     useEffect(() => {
         getRecordDocustreamProps().then((docustream) => {

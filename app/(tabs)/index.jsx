@@ -1,7 +1,8 @@
 import {
     View,
     Text,
-    Pressable
+    Pressable,
+    Alert
 } from 'react-native';
 import {
     useMemo,
@@ -125,12 +126,23 @@ export default function YourDocustreams() {
                                     }}
                                     color='#5B5A5B'
                                     onPress={async () => {
-                                        const removedRecordingData = await removeDocustreamRecordings(docustream.id);
-                                        for (const { uri } of removedRecordingData) {
-                                            await FileSystem.deleteAsync(uri);
-                                        }
-                                        await deleteDocustream(docustream.id);
-                                        refreshDocustreams();
+                                        Alert.alert('Discard DocuStream', `Are you sure you want to discard ${docustream.title}? You will not be able to recover any recordings.`, [
+                                            {
+                                                text: 'Cancel',
+                                                style: 'cancel',
+                                            },
+                                            {
+                                                text: 'Yes',
+                                                onPress: async () => {
+                                                    const removedRecordingData = await removeDocustreamRecordings(docustream.id);
+                                                    for (const { uri } of removedRecordingData) {
+                                                        await FileSystem.deleteAsync(uri);
+                                                    }
+                                                    await deleteDocustream(docustream.id);
+                                                    refreshDocustreams();
+                                                }
+                                            },
+                                        ]);
                                     }}
                                 />
                             </View>}
