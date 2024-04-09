@@ -1,12 +1,14 @@
 import { router } from "expo-router";
+import { FORREST } from "../constants/colors";
 import { View, Text, Pressable, Image } from "react-native";
 import Handlebar from "../components/Handlebar";
-import { X, ArrowUpRight } from "phosphor-react-native";
+import { X, ArrowUpRight, SignOut } from "phosphor-react-native";
 import { getAccount } from "../api/id";
 import { getCurrentUser } from "../api/docuvet";
 import { useQuery } from "@tanstack/react-query";
 import SectionedInfoCard from "../components/SectionedCard";
 import { Linking } from "react-native";
+import { removeKreativeIdToken, removeAccount } from "../utils/async-storage";
 
 export default function Profile() {
   const { data, isLoading } = useQuery({
@@ -124,12 +126,12 @@ export default function Profile() {
                   alignItems: "center",
                 }}
               >
-                <Text style={{ fontSize: 16, fontWeight: "500" }}>Mail</Text>
+                <Text style={{ fontSize: 16, fontWeight: "500" }}>Email</Text>
                 <Text style={{ fontSize: 17, fontWeight: "400" }}>
                   {data.data.data.email}
                 </Text>
               </View>
-              <View
+              {/* <View
                 style={{
                   paddingVertical: 3,
                   flexDirection: "row",
@@ -141,7 +143,7 @@ export default function Profile() {
                 <Text style={{ fontSize: 17, fontWeight: "400" }}>
                   {data.data.data.phoneNumber ? data.data.data.phoneNumber : "None provided"}
                 </Text>
-              </View>
+              </View> */}
             </SectionedInfoCard>
             <SectionedInfoCard
               background={"rgba(0,0,0,0.04)"}
@@ -209,7 +211,7 @@ export default function Profile() {
             </SectionedInfoCard>
             <SectionedInfoCard
               background={"rgba(0,0,0,0.04)"}
-              style={{ marginTop: 20 }}
+              style={{ marginVertical: 20 }}
             >
               <Pressable
                 style={{
@@ -260,6 +262,34 @@ export default function Profile() {
                 <ArrowUpRight size={22} color="black" />
               </Pressable>
             </SectionedInfoCard>
+            <Pressable
+              style={{
+                paddingVertical: 20,
+                paddingHorizontal: 20,
+                backgroundColor: "rgb(232, 250, 244)",
+                borderRadius: 18,
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+              }}
+              onPress={async () => {
+                await removeKreativeIdToken();
+                await removeAccount();
+                router.replace('/');
+              }}
+            >
+              <Text
+                style={{
+                  color: FORREST,
+                  fontSize: 16,
+                  fontWeight: "500",
+                  letterSpacing: -0.3,
+                }}
+              >
+                Logout
+              </Text>
+              <SignOut size={22} color={FORREST} />
+            </Pressable>
           </View>
         )}
       </View>

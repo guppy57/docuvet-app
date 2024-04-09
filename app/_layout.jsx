@@ -6,7 +6,7 @@ const RootLayout = () => {
     defaultOptions: {
       queries: {
         staleTime: 1 * (1000 * 60),
-        cacheTime: 5 * (1000 * 60),
+        cacheTime: 2 * (1000 * 60),
       },
     },
   });

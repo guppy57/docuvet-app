@@ -1,6 +1,5 @@
 import { View, Text, Pressable, Image } from "react-native";
 import { UserCircle } from "phosphor-react-native";
-import { removeKreativeIdToken, removeAccount } from "../utils/async-storage";
 import { router } from "expo-router";
 import { getAccount } from "../api/id";
 import { useQuery } from "@tanstack/react-query";
