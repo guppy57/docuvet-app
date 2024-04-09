@@ -13,53 +13,73 @@ import {
     CloudArrowUp,
     TrashSimple
 } from 'phosphor-react-native';
-import { useInProgressDocustreams } from '../../hooks/use-docustreams';
-import { useRefresh } from '../../hooks/use-refresh';
-import { IN_PROGRESS } from '../../constants/docustream-statuses';
+import {
+    IN_PROGRESS,
+    GENERATING,
+    READY,
+    COMPLETED
+} from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
     setRecordDocustreamProps,
     setSubmitDocustreamProps
 } from '../../utils/async-storage';
-import { deleteDocustream } from '../../api/docuvet';
+import {
+    deleteDocustream,
+    getDocustreams
+} from '../../api/docuvet';
 import { router } from 'expo-router'
-import Loading from '../../components/Loading';
 import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import Button from '../../components/Button';
-import * as FileSystem from 'expo-file-system';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import {
+    useQuery,
+    useQueryClient,
+    useMutation
+} from "@tanstack/react-query";
+import * as FileSystem from 'expo-file-system';
 
 function SkeletonList() {
-  return (
-    <View>
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-      <DocustreamSkeleton />
-    </View>
-  );
+    return (
+        <View>
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+            <DocustreamSkeleton />
+        </View>
+    );
 }
 
 export default function YourDocustreams() {
-    const [loading, setLoading] = useState(true);
     const [selectedDocustreamId, setSelectedDocustreamId] = useState(null);
-    const {
-        docustreams,
-        refreshDocustreams
-    } = useInProgressDocustreams(setLoading);
 
-    useRefresh(refreshDocustreams);
+    const queryClient = useQueryClient();
+
+    const deleteDocustreamMutation = useMutation({
+        mutationFn: (docustreamId) => deleteDocustream(docustreamId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+        },
+    });
+
+    const { data, isLoading } = useQuery({
+        queryKey: ["docustreams"],
+        queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS, GENERATING, READY, COMPLETED]),
+    });
 
     const inProgressDocustreams = useMemo(
-        () => docustreams.filter(docustream => docustream.status === IN_PROGRESS),
-        [docustreams]
+        () => {
+            if (!data) return [];
+            return data.docustreams.filter(docustream => docustream.status === IN_PROGRESS);
+        },
+        [data]
     );
 
     return (
@@ -70,7 +90,7 @@ export default function YourDocustreams() {
             flexDirection: 'column'
         }}>
             <Helmet title='Your DocuStreams' />
-            {loading ? <SkeletonList /> : <SearchList
+            {isLoading ? <SkeletonList /> : <SearchList
                 data={inProgressDocustreams}
                 renderDatum={docustream => {
                     return (
@@ -154,8 +174,7 @@ export default function YourDocustreams() {
                                                     for (const { uri } of removedRecordingData) {
                                                         await FileSystem.deleteAsync(uri);
                                                     }
-                                                    await deleteDocustream(docustream.id);
-                                                    refreshDocustreams();
+                                                    await deleteDocustreamMutation.mutateAsync(docustream.id);
                                                 }
                                             },
                                         ]);
@@ -165,8 +184,7 @@ export default function YourDocustreams() {
                         </Pressable>
                     );
                 }}
-                triggerRefetch={refreshDocustreams}
-                loading={loading}
+                loading={isLoading}
             >
                 <View style={{
                     flexDirection: 'row',

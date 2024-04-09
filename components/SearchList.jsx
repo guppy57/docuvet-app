@@ -24,7 +24,7 @@ export default function SearchList(props) {
         filter,
         renderDatum = () => 'hey soul sister',
         style,
-        triggerRefetch,
+        refresh,
         loading,
         children
     } = props;
@@ -35,14 +35,14 @@ export default function SearchList(props) {
 
     const onRefresh = async () => {
         setRefreshing(true);
-        if (triggerRefetch) await triggerRefetch();
+        if (refresh) await refresh();
         setRefreshing(false);
     };
 
     return (
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <View style={style}>
-          {(filter || triggerRefetch) && (
+          {filter && (
             <View
               style={{
                 flexDirection: filter ? "row" : "row-reverse",
@@ -62,16 +62,6 @@ export default function SearchList(props) {
                   }}
                 />
               )}
-              {/* {triggerRefetch && <Pressable
-                        onPress={triggerRefetch}
-                        style={{
-                            flex: 1,
-                            justifyContent: 'center',
-                            alignItems: 'flex-end'
-                        }}
-                    >
-                        <ArrowsClockwise color={loading ? '#00000025' : 'black'} />
-                    </Pressable>} */}
             </View>
           )}
           {children}
