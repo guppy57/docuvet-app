@@ -252,7 +252,7 @@ export default function RecordDocustream() {
                 borderColor: "#FF000040",
               }}
             >
-              <Square size={48} color={"#FF000080"} />
+              <Square weight={"bold"} size={48} color={"#FF000080"} />
             </Pressable>
             <Pressable
               style={{ padding: 4 }}
