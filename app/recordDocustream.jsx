@@ -187,7 +187,10 @@ export default function RecordDocustream() {
                     justifyContent: 'space-between',
                     width: '64%',
                 }}>
-                    <Pressable onPress={recording ? stopRecording : startRecording}>
+                    <Pressable
+                        style={{ padding: 4 }}
+                        onPress={recording ? stopRecording : startRecording}
+                    >
                         {recording ? <Pause {...PAUSE_PLAY_ICON_PROPS} /> : <Play {...PAUSE_PLAY_ICON_PROPS} />}
                     </Pressable>
                     <Pressable
@@ -204,13 +207,15 @@ export default function RecordDocustream() {
                     >
                         <Square size={48} color={'#FF000080'} />
                     </Pressable>
-                    <Pressable onPress={async () => {
-                        if (recording) {
-                            await stopRecording();
-                        }
-                        await setSubmitDocustreamProps(docustream);
-                        router.push('/submitDocustream');
-                    }}>
+                    <Pressable
+                        style={{ padding: 4 }}
+                        onPress={async () => {
+                            if (recording) {
+                                await stopRecording();
+                            }
+                            await setSubmitDocustreamProps(docustream);
+                            router.push('/submitDocustream');
+                        }}>
                         <CloudArrowUp size={24} />
                     </Pressable>
                 </View>
