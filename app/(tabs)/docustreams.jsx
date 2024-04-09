@@ -19,6 +19,7 @@ import {
   GENERATING,
   READY,
   COMPLETED,
+  IN_PROGRESS,
 } from "../../constants/docustream-statuses";
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
@@ -26,10 +27,10 @@ export default function Docustreams() {
   const [refreshing, setRefreshing] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isSuccess, refetch } = useQuery({
+  const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
     queryFn: async () =>
-      await getDocustreams(null, null, [GENERATING, READY, COMPLETED]),
+      await getDocustreams(null, null, [GENERATING, READY, COMPLETED, IN_PROGRESS]),
   });
 
   const docustreamsByStatus = useMemo(() => {

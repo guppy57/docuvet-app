@@ -109,7 +109,6 @@ export default function YourDocustreams() {
                                     color={SEAFOAM}
                                     onPress={async () => {
                                         await setRecordDocustreamProps(docustream);
-
                                         router.push('/recordDocustream');
                                     }}
                                 />
@@ -166,7 +165,7 @@ export default function YourDocustreams() {
                         </Pressable>
                     );
                 }}
-                // triggerRefetch={refreshDocustreams}
+                triggerRefetch={refreshDocustreams}
                 loading={loading}
             >
                 <View style={{

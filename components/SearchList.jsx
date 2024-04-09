@@ -1,7 +1,7 @@
 import FormInput from "./form/FormInput";
 import {
     View,
-    Pressable,
+    RefreshControl,
     ScrollView,
     TouchableWithoutFeedback,
     Keyboard
@@ -29,28 +29,40 @@ export default function SearchList(props) {
         children
     } = props;
 
+    const [refreshing, setRefreshing] = useState(false);
     const [searchTerm, setSearchTerm] = useState('');
     const filteredData = useMemo(() => data.filter(datum => !filter || filter(datum, searchTerm)), [searchTerm, data]);
 
+    const onRefresh = async () => {
+        setRefreshing(true);
+        if (triggerRefetch) await triggerRefetch();
+        setRefreshing(false);
+    };
+
     return (
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={style}>
-                {(filter || triggerRefetch) && <View style={{
-                    flexDirection: filter ? 'row' : 'row-reverse',
-                    marginBottom: 8
-                }}>
-                    {filter && <FormInput
-                        value={searchTerm}
-                        onChange={setSearchTerm}
-                        placeholder={searchPlaceholder}
-                        placeholderColor={searchPlaceholderColor}
-                        textColor={searchTextColor}
-                        iconLeft={MagnifyingGlass}
-                        style={{
-                            flex: 7
-                        }}
-                    />}
-                    {triggerRefetch && <Pressable
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={style}>
+          {(filter || triggerRefetch) && (
+            <View
+              style={{
+                flexDirection: filter ? "row" : "row-reverse",
+                marginBottom: 8,
+              }}
+            >
+              {filter && (
+                <FormInput
+                  value={searchTerm}
+                  onChange={setSearchTerm}
+                  placeholder={searchPlaceholder}
+                  placeholderColor={searchPlaceholderColor}
+                  textColor={searchTextColor}
+                  iconLeft={MagnifyingGlass}
+                  style={{
+                    flex: 7,
+                  }}
+                />
+              )}
+              {/* {triggerRefetch && <Pressable
                         onPress={triggerRefetch}
                         style={{
                             flex: 1,
@@ -59,11 +71,18 @@ export default function SearchList(props) {
                         }}
                     >
                         <ArrowsClockwise color={loading ? '#00000025' : 'black'} />
-                    </Pressable>}
-                </View>}
-                {children}
-                <ScrollView>{filteredData.map(renderDatum)}</ScrollView>
+                    </Pressable>} */}
             </View>
-        </TouchableWithoutFeedback>
+          )}
+          {children}
+          <ScrollView
+            refreshControl={
+              <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            }
+          >
+            {filteredData.map(renderDatum)}
+          </ScrollView>
+        </View>
+      </TouchableWithoutFeedback>
     );
 }
