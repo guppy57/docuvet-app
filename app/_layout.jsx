@@ -144,6 +144,13 @@ const RootLayout = () => {
             presentation: "modal",
           }}
         />
+        <Stack.Screen
+          name="profile"
+          options={{
+            headerShown: false,
+            presentation: "modal",
+          }}
+        />
       </Stack>
     </QueryClientProvider>
   );

@@ -1,0 +1,268 @@
+import { router } from "expo-router";
+import { View, Text, Pressable, Image } from "react-native";
+import Handlebar from "../components/Handlebar";
+import { X, ArrowUpRight } from "phosphor-react-native";
+import { getAccount } from "../api/id";
+import { getCurrentUser } from "../api/docuvet";
+import { useQuery } from "@tanstack/react-query";
+import SectionedInfoCard from "../components/SectionedCard";
+import { Linking } from "react-native";
+
+export default function Profile() {
+  const { data, isLoading } = useQuery({
+    queryKey: ["account"],
+    queryFn: getAccount,
+  });
+
+  const clinic = useQuery({
+    queryKey: ["userDetails"],
+    queryFn: getCurrentUser,
+  });
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        flexDirection: "column",
+        paddingHorizontal: 20,
+        backgroundColor: "white",
+      }}
+    >
+      <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+      <View style={{ marginTop: 16 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            marginBottom: 16,
+          }}
+        >
+          <View style={{ flex: 1 }} />
+          <Text
+            style={{
+              flex: 4,
+              fontWeight: "500",
+              letterSpacing: -0.5,
+              fontSize: 18,
+              textAlign: "center",
+            }}
+          >
+            Your profile
+          </Text>
+          <Pressable
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+            onPress={() => {
+              router.back();
+            }}
+          >
+            <X
+              weight={"bold"}
+              size={18}
+              style={{
+                marginRight: -20,
+                marginBottom: -4,
+                color: "#5B5A5B",
+              }}
+            />
+          </Pressable>
+        </View>
+        {(isLoading || clinic.isLoading) && <Text>Loading...</Text>}
+        {data && clinic.data && (
+          <View>
+            <View
+              style={{
+                marginTop: 24,
+                flexDirection: "column",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Image
+                source={{
+                  url: data.data.data.profilePicture,
+                }}
+                style={{
+                  width: 78,
+                  height: 78,
+                  borderRadius: 200,
+                  marginBottom: 16,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 32,
+                  fontWeight: "bold",
+                  letterSpacing: -0.2,
+                  marginBottom: 6,
+                }}
+              >
+                {data.data.data.firstName} {data.data.data.lastName}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 20,
+                  fontWeight: "500",
+                  letterSpacing: -0.2,
+                  color: "#6D6C6D",
+                }}
+              >
+                {clinic.data.veterinarian.title}
+              </Text>
+            </View>
+            <SectionedInfoCard
+              background={"rgba(0,0,0,0.04)"}
+              style={{ marginTop: 20 }}
+            >
+              <View
+                style={{
+                  paddingVertical: 3,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <Text style={{ fontSize: 16, fontWeight: "500" }}>Mail</Text>
+                <Text style={{ fontSize: 17, fontWeight: "400" }}>
+                  {data.data.data.email}
+                </Text>
+              </View>
+              <View
+                style={{
+                  paddingVertical: 3,
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                }}
+              >
+                <Text style={{ fontSize: 16, fontWeight: "500" }}>Phone</Text>
+                <Text style={{ fontSize: 17, fontWeight: "400" }}>
+                  {data.data.data.phoneNumber ? data.data.data.phoneNumber : "None provided"}
+                </Text>
+              </View>
+            </SectionedInfoCard>
+            <SectionedInfoCard
+              background={"rgba(0,0,0,0.04)"}
+              style={{ marginTop: 20 }}
+            >
+              <View style={{ paddingVertical: 3 }}>
+                <Text
+                  style={{
+                    color: "rgba(0, 0, 0, 0.60)",
+                    fontSize: 15,
+                    fontWeight: "500",
+                    marginBottom: 4,
+                    letterSpacing: -0.4,
+                  }}
+                >
+                  Clinic name
+                </Text>
+                <Text
+                  style={{ color: "black", fontSize: 18, fontWeight: "500" }}
+                >
+                  {clinic.data.clinic.name}
+                </Text>
+              </View>
+              <View style={{ paddingVertical: 3 }}>
+                <Text
+                  style={{
+                    color: "rgba(0, 0, 0, 0.60)",
+                    fontSize: 15,
+                    fontWeight: "500",
+                    marginBottom: 4,
+                    letterSpacing: -0.4,
+                  }}
+                >
+                  Clinic address
+                </Text>
+                <Text
+                  style={{ color: "black", fontSize: 18, fontWeight: "500" }}
+                >
+                  {clinic.data.clinic.address_1}
+                </Text>
+                {clinic.data.clinic.address_2 && (
+                  <Text
+                    style={{
+                      color: "black",
+                      fontSize: 18,
+                      fontWeight: "500",
+                      marginTop: 3,
+                    }}
+                  >
+                    {clinic.data.clinic.address_2}
+                  </Text>
+                )}
+                <Text
+                  style={{
+                    color: "black",
+                    fontSize: 18,
+                    fontWeight: "400",
+                    marginTop: 3,
+                  }}
+                >
+                  {clinic.data.clinic.city}, {clinic.data.clinic.state}{" "}
+                  {clinic.data.clinic.zip}
+                </Text>
+              </View>
+            </SectionedInfoCard>
+            <SectionedInfoCard
+              background={"rgba(0,0,0,0.04)"}
+              style={{ marginTop: 20 }}
+            >
+              <Pressable
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingVertical: 3,
+                }}
+                onPress={async () => {
+                  await Linking.openURL("https://my.kreativeusa.com/account");
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: "black",
+                    fontWeight: "500",
+                    letterSpacing: -0.3,
+                  }}
+                >
+                  Manage profile on MyKreative
+                </Text>
+                <ArrowUpRight size={22} color="black" />
+              </Pressable>
+              <Pressable
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  paddingVertical: 3,
+                }}
+                onPress={async () => {
+                  await Linking.openURL(
+                    "https://docuvet.kreativeusa.com/dash/settings?tab=clinic"
+                  );
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 16,
+                    color: "black",
+                    fontWeight: "500",
+                    letterSpacing: -0.3,
+                  }}
+                >
+                  Manage clinic on the web
+                </Text>
+                <ArrowUpRight size={22} color="black" />
+              </Pressable>
+            </SectionedInfoCard>
+          </View>
+        )}
+      </View>
+    </View>
+  );
+}

@@ -11,10 +11,6 @@ export default function Helmet({ children, title, style }) {
     queryFn: getAccount,
   });
 
-  if (data) {
-    console.log(data.data.data.profilePicture)
-  }
-
   return (
     <View
       style={{
@@ -32,11 +28,9 @@ export default function Helmet({ children, title, style }) {
         }}
       >
         <Pressable
-        // onPress={async () => {
-        //   await removeKreativeIdToken();
-        //   await removeAccount();
-        //   router.replace("/");
-        // }}
+        onPress={async () => {
+          router.push('profile')
+        }}
         >
           {isSuccess && data && (
             <Image

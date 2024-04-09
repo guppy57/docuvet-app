@@ -50,7 +50,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
 }
 
 // TODO: refactor into separate api files/'services'
-export async function getCurrentVet() {
+export async function getCurrentUser() {
     return tryRequest({
         path: '/veterinarians/me',
         method: GET,

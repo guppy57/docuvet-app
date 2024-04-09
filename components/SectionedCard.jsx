@@ -8,7 +8,8 @@ import { Divider } from 'react-native-paper';
 export default function SectionedInfoCard({
     children,
     style = {},
-    spacing = 16
+    spacing = 16,
+    background = "rgba(0, 0, 0, 0.1)",
 }) {
     return (
       <View
@@ -16,7 +17,7 @@ export default function SectionedInfoCard({
           paddingHorizontal: 16,
           paddingVertical: 20,
           flexDirection: "column",
-          backgroundColor: "rgba(0, 0, 0, 0.1)",
+          backgroundColor: background,
           borderRadius: 18,
           ...style,
         }}
