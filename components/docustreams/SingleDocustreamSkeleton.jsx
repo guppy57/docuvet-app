@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import Skeleton from "../Skeleton";
+import Skeleton from "../SkeletonLight";
 import SectionedInfoCard from "../../components/SectionedCard";
 import { ArrowRight, TrashSimple, PencilSimpleLine } from "phosphor-react-native";
 
