@@ -1,12 +1,18 @@
 import _ from "lodash";
 import { router } from "expo-router";
-import { View, Text, Pressable, ScrollView } from "react-native";
-import { useMemo } from "react";
+import {
+  View,
+  Text,
+  Pressable,
+  ScrollView,
+  RefreshControl,
+} from "react-native";
+import { useState, useMemo, useCallback } from "react";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
 import { getDocustreams } from "../../api/docuvet";
 import DocustreamSkeleton from "../../components/docustreams/DocustreamSkeleton";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import DocustreamRow from "../../components/docustreams/DocustreamRow";
 import { setDocustreamDetails } from "../../utils/async-storage";
 import {
@@ -17,14 +23,25 @@ import {
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
-  const { data, isLoading, isSuccess } = useQuery({
+  const [refreshing, setRefreshing] = useState(false);
+  const queryClient = useQueryClient();
+
+  const { data, isLoading, isSuccess, refetch } = useQuery({
     queryKey: ["docustreams"],
-    queryFn: async () => await getDocustreams(null, null, [GENERATING, READY, COMPLETED]),
+    queryFn: async () =>
+      await getDocustreams(null, null, [GENERATING, READY, COMPLETED]),
   });
 
   const docustreamsByStatus = useMemo(() => {
     return _.groupBy(data?.docustreams || [], "status");
-  }, [data]);
+  }, [data, refreshing]);
+
+  const onRefresh = () => {
+    setRefreshing(true);
+    queryClient.invalidateQueries({ queryKey: ["docustreams"] }).then(() => {
+      setRefreshing(false);
+    });
+  };
 
   return (
     <View
@@ -42,7 +59,36 @@ export default function Docustreams() {
       >
         <Helmet title="Pipeline" />
       </View>
-      <ScrollView>
+      <ScrollView
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
+      >
+        {/* {isSuccess && data && (
+          <View>
+            {data.docustreams.map((docuStream) => (
+              <Pressable
+                key={docuStream.id}
+                onPress={() => {
+                  setDocustreamDetails(docuStream).then(() => {
+                    router.push("../docustreamDetails");
+                  });
+                }}
+              >
+                <DocustreamRow
+                  id={docuStream.id}
+                  key={docuStream.id}
+                  title={docuStream.title}
+                  startTime={docuStream.start_time}
+                  timeUploaded={docuStream.time_uploaded}
+                  length={docuStream.length}
+                  apptTypeTitle={docuStream.appointment_type.title}
+                  status={docuStream.status}
+                />
+              </Pressable>
+            ))}
+          </View>
+        )} */}
         <View
           style={{
             marginLeft: 16,
@@ -108,7 +154,7 @@ export default function Docustreams() {
           )}
           {isSuccess && data && (
             <View>
-              {docustreamsByStatus["Generating"].map((docuStream) => (
+              {docustreamsByStatus[GENERATING].map((docuStream) => (
                 <DocustreamRow
                   id={docuStream.id}
                   key={docuStream.id}
@@ -192,7 +238,7 @@ export default function Docustreams() {
           )}
           {isSuccess && data && (
             <View>
-              {docustreamsByStatus["Ready"].map((docuStream) => (
+              {docustreamsByStatus[READY].map((docuStream) => (
                 <Pressable
                   key={docuStream.id}
                   onPress={() => {
@@ -280,7 +326,7 @@ export default function Docustreams() {
           )}
           {isSuccess && data && (
             <View>
-              {docustreamsByStatus["Completed"].map((docuStream) => (
+              {docustreamsByStatus[COMPLETED].map((docuStream) => (
                 <Pressable
                   key={docuStream.id}
                   onPress={() => {

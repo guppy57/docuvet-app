@@ -31,10 +31,11 @@ export default function EditDocuStream() {
         title,
       }),
     onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+
       const newDS = docustream;
       newDS.title = title;
       await setDocustreamDetails(newDS);
-      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
 
       router.back();
       router.setParams({ refresh: true });

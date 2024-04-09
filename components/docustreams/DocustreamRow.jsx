@@ -23,7 +23,6 @@ export default function DocustreamRow({
   apptTypeTitle,
   status,
 }) {
-  const [_title, setTitle] = useState(title);
   const month = getMonth(new Date(startTime).getMonth());
   const date = new Date(startTime).getDate();
   const min = Math.floor(length / 60);
@@ -31,9 +30,8 @@ export default function DocustreamRow({
   const queryClient = useQueryClient();
   
   const { mutate } = useMutation({
-    queryKey: ["docustreams", id],
     mutationFn: async (title) => {
-      const response = await updateDocustream({ id, title});
+      const response = await updateDocustream({ id, title });
       console.log(response)
     },
     onSuccess: () => {
@@ -74,8 +72,7 @@ export default function DocustreamRow({
               editable
               style={{ fontSize: 16, fontWeight: "bold", marginBottom: 6 }}
               onChangeText={text => handleChangeText(text)}
-              value={_title}
-            />
+            >{title}</TextInput>
             <Text style={{ fontSize: 15, fontWeight: "500", color: "#413F40" }}>
               {`${month.substring(0, 3)} ${date} `}
               <Text style={{ color: "#6D6C6D", fontWeight: "400" }}>from</Text>
