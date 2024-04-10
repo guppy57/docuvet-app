@@ -3,6 +3,7 @@ import {
   Pressable,
   TextInput,
   TouchableWithoutFeedback,
+  Image,
 } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
@@ -90,7 +91,7 @@ export default function RecordDocustream() {
 
     const { docustream: updatedDocustream } = await updateDocustream({
       id: docustreamId,
-      length
+      length,
     });
     setDocustream(updatedDocustream);
     await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
@@ -113,18 +114,21 @@ export default function RecordDocustream() {
 
     return () => {
       clearInterval(intervalId);
-    }
+    };
   }, [initiateRecording]);
 
   useEffect(() => {
     if (unsubscribeListener.current) {
       unsubscribeListener.current();
     }
-    unsubscribeListener.current = navigation.addListener("beforeRemove", async (e) => {
-      if (recording) {
-        await stopRecording();
+    unsubscribeListener.current = navigation.addListener(
+      "beforeRemove",
+      async (e) => {
+        if (recording) {
+          await stopRecording();
+        }
       }
-    });
+    );
   }, [stopRecording]);
 
   const {
@@ -238,7 +242,7 @@ export default function RecordDocustream() {
                   <Play weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
                 )}
               </Pressable>
-              <Pressable
+              {/* <Pressable
                 onPress={async () => {
                   if (recording) {
                     await stopRecording();
@@ -254,6 +258,19 @@ export default function RecordDocustream() {
                 }}
               >
                 <Square weight={"bold"} size={48} color={"#FF000080"} />
+              </Pressable> */}
+              <Pressable
+                onPress={async () => {
+                  if (recording) {
+                    await stopRecording();
+                  }
+                  router.back();
+                }}
+              >
+                <Image
+                  source={require("../assets/stop-button.png")}
+                  style={{ width: 100, height: 100 }}
+                />
               </Pressable>
               <Pressable
                 style={{ padding: 4 }}
