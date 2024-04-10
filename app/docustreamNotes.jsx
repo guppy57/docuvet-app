@@ -194,7 +194,7 @@ export default function Notes() {
                                       display:
                                         getGroupedRecords()[section.id].length >
                                         1
-                                          ? 'block'
+                                          ? 'flex'
                                           : 'none',
                                     }}
                                   >
