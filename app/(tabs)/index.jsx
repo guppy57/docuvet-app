@@ -57,7 +57,6 @@ function SkeletonList() {
 
 export default function YourDocustreams() {
   const [selectedDocustreamId, setSelectedDocustreamId] = useState(null);
-  const intervalId = useRef(null);
 
   const queryClient = useQueryClient();
 
@@ -82,15 +81,6 @@ export default function YourDocustreams() {
   );
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["inProgressDocustreams"] })
-
-  // useEffect(() => {
-  //   clearInterval(intervalId.current);
-  //   intervalId.current = setInterval(refresh, 3000);
-  //   return () => {
-  //     clearInterval(intervalId.current);
-  //   };
-  // }, [refresh]);
-
 
   return (
     <FontLoader>

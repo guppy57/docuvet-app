@@ -36,8 +36,7 @@ export default function DocustreamRow({
 
   const { mutate } = useMutation({
     mutationFn: async (title) => {
-      const response = await updateDocustream({ id, title });
-      console.log(response);
+      await updateDocustream({ id, title });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['docustreams'] });

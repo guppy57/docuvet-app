@@ -124,7 +124,12 @@ export default function SubmitDocustream() {
             setIsSubmitting(true);
 
             const allRecordingData = await getDocustreamRecordings();
-            const uris = allRecordingData[docustream.id].map(({ uri }) => uri);
+            const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
+
+            if (!uris) {
+              router.push('/error');
+              return;
+            }
 
             await updateDocustream({
               id: docustream.id,
@@ -137,7 +142,7 @@ export default function SubmitDocustream() {
             await removeDocustreamRecordings(docustream.id);
             router.back();
 
-            await queryClient.invalidateQueries({ queryKey: ['docustreams', 'inProgressDocustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
 
             setIsSubmitting(false);
           }}
