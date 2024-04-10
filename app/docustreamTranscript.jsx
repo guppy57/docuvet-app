@@ -96,7 +96,7 @@ export default function Transcript() {
               />
             </Pressable>
           </View>
-          <PatientTag name={patient.name} species={patient.species} />
+          {patient.name && <PatientTag name={patient.name} species={patient.species} />}
           <ScrollView style={{ marginTop: 24 }}>
             <View style={{ paddingBottom: 200 }}>
               <FormattedText text={transcript} />
