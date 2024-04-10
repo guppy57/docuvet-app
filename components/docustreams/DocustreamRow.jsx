@@ -68,7 +68,7 @@ export default function DocustreamRow({
             <View>
               <TextInput
                 editable
-                style={{ fontSize: 18, fontWeight: "600", marginBottom: 6, width: 270 }}
+                style={{ fontSize: 18, fontWeight: "600", marginBottom: 6 }}
                 onChangeText={(text) => mutate(text)}
               >
                 {title}

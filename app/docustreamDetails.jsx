@@ -2,13 +2,7 @@
 
 import { router } from "expo-router";
 import { useState, useEffect } from "react";
-import {
-  View,
-  Image,
-  Pressable,
-  Alert,
-  ActivityIndicator,
-} from "react-native";
+import { View, Image, Pressable, Alert, ActivityIndicator } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import { LinearGradient } from "expo-linear-gradient";
@@ -22,9 +16,9 @@ import {
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import { getDocustreamDetails } from "../utils/async-storage";
 import {
-  getDocuStreamById, 
+  getDocuStreamById,
   deleteDocustream,
-  updateDocustream
+  updateDocustream,
 } from "../api/docuvet";
 import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
 import { createIconImage } from "../utils/icons";
@@ -51,10 +45,11 @@ export default function DocuStreamDetails() {
   });
 
   const updateStatusMutation = useMutation({
-    mutationFn: (status) => updateDocustream({
-      id: docustream.id,
-      status
-    }),
+    mutationFn: (status) =>
+      updateDocustream({
+        id: docustream.id,
+        status,
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       router.push("docustreams");
@@ -229,41 +224,44 @@ export default function DocuStreamDetails() {
                   </Text>
                 </View>
               </View>
-              <View style={{ flexDirection: "row", alignItems: "center" }}>
-                {docustream.inferred_patient_species &&
-                  createIconImage(
-                    `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                    {
-                      width: 52,
-                      height: 52,
-                      marginRight: 12,
-                    }
-                  )}
-                <View>
-                  {docustream.inferred_patient_name && (
-                    <Text
-                      type="Medium"
-                      style={{
-                        color: "rgba(255, 255, 255, 0.77)",
-                        fontSize: 16,
-                        marginBottom: 4,
-                        letterSpacing: -0.3,
-                      }}
-                    >
-                      Inferred Patient
-                    </Text>
-                  )}
-                  <Text type="Bold" style={{ color: "white", fontSize: 20 }}>
-                    {docustream.inferred_patient_name}{" "}
-                    <Text style={{ color: "#DDDDDD" }}>as </Text>
-                    {`${docustream.inferred_patient_species
-                      .substring(0, 1)
-                      .toUpperCase()}${docustream.inferred_patient_species.substring(
-                      1
-                    )}`}
-                  </Text>
-                </View>
-              </View>
+              {(docustream.inferred_patient_name &&
+                docustream.inferred_patient_species) ? (
+                  <View style={{ flexDirection: "row", alignItems: "center" }}>
+                    {createIconImage(
+                      `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                      {
+                        width: 52,
+                        height: 52,
+                        marginRight: 12,
+                      }
+                    )}
+                    <View>
+                      <Text
+                        type="Medium"
+                        style={{
+                          color: "rgba(255, 255, 255, 0.77)",
+                          fontSize: 16,
+                          marginBottom: 4,
+                          letterSpacing: -0.3,
+                        }}
+                      >
+                        Inferred Patient
+                      </Text>
+                      <Text
+                        type="Bold"
+                        style={{ color: "white", fontSize: 20 }}
+                      >
+                        {docustream.inferred_patient_name}{" "}
+                        <Text style={{ color: "#DDDDDD" }}>as </Text>
+                        {`${docustream.inferred_patient_species
+                          .substring(0, 1)
+                          .toUpperCase()}${docustream.inferred_patient_species.substring(
+                          1
+                        )}`}
+                      </Text>
+                    </View>
+                  </View>
+                ) : null}
             </SectionedInfoCard>
             <SectionedInfoCard style={{ marginBottom: 12 }}>
               <Pressable

@@ -1,14 +1,9 @@
 import _ from "lodash";
 import { router } from "expo-router";
-import {
-  View,
-  Pressable,
-  ScrollView,
-  RefreshControl,
-} from "react-native";
+import { View, Pressable, ScrollView, RefreshControl } from "react-native";
 import Text from "../../components/SexyText";
 import FontLoader from "../../components/FontLoader";
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
 import { getDocustreams } from "../../api/docuvet";
@@ -28,14 +23,20 @@ export default function Docustreams() {
   const [refreshing, setRefreshing] = useState(false);
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isSuccess } = useQuery({
+  const { data, isLoading, isSuccess, refetch } = useQuery({
     queryKey: ["docustreams"],
     queryFn: async () =>
-      await getDocustreams(null, null, [GENERATING, READY, COMPLETED, IN_PROGRESS]),
+      await getDocustreams(null, null, [
+        GENERATING,
+        READY,
+        COMPLETED,
+        IN_PROGRESS,
+      ]),
   });
 
   const docustreamsByStatus = useMemo(() => {
-    return _.groupBy(data?.docustreams || [], "status");
+    const sorted = _.sortBy(data?.docustreams || [], "start_time").reverse();
+    return _.groupBy(sorted || [], "status");
   }, [data, refreshing]);
 
   const onRefresh = () => {
@@ -44,6 +45,13 @@ export default function Docustreams() {
       setRefreshing(false);
     });
   };
+
+  useEffect(() => {
+    const intervalId = setInterval(refetch, 15000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, []);
 
   return (
     <FontLoader>
