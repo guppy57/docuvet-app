@@ -1,5 +1,6 @@
 import { TextInput, Pressable } from "react-native";
 import { useMemo, useState, useEffect, useRef } from "react";
+import FontLoader from "../FontLoader";
 
 export default function FormInput({
   value,
@@ -52,56 +53,58 @@ export default function FormInput({
   }, [value]);
 
   return (
-    <Pressable
-      style={{
-        borderRadius: 8,
-        backgroundColor: background,
-        borderColor: showError ? "red" : undefined,
-        borderWidth: showError ? 1 : 0,
-        paddingHorizontal: 16,
-        flexDirection: "row",
-        alignItems: "center",
-        ...style,
-      }}
-      onPress={() => inputRef.current.focus()}
-    >
-      {IconLeft && (
-        <IconLeft
-          size={20}
-          color={placeholderColor}
-          style={{
-            flex: 1,
-            marginRight: 8,
-          }}
-        />
-      )}
-      <TextInput
-        ref={inputRef}
+    <FontLoader>
+      <Pressable
         style={{
-          color: textColor,
-          paddingVertical: 8,
-          fontSize: 16,
-          height: height,
-          flex: 10,
+          borderRadius: 8,
+          backgroundColor: background,
+          borderColor: showError ? "red" : undefined,
+          borderWidth: showError ? 1 : 0,
+          paddingHorizontal: 16,
+          flexDirection: "row",
+          alignItems: "center",
+          ...style,
         }}
-        placeholderTextColor={placeholderColor}
-        value={value}
-        onChangeText={(text) => {
-          setHasNotChanged(false);
-          onChange(text);
-        }}
-        placeholder={placeholder}
-      />
-      {IconRight && (
-        <IconRight
-          size={20}
-          color={placeholderColor}
+        onPress={() => inputRef.current.focus()}
+      >
+        {IconLeft && (
+          <IconLeft
+            size={20}
+            color={placeholderColor}
+            style={{
+              flex: 1,
+              marginRight: 8,
+            }}
+          />
+        )}
+        <TextInput
+          ref={inputRef}
           style={{
-            flex: 1,
-            marginLeft: 8,
+            color: textColor,
+            paddingVertical: 8,
+            fontSize: 16,
+            height: height,
+            flex: 10,
           }}
+          placeholderTextColor={placeholderColor}
+          value={value}
+          onChangeText={(text) => {
+            setHasNotChanged(false);
+            onChange(text);
+          }}
+          placeholder={placeholder}
         />
-      )}
-    </Pressable>
+        {IconRight && (
+          <IconRight
+            size={20}
+            color={placeholderColor}
+            style={{
+              flex: 1,
+              marginLeft: 8,
+            }}
+          />
+        )}
+      </Pressable>
+    </FontLoader>
   );
 }

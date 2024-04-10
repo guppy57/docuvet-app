@@ -1,13 +1,14 @@
 import _ from "lodash";
 import { router } from "expo-router";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Pressable, ScrollView } from "react-native";
+import Text from "../components/SexyText";
+import FontLoader from "../components/FontLoader";
 import { useState, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
 import { getDSEmail } from "../api/docuvet";
 import { X, Copy, Check } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
-import { FORREST, DEEPOCEAN } from "../constants/colors";
 import PatientTag from "../components/docustreams/PatientTag";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Clipboard from "expo-clipboard";
@@ -35,97 +36,107 @@ export default function Email() {
   }, []);
 
   return (
-    <LinearGradient
-      colors={["#f0f0f0", "#f0f0f0"]}
-      style={{
-        flex: 1,
-        flexDirection: "column",
-        paddingHorizontal: 20,
-      }}
-    >
-      <Handlebar rgba={"rgba(0,0,0,0.2)"} />
-      {!email && !patient && <TranscriptSkeleton />}
-      {email && patient && (
-        <View style={{ marginTop: 16, flexDirection: "column" }}>
-          <View
-            style={{
-              flexDirection: "row",
-              marginBottom: 16,
-            }}
-          >
-            <View style={{ flex: 1 }} />
-            <Text
+    <FontLoader>
+      <LinearGradient
+        colors={["#f0f0f0", "#f0f0f0"]}
+        style={{
+          flex: 1,
+          flexDirection: "column",
+          paddingHorizontal: 20,
+        }}
+      >
+        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {!email && !patient && <TranscriptSkeleton />}
+        {email && patient && (
+          <View style={{ marginTop: 16, flexDirection: "column" }}>
+            <View
               style={{
-                flex: 4,
-                fontWeight: "500",
-                letterSpacing: -0.5,
-                fontSize: 18,
-                textAlign: "center",
+                flexDirection: "row",
+                marginBottom: 16,
               }}
             >
-              Email
-            </Text>
-            <Pressable
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              onPress={() => {
-                router.back();
-              }}
-            >
-              <X
-                weight={"bold"}
-                size={18}
+              <View style={{ flex: 1 }} />
+              <Text
+                type="Medium"
                 style={{
-                  marginRight: -36,
-                  marginBottom: -4,
-                  color: "#5B5A5B",
+                  flex: 4,
+                  letterSpacing: -0.3,
+                  fontSize: 18,
+                  textAlign: "center",
                 }}
-              />
-            </Pressable>
-          </View>
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
-              marginBottom: 4,
-              marginTop: 12,
-            }}
-          >
-            <PatientTag name={patient.name} species={patient.species} />
-            {showCopy ? (
-              <Pressable
-                onPress={async () => {
-                  await Clipboard.setStringAsync(clipboardText);
-                  await Haptics.notificationAsync(
-                    Haptics.NotificationFeedbackType.Success
-                  );
-                  setShowCopy(false);
-                }}
-                style={{ padding: 4 }}
               >
-                <Copy size={22} color={"#5B5A5B"} style={{ marginRight: 4 }} />
+                Email
+              </Text>
+              <Pressable
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+                onPress={() => {
+                  router.back();
+                }}
+              >
+                <X
+                  weight={"bold"}
+                  size={18}
+                  style={{
+                    marginRight: -36,
+                    marginBottom: -4,
+                    color: "#5B5A5B",
+                  }}
+                />
               </Pressable>
-            ) : (
-              <View style={{ padding: 4 }}>
-                <Check size={22} color={"#5B5A5B"} style={{ marginRight: 4 }} />
-              </View>
-            )}
-          </View>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
+                marginBottom: 4,
+                marginTop: 12,
+              }}
+            >
+              <PatientTag name={patient.name} species={patient.species} />
+              {showCopy ? (
+                <Pressable
+                  onPress={async () => {
+                    await Clipboard.setStringAsync(clipboardText);
+                    await Haptics.notificationAsync(
+                      Haptics.NotificationFeedbackType.Success
+                    );
+                    setShowCopy(false);
+                  }}
+                  style={{ padding: 4 }}
+                >
+                  <Copy
+                    size={22}
+                    color={"#5B5A5B"}
+                    style={{ marginRight: 4 }}
+                  />
+                </Pressable>
+              ) : (
+                <View style={{ padding: 4 }}>
+                  <Check
+                    size={22}
+                    color={"#5B5A5B"}
+                    style={{ marginRight: 4 }}
+                  />
+                </View>
+              )}
+            </View>
 
-          <View style={{ marginTop: 24, marginBottom: 100 }}>
-            <ScrollView>
-              <View style={{ flex: 1, paddingBottom: 200 }}>
-                <Text style={{ fontSize: 16 }}>{email}</Text>
-                <Text style={{ fontSize: 16 }}>[Your name]</Text>
-              </View>
-            </ScrollView>
+            <View style={{ marginTop: 24, marginBottom: 100 }}>
+              <ScrollView>
+                <View style={{ flex: 1, paddingBottom: 200 }}>
+                  <Text style={{ fontSize: 16 }}>{email}</Text>
+                  <Text style={{ fontSize: 16 }}>[Your name]</Text>
+                </View>
+              </ScrollView>
+            </View>
           </View>
-        </View>
-      )}
-    </LinearGradient>
+        )}
+      </LinearGradient>
+    </FontLoader>
   );
 }

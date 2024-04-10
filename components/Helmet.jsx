@@ -1,8 +1,10 @@
-import { View, Text, Pressable, Image } from "react-native";
+import { View, Pressable, Image } from "react-native";
 import { UserCircle } from "phosphor-react-native";
 import { router } from "expo-router";
 import { getAccount } from "../api/id";
 import { useQuery } from "@tanstack/react-query";
+import FontLoader from "./FontLoader";
+import Text from "./SexyText";
 
 export default function Helmet({ children, title, style }) {
   const { data, isSuccess, isLoading } = useQuery({
@@ -11,46 +13,50 @@ export default function Helmet({ children, title, style }) {
   });
 
   return (
-    <View
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        justifyContent: "space-between",
-        paddingBottom: 16,
-        ...style,
-      }}
-    >
+    <FontLoader>
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
+          justifyContent: "space-between",
+          paddingBottom: 16,
+          ...style,
         }}
       >
-        <Pressable
-        onPress={async () => {
-          router.push('profile')
-        }}
-        >
-          {isSuccess && data && (
-            <Image
-              source={{
-                url: data.data.data.profilePicture,
-              }}
-              style={{ width: 40, height: 40, borderRadius: 100 }}
-            />
-          )}
-          {isLoading && <UserCircle size={40} />}
-        </Pressable>
-        <Text
+        <View
           style={{
-            fontSize: 28,
-            marginLeft: 8,
+            flexDirection: "row",
+            alignItems: "center",
           }}
         >
-          {title}
-        </Text>
+          <Pressable
+            onPress={async () => {
+              router.push("profile");
+            }}
+          >
+            {isSuccess && data && (
+              <Image
+                source={{
+                  url: data.data.data.profilePicture,
+                }}
+                style={{ width: 40, height: 40, borderRadius: 100 }}
+              />
+            )}
+            {isLoading && <UserCircle size={40} />}
+          </Pressable>
+          <Text
+            type="Medium"
+            style={{
+              fontSize: 28,
+              marginLeft: 8,
+              letterSpacing: -0.3,
+            }}
+          >
+            {title}
+          </Text>
+        </View>
+        {children}
       </View>
-      {children}
-    </View>
+    </FontLoader>
   );
 }

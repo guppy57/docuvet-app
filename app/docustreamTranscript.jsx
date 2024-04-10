@@ -1,5 +1,7 @@
 import { router } from "expo-router";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Pressable, ScrollView } from "react-native";
+import Text from "../components/SexyText";
+import FontLoader from "../components/FontLoader";
 import { useState, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
 import { getDSTranscript } from "../api/docuvet";
@@ -15,7 +17,7 @@ function FormattedText({ text }) {
     if (str.length === 12) return null;
     return (
       <Text key={index} style={{ marginBottom: 8, fontSize: 17 }}>
-        <Text style={{ fontWeight: "bold", color: FORREST }}>
+        <Text type="Bold" style={{ color: FORREST }}>
           {str.slice(0, 13).replace("_", " ")}
         </Text>
         {str.slice(13, str.length)}
@@ -45,65 +47,67 @@ export default function Transcript() {
   }, []);
 
   return (
-    <LinearGradient
-    colors={["#f0f0f0", "#f0f0f0"]}
-      style={{
-        flex: 1,
-        flexDirection: "column",
-        paddingHorizontal: 20,
-      }}
-    >
-      <Handlebar rgba={"rgba(0,0,0,0.2)"} />
-      {!transcript && !patient && <TranscriptSkeleton />}
-      {transcript && patient && (
-        <View style={{ marginTop: 16 }}>
-          <View
-            style={{
-              flexDirection: "row",
-              marginBottom: 16,
-            }}
-          >
-            <View style={{ flex: 1 }} />
-            <Text
+    <FontLoader>
+      <LinearGradient
+        colors={["#f0f0f0", "#f0f0f0"]}
+        style={{
+          flex: 1,
+          flexDirection: "column",
+          paddingHorizontal: 20,
+        }}
+      >
+        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {!transcript && !patient && <TranscriptSkeleton />}
+        {transcript && patient && (
+          <View style={{ marginTop: 16 }}>
+            <View
               style={{
-                flex: 4,
-                fontWeight: "500",
-                letterSpacing: -0.5,
-                fontSize: 18,
-                textAlign: "center",
+                flexDirection: "row",
+                marginBottom: 16,
               }}
             >
-              Transcript
-            </Text>
-            <Pressable
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              onPress={() => {
-                router.back();
-              }}
-            >
-              <X
-                weight={"bold"}
-                size={18}
+              <View style={{ flex: 1 }} />
+              <Text
+                type="Medium"
                 style={{
-                  marginRight: -20,
-                  marginBottom: -4,
-                  color: "#5B5A5B",
+                  flex: 4,
+                  letterSpacing: -0.3,
+                  fontSize: 18,
+                  textAlign: "center",
                 }}
-              />
-            </Pressable>
-          </View>
-          <PatientTag name={patient.name} species={patient.species} />
-          <ScrollView style={{ marginTop: 24 }}>
-            <View style={{ paddingBottom: 200 }}>
-              <FormattedText text={transcript} />
+              >
+                Transcript
+              </Text>
+              <Pressable
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+                onPress={() => {
+                  router.back();
+                }}
+              >
+                <X
+                  weight={"bold"}
+                  size={18}
+                  style={{
+                    marginRight: -20,
+                    marginBottom: -4,
+                    color: "#5B5A5B",
+                  }}
+                />
+              </Pressable>
             </View>
-          </ScrollView>
-        </View>
-      )}
-    </LinearGradient>
+            <PatientTag name={patient.name} species={patient.species} />
+            <ScrollView style={{ marginTop: 24 }}>
+              <View style={{ paddingBottom: 200 }}>
+                <FormattedText text={transcript} />
+              </View>
+            </ScrollView>
+          </View>
+        )}
+      </LinearGradient>
+    </FontLoader>
   );
 }

@@ -1,6 +1,8 @@
 import _ from "lodash";
 import { router } from "expo-router";
-import { View, Text, Pressable, ScrollView } from "react-native";
+import { View, Pressable, ScrollView } from "react-native";
+import Text from "../components/SexyText";
+import FontLoader from "../components/FontLoader";
 import { useState, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
 import { getDSNotes } from "../api/docuvet";
@@ -69,166 +71,171 @@ export default function Notes() {
   }
 
   return (
-    <LinearGradient
-      colors={["#f0f0f0", "#f0f0f0"]}
-      style={{
-        flex: 1,
-        flexDirection: "column",
-        paddingHorizontal: 20,
-      }}
-    >
-      <Handlebar rgba={"rgba(0,0,0,0.2)"} />
-      {!notesAndSections && !patient && !apptType && <TranscriptSkeleton />}
-      {notesAndSections && patient && apptType && (
-        <View style={{ marginTop: 16, flexDirection: "column" }}>
-          <View
-            style={{
-              flexDirection: "row",
-              marginBottom: 16,
-            }}
-          >
-            <View style={{ flex: 1 }} />
-            <Text
-              style={{
-                flex: 4,
-                fontWeight: "500",
-                letterSpacing: -0.5,
-                fontSize: 18,
-                textAlign: "center",
-              }}
-            >
-              AI Notes
-            </Text>
-            <Pressable
-              style={{
-                flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-              onPress={() => {
-                router.back();
-              }}
-            >
-              <X
-                weight={"bold"}
-                size={18}
-                style={{
-                  marginRight: -36,
-                  marginBottom: -4,
-                  color: "#5B5A5B",
-                }}
-              />
-            </Pressable>
-          </View>
-          <PatientTag name={patient.name} species={patient.species} />
-          <View style={{ marginTop: 24, marginBottom: 100 }}>
+    <FontLoader>
+      <LinearGradient
+        colors={["#f0f0f0", "#f0f0f0"]}
+        style={{
+          flex: 1,
+          flexDirection: "column",
+          paddingHorizontal: 20,
+        }}
+      >
+        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {!notesAndSections && !patient && !apptType && <TranscriptSkeleton />}
+        {notesAndSections && patient && apptType && (
+          <View style={{ marginTop: 16, flexDirection: "column" }}>
             <View
               style={{
                 flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
                 marginBottom: 16,
               }}
             >
-              <Text style={{ fontSize: 24, fontWeight: "bold" }}>
-                {apptType}
+              <View style={{ flex: 1 }} />
+              <Text
+                type="Medium"
+                style={{
+                  flex: 4,
+                  letterSpacing: -0.3,
+                  fontSize: 18,
+                  textAlign: "center",
+                }}
+              >
+                AI Notes
               </Text>
-              {showCopy ? (
-                <Pressable
-                  onPress={async () => {
-                    await Clipboard.setStringAsync(clipboardText);
-                    await Haptics.notificationAsync(
-                      Haptics.NotificationFeedbackType.Success
-                    );
-                    setShowCopy(false);
+              <Pressable
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+                onPress={() => {
+                  router.back();
+                }}
+              >
+                <X
+                  weight={"bold"}
+                  size={18}
+                  style={{
+                    marginRight: -36,
+                    marginBottom: -4,
+                    color: "#5B5A5B",
                   }}
-                  style={{ padding: 4 }}
-                >
-                  <Copy
-                    size={22}
-                    color={"#5B5A5B"}
-                    style={{ marginRight: 4 }}
-                  />
-                </Pressable>
-              ) : (
-                <View style={{ padding: 4 }}>
-                  <Check
-                    size={22}
-                    color={"#5B5A5B"}
-                    style={{ marginRight: 4 }}
-                  />
-                </View>
-              )}
+                />
+              </Pressable>
             </View>
-            <ScrollView>
-              <View style={{ flex: 1, paddingBottom: 200 }}>
-                {getSortedSections().map((section, index) => {
-                  return (
-                    <View key={index} style={{ marginBottom: 8 }}>
-                      <Text
-                        style={{
-                          color: FORREST,
-                          fontWeight: "bold",
-                          fontSize: 20,
-                          letterSpacing: 0.1,
-                        }}
-                      >
-                        {section.title}
-                      </Text>
-                      <View style={{ marginBottom: 12 }}>
-                        {getGroupedRecords()[section.id].map((field, index) => {
-                          return (
-                            <View key={index} style={{ paddingBottom: 6 }}>
-                              <Text
-                                style={{
-                                  fontSize: 16,
-                                  color: DEEPOCEAN,
-                                  fontWeight: "bold",
-                                  marginTop: 8,
-                                  display:
-                                    getGroupedRecords()[section.id].length > 1
-                                      ? "block"
-                                      : "none",
-                                }}
-                              >
-                                {field.field.title}
-                              </Text>
-                              <Text
-                                style={{
-                                  marginTop: 6,
-                                  color: "#413f40",
-                                  fontSize: 15,
-                                  // whitespace-pre-line??
-                                }}
-                              >
-                                {field.value.includes("NA") ||
-                                field.value.includes("N/A") ? (
+            <PatientTag name={patient.name} species={patient.species} />
+            <View style={{ marginTop: 24, marginBottom: 100 }}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  marginBottom: 16,
+                }}
+              >
+                <Text type="Bold" style={{ fontSize: 24 }}>
+                  {apptType}
+                </Text>
+                {showCopy ? (
+                  <Pressable
+                    onPress={async () => {
+                      await Clipboard.setStringAsync(clipboardText);
+                      await Haptics.notificationAsync(
+                        Haptics.NotificationFeedbackType.Success
+                      );
+                      setShowCopy(false);
+                    }}
+                    style={{ padding: 4 }}
+                  >
+                    <Copy
+                      size={22}
+                      color={"#5B5A5B"}
+                      style={{ marginRight: 4 }}
+                    />
+                  </Pressable>
+                ) : (
+                  <View style={{ padding: 4 }}>
+                    <Check
+                      size={22}
+                      color={"#5B5A5B"}
+                      style={{ marginRight: 4 }}
+                    />
+                  </View>
+                )}
+              </View>
+              <ScrollView>
+                <View style={{ flex: 1, paddingBottom: 200 }}>
+                  {getSortedSections().map((section, index) => {
+                    return (
+                      <View key={index} style={{ marginBottom: 8 }}>
+                        <Text
+                          type="Bold"
+                          style={{
+                            color: FORREST,
+                            fontSize: 20,
+                            letterSpacing: 0.1,
+                          }}
+                        >
+                          {section.title}
+                        </Text>
+                        <View style={{ marginBottom: 12 }}>
+                          {getGroupedRecords()[section.id].map(
+                            (field, index) => {
+                              return (
+                                <View key={index} style={{ paddingBottom: 6 }}>
                                   <Text
+                                    type="Bold"
                                     style={{
-                                      fontStyle: "italic",
-                                      color: "#6d6c6d",
+                                      fontSize: 16,
+                                      color: DEEPOCEAN,
+                                      marginTop: 8,
+                                      display:
+                                        getGroupedRecords()[section.id].length >
+                                        1
+                                          ? "block"
+                                          : "none",
                                     }}
                                   >
-                                    Not mentioned
+                                    {field.field.title}
                                   </Text>
-                                ) : (
-                                  <Text>
-                                    {field.value.trim().replace(/\*/g, "-")}
+                                  <Text
+                                    style={{
+                                      marginTop: 6,
+                                      color: "#413f40",
+                                      fontSize: 15,
+                                      // whitespace-pre-line??
+                                    }}
+                                  >
+                                    {field.value.includes("NA") ||
+                                    field.value.includes("N/A") ? (
+                                      <Text
+                                        style={{
+                                          fontStyle: "italic",
+                                          color: "#6d6c6d",
+                                        }}
+                                      >
+                                        Not mentioned
+                                      </Text>
+                                    ) : (
+                                      <Text>
+                                        {field.value.trim().replace(/\*/g, "-")}
+                                      </Text>
+                                    )}
                                   </Text>
-                                )}
-                              </Text>
-                            </View>
-                          );
-                        })}
+                                </View>
+                              );
+                            }
+                          )}
+                        </View>
                       </View>
-                    </View>
-                  );
-                })}
-              </View>
-            </ScrollView>
+                    );
+                  })}
+                </View>
+              </ScrollView>
+            </View>
           </View>
-        </View>
-      )}
-    </LinearGradient>
+        )}
+      </LinearGradient>
+    </FontLoader>
   );
 }

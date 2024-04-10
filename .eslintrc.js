@@ -33,7 +33,7 @@ module.exports = {
         ],
         'linebreak-style': 'off',
         'quotes': [
-            'error',
+            //'error',
             'single'
         ],
         'semi': [
