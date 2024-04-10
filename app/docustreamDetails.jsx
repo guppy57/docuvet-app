@@ -22,7 +22,7 @@ import {
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { getDocustreamDetails } from '../utils/async-storage';
 import {
-  getDocuStreamById, 
+  getDocuStreamById,
   deleteDocustream,
   updateDocustream
 } from '../api/docuvet';
@@ -223,9 +223,8 @@ export default function DocuStreamDetails() {
                     <Text style={{ color: '#DDDDDD' }}>→</Text>{' '}
                     {makeTimeDisplay(new Date(docustream.time_uploaded))}{' '}
                     <Text style={{ color: '#DDDDDD' }}>·</Text>{' '}
-                    {`${Math.floor(docustream.length / 60)}m ${
-                      docustream.length % 60
-                    }s`}
+                    {`${Math.floor(docustream.length / 60)}m ${docustream.length % 60
+                      }s`}
                   </Text>
                 </View>
               </View>
@@ -240,28 +239,28 @@ export default function DocuStreamDetails() {
                     }
                   )}
                 <View>
-                  {docustream.inferred_patient_name && (
-                    <Text
-                      type='Medium'
-                      style={{
-                        color: 'rgba(255, 255, 255, 0.77)',
-                        fontSize: 16,
-                        marginBottom: 4,
-                        letterSpacing: -0.3,
-                      }}
-                    >
-                      Inferred Patient
-                    </Text>
-                  )}
-                  <Text type='Bold' style={{ color: 'white', fontSize: 20 }}>
+
+                  <Text
+                    type='Medium'
+                    style={{
+                      color: 'rgba(255, 255, 255, 0.77)',
+                      fontSize: 16,
+                      marginBottom: 4,
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    Inferred Patient
+                  </Text>
+                  {docustream.inferred_patient_name && docustream.inferred_patient_species && (<Text type='Bold' style={{ color: 'white', fontSize: 20 }}>
                     {docustream.inferred_patient_name}{' '}
                     <Text style={{ color: '#DDDDDD' }}>as </Text>
                     {`${docustream.inferred_patient_species
                       .substring(0, 1)
                       .toUpperCase()}${docustream.inferred_patient_species.substring(
-                      1
-                    )}`}
+                        1
+                      )}`}
                   </Text>
+                  )}
                 </View>
               </View>
             </SectionedInfoCard>
