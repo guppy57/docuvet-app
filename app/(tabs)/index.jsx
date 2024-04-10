@@ -78,7 +78,7 @@ export default function YourDocustreams() {
   const inProgressDocustreams = useMemo(
     () => {
       if (!data) return [];
-      return data.docustreams.filter(docustream => docustream.status === IN_PROGRESS).sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+      return data.docustreams.sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
     },
     [data]
   );
