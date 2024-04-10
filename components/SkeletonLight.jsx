@@ -18,7 +18,7 @@ export default function Skeleton({
         height: newHeight,
         width: newWidth,
         borderRadius: rounded,
-        backgroundColor: "rgba(255,255,255,0.3)",
+        backgroundColor: 'rgba(255,255,255,0.3)',
         marginBottom: bottom,
         marginTop: top,
       }}

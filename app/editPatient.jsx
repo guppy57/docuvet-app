@@ -3,26 +3,26 @@ import {
   Pressable,
   Keyboard,
   TouchableWithoutFeedback,
-} from "react-native";
-import Text from "../components/SexyText";
-import FontLoader from "../components/FontLoader";
-import { useState, useEffect } from "react";
-import { FORREST } from "../constants/colors";
-import { router, useLocalSearchParams } from "expo-router";
-import { Hash, PaintBrush, Note } from "phosphor-react-native";
-import { createIconImage } from "../utils/icons";
-import { updatePatient, createPatient } from "../api/docuvet";
+} from 'react-native';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import { useState, useEffect } from 'react';
+import { FORREST } from '../constants/colors';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Hash, PaintBrush, Note } from 'phosphor-react-native';
+import { createIconImage } from '../utils/icons';
+import { updatePatient, createPatient } from '../api/docuvet';
 import {
   getNewCustomer,
   getPatientDetail,
   removeNewCustomer,
   setNewPatient,
-} from "../utils/async-storage";
-import FormInput from "../components/form/FormInput";
-import FormSubmitButton from "../components/form/FormSubmitButton";
-import CustomerSelectModal from "../components/CustomerSelectModal";
-import SpeciesSelectModal from "../components/SpeciesSelectModal";
-import { LinearGradient } from "expo-linear-gradient";
+} from '../utils/async-storage';
+import FormInput from '../components/form/FormInput';
+import FormSubmitButton from '../components/form/FormSubmitButton';
+import CustomerSelectModal from '../components/CustomerSelectModal';
+import SpeciesSelectModal from '../components/SpeciesSelectModal';
+import { LinearGradient } from 'expo-linear-gradient';
 
 export default function EditPatient() {
   const [isEdit, setIsEdit] = useState(false);
@@ -31,14 +31,14 @@ export default function EditPatient() {
   const [loading, setLoading] = useState(false);
 
   // required fields
-  const [name, setName] = useState("");
+  const [name, setName] = useState('');
   const [species, setSpecies] = useState();
   const [customer, setCustomer] = useState();
 
   // additional fields
-  const [breed, setBreed] = useState("");
-  const [color, setColor] = useState("");
-  const [description, setDescription] = useState("");
+  const [breed, setBreed] = useState('');
+  const [color, setColor] = useState('');
+  const [description, setDescription] = useState('');
   const [invalidInputs, setInvalidInputs] = useState(new Set());
 
   useEffect(() => {
@@ -72,58 +72,58 @@ export default function EditPatient() {
     <FontLoader>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <LinearGradient
-          colors={["#f0f0f0", "#f0f0f0"]}
+          colors={['#f0f0f0', '#f0f0f0']}
           style={{
             flex: 1,
-            flexDirection: "column",
-            justifyContent: "space-between",
+            flexDirection: 'column',
+            justifyContent: 'space-between',
             padding: 20,
           }}
         >
           <View>
             <View
               style={{
-                flexDirection: "row",
+                flexDirection: 'row',
                 marginBottom: 24,
               }}
             >
               <Pressable
                 style={{
                   flex: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
                 onPress={() => {
                   router.back();
                 }}
               >
                 <Text
-                type="Medium"
+                type='Medium'
                   style={{
                     fontSize: 16,
-                    color: "rgba(0,0,0,0.6)",
+                    color: 'rgba(0,0,0,0.6)',
                   }}
                 >
                   Cancel
                 </Text>
               </Pressable>
               <Text
-                type="Medium"
+                type='Medium'
                 style={{
                   flex: 4,
-                  textAlign: "center",
+                  textAlign: 'center',
                   fontSize: 18,
-                  color: "black",
+                  color: 'black',
                   letterSpacing: -0.2,
                 }}
               >
-                {isEdit ? "Edit" : "New"} Patient
+                {isEdit ? 'Edit' : 'New'} Patient
               </Text>
               <View style={{ flex: 1 }} />
             </View>
             <Text
               style={{
-                color: "black",
+                color: 'black',
                 marginBottom: 8,
               }}
             >
@@ -136,23 +136,23 @@ export default function EditPatient() {
               }}
               validate={(text) => text?.length > 0}
               setInvalidInputs={setInvalidInputs}
-              placeholder="Patient Name"
-              placeholderColor="#838388"
-              textColor="black"
+              placeholder='Patient Name'
+              placeholderColor='#838388'
+              textColor='black'
               style={{
                 marginBottom: 8,
               }}
             />
             <Pressable
               style={{
-                color: "black",
+                color: 'black',
                 marginBottom: 8,
                 borderRadius: 8,
-                backgroundColor: "#00000010",
+                backgroundColor: '#00000010',
                 paddingVertical: 8,
                 paddingHorizontal: 16,
-                flexDirection: "row",
-                alignItems: "center",
+                flexDirection: 'row',
+                alignItems: 'center',
               }}
               onPress={() => {
                 setShowSpeciesModal(true);
@@ -161,8 +161,8 @@ export default function EditPatient() {
               {species ? (
                 <View
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
+                    flexDirection: 'row',
+                    alignItems: 'center',
                   }}
                 >
                   <Text
@@ -176,7 +176,7 @@ export default function EditPatient() {
               ) : (
                 <Text
                   style={{
-                    color: "#838388",
+                    color: '#838388',
                     fontSize: 16,
                   }}
                 >
@@ -194,14 +194,14 @@ export default function EditPatient() {
             </Pressable>
             <Pressable
               style={{
-                color: "black",
+                color: 'black',
                 marginBottom: 8,
                 borderRadius: 8,
-                backgroundColor: "#00000010",
+                backgroundColor: '#00000010',
                 paddingVertical: 8,
                 paddingHorizontal: 16,
-                flexDirection: "row",
-                alignItems: "center",
+                flexDirection: 'row',
+                alignItems: 'center',
               }}
               onPress={() => {
                 setShowCustomerModal(true);
@@ -210,8 +210,8 @@ export default function EditPatient() {
               {customer ? (
                 <View
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
+                    flexDirection: 'row',
+                    alignItems: 'center',
                   }}
                 >
                   {createIconImage(
@@ -232,7 +232,7 @@ export default function EditPatient() {
               ) : (
                 <Text
                   style={{
-                    color: "#838388",
+                    color: '#838388',
                     fontSize: 16,
                   }}
                 >
@@ -250,7 +250,7 @@ export default function EditPatient() {
             </Pressable>
             <Text
               style={{
-                color: "black",
+                color: 'black',
                 marginTop: 24,
                 marginBottom: 8,
               }}
@@ -264,9 +264,9 @@ export default function EditPatient() {
               }}
               setInvalidInputs={setInvalidInputs}
               validate={(text) => text?.length <= 64}
-              placeholder="Breed"
-              placeholderColor="#838388"
-              textColor="black"
+              placeholder='Breed'
+              placeholderColor='#838388'
+              textColor='black'
               style={{
                 marginBottom: 8,
               }}
@@ -279,9 +279,9 @@ export default function EditPatient() {
               }}
               setInvalidInputs={setInvalidInputs}
               validate={(text) => text?.length <= 64}
-              placeholder="Color"
-              placeholderColor="#838388"
-              textColor="black"
+              placeholder='Color'
+              placeholderColor='#838388'
+              textColor='black'
               style={{
                 marginBottom: 8,
               }}
@@ -293,9 +293,9 @@ export default function EditPatient() {
                 setDescription(text);
               }}
               setInvalidInputs={setInvalidInputs}
-              placeholder="Description"
-              placeholderColor="#838388"
-              textColor="black"
+              placeholder='Description'
+              placeholderColor='#838388'
+              textColor='black'
               style={{
                 marginBottom: 8,
               }}
@@ -303,9 +303,9 @@ export default function EditPatient() {
             />
           </View>
           <FormSubmitButton
-            text="Done!"
+            text='Done!'
             color={FORREST}
-            textColor="white"
+            textColor='white'
             style={{
               marginBottom: 20,
             }}

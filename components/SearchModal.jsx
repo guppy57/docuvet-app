@@ -1,4 +1,4 @@
-import FormInput from "./form/FormInput";
+import FormInput from './form/FormInput';
 import {
     View,
     Text,

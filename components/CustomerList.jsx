@@ -44,7 +44,7 @@ export default function Customers() {
               customer={customer}
               onPress={() => {
                 setCustomerDetail(customer);
-                router.push("/editCustomer");
+                router.push('/editCustomer');
               }}
             />
           )}
@@ -63,9 +63,9 @@ export default function Customers() {
         >
           <View
             style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
               paddingVertical: 8,
             }}
           >

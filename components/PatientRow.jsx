@@ -31,20 +31,20 @@ export default function PatientRow({
       <FontLoader>
         <Pressable
           style={{
-            flexDirection: "row",
+            flexDirection: 'row',
             paddingVertical: 8,
-            alignItems: "center",
-            justifyContent: "space-between",
+            alignItems: 'center',
+            justifyContent: 'space-between',
             borderBottomWidth: showDivider ? 1 : 0,
-            borderColor: "#DBDBDB",
+            borderColor: '#DBDBDB',
             ...style,
           }}
           onPress={onPress}
         >
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
+              flexDirection: 'row',
+              alignItems: 'center',
             }}
           >
             {createIconImage(
@@ -56,7 +56,7 @@ export default function PatientRow({
               }
             )}
             <Text
-              type="Bold"
+              type='Bold'
               style={{
                 fontSize: 16,
                 letterSpacing: -0.2,
@@ -66,10 +66,10 @@ export default function PatientRow({
             </Text>
           </View>
           <Text
-            type="Medium"
+            type='Medium'
             style={{
               fontSize: 14,
-              color: "rgba(0,0,0,0.6)",
+              color: 'rgba(0,0,0,0.6)',
             }}
           >
             {customerFullName}

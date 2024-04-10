@@ -17,17 +17,17 @@ export default function SwitchTabs({
       <FontLoader>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            flexWrap: "wrap",
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexWrap: 'wrap',
             backgroundColor: BACKGROUND_GREY,
             borderRadius: 8,
             ...style,
           }}
         >
           {tabs.map((tab, index) => {
-            const tabColor = activeTab === tab ? "white" : BACKGROUND_GREY;
+            const tabColor = activeTab === tab ? 'white' : BACKGROUND_GREY;
 
             return (
               <Pressable
@@ -42,9 +42,9 @@ export default function SwitchTabs({
                 onPress={() => setActiveTab(tab)}
               >
                 <Text
-                  type="Medium"
+                  type='Medium'
                   style={{
-                    color: "black",
+                    color: 'black',
                   }}
                 >
                   {tab}

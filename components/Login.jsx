@@ -16,7 +16,7 @@ import {
     setAccount
 } from '../utils/async-storage';
 import { router } from 'expo-router';
-import { ArrowLineUpRight } from "phosphor-react-native";
+import { ArrowLineUpRight } from 'phosphor-react-native';
 
 export default function Login() {
     const [email, setEmail] = useState('');

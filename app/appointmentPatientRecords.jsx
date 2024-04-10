@@ -41,7 +41,7 @@ function separateEmptyFields(records) {
         const field = {
             title,
             section_id,
-            // remove first occurence of "- " in value
+            // remove first occurence of '- ' in value
             value: value.replace(/- /, '')
         };
 

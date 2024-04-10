@@ -1,15 +1,15 @@
-import { View, Image } from "react-native";
-import { Tabs } from "expo-router";
+import { View, Image } from 'react-native';
+import { Tabs } from 'expo-router';
 import {
   Spinner,
   AddressBook,
   Tray,
   Microphone,
   CalendarBlank,
-} from "phosphor-react-native";
-import { router } from "expo-router";
-import { createDocustream } from "../../api/docuvet";
-import { setRecordDocustreamProps } from "../../utils/async-storage";
+} from 'phosphor-react-native';
+import { router } from 'expo-router';
+import { createDocustream } from '../../api/docuvet';
+import { setRecordDocustreamProps } from '../../utils/async-storage';
 
 const SHARED_SCREEN_OPTIONS = {
   headerShown: false,
@@ -20,17 +20,17 @@ const SHARED_SCREEN_OPTIONS = {
 };
 const TAB_ICON_PROPS = {
   size: 28,
-  weight: "bold",
+  weight: 'bold',
 };
-const ACTIVE_COLOR = "#232221";
-const INACTIVE_COLOR = "#B1ABA7";
+const ACTIVE_COLOR = '#232221';
+const INACTIVE_COLOR = '#B1ABA7';
 const chooseColor = (focused) => (focused ? ACTIVE_COLOR : INACTIVE_COLOR);
 
 export default function TabsLayout() {
   return (
     <Tabs>
       <Tabs.Screen
-        name="index"
+        name='index'
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
@@ -44,7 +44,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="docustreams"
+        name='docustreams'
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
@@ -61,7 +61,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="recordDocustreamDummy"
+        name='recordDocustreamDummy'
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: () => {
@@ -72,20 +72,20 @@ export default function TabsLayout() {
               //     padding: 16,
               //     borderRadius: 48,
               //     borderWidth: 1,
-              //     backgroundColor: "#ECFFF3",
-              //     borderColor: "#0B846440",
+              //     backgroundColor: '#ECFFF3',
+              //     borderColor: '#0B846440',
               //   }}
               // >
               //   <Microphone
-              //     weight="bold"
+              //     weight='bold'
               //     {...{
               //       size: 48,
-              //       color: "#0B7E5B",
+              //       color: '#0B7E5B',
               //     }}
               //   />
               // </View>
               <Image
-                source={require("../../assets/recording-button.png")}
+                source={require('../../assets/recording-button.png')}
                 style={{ width: 112, height: 112, marginTop: -48  }}
               />
             );
@@ -98,12 +98,12 @@ export default function TabsLayout() {
 
             await setRecordDocustreamProps(docustream);
 
-            router.push("/recordDocustream");
+            router.push('/recordDocustream');
           },
         })}
       />
       <Tabs.Screen
-        name="customersAndPatients"
+        name='customersAndPatients'
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
@@ -120,7 +120,7 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="appointments"
+        name='appointments'
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (

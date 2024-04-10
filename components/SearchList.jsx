@@ -1,4 +1,4 @@
-import FormInput from "./form/FormInput";
+import FormInput from './form/FormInput';
 import {
     View,
     RefreshControl,
@@ -45,7 +45,7 @@ export default function SearchList(props) {
           {filter && (
             <View
               style={{
-                flexDirection: filter ? "row" : "row-reverse",
+                flexDirection: filter ? 'row' : 'row-reverse',
                 marginBottom: 8,
               }}
             >

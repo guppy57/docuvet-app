@@ -1,35 +1,35 @@
-import { useMemo } from "react";
-import { View, Pressable } from "react-native";
-import Text from "./SexyText";
-import FontLoader from "./FontLoader";
-import Pill from "./Pill";
-import { Clock } from "phosphor-react-native";
+import { useMemo } from 'react';
+import { View, Pressable } from 'react-native';
+import Text from './SexyText';
+import FontLoader from './FontLoader';
+import Pill from './Pill';
+import { Clock } from 'phosphor-react-native';
 import {
   NOT_STARTED,
   IN_PROGRESS,
   GENERATING,
   COMPLETED,
-} from "../constants/appointment-statuses";
-import { SEAFOAM } from "../constants/colors";
-import { router } from "expo-router";
-import { setAppointmentDetails } from "../utils/async-storage";
-import { createIconImage, APPOINTMENT_STATUS_ICONS } from "../utils/icons";
-import { makeTimeDisplay } from "../utils/dates";
+} from '../constants/appointment-statuses';
+import { SEAFOAM } from '../constants/colors';
+import { router } from 'expo-router';
+import { setAppointmentDetails } from '../utils/async-storage';
+import { createIconImage, APPOINTMENT_STATUS_ICONS } from '../utils/icons';
+import { makeTimeDisplay } from '../utils/dates';
 
 export const APPOINTMENT_STATUS_PILL_PROPS = {
   [NOT_STARTED]: {
     text: NOT_STARTED,
-    textColor: "#6D6C6D",
+    textColor: '#6D6C6D',
     ...APPOINTMENT_STATUS_ICONS[NOT_STARTED],
   },
   [IN_PROGRESS]: {
     text: IN_PROGRESS,
-    textColor: "#B58E04",
+    textColor: '#B58E04',
     ...APPOINTMENT_STATUS_ICONS[IN_PROGRESS],
   },
   [GENERATING]: {
     text: GENERATING,
-    textColor: "#108F97",
+    textColor: '#108F97',
     ...APPOINTMENT_STATUS_ICONS[GENERATING],
   },
   [COMPLETED]: {
@@ -62,7 +62,7 @@ export default function Appointment({ appointment }) {
     if (patients.length === 0) {
       return {
         patientsDisplay: null,
-        appointmentTypeTitle: "Appointment",
+        appointmentTypeTitle: 'Appointment',
       };
     }
 
@@ -74,7 +74,7 @@ export default function Appointment({ appointment }) {
         patientsDisplay: (
           <View
             style={{
-              flexDirection: "row",
+              flexDirection: 'row',
             }}
           >
             {patients.map(({ id, icon_int, species: { name } }) => {
@@ -109,12 +109,12 @@ export default function Appointment({ appointment }) {
       patientsDisplay: (
         <View
           style={{
-            flexDirection: "row",
+            flexDirection: 'row',
           }}
         >
           {patientIcon}
           <Text
-            type="Medium"
+            type='Medium'
             style={{
               fontSize: 16,
             }}
@@ -136,18 +136,18 @@ export default function Appointment({ appointment }) {
       style={{
         marginVertical: 16,
         padding: 20,
-        backgroundColor: "#fff",
+        backgroundColor: '#fff',
         borderRadius: 16,
-        borderColor: "#F2F1F2",
+        borderColor: '#F2F1F2',
         borderWidth: 4,
       }}
       onPress={async () => {
         await setAppointmentDetails(appointment);
-        router.push("../appointmentDetails");
+        router.push('../appointmentDetails');
       }}
     >
       <Text
-        type="Bold"
+        type='Bold'
         style={{
           fontSize: 24,
           marginBottom: 8,
@@ -158,20 +158,20 @@ export default function Appointment({ appointment }) {
       </Text>
       <View
         style={{
-          flexDirection: "row",
+          flexDirection: 'row',
         }}
       >
         <Text
           style={{
             fontSize: 16,
-            color: "#9A999A",
+            color: '#9A999A',
           }}
         >
           with
         </Text>
         {customerIcon}
         <Text
-          type="Medium"
+          type='Medium'
           style={{
             fontSize: 16,
           }}
@@ -179,14 +179,14 @@ export default function Appointment({ appointment }) {
       </View>
       <View
         style={{
-          flexDirection: "row",
+          flexDirection: 'row',
           marginVertical: 8,
         }}
       >
         <Text
           style={{
             fontSize: 16,
-            color: "#9A999A",
+            color: '#9A999A',
           }}
         >
           for
@@ -195,14 +195,14 @@ export default function Appointment({ appointment }) {
       </View>
       <View
         style={{
-          flexDirection: "row",
+          flexDirection: 'row',
           marginTop: 8,
         }}
       >
         <Pill
           text={timeText}
-          color="#0B7E5B"
-          textColor="white"
+          color='#0B7E5B'
+          textColor='white'
           IconType={Clock}
         />
         <Pill {...APPOINTMENT_STATUS_PILL_PROPS[status]} />

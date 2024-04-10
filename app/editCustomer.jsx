@@ -4,17 +4,17 @@ import {
   Pressable,
   Keyboard,
   TouchableWithoutFeedback,
-} from "react-native";
-import { useState, useEffect } from "react";
-import FormInput from "../components/form/FormInput";
-import { LinearGradient } from "expo-linear-gradient";
-import { FORREST, MEDICAL_BLUE } from "../constants/colors";
-import { getCustomerDetail, setNewCustomer } from "../utils/async-storage";
-import { createIconImage } from "../utils/icons";
-import { router } from "expo-router";
-import { createCustomer, updateCustomer } from "../api/docuvet";
-import FormSubmitButton from "../components/form/FormSubmitButton";
-import Chance from "chance";
+} from 'react-native';
+import { useState, useEffect } from 'react';
+import FormInput from '../components/form/FormInput';
+import { LinearGradient } from 'expo-linear-gradient';
+import { FORREST, MEDICAL_BLUE } from '../constants/colors';
+import { getCustomerDetail, setNewCustomer } from '../utils/async-storage';
+import { createIconImage } from '../utils/icons';
+import { router } from 'expo-router';
+import { createCustomer, updateCustomer } from '../api/docuvet';
+import FormSubmitButton from '../components/form/FormSubmitButton';
+import Chance from 'chance';
 
 export default function EditCustomer() {
   const [isEdit, setIsEdit] = useState(false);
@@ -22,13 +22,13 @@ export default function EditCustomer() {
   const [loading, setLoading] = useState(false);
 
   // required fields
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
+  const [email, setEmail] = useState('');
   const [avatarBgInt, setAvatarBgInt] = useState(0);
 
   // additional fields
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState('');
 
   // form validation
   const [invalidInputs, setInvalidInputs] = useState(new Set());
@@ -57,25 +57,25 @@ export default function EditCustomer() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <LinearGradient
-        colors={["#f0f0f0", "#f0f0f0"]}
+        colors={['#f0f0f0', '#f0f0f0']}
         style={{
           flex: 1,
-          flexDirection: "column",
-          justifyContent: "space-between",
+          flexDirection: 'column',
+          justifyContent: 'space-between',
           padding: 20,
         }}
       >
         <View>
           <View
             style={{
-              flexDirection: "row",
+              flexDirection: 'row',
             }}
           >
             <Pressable
               style={{
                 flex: 1,
-                alignItems: "center",
-                justifyContent: "center",
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
               onPress={() => {
                 router.back();
@@ -84,31 +84,31 @@ export default function EditCustomer() {
               <Text
                 style={{
                   fontSize: 16,
-                  color: "rgba(0,0,0,0.50)",
+                  color: 'rgba(0,0,0,0.50)',
                 }}
               >
                 Cancel
               </Text>
             </Pressable>
             <Text
-              type="Medium"
+              type='Medium'
               style={{
                 flex: 4,
-                textAlign: "center",
+                textAlign: 'center',
                 fontSize: 18,
-                color: "black",
+                color: 'black',
                 letterSpacing: -0.2,
               }}
             >
-              {isEdit ? "Edit" : "New"} Customer
+              {isEdit ? 'Edit' : 'New'} Customer
             </Text>
             <View style={{ flex: 1 }} />
           </View>
           <View
             style={{
               paddingVertical: 40,
-              alignItems: "center",
-              justifyContent: "center",
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             {createIconImage(`customers/avatars/${avatarBgInt}.png`, {
@@ -118,7 +118,7 @@ export default function EditCustomer() {
           </View>
           <Text
             style={{
-              color: "black",
+              color: 'black',
               marginBottom: 8,
             }}
           >
@@ -126,7 +126,7 @@ export default function EditCustomer() {
           </Text>
           <View
             style={{
-              flexDirection: "row",
+              flexDirection: 'row',
               marginBottom: 8,
             }}
           >
@@ -137,9 +137,9 @@ export default function EditCustomer() {
               }}
               validate={(text) => text?.length && text.length <= 48}
               setInvalidInputs={setInvalidInputs}
-              placeholder="First name"
-              placeholderColor={"rgba(0,0,0,0.50)"}
-              textColor="black"
+              placeholder='First name'
+              placeholderColor={'rgba(0,0,0,0.50)'}
+              textColor='black'
               style={{
                 flex: 1,
                 marginRight: 8,
@@ -152,9 +152,9 @@ export default function EditCustomer() {
               }}
               validate={(text) => text?.length && text.length <= 48}
               setInvalidInputs={setInvalidInputs}
-              placeholder="Last name"
-              placeholderColor={"rgba(0,0,0,0.50)"}
-              textColor="black"
+              placeholder='Last name'
+              placeholderColor={'rgba(0,0,0,0.50)'}
+              textColor='black'
               style={{
                 flex: 1,
               }}
@@ -171,13 +171,13 @@ export default function EditCustomer() {
               text.length <= 64
             }
             setInvalidInputs={setInvalidInputs}
-            placeholder="Email address"
-            placeholderColor={"rgba(0,0,0,0.50)"}
-            textColor="black"
+            placeholder='Email address'
+            placeholderColor={'rgba(0,0,0,0.50)'}
+            textColor='black'
           />
           <Text
             style={{
-              color: "black",
+              color: 'black',
               marginTop: 24,
               marginBottom: 8,
             }}
@@ -191,22 +191,22 @@ export default function EditCustomer() {
             }}
             validate={(text) => {
               // remove all non-digits
-              const digits = text?.replace(/\D/g, "");
+              const digits = text?.replace(/\D/g, '');
 
               return (
                 !text?.length || (/^\d{10}$/.test(digits) && text.length <= 16)
               );
             }}
             setInvalidInputs={setInvalidInputs}
-            placeholder="Phone number"
-            placeholderColor={"rgba(0,0,0,0.50)"}
-            textColor="black"
+            placeholder='Phone number'
+            placeholderColor={'rgba(0,0,0,0.50)'}
+            textColor='black'
           />
         </View>
         <FormSubmitButton
-          text="Done!"
+          text='Done!'
           color={FORREST}
-          textColor="white"
+          textColor='white'
           style={{
             marginBottom: 20,
           }}

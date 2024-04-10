@@ -18,11 +18,11 @@ export default function CustomerRow({customer, onPress}) {
         <Pressable
           key={id}
           style={{
-            flexDirection: "row",
+            flexDirection: 'row',
             paddingVertical: 8,
-            alignItems: "center",
+            alignItems: 'center',
             borderBottomWidth: 1,
-            borderColor: "#DBDBDB",
+            borderColor: '#DBDBDB',
           }}
           onPress={onPress}
         >
@@ -32,7 +32,7 @@ export default function CustomerRow({customer, onPress}) {
             marginRight: 8,
           })}
           <Text
-            type="Bold"
+            type='Bold'
             style={{
               fontSize: 16,
               letterSpacing: -0.2

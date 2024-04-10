@@ -45,7 +45,7 @@ export default function Patients() {
               patient={patient}
               onPress={async () => {
                 await setPatientDetail(patient);
-                router.push("/editPatient");
+                router.push('/editPatient');
               }}
               showDivider={index < patients.length - 1}
             />
@@ -62,9 +62,9 @@ export default function Patients() {
         >
           <View
             style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              alignItems: "center",
+              flexDirection: 'row',
+              justifyContent: 'space-between',
+              alignItems: 'center',
               paddingVertical: 8,
             }}
           >
