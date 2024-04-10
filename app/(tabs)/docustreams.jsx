@@ -75,7 +75,7 @@ export default function Docustreams() {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              marginBottom: 16,
+              marginVertical: 16,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -145,7 +145,7 @@ export default function Docustreams() {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              marginBottom: 16,
+              marginVertical: 16,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>
@@ -228,7 +228,7 @@ export default function Docustreams() {
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "space-between",
-              marginBottom: 16,
+              marginVertical: 16,
             }}
           >
             <View style={{ flexDirection: "row", alignItems: "center" }}>

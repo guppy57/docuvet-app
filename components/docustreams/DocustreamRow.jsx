@@ -56,7 +56,7 @@ export default function DocustreamRow({
       >
         <View
           style={{
-            flex: 7,
+            flex: 5,
             flexDirection: "row",
             alignItems: "center",
             justifyContent: "start"
@@ -72,7 +72,7 @@ export default function DocustreamRow({
                 fontSize: 18,
                 fontWeight: "600",
                 marginBottom: 6,
-                width: '90%'
+                width: '84%'
               }}
               onBlur={async () => {
                 mutate(title);
