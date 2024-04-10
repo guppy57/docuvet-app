@@ -83,6 +83,8 @@ export default function YourDocustreams() {
     [data]
   );
 
+  console.log('data', data);
+
   return (
     <FontLoader>
       <View

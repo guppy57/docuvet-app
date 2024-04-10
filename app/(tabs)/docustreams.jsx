@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { View, Pressable, ScrollView, RefreshControl } from "react-native";
 import Text from "../../components/SexyText";
 import FontLoader from "../../components/FontLoader";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import Helmet from "../../components/Helmet";
 import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
 import { getDocustreams } from "../../api/docuvet";
@@ -15,51 +15,49 @@ import {
   GENERATING,
   READY,
   COMPLETED,
-  IN_PROGRESS,
 } from "../../constants/docustream-statuses";
+
+const STATUSES = [
+  GENERATING,
+  READY,
+  COMPLETED,
+]
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
   const [refreshing, setRefreshing] = useState(false);
+  const intervalId = useRef(null);
+
   const queryClient = useQueryClient();
 
-  const { data, isLoading, isSuccess, refetch } = useQuery({
+  const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
     queryFn: async () =>
-      await getDocustreams(null, null, [
-        GENERATING,
-        READY,
-        COMPLETED,
-        IN_PROGRESS,
-      ]),
+      await getDocustreams(null, null, STATUSES),
   });
 
   const docustreamsByStatus = useMemo(() => {
     const sorted = _.sortBy(data?.docustreams || [], "start_time").reverse();
-    if (sorted.length > 0) {
-      return _.groupBy(sorted || [], "status");
-    } else {
-      return {
-        "Generating": [],
-        "Ready": [],
-        "Completed": [],
-      };
-    }
+    const grouped = _.groupBy(sorted, "status");
+
+    STATUSES.forEach((status) => {
+      if (!grouped[status]) {
+        grouped[status] = [];
+      }
+    });
+
+    return grouped;
   }, [data, refreshing]);
 
-  const onRefresh = () => {
-    setRefreshing(true);
-    queryClient.invalidateQueries({ queryKey: ["docustreams"] }).then(() => {
-      setRefreshing(false);
-    });
-  };
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["docustreams"] })
 
   useEffect(() => {
-    const intervalId = setInterval(refetch, 15000);
+    clearInterval(intervalId.current);
+    intervalId.current = setInterval(refresh, 1000);
     return () => {
-      clearInterval(intervalId);
+      clearInterval(intervalId.current);
     };
-  }, []);
+  }, [refresh]);
 
   return (
     <FontLoader>
@@ -80,9 +78,10 @@ export default function Docustreams() {
         </View>
         <ScrollView
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+            <RefreshControl refreshing={refreshing} onRefresh={refresh} />
           }
           style={{
+            height: "100%",
             paddingHorizontal: 12,
           }}
         >
