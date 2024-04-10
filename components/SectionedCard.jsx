@@ -9,14 +9,14 @@ export default function SectionedInfoCard({
     children,
     style = {},
     spacing = 16,
-    background = "rgba(0, 0, 0, 0.1)",
+    background = 'rgba(0, 0, 0, 0.1)',
 }) {
     return (
       <View
         style={{
           paddingHorizontal: 16,
           paddingVertical: 20,
-          flexDirection: "column",
+          flexDirection: 'column',
           backgroundColor: background,
           borderRadius: 18,
           ...style,

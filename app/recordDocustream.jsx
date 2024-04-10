@@ -4,25 +4,25 @@ import {
   TextInput,
   TouchableWithoutFeedback,
   Image,
-} from "react-native";
-import Text from "../components/SexyText";
-import FontLoader from "../components/FontLoader";
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
-import { router, useNavigation } from "expo-router";
+} from 'react-native';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import { router, useNavigation } from 'expo-router';
 import {
   getRecordDocustreamProps,
   addDocustreamRecording,
   setSubmitDocustreamProps,
-} from "../utils/async-storage";
-import { updateDocustream } from "../api/docuvet";
-import { useQueryClient } from "@tanstack/react-query";
-import { makeDateDisplay, makeTimeDisplay } from "../utils/dates";
-import { Pause, CloudArrowUp, Square, Play } from "phosphor-react-native";
-import { FORREST } from "../constants/colors";
-import { Audio } from "expo-av";
-import { getDurationFormatted } from "../utils/av";
-import Loading from "../components/Loading";
-import Handlebar from "../components/Handlebar";
+} from '../utils/async-storage';
+import { updateDocustream } from '../api/docuvet';
+import { useQueryClient } from '@tanstack/react-query';
+import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
+import { Pause, CloudArrowUp, Square, Play } from 'phosphor-react-native';
+import { FORREST } from '../constants/colors';
+import { Audio } from 'expo-av';
+import { getDurationFormatted } from '../utils/av';
+import Loading from '../components/Loading';
+import Handlebar from '../components/Handlebar';
 
 const PAUSE_PLAY_ICON_PROPS = {
   size: 28,
@@ -94,7 +94,7 @@ export default function RecordDocustream() {
       length,
     });
     setDocustream(updatedDocustream);
-    await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+    await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
   };
 
   useEffect(() => {
@@ -122,7 +122,7 @@ export default function RecordDocustream() {
       unsubscribeListener.current();
     }
     unsubscribeListener.current = navigation.addListener(
-      "beforeRemove",
+      'beforeRemove',
       async (e) => {
         if (recording) {
           await stopRecording();
@@ -155,20 +155,20 @@ export default function RecordDocustream() {
             flex: 1,
           }}
         >
-          <Handlebar rgba={"rgba(0,0,0,0.3)"} />
+          <Handlebar rgba={'rgba(0,0,0,0.3)'} />
           <View
             style={{
               flex: 1,
-              alignItems: "center",
-              justifyContent: "center",
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
             <Pressable
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "80%",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '80%',
               }}
               onPress={() => editTitleRef.current.focus()}
             >
@@ -176,8 +176,8 @@ export default function RecordDocustream() {
                 ref={editTitleRef}
                 style={{
                   fontSize: 24,
-                  fontWeight: "600",
-                  textAlign: "center",
+                  fontWeight: '600',
+                  textAlign: 'center',
                   paddingBottom: 4,
                   borderBottomWidth: titleFocused ? 1 : 0,
                   borderBottomColor: FORREST,
@@ -195,7 +195,7 @@ export default function RecordDocustream() {
                         title,
                       });
                     queryClient.invalidateQueries({
-                      queryKey: ["docustreams"],
+                      queryKey: ['docustreams'],
                     });
 
                     setDocustream(updatedDocustream);
@@ -204,32 +204,32 @@ export default function RecordDocustream() {
               />
             </Pressable>
             <Text
-              type="Medium"
+              type='Medium'
               style={{
                 fontSize: 20,
                 marginTop: 12,
-                color: "rgba(0,0,0,0.6)",
+                color: 'rgba(0,0,0,0.6)',
               }}
             >
               {dateDisplay} at {timeDisplay}
             </Text>
             <Text
-              type="Black"
+              type='Black'
               style={{
                 marginBottom: 24,
                 marginTop: 18,
                 fontSize: 18,
-                color: "#13CA93",
+                color: '#13CA93',
               }}
             >
               {getDurationFormatted(length * 1000)}
             </Text>
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-between",
-                width: "64%",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                width: '64%',
               }}
             >
               <Pressable
@@ -237,9 +237,9 @@ export default function RecordDocustream() {
                 onPress={recording ? stopRecording : startRecording}
               >
                 {recording ? (
-                  <Pause weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
+                  <Pause weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
                 ) : (
-                  <Play weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
+                  <Play weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
                 )}
               </Pressable>
               {/* <Pressable
@@ -253,11 +253,11 @@ export default function RecordDocustream() {
                   padding: 16,
                   borderRadius: 48,
                   borderWidth: 1,
-                  backgroundColor: "#FFE9E9",
-                  borderColor: "#FF000040",
+                  backgroundColor: '#FFE9E9',
+                  borderColor: '#FF000040',
                 }}
               >
-                <Square weight={"bold"} size={48} color={"#FF000080"} />
+                <Square weight={'bold'} size={48} color={'#FF000080'} />
               </Pressable> */}
               <Pressable
                 onPress={async () => {
@@ -268,7 +268,7 @@ export default function RecordDocustream() {
                 }}
               >
                 <Image
-                  source={require("../assets/stop-button.png")}
+                  source={require('../assets/stop-button.png')}
                   style={{ width: 100, height: 100 }}
                 />
               </Pressable>
@@ -279,19 +279,19 @@ export default function RecordDocustream() {
                     await stopRecording();
                   }
                   await setSubmitDocustreamProps(docustream);
-                  router.push("/submitDocustream");
+                  router.push('/submitDocustream');
                 }}
               >
-                <CloudArrowUp weight="bold" size={28} color={FORREST} />
+                <CloudArrowUp weight='bold' size={28} color={FORREST} />
               </Pressable>
             </View>
             <Text
-              type="MediumItalic"
+              type='MediumItalic'
               style={{
                 marginTop: 32,
                 fontSize: 18,
-                width: "70%",
-                textAlign: "center",
+                width: '70%',
+                textAlign: 'center',
               }}
             >
               Please state the Patient name and species before starting.

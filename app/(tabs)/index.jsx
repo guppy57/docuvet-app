@@ -1,30 +1,47 @@
-import _, { filter } from "lodash";
-import { View, Pressable, Alert } from "react-native";
-import Text from "../../components/SexyText";
-import { useMemo, useState } from "react";
-import { Play, CloudArrowUp, TrashSimple } from "phosphor-react-native";
+import {
+  View,
+  Pressable,
+  Alert
+} from 'react-native';
+import Text from '../../components/SexyText';
+import {
+  useMemo,
+  useState
+} from 'react';
+import {
+  Play,
+  CloudArrowUp,
+  TrashSimple
+} from 'phosphor-react-native';
 import {
   IN_PROGRESS,
   GENERATING,
   READY,
-  COMPLETED,
-} from "../../constants/docustream-statuses";
-import { SEAFOAM, FORREST } from "../../constants/colors";
+  COMPLETED
+} from '../../constants/docustream-statuses';
+import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
   removeDocustreamRecordings,
   setRecordDocustreamProps,
-  setSubmitDocustreamProps,
-} from "../../utils/async-storage";
-import { deleteDocustream, getDocustreams } from "../../api/docuvet";
-import { router } from "expo-router";
-import Helmet from "../../components/Helmet";
-import SearchList from "../../components/SearchList";
-import DocustreamRow from "../../components/docustreams/DocustreamRow";
-import Button from "../../components/Button";
-import DocustreamSkeleton from "../../components/docustreams/DocustreamSkeleton";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
-import * as FileSystem from "expo-file-system";
-import FontLoader from "../../components/FontLoader";
+  setSubmitDocustreamProps
+} from '../../utils/async-storage';
+import {
+  deleteDocustream,
+  getDocustreams
+} from '../../api/docuvet';
+import { router } from 'expo-router'
+import Helmet from '../../components/Helmet';
+import SearchList from '../../components/SearchList';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import Button from '../../components/Button';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import {
+  useQuery,
+  useQueryClient,
+  useMutation
+} from '@tanstack/react-query';
+import * as FileSystem from 'expo-file-system';
+import FontLoader from '../../components/FontLoader';
 
 function SkeletonList() {
   return (
@@ -49,28 +66,22 @@ export default function YourDocustreams() {
   const deleteDocustreamMutation = useMutation({
     mutationFn: (docustreamId) => deleteDocustream(docustreamId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+      await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
     },
   });
 
   const { data, isLoading } = useQuery({
-    queryKey: ["docustreams"],
-    queryFn: async () =>
-      await getDocustreams(null, null, [
-        IN_PROGRESS,
-        GENERATING,
-        READY,
-        COMPLETED,
-      ]),
+    queryKey: ['docustreams'],
+    queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS, GENERATING, READY, COMPLETED]),
   });
 
-  const inProgressDocustreams = useMemo(() => {
-    if (!data) return [];
-    const filtered = data.docustreams.filter(
-      (docustream) => docustream.status === IN_PROGRESS
-    );
-    return _.sortBy(filtered, "start_time").reverse();
-  }, [data]);
+  const inProgressDocustreams = useMemo(
+    () => {
+      if (!data) return [];
+      return data.docustreams.filter(docustream => docustream.status === IN_PROGRESS).sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+    },
+    [data]
+  );
 
   return (
     <FontLoader>
@@ -79,10 +90,10 @@ export default function YourDocustreams() {
           flex: 1,
           paddingTop: 64,
           paddingHorizontal: 16,
-          flexDirection: "column",
+          flexDirection: 'column',
         }}
       >
-        <Helmet title="Your DocuStreams" />
+        <Helmet title='Your DocuStreams' />
         {isLoading ? (
           <SkeletonList />
         ) : (
@@ -111,17 +122,17 @@ export default function YourDocustreams() {
                   {docustream.id === selectedDocustreamId && (
                     <View
                       style={{
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                        alignItems: "center",
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                         paddingVertical: 8,
                       }}
                     >
                       <View style={{ flex: 1, marginRight: 3 }}>
                         <Button
-                          icon={<Play size={24} color="white" />}
-                          text="Resume"
-                          textColor="white"
+                          icon={<Play size={24} color='white' />}
+                          text='Resume'
+                          textColor='white'
                           textStyle={{
                             marginLeft: 8,
                             fontSize: 16,
@@ -129,15 +140,15 @@ export default function YourDocustreams() {
                           color={SEAFOAM}
                           onPress={async () => {
                             await setRecordDocustreamProps(docustream);
-                            router.push("/recordDocustream");
+                            router.push('/recordDocustream');
                           }}
                         />
                       </View>
                       <View style={{ flex: 1, marginHorizontal: 3 }}>
                         <Button
-                          icon={<CloudArrowUp size={24} color="white" />}
-                          text="Submit"
-                          textColor="white"
+                          icon={<CloudArrowUp size={24} color='white' />}
+                          text='Submit'
+                          textColor='white'
                           textStyle={{
                             marginLeft: 8,
                             fontSize: 16,
@@ -145,31 +156,31 @@ export default function YourDocustreams() {
                           color={FORREST}
                           onPress={async () => {
                             await setSubmitDocustreamProps(docustream);
-                            router.push("/submitDocustream");
+                            router.push('/submitDocustream');
                           }}
                         />
                       </View>
                       <View style={{ flex: 1, marginLeft: 3 }}>
                         <Button
-                          icon={<TrashSimple size={24} color="white" />}
-                          text="Discard"
-                          textColor="white"
+                          icon={<TrashSimple size={24} color='white' />}
+                          text='Discard'
+                          textColor='white'
                           textStyle={{
                             marginLeft: 8,
                             fontSize: 16,
                           }}
-                          color="#5B5A5B"
+                          color='#5B5A5B'
                           onPress={async () => {
                             Alert.alert(
-                              "Discard DocuStream",
+                              'Discard DocuStream',
                               `Are you sure you want to discard ${docustream.title}? You will not be able to recover any recordings.`,
                               [
                                 {
-                                  text: "Nevermind",
-                                  style: "cancel",
+                                  text: 'Nevermind',
+                                  style: 'cancel',
                                 },
                                 {
-                                  text: "Yes, delete",
+                                  text: 'Yes, delete',
                                   onPress: async () => {
                                     const removedRecordingData =
                                       await removeDocustreamRecordings(
@@ -196,13 +207,15 @@ export default function YourDocustreams() {
               );
             }}
             loading={isLoading}
-            style={{ paddingBottom: 96 }}
+            style={{
+              paddingBottom: 96,
+            }}
           >
             <View
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
                 paddingVertical: 8,
               }}
             >

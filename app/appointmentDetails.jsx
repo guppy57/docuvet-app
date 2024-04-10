@@ -81,7 +81,7 @@ export default function AppointmentDetails() {
         const endTime = new Date(end_time);
         const { dateDisplay } = makeDateDisplay(startTime);
 
-        // display appointment start_time and end_time as a range like the format "3:00 PM to 4:00 PM"
+        // display appointment start_time and end_time as a range like the format '3:00 PM to 4:00 PM'
         const startTimeDisplay = makeTimeDisplay(startTime);
         const endTimeDisplay = makeTimeDisplay(endTime);
         const timeDisplay = `${startTimeDisplay} to ${endTimeDisplay}`;

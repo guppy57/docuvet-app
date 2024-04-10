@@ -1,14 +1,14 @@
-import { View, Pressable, Image } from "react-native";
-import { UserCircle } from "phosphor-react-native";
-import { router } from "expo-router";
-import { getAccount } from "../api/id";
-import { useQuery } from "@tanstack/react-query";
-import FontLoader from "./FontLoader";
-import Text from "./SexyText";
+import { View, Pressable, Image } from 'react-native';
+import { UserCircle } from 'phosphor-react-native';
+import { router } from 'expo-router';
+import { getAccount } from '../api/id';
+import { useQuery } from '@tanstack/react-query';
+import FontLoader from './FontLoader';
+import Text from './SexyText';
 
 export default function Helmet({ children, title, style }) {
   const { data, isSuccess, isLoading } = useQuery({
-    queryKey: ["account"],
+    queryKey: ['account'],
     queryFn: getAccount,
   });
 
@@ -16,22 +16,22 @@ export default function Helmet({ children, title, style }) {
     <FontLoader>
       <View
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "space-between",
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
           paddingBottom: 16,
           ...style,
         }}
       >
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
+            flexDirection: 'row',
+            alignItems: 'center',
           }}
         >
           <Pressable
             onPress={async () => {
-              router.push("profile");
+              router.push('profile');
             }}
           >
             {isSuccess && data && (
@@ -45,7 +45,7 @@ export default function Helmet({ children, title, style }) {
             {isLoading && <UserCircle size={40} />}
           </Pressable>
           <Text
-            type="Medium"
+            type='Medium'
             style={{
               fontSize: 28,
               marginLeft: 8,

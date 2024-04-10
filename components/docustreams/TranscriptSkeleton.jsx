@@ -1,5 +1,5 @@
-import { View } from "react-native";
-import Skeleton from "../Skeleton";
+import { View } from 'react-native';
+import Skeleton from '../Skeleton';
 
 export default function TranscriptSkeleton() {
   return (
@@ -7,16 +7,16 @@ export default function TranscriptSkeleton() {
       <View
         style={{
           paddingTop: 24,
-          flexDirection: "column",
-          alignItems: "center",
-          justifyContent: "center",
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
         <Skeleton height={3} width={24} rounded={4} />
       </View>
       <View
         style={{
-          flexDirection: "column",
+          flexDirection: 'column',
           paddingTop: 24,
         }}
       >
@@ -24,9 +24,9 @@ export default function TranscriptSkeleton() {
           <View key={i}>
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "start",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'start',
                 marginBottom: 8,
               }}
             >
@@ -40,9 +40,9 @@ export default function TranscriptSkeleton() {
             </View>
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "start",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'start',
                 marginBottom: 8,
               }}
             >
@@ -56,9 +56,9 @@ export default function TranscriptSkeleton() {
             </View>
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "start",
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'start',
                 marginBottom: 8,
               }}
             >

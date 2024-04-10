@@ -15,7 +15,7 @@ export default function CustomModal({
             transparent={true}
             onModalClose={onModalClose}
             onRequestClose={onModalClose}
-            animationType="slide"
+            animationType='slide'
         >
             <View style={{
                 borderRadius: 16,

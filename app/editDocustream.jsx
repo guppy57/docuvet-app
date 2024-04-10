@@ -4,24 +4,24 @@ import {
   Keyboard,
   TouchableWithoutFeedback,
   ActivityIndicator,
-} from "react-native";
-import Text from "../components/SexyText";
-import FontLoader from "../components/FontLoader";
-import { useState, useEffect } from "react";
-import { router } from "expo-router";
-import FormInput from "../components/form/FormInput";
-import { UploadSimple } from "phosphor-react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import Handlebar from "../components/Handlebar";
-import { getDocustreamDetails } from "../utils/async-storage";
-import { FORREST } from "../constants/colors";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updateDocustream } from "../api/docuvet";
-import { setDocustreamDetails } from "../utils/async-storage";
+} from 'react-native';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import { useState, useEffect } from 'react';
+import { router } from 'expo-router';
+import FormInput from '../components/form/FormInput';
+import { UploadSimple } from 'phosphor-react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Handlebar from '../components/Handlebar';
+import { getDocustreamDetails } from '../utils/async-storage';
+import { FORREST } from '../constants/colors';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { updateDocustream } from '../api/docuvet';
+import { setDocustreamDetails } from '../utils/async-storage';
 
 export default function EditDocuStream() {
   const [docustream, setDocustream] = useState(null);
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState('');
   const [invalidInputs, setInvalidInputs] = useState(new Set());
   const queryClient = useQueryClient();
 
@@ -32,7 +32,7 @@ export default function EditDocuStream() {
         title,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+      await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
 
       const newDS = docustream;
       newDS.title = title;
@@ -57,27 +57,27 @@ export default function EditDocuStream() {
     <FontLoader>
       <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
         <LinearGradient
-          colors={["#f0f0f0", "#f0f0f0"]}
+          colors={['#f0f0f0', '#f0f0f0']}
           style={{
             flex: 1,
-            flexDirection: "column",
+            flexDirection: 'column',
             paddingHorizontal: 20,
           }}
         >
           <View>
-            <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+            <Handlebar rgba={'rgba(0,0,0,0.2)'} />
             <View
               style={{
                 marginTop: 16,
                 marginBottom: 32,
-                flexDirection: "row",
+                flexDirection: 'row',
               }}
             >
               <Pressable
                 style={{
                   flex: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
                 onPress={() => {
                   router.back();
@@ -86,19 +86,19 @@ export default function EditDocuStream() {
                 <Text
                   style={{
                     fontSize: 16,
-                    color: "rgba(0,0,0,0.6)",
+                    color: 'rgba(0,0,0,0.6)',
                   }}
                 >
                   Cancel
                 </Text>
               </Pressable>
               <Text
-                type="Medium"
+                type='Medium'
                 style={{
                   flex: 4,
-                  textAlign: "center",
+                  textAlign: 'center',
                   fontSize: 18,
-                  color: "black",
+                  color: 'black',
                   letterSpacing: -0.3,
                 }}
               >
@@ -122,9 +122,9 @@ export default function EditDocuStream() {
               }}
               validate={(text) => text?.length > 0}
               setInvalidInputs={setInvalidInputs}
-              placeholder="Title"
-              placeholderColor="#838388"
-              textColor="black"
+              placeholder='Title'
+              placeholderColor='#838388'
+              textColor='black'
               height={48}
             />
           </View>
@@ -136,7 +136,7 @@ export default function EditDocuStream() {
               paddingHorizontal: 24,
               paddingVertical: 21,
               backgroundColor: FORREST,
-              position: "absolute",
+              position: 'absolute',
               bottom: 42,
               left: 20,
               right: 20,
@@ -146,23 +146,23 @@ export default function EditDocuStream() {
             {!isLoading ? (
               <View
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
                 <UploadSimple
-                  weight={"bold"}
+                  weight={'bold'}
                   size={22}
-                  color="rgba(255,255,255,0.9)"
+                  color='rgba(255,255,255,0.9)'
                 />
                 <Text
-                  type="Bold"
+                  type='Bold'
                   style={{
                     fontSize: 17,
                     marginLeft: 8,
                     letterSpacing: -0.4,
-                    color: "white",
+                    color: 'white',
                   }}
                 >
                   Update DocuStream
@@ -171,19 +171,19 @@ export default function EditDocuStream() {
             ) : (
               <View
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
-                <ActivityIndicator style="small" color="white" />
+                <ActivityIndicator style='small' color='white' />
                 <Text
                   style={{
                     fontSize: 17,
                     marginLeft: 8,
-                    fontWeight: "500",
+                    fontWeight: '500',
                     letterSpacing: -0.4,
-                    color: "white",
+                    color: 'white',
                   }}
                 >
                   Updating...

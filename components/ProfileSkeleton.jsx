@@ -1,6 +1,6 @@
-import { View } from "react-native";
-import Skeleton from "./Skeleton";
-import SectionedInfoCard from "./SectionedCard";
+import { View } from 'react-native';
+import Skeleton from './Skeleton';
+import SectionedInfoCard from './SectionedCard';
 
 export default function ProfileSkeleton() {
   return (
@@ -8,9 +8,9 @@ export default function ProfileSkeleton() {
       <View
         style={{
           marginTop: 24,
-          flexDirection: "column",
-          justifyContent: "center",
-          alignItems: "center",
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
         }}
       >
         <Skeleton width={78} height={78} borderRadius={200} bottom={16} />
@@ -18,15 +18,15 @@ export default function ProfileSkeleton() {
         <Skeleton width={22} height={10} bottom={20} />
       </View>
       <SectionedInfoCard
-        background={"rgba(0,0,0,0.04)"}
+        background={'rgba(0,0,0,0.04)'}
         style={{ marginTop: 20 }}
       >
         <View
           style={{
             paddingVertical: 3,
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}
         >
           <Skeleton width={12} height={8} />
@@ -34,7 +34,7 @@ export default function ProfileSkeleton() {
         </View>
       </SectionedInfoCard>
       <SectionedInfoCard
-        background={"rgba(0,0,0,0.04)"}
+        background={'rgba(0,0,0,0.04)'}
         style={{ marginTop: 20 }}
       >
         <View style={{ paddingVertical: 3 }}>

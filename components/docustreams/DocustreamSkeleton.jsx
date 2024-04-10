@@ -1,19 +1,19 @@
-import { View } from "react-native";
-import Skeleton from "../Skeleton";
+import { View } from 'react-native';
+import Skeleton from '../Skeleton';
 
 export default function DocustreamSkeleton() {
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "start",
+        flexDirection: 'row',
+        alignItems: 'start',
         paddingVertical: 8,
       }}
     >
       <Skeleton height={12} width={10} rounded={4} styles={{}} />
       <View
         style={{
-          flexDirection: "column",
+          flexDirection: 'column',
           marginLeft: 8,
         }}
       >

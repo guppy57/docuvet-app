@@ -1,5 +1,5 @@
-import { Stack } from "expo-router";
-import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
+import { Stack } from 'expo-router';
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 
 const RootLayout = () => {
   const queryClient = new QueryClient({
@@ -14,141 +14,141 @@ const RootLayout = () => {
     <QueryClientProvider client={queryClient}>
       <Stack>
         <Stack.Screen
-          name="index"
+          name='index'
           options={{
             headerShown: false,
           }}
         />
         <Stack.Screen
-          name="(tabs)"
+          name='(tabs)'
           options={{
             headerShown: false,
           }}
         />
         <Stack.Screen
-          name="appointmentDetails"
+          name='appointmentDetails'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="editCustomer"
+          name='editCustomer'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="editPatient"
+          name='editPatient'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="editAppointment"
+          name='editAppointment'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="recordAppointment"
+          name='recordAppointment'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="appointmentPatientRecords"
+          name='appointmentPatientRecords'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="editAppointmentPatientRecords"
+          name='editAppointmentPatientRecords'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="appointmentPatientTranscript"
+          name='appointmentPatientTranscript'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="recordDocustream"
+          name='recordDocustream'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="forbidden"
+          name='forbidden'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="error"
+          name='error'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="docustreamDetails"
+          name='docustreamDetails'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="docustreamTranscript"
+          name='docustreamTranscript'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="docustreamNotes"
+          name='docustreamNotes'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="docustreamEmail"
+          name='docustreamEmail'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="submitDocustream"
+          name='submitDocustream'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="editDocustream"
+          name='editDocustream'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
         <Stack.Screen
-          name="profile"
+          name='profile'
           options={{
             headerShown: false,
-            presentation: "modal",
+            presentation: 'modal',
           }}
         />
       </Stack>

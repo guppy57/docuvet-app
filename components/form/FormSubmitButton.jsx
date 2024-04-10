@@ -22,11 +22,11 @@ export default function FormSubmitButton({
 
     return showConfirmation ? (
       <FontLoader>
-        <View style={{ flexDirection: "row" }}>
+        <View style={{ flexDirection: 'row' }}>
           <Pressable
             style={{
               flex: 1,
-              backgroundColor: "#ECECEC",
+              backgroundColor: '#ECECEC',
               opacity: disabled ? 0.5 : 1,
               paddingHorizontal: 24,
               paddingVertical: 21,
@@ -41,10 +41,10 @@ export default function FormSubmitButton({
             }}
           >
             <Text
-              type="Bold"
+              type='Bold'
               style={{
-                color: "black",
-                textAlign: "center",
+                color: 'black',
+                textAlign: 'center',
                 fontSize: 17,
                 letterSpacing: -0.2,
               }}
@@ -69,10 +69,10 @@ export default function FormSubmitButton({
             }}
           >
             <Text
-              type="Bold"
+              type='Bold'
               style={{
-                color: "white",
-                textAlign: "center",
+                color: 'white',
+                textAlign: 'center',
                 fontSize: 17,
                 letterSpacing: -0.2,
               }}
@@ -104,10 +104,10 @@ export default function FormSubmitButton({
           }}
         >
           <Text
-            type="Bold"
+            type='Bold'
             style={{
               color: textColor,
-              textAlign: "center",
+              textAlign: 'center',
               fontSize: 17,
               letterSpacing: -0.2,
             }}

@@ -1,37 +1,44 @@
 import {
   View,
   // Pressable
-} from "react-native";
-import Text from "../components/SexyText";
-import FontLoader from "../components/FontLoader";
+} from 'react-native';
+import {
+  useState,
+} from 'react';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
 import {
   getSubmitDocustreamProps,
   getDocustreamRecordings,
   removeDocustreamRecordings,
-} from "../utils/async-storage";
-import { router } from "expo-router";
-import { getMonth, makeTimeDisplay } from "../utils/dates";
+} from '../utils/async-storage';
+import { router } from 'expo-router';
+import { getMonth, makeTimeDisplay } from '../utils/dates';
 import {
   submitDocustreamAudio,
   getAppointmentTypes,
   updateDocustream,
-} from "../api/docuvet";
-import { FORREST } from "../constants/colors";
-import { useQueryClient, useQuery } from "@tanstack/react-query";
+} from '../api/docuvet';
+import { FORREST } from '../constants/colors';
+import {
+  useQueryClient,
+  useQuery
+} from '@tanstack/react-query';
 // import {
 //     Stethoscope,
 //     ArrowRight
 // } from 'phosphor-react-native'
-import ButtonSelectList from "../components/ButtonSelectList";
-import Loading from "../components/Loading";
-import Button from "../components/Button";
+import ButtonSelectList from '../components/ButtonSelectList';
+import Loading from '../components/Loading';
+import Button from '../components/Button';
 // import PatientSelectModal from '../components/PatientSelectModal';
 // import PatientRow from '../components/PatientRow';
-import Handlebar from "../components/Handlebar";
+import Handlebar from '../components/Handlebar';
 
 export default function SubmitDocustream() {
   // const [patientSelectVisible, setPatientSelectVisible] = useState(false);
   // const [patient, setPatient] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const queryClient = useQueryClient();
 
@@ -39,12 +46,12 @@ export default function SubmitDocustream() {
     data: appointmentTypesResponse,
     isLoading: appointmentTypesIsLoading,
   } = useQuery({
-    queryKey: ["appointmentTypes"],
+    queryKey: ['appointmentTypes'],
     queryFn: async () => await getAppointmentTypes(),
   });
 
   const { data: docustream, isLoading: docustreamIsLoading } = useQuery({
-    queryKey: ["submitDocustreamProps"],
+    queryKey: ['submitDocustreamProps'],
     queryFn: async () => await getSubmitDocustreamProps(),
   });
 
@@ -71,24 +78,24 @@ export default function SubmitDocustream() {
       style={{
         flex: 1,
         paddingHorizontal: 20,
-        alignItems: "center",
-        justifyContent: "space-between",
+        alignItems: 'center',
+        justifyContent: 'space-between',
       }}
     >
       <View
         style={{
-          width: "100%",
-          alignItems: "center",
-          justifyContent: "center",
+          width: '100%',
+          alignItems: 'center',
+          justifyContent: 'center',
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        <Handlebar rgba={'rgba(0,0,0,0.2)'} />
         <Text
-          type="Bold"
+          type='Bold'
           style={{
             marginTop: 32,
-            width: "100%",
-            textAlign: "center",
+            width: '100%',
+            textAlign: 'center',
             fontSize: 24,
             letterSpacing: -0.3,
           }}
@@ -96,17 +103,17 @@ export default function SubmitDocustream() {
           What type of DocuStream is this?
         </Text>
         <Text
-          type="Medium"
+          type='Medium'
           style={{
             fontSize: 18,
-            fontWeight: "500",
-            color: "#413F40",
+            fontWeight: '500',
+            color: '#413F40',
             marginTop: 8,
             marginBottom: 16,
           }}
         >
           {`${month.substring(0, 3)} ${day} `}
-          <Text type="Medium" style={{ color: "#6D6C6D", fontWeight: "400" }}>
+          <Text type='Medium' style={{ color: '#6D6C6D', fontWeight: '400' }}>
             started at
           </Text>
           {` ${makeTimeDisplay(new Date(startDateTime))} `}
@@ -114,8 +121,10 @@ export default function SubmitDocustream() {
         <ButtonSelectList
           buttons={appointmentTypeButtons}
           onSelect={async (appointmentTypeId) => {
+            setIsSubmitting(true);
+
             const allRecordingData = await getDocustreamRecordings();
-            const recordingData = allRecordingData[docustream.id];
+            const uris = allRecordingData[docustream.id].map(({ uri }) => uri);
 
             await updateDocustream({
               id: docustream.id,
@@ -123,50 +132,53 @@ export default function SubmitDocustream() {
             });
             await submitDocustreamAudio(
               docustream.id,
-              recordingData.map(({ uri }) => uri)
+              uris
             );
-            queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+            queryClient.invalidateQueries({ queryKey: ['docustreams'] });
             await removeDocustreamRecordings(docustream.id);
             router.back();
             router.setParams({ refresh: true });
+
+            setIsSubmitting(false);
           }}
           style={{
-            width: "100%",
-            alignItems: "center",
-            justifyContent: "center",
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
           buttonStyle={{
             marginBottom: 8,
             paddingVertical: 16,
             borderRadius: 16,
           }}
+          disabled={isSubmitting}
         />
         <Text
-          type="Medium"
+          type='Medium'
           style={{
             marginTop: 16,
             fontSize: 16,
-            textAlign: "center",
+            textAlign: 'center',
           }}
         >
           <Text
-            type="Bold"
+            type='Bold'
             style={{
               fontSize: 16,
             }}
           >
-            Note:{" "}
+            Note:{' '}
           </Text>
           You
           <Text
-            type="Medium"
+            type='Medium'
             style={{
               fontSize: 16,
-              color: "red",
+              color: 'red',
             }}
           >
-            {" "}
-            cannot{" "}
+            {' '}
+            cannot{' '}
           </Text>
           update your recordings after selecting an appointment type
         </Text>
@@ -223,7 +235,7 @@ export default function SubmitDocustream() {
           paddingHorizontal: 24,
           paddingVertical: 21,
           backgroundColor: FORREST,
-          position: "absolute",
+          position: 'absolute',
           bottom: 42,
           left: 20,
           right: 20,
@@ -231,11 +243,11 @@ export default function SubmitDocustream() {
         }}
         textStyle={{
           fontSize: 17,
-          fontFamily: "Satoshi-Bold"
+          fontFamily: 'Satoshi-Bold'
         }}
         color={FORREST}
-        text="Nevermind and go back"
-        textColor="white"
+        text='Nevermind and go back'
+        textColor='white'
         onPress={() => router.back()}
       />
     </View>

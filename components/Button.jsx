@@ -1,6 +1,6 @@
-import { Pressable } from "react-native";
-import Text from "./SexyText";
-import FontLoader from "./FontLoader";
+import { Pressable } from 'react-native';
+import Text from './SexyText';
+import FontLoader from './FontLoader';
 
 export default function DocuvetButton(props) {
   const { style, textStyle, icon, color, textColor, text, onPress } = props;
@@ -10,9 +10,9 @@ export default function DocuvetButton(props) {
       <Pressable
         onPress={onPress}
         style={{
-          flexDirection: "row",
-          alignItems: "center",
-          justifyContent: "center",
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
           backgroundColor: color,
           borderRadius: 8,
           paddingVertical: 8,
@@ -22,7 +22,7 @@ export default function DocuvetButton(props) {
       >
         {icon}
         <Text
-          type="Medium"
+          type='Medium'
           style={{
             color: textColor,
             ...textStyle,
