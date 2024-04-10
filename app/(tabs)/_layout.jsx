@@ -1,10 +1,9 @@
-import { View, Image } from 'react-native';
+import { Image } from 'react-native';
 import { Tabs } from 'expo-router';
 import {
   Spinner,
   AddressBook,
   Tray,
-  Microphone,
   CalendarBlank,
 } from 'phosphor-react-native';
 import { router } from 'expo-router';
@@ -14,9 +13,10 @@ import { setRecordDocustreamProps } from '../../utils/async-storage';
 const SHARED_SCREEN_OPTIONS = {
   headerShown: false,
   tabBarShowLabel: false,
-  tabBarIconStyle: {
-    marginTop: 12,
-  },
+  tabBarStyle: {
+    height: 80,
+    paddingTop: 16,
+  }
 };
 const TAB_ICON_PROPS = {
   size: 28,
@@ -86,7 +86,7 @@ export default function TabsLayout() {
               // </View>
               <Image
                 source={require('../../assets/recording-button.png')}
-                style={{ width: 112, height: 112, marginTop: -48  }}
+                style={{ width: 112, height: 112, marginTop: -48 }}
               />
             );
           },
