@@ -72,7 +72,7 @@ export default function YourDocustreams() {
 
   const { data, isLoading } = useQuery({
     queryKey: ['docustreams'],
-    queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS, GENERATING, READY, COMPLETED]),
+    queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS]),
   });
 
   const inProgressDocustreams = useMemo(
