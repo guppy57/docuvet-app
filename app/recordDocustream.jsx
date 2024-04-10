@@ -30,11 +30,14 @@ const PAUSE_PLAY_ICON_PROPS = {
 export default function RecordDocustream() {
   const [loading, setLoading] = useState(true);
   const [docustream, setDocustream] = useState({});
+  const [length, setLength] = useState(0);
   const [title, setTitle] = useState(null);
   const [titleFocused, setTitleFocused] = useState(false);
   const [recording, setRecording] = useState(null);
-  const [intervalId, setIntervalId] = useState(null);
   const [initiateRecording, setInitiateRecording] = useState(false);
+
+  const intervalId = useRef(null);
+  const unsubscribeListener = useRef(null);
 
   const editTitleRef = useRef(null);
 
@@ -46,7 +49,7 @@ export default function RecordDocustream() {
 
   const queryClient = useQueryClient();
 
-  const startRecording = useCallback(async () => {
+  const startRecording = async () => {
     await requestPermission();
 
     await Audio.setAudioModeAsync({
@@ -60,24 +63,14 @@ export default function RecordDocustream() {
     setRecording(newRecording);
 
     let currentLength = docustream.length;
-    const id = setInterval(() => {
-      setDocustream({
-        ...docustream,
-        length: ++currentLength,
-      });
+    intervalId.current = setInterval(() => {
+      setLength(++currentLength);
     }, 1000);
-    setIntervalId(id);
-  }, [
-    recordingPermission,
-    docustream,
-    setDocustream,
-    requestPermission,
-    setRecording,
-  ]);
+  };
 
-  const stopRecording = useCallback(async () => {
-    clearInterval(intervalId);
-    setIntervalId(null);
+  const stopRecording = async () => {
+    clearInterval(intervalId.current);
+    intervalId.current = null;
     const { durationMillis } = await recording.getStatusAsync();
 
     await recording.stopAndUnloadAsync();
@@ -91,27 +84,21 @@ export default function RecordDocustream() {
       duration: durationMillis,
     };
 
-    addDocustreamRecording(docustreamId, recordingData);
     setRecording(null);
+    await addDocustreamRecording(docustreamId, recordingData);
 
-    await updateDocustream({
+    const { docustream: updatedDocustream } = await updateDocustream({
       id: docustreamId,
-      length: docustream.length,
+      length
     });
-    queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-  }, [
-    recording,
-    docustreamId,
-    docustream,
-    addDocustreamRecording,
-    setRecording,
-    setDocustream,
-    updateDocustream,
-  ]);
+    setDocustream(updatedDocustream);
+    await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+  };
 
   useEffect(() => {
     getRecordDocustreamProps().then((docustream) => {
       setDocustream(docustream);
+      setLength(docustream.length);
       setTitle(docustream.title);
       setLoading(false);
       setInitiateRecording(true);
@@ -122,21 +109,22 @@ export default function RecordDocustream() {
     if (initiateRecording) {
       startRecording();
     }
+
+    return () => {
+      clearInterval(intervalId);
+    }
   }, [initiateRecording]);
 
   useEffect(() => {
-    navigation.removeListener("beforeRemove");
-    navigation.addListener("beforeRemove", (e) => {
-      e.preventDefault();
-
+    if (unsubscribeListener.current) {
+      unsubscribeListener.current();
+    }
+    unsubscribeListener.current = navigation.addListener("beforeRemove", async (e) => {
       if (recording) {
-        stopRecording().then(() => console.log("recording stopped"));
+        await stopRecording();
       }
-
-      navigation.dispatch(e.data.action);
-      router.setParams({ refresh: true });
     });
-  }, [recording]);
+  }, [stopRecording]);
 
   const {
     id: docustreamId,
@@ -224,7 +212,7 @@ export default function RecordDocustream() {
               fontWeight: "bold",
             }}
           >
-            {getDurationFormatted(docustream.length * 1000)}
+            {getDurationFormatted(length * 1000)}
           </Text>
           <View
             style={{
@@ -245,7 +233,10 @@ export default function RecordDocustream() {
               )}
             </Pressable>
             <Pressable
-              onPress={() => {
+              onPress={async () => {
+                if (recording) {
+                  await stopRecording();
+                }
                 router.back();
               }}
               style={{
