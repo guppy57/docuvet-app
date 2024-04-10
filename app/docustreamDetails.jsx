@@ -30,7 +30,7 @@ import { getMonth, makeTimeDisplay, getDay } from '../utils/dates';
 import { createIconImage } from '../utils/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRefresh } from '../hooks/use-refresh';
-import { READY, COMPLETED } from '../constants/appointment-statuses';
+import { READY, COMPLETED } from '../constants/docustream-statuses';
 import Handlebar from '../components/Handlebar';
 import CalendarIcon from '../components/CalendarIcon';
 import SectionedInfoCard from '../components/SectionedCard';
