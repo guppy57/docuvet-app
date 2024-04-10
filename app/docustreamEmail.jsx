@@ -95,7 +95,7 @@ export default function Email() {
               marginTop: 12,
             }}
           >
-            <PatientTag name={patient.name} species={patient.species} />
+            {patient.name && <PatientTag name={patient.name} species={patient.species} />}
             {showCopy ? (
               <Pressable
                 onPress={async () => {
