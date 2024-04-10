@@ -137,7 +137,7 @@ export default function SubmitDocustream() {
             await removeDocustreamRecordings(docustream.id);
             router.back();
 
-            queryClient.invalidateQueries({ queryKey: ['docustreams', 'inProgressDocustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['docustreams', 'inProgressDocustreams'] });
 
             setIsSubmitting(false);
           }}
