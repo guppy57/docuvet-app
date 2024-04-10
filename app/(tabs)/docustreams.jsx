@@ -40,9 +40,9 @@ export default function Docustreams() {
       return _.groupBy(sorted || [], "status");
     } else {
       return {
-        "Generating": [],
-        "Ready": [],
-        "Completed": [],
+        Generating: [],
+        Ready: [],
+        Completed: [],
       };
     }
   }, [data, refreshing]);
@@ -82,8 +82,9 @@ export default function Docustreams() {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
           }
-          style={{
+          contentContainerStyle={{
             paddingHorizontal: 12,
+            paddingBottom: 78,
           }}
         >
           <View
