@@ -187,7 +187,7 @@ export default function Notes() {
                                   marginTop: 8,
                                   display:
                                     getGroupedRecords()[section.id].length > 1
-                                      ? "block"
+                                      ? "flex"
                                       : "none",
                                 }}
                               >
