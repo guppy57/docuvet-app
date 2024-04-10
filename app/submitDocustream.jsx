@@ -4,10 +4,6 @@ import {
     // Pressable
 } from 'react-native';
 import {
-    useState,
-    useEffect
-} from 'react';
-import {
     getSubmitDocustreamProps,
     getDocustreamRecordings,
     removeDocustreamRecordings
@@ -20,6 +16,7 @@ import {
     updateDocustream
 } from "../api/docuvet";
 import { FORREST } from '../constants/colors'
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 // import {
 //     Stethoscope,
 //     ArrowRight
@@ -30,33 +27,39 @@ import Button from '../components/Button';
 // import PatientSelectModal from '../components/PatientSelectModal';
 // import PatientRow from '../components/PatientRow';
 import Handlebar from '../components/Handlebar';
-import { useQuery } from '@tanstack/react-query';
 
 export default function SubmitDocustream() {
-    const [loading, setLoading] = useState(true);
     // const [patientSelectVisible, setPatientSelectVisible] = useState(false);
-    const [docustream, setDocustream] = useState({});
-    const [appointmentTypes, setAppointmentTypes] = useState([]);
     // const [patient, setPatient] = useState(null);
 
-    useEffect(() => {
-        setLoading(true);
-        Promise.all([
-            getSubmitDocustreamProps()
-                .then(docustream => setDocustream(docustream)),
-            getAppointmentTypes()
-                .then(({ appointment_types }) => setAppointmentTypes(appointment_types))
-        ]).then(() => setLoading(false));
-    }, []);
+    const queryClient = useQueryClient();
 
+    const {
+        data: appointmentTypesResponse,
+        isLoading: appointmentTypesIsLoading
+    } = useQuery({
+        queryKey: ["appointmentTypes"],
+        queryFn: async () => await getAppointmentTypes(),
+    });
+
+    const {
+        data: docustream,
+        isLoading: docustreamIsLoading
+    } = useQuery({
+        queryKey: ["submitDocustreamProps"],
+        queryFn: async () => 
+            await getSubmitDocustreamProps(),
+    });
+
+    if (docustreamIsLoading || appointmentTypesIsLoading) {
+        return <Loading />;
+    }
+
+    const appointmentTypes = appointmentTypesResponse.appointment_types;
     const appointmentTypeButtons = appointmentTypes.map(({ id, title }) => ({
         datum: id,
         text: title
     }), [appointmentTypes]);
-
-    if (loading) {
-        return <Loading />;
-    }
 
     const {
         start_time: startTimeISO,
@@ -111,6 +114,7 @@ export default function SubmitDocustream() {
                             docustream.id,
                             recordingData.map(({ uri }) => uri)
                         );
+                        queryClient.invalidateQueries({ queryKey: ["docustreams"] });
                         await removeDocustreamRecordings(docustream.id);
 
                         router.back();
