@@ -94,7 +94,7 @@ export default function RecordDocustream() {
       length,
     });
     setDocustream(updatedDocustream);
-    await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+    await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
   };
 
   useEffect(() => {
@@ -195,7 +195,7 @@ export default function RecordDocustream() {
                         title,
                       });
                     queryClient.invalidateQueries({
-                      queryKey: ['docustreams'],
+                      queryKey: ['inProgressDocustreams'],
                     });
 
                     setDocustream(updatedDocustream);

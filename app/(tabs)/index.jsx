@@ -66,12 +66,12 @@ export default function YourDocustreams() {
   const deleteDocustreamMutation = useMutation({
     mutationFn: (docustreamId) => deleteDocustream(docustreamId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+      await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
     },
   });
 
   const { data, isLoading } = useQuery({
-    queryKey: ['docustreams'],
+    queryKey: ['inProgressDocustreams'],
     queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS]),
   });
 
@@ -98,6 +98,9 @@ export default function YourDocustreams() {
           <SkeletonList />
         ) : (
           <SearchList
+            style={{
+                height: '100%',
+            }}
             data={inProgressDocustreams}
             renderDatum={(docustream) => {
               return (
@@ -207,9 +210,6 @@ export default function YourDocustreams() {
               );
             }}
             loading={isLoading}
-            style={{
-              
-            }}
           >
             <View
               style={{
