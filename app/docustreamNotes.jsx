@@ -123,7 +123,9 @@ export default function Notes() {
                 />
               </Pressable>
             </View>
-            <PatientTag name={patient.name} species={patient.species} />
+            {patient.name && (
+              <PatientTag name={patient.name} species={patient.species} />
+            )}
             <View style={{ marginTop: 24, marginBottom: 100 }}>
               <View
                 style={{

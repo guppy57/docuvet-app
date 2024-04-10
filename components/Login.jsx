@@ -47,6 +47,7 @@ export default function Login() {
         // FAQ: why not just use Promise.all? React Native is single threaded
         await setAccount(account);
         await setKreativeIdToken(key);
+        setLoading(false);
 
         router.replace('(tabs)');
     };

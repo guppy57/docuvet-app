@@ -230,26 +230,29 @@ export default function DocuStreamDetails() {
                 </View>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center" }}>
-                {createIconImage(
-                  `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                  {
-                    width: 52,
-                    height: 52,
-                    marginRight: 12,
-                  }
-                )}
+                {docustream.inferred_patient_species &&
+                  createIconImage(
+                    `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                    {
+                      width: 52,
+                      height: 52,
+                      marginRight: 12,
+                    }
+                  )}
                 <View>
-                  <Text
-                    type="Medium"
-                    style={{
-                      color: "rgba(255, 255, 255, 0.77)",
-                      fontSize: 16,
-                      marginBottom: 4,
-                      letterSpacing: -0.3,
-                    }}
-                  >
-                    Inferred Patient
-                  </Text>
+                  {docustream.inferred_patient_name && (
+                    <Text
+                      type="Medium"
+                      style={{
+                        color: "rgba(255, 255, 255, 0.77)",
+                        fontSize: 16,
+                        marginBottom: 4,
+                        letterSpacing: -0.3,
+                      }}
+                    >
+                      Inferred Patient
+                    </Text>
+                  )}
                   <Text type="Bold" style={{ color: "white", fontSize: 20 }}>
                     {docustream.inferred_patient_name}{" "}
                     <Text style={{ color: "#DDDDDD" }}>as </Text>
