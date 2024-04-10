@@ -32,17 +32,12 @@ export default function DocustreamRow({
   const { mutate } = useMutation({
     mutationFn: async (title) => {
       const response = await updateDocustream({ id, title });
-      console.log(response)
+      console.log(response);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["docustreams"] });
     },
   });
-
-  const handleChangeText = (text) => {
-    setTitle(text)
-    mutate(text);
-  }
 
   return (
     <View
@@ -71,7 +66,7 @@ export default function DocustreamRow({
             <TextInput
               editable
               style={{ fontSize: 16, fontWeight: "bold", marginBottom: 6 }}
-              onChangeText={text => handleChangeText(text)}
+              onChangeText={text => mutate(text)}
             >{title}</TextInput>
             <Text style={{ fontSize: 15, fontWeight: "500", color: "#413F40" }}>
               {`${month.substring(0, 3)} ${date} `}

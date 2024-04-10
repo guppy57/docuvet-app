@@ -3,43 +3,27 @@ import {
   Text,
   Pressable,
   TextInput,
-  TouchableWithoutFeedback
-} from 'react-native';
-import {
-  useState,
-  useMemo,
-  useEffect,
-  useRef,
-  useCallback
-} from 'react';
-import { router, useNavigation } from 'expo-router';
+  TouchableWithoutFeedback,
+} from "react-native";
+import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { router, useNavigation } from "expo-router";
 import {
   getRecordDocustreamProps,
   addDocustreamRecording,
-  setSubmitDocustreamProps
-} from '../utils/async-storage';
-import { updateDocustream } from '../api/docuvet';
-import {
-  useQuery,
-  useQueryClient,
-  useMutation
-} from "@tanstack/react-query";
-import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
-import {
-  Pause,
-  CloudArrowUp,
-  Square,
-  Play,
-} from 'phosphor-react-native'
-import { FORREST } from '../constants/colors';
-import { Audio } from 'expo-av';
-import { getDurationFormatted } from '../utils/av';
+  setSubmitDocustreamProps,
+} from "../utils/async-storage";
+import { updateDocustream } from "../api/docuvet";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { makeDateDisplay, makeTimeDisplay } from "../utils/dates";
+import { Pause, CloudArrowUp, Square, Play } from "phosphor-react-native";
+import { FORREST } from "../constants/colors";
+import { Audio } from "expo-av";
+import { getDurationFormatted } from "../utils/av";
 import Loading from "../components/Loading";
 import Handlebar from "../components/Handlebar";
 
 const PAUSE_PLAY_ICON_PROPS = {
   size: 24,
-  weight: 'bold',
   color: FORREST,
 };
 
@@ -54,7 +38,10 @@ export default function RecordDocustream() {
 
   const editTitleRef = useRef(null);
 
-  const [recordingPermission, requestPermission] = Audio.usePermissions(Audio.RECORD_AUDIO, { ask: true });
+  const [recordingPermission, requestPermission] = Audio.usePermissions(
+    Audio.RECORD_AUDIO,
+    { ask: true }
+  );
   const navigation = useNavigation();
 
   const queryClient = useQueryClient();
@@ -67,18 +54,26 @@ export default function RecordDocustream() {
       playsInSilentModeIOS: true,
     });
 
-    const { recording: newRecording } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+    const { recording: newRecording } = await Audio.Recording.createAsync(
+      Audio.RecordingOptionsPresets.HIGH_QUALITY
+    );
     setRecording(newRecording);
 
     let currentLength = docustream.length;
     const id = setInterval(() => {
       setDocustream({
         ...docustream,
-        length: ++currentLength
+        length: ++currentLength,
       });
     }, 1000);
     setIntervalId(id);
-  }, [recordingPermission, docustream, setDocustream, requestPermission, setRecording]);
+  }, [
+    recordingPermission,
+    docustream,
+    setDocustream,
+    requestPermission,
+    setRecording,
+  ]);
 
   const stopRecording = useCallback(async () => {
     clearInterval(intervalId);
@@ -93,7 +88,7 @@ export default function RecordDocustream() {
     const uri = recording.getURI();
     const recordingData = {
       uri,
-      duration: durationMillis
+      duration: durationMillis,
     };
 
     addDocustreamRecording(docustreamId, recordingData);
@@ -104,7 +99,15 @@ export default function RecordDocustream() {
       length: docustream.length,
     });
     queryClient.invalidateQueries({ queryKey: ["docustreams"] });
-  }, [recording, docustreamId, docustream, addDocustreamRecording, setRecording, setDocustream, updateDocustream]);
+  }, [
+    recording,
+    docustreamId,
+    docustream,
+    addDocustreamRecording,
+    setRecording,
+    setDocustream,
+    updateDocustream,
+  ]);
 
   useEffect(() => {
     getRecordDocustreamProps().then((docustream) => {
@@ -117,33 +120,33 @@ export default function RecordDocustream() {
 
   useEffect(() => {
     if (initiateRecording) {
-      startRecording()
+      startRecording();
     }
   }, [initiateRecording]);
 
   useEffect(() => {
-    navigation.removeListener('beforeRemove');
-    navigation.addListener('beforeRemove', (e) => {
+    navigation.removeListener("beforeRemove");
+    navigation.addListener("beforeRemove", (e) => {
       e.preventDefault();
 
       if (recording) {
-        stopRecording().then(() => console.log('recording stopped'));
+        stopRecording().then(() => console.log("recording stopped"));
       }
 
       navigation.dispatch(e.data.action);
       router.setParams({ refresh: true });
     });
-  }, [recording])
+  }, [recording]);
 
   const {
     id: docustreamId,
     dateDisplay,
-    timeDisplay
+    timeDisplay,
   } = useMemo(() => {
     return {
       id: docustream.id,
       ...makeDateDisplay(new Date(docustream.start_time)),
-      timeDisplay: makeTimeDisplay(new Date(docustream.start_time))
+      timeDisplay: makeTimeDisplay(new Date(docustream.start_time)),
     };
   }, [docustream]);
 
@@ -192,10 +195,11 @@ export default function RecordDocustream() {
                 setTitleFocused(false);
 
                 if (title !== docustream.title) {
-                  const { docustream: updatedDocustream } = await updateDocustream({
-                    id: docustreamId,
-                    title,
-                  });
+                  const { docustream: updatedDocustream } =
+                    await updateDocustream({
+                      id: docustreamId,
+                      title,
+                    });
                   queryClient.invalidateQueries({ queryKey: ["docustreams"] });
 
                   setDocustream(updatedDocustream);
@@ -235,9 +239,9 @@ export default function RecordDocustream() {
               onPress={recording ? stopRecording : startRecording}
             >
               {recording ? (
-                <Pause {...PAUSE_PLAY_ICON_PROPS} />
+                <Pause weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
               ) : (
-                <Play {...PAUSE_PLAY_ICON_PROPS} />
+                <Play weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
               )}
             </Pressable>
             <Pressable
@@ -264,9 +268,21 @@ export default function RecordDocustream() {
                 router.push("/submitDocustream");
               }}
             >
-              <CloudArrowUp size={24} />
+              <CloudArrowUp weight="bold" size={24} color={FORREST} />
             </Pressable>
           </View>
+          <Text
+            style={{
+              marginTop: 32,
+              fontStyle: "italic",
+              fontSize: 16,
+              width: "70%",
+              textAlign: "center",
+              fontWeight: "500"
+            }}
+          >
+            Please state the Patient name and species before starting
+          </Text>
         </View>
       </View>
     </TouchableWithoutFeedback>
