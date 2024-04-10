@@ -68,8 +68,12 @@ export default function DocustreamRow({
           />
           <View>
             <TextInput
-              editable
-              style={{ fontSize: 18, fontWeight: "600", marginBottom: 6 }}
+              style={{
+                fontSize: 18,
+                fontWeight: "600",
+                marginBottom: 6,
+                width: '90%'
+              }}
               onBlur={async () => {
                 mutate(title);
               }}
