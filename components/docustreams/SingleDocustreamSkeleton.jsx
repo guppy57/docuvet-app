@@ -1,14 +1,14 @@
-import { View } from "react-native";
-import Skeleton from "../SkeletonLight";
-import SectionedInfoCard from "../../components/SectionedCard";
-import { ArrowRight, TrashSimple, PencilSimpleLine } from "phosphor-react-native";
+import { View } from 'react-native';
+import Skeleton from '../SkeletonLight';
+import SectionedInfoCard from '../../components/SectionedCard';
+import { ArrowRight, TrashSimple, PencilSimpleLine } from 'phosphor-react-native';
 
 export default function SingleDocustreamSkeleton() {
   return (
     <View>
       <View
         style={{
-          flexDirection: "column",
+          flexDirection: 'column',
           paddingTop: 32,
         }}
       >
@@ -18,8 +18,8 @@ export default function SingleDocustreamSkeleton() {
       <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
+            flexDirection: 'row',
+            alignItems: 'center',
           }}
         >
           <Skeleton width={14} height={14} rounded={12} />
@@ -30,8 +30,8 @@ export default function SingleDocustreamSkeleton() {
         </View>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
+            flexDirection: 'row',
+            alignItems: 'center',
           }}
         >
           <Skeleton width={14} height={14} rounded={100} />
@@ -44,60 +44,60 @@ export default function SingleDocustreamSkeleton() {
       <SectionedInfoCard style={{ marginBottom: 12 }}>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             paddingVertical: 3,
           }}
         >
           <Skeleton width={32} height={6} />
-          <ArrowRight size={18} color="rgba(0,0,0,0.6)" />
+          <ArrowRight size={18} color='rgba(0,0,0,0.6)' />
         </View>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             paddingVertical: 3,
           }}
         >
           <Skeleton width={48} height={6} />
-          <ArrowRight size={18} color="rgba(0,0,0,0.6)" />
+          <ArrowRight size={18} color='rgba(0,0,0,0.6)' />
         </View>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             paddingVertical: 3,
           }}
         >
           <Skeleton width={42} height={6} />
-          <ArrowRight size={18} color="rgba(0,0,0,0.6)" />
+          <ArrowRight size={18} color='rgba(0,0,0,0.6)' />
         </View>
       </SectionedInfoCard>
       <SectionedInfoCard>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             paddingVertical: 3,
           }}
         >
           <Skeleton width={38} height={6} />
-          <PencilSimpleLine size={18} color="rgba(0,0,0,0.6)" />
+          <PencilSimpleLine size={18} color='rgba(0,0,0,0.6)' />
         </View>
         <View
           style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
             paddingVertical: 3,
           }}
         >
           <Skeleton width={42} height={6} />
-          <TrashSimple size={18} color="rgba(0,0,0,0.6)" />
+          <TrashSimple size={18} color='rgba(0,0,0,0.6)' />
         </View>
       </SectionedInfoCard>
     </View>

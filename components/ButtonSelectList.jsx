@@ -8,7 +8,8 @@ export default function ButtonSelectList(props) {
         buttons,
         onSelect,
         buttonStyle,
-        style
+        style,
+        disabled
     } = props;
 
     return (
@@ -19,6 +20,7 @@ export default function ButtonSelectList(props) {
             }, index) => {
                 return (
                     <Button
+                        dissbled={disabled}
                         key={index}
                         style={{
                             borderWidth: 1,
@@ -31,7 +33,7 @@ export default function ButtonSelectList(props) {
                         textStyle={{
                             fontSize: 16,
                         }}
-                        textColor='black'
+                        textColor={disabled ? 'grey' : 'black'}
                         onPress={() => onSelect(datum)}
                     />
                 );

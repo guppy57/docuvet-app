@@ -1,25 +1,25 @@
-import _ from "lodash";
-import { router } from "expo-router";
-import { View, Pressable, ScrollView } from "react-native";
-import Text from "../components/SexyText";
-import FontLoader from "../components/FontLoader";
-import { useState, useEffect } from "react";
-import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSNotes } from "../api/docuvet";
-import { X, Copy, Check } from "phosphor-react-native";
-import Handlebar from "../components/Handlebar";
-import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
-import { FORREST, DEEPOCEAN } from "../constants/colors";
-import PatientTag from "../components/docustreams/PatientTag";
-import { LinearGradient } from "expo-linear-gradient";
-import * as Clipboard from "expo-clipboard";
-import * as Haptics from "expo-haptics";
+import _ from 'lodash';
+import { router } from 'expo-router';
+import { View, Pressable, ScrollView } from 'react-native';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import { useState, useEffect } from 'react';
+import { getDocustreamDetails } from '../utils/async-storage';
+import { getDSNotes } from '../api/docuvet';
+import { X, Copy, Check } from 'phosphor-react-native';
+import Handlebar from '../components/Handlebar';
+import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
+import { FORREST, DEEPOCEAN } from '../constants/colors';
+import PatientTag from '../components/docustreams/PatientTag';
+import { LinearGradient } from 'expo-linear-gradient';
+import * as Clipboard from 'expo-clipboard';
+import * as Haptics from 'expo-haptics';
 
 export default function Notes() {
   const [notesAndSections, setNotesAndSections] = useState(null);
   const [patient, setPatient] = useState(null);
   const [apptType, setApptType] = useState(null);
-  const [clipboardText, setClipboardText] = useState("");
+  const [clipboardText, setClipboardText] = useState('');
   const [showCopy, setShowCopy] = useState(true);
 
   useEffect(() => {
@@ -28,16 +28,16 @@ export default function Notes() {
       if (!docuStream) return;
       const dsNotesAndSections = await getDSNotes(docuStream.id);
 
-      let textToCopy = "";
+      let textToCopy = '';
 
       dsNotesAndSections.sections.forEach((section) => {
         textToCopy += `\n\n# ${section.title}`;
         dsNotesAndSections.notes.forEach((note) => {
           if (note.field.section_id === section.id) {
             textToCopy += `\n\n${note.field.title}:\n${
-              note.value.includes("NA") || note.value.includes("N/A")
-                ? "Not mentioned"
-                : note.value.trim().replace(/\*/g, "-")
+              note.value.includes('NA') || note.value.includes('N/A')
+                ? 'Not mentioned'
+                : note.value.trim().replace(/\*/g, '-')
             }`;
           }
         });
@@ -58,7 +58,7 @@ export default function Notes() {
   function getGroupedRecords() {
     const groupedRecords = _.groupBy(
       notesAndSections.notes,
-      "field.section_id"
+      'field.section_id'
     );
     return groupedRecords;
   }
@@ -73,31 +73,31 @@ export default function Notes() {
   return (
     <FontLoader>
       <LinearGradient
-        colors={["#f0f0f0", "#f0f0f0"]}
+        colors={['#f0f0f0', '#f0f0f0']}
         style={{
           flex: 1,
-          flexDirection: "column",
+          flexDirection: 'column',
           paddingHorizontal: 20,
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        <Handlebar rgba={'rgba(0,0,0,0.2)'} />
         {!notesAndSections && !patient && !apptType && <TranscriptSkeleton />}
         {notesAndSections && patient && apptType && (
-          <View style={{ marginTop: 16, flexDirection: "column" }}>
+          <View style={{ marginTop: 16, flexDirection: 'column' }}>
             <View
               style={{
-                flexDirection: "row",
+                flexDirection: 'row',
                 marginBottom: 16,
               }}
             >
               <View style={{ flex: 1 }} />
               <Text
-                type="Medium"
+                type='Medium'
                 style={{
                   flex: 4,
                   letterSpacing: -0.3,
                   fontSize: 18,
-                  textAlign: "center",
+                  textAlign: 'center',
                 }}
               >
                 AI Notes
@@ -105,20 +105,20 @@ export default function Notes() {
               <Pressable
                 style={{
                   flex: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
                 onPress={() => {
                   router.back();
                 }}
               >
                 <X
-                  weight={"bold"}
+                  weight={'bold'}
                   size={18}
                   style={{
                     marginRight: -36,
                     marginBottom: -4,
-                    color: "#5B5A5B",
+                    color: '#5B5A5B',
                   }}
                 />
               </Pressable>
@@ -129,13 +129,13 @@ export default function Notes() {
             <View style={{ marginTop: 24, marginBottom: 100 }}>
               <View
                 style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
                   marginBottom: 16,
                 }}
               >
-                <Text type="Bold" style={{ fontSize: 24 }}>
+                <Text type='Bold' style={{ fontSize: 24 }}>
                   {apptType}
                 </Text>
                 {showCopy ? (
@@ -151,7 +151,7 @@ export default function Notes() {
                   >
                     <Copy
                       size={22}
-                      color={"#5B5A5B"}
+                      color={'#5B5A5B'}
                       style={{ marginRight: 4 }}
                     />
                   </Pressable>
@@ -159,7 +159,7 @@ export default function Notes() {
                   <View style={{ padding: 4 }}>
                     <Check
                       size={22}
-                      color={"#5B5A5B"}
+                      color={'#5B5A5B'}
                       style={{ marginRight: 4 }}
                     />
                   </View>
@@ -171,7 +171,7 @@ export default function Notes() {
                     return (
                       <View key={index} style={{ marginBottom: 8 }}>
                         <Text
-                          type="Bold"
+                          type='Bold'
                           style={{
                             color: FORREST,
                             fontSize: 20,
@@ -186,7 +186,7 @@ export default function Notes() {
                               return (
                                 <View key={index} style={{ paddingBottom: 6 }}>
                                   <Text
-                                    type="Bold"
+                                    type='Bold'
                                     style={{
                                       fontSize: 16,
                                       color: DEEPOCEAN,
@@ -194,8 +194,8 @@ export default function Notes() {
                                       display:
                                         getGroupedRecords()[section.id].length >
                                         1
-                                          ? "block"
-                                          : "none",
+                                          ? 'block'
+                                          : 'none',
                                     }}
                                   >
                                     {field.field.title}
@@ -203,24 +203,24 @@ export default function Notes() {
                                   <Text
                                     style={{
                                       marginTop: 6,
-                                      color: "#413f40",
+                                      color: '#413f40',
                                       fontSize: 15,
                                       // whitespace-pre-line??
                                     }}
                                   >
-                                    {field.value.includes("NA") ||
-                                    field.value.includes("N/A") ? (
+                                    {field.value.includes('NA') ||
+                                    field.value.includes('N/A') ? (
                                       <Text
                                         style={{
-                                          fontStyle: "italic",
-                                          color: "#6d6c6d",
+                                          fontStyle: 'italic',
+                                          color: '#6d6c6d',
                                         }}
                                       >
                                         Not mentioned
                                       </Text>
                                     ) : (
                                       <Text>
-                                        {field.value.trim().replace(/\*/g, "-")}
+                                        {field.value.trim().replace(/\*/g, '-')}
                                       </Text>
                                     )}
                                   </Text>

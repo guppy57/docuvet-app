@@ -1,24 +1,24 @@
-import { router } from "expo-router";
-import { View, Pressable, ScrollView } from "react-native";
-import Text from "../components/SexyText";
-import FontLoader from "../components/FontLoader";
-import { useState, useEffect } from "react";
-import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSTranscript } from "../api/docuvet";
-import { X } from "phosphor-react-native";
-import Handlebar from "../components/Handlebar";
-import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
-import { FORREST } from "../constants/colors";
-import PatientTag from "../components/docustreams/PatientTag";
-import { LinearGradient } from "expo-linear-gradient";
+import { router } from 'expo-router';
+import { View, Pressable, ScrollView } from 'react-native';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import { useState, useEffect } from 'react';
+import { getDocustreamDetails } from '../utils/async-storage';
+import { getDSTranscript } from '../api/docuvet';
+import { X } from 'phosphor-react-native';
+import Handlebar from '../components/Handlebar';
+import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
+import { FORREST } from '../constants/colors';
+import PatientTag from '../components/docustreams/PatientTag';
+import { LinearGradient } from 'expo-linear-gradient';
 
 function FormattedText({ text }) {
-  const newText = text.split("\n").map((str, index) => {
+  const newText = text.split('\n').map((str, index) => {
     if (str.length === 12) return null;
     return (
       <Text key={index} style={{ marginBottom: 8, fontSize: 17 }}>
-        <Text type="Bold" style={{ color: FORREST }}>
-          {str.slice(0, 13).replace("_", " ")}
+        <Text type='Bold' style={{ color: FORREST }}>
+          {str.slice(0, 13).replace('_', ' ')}
         </Text>
         {str.slice(13, str.length)}
       </Text>
@@ -49,31 +49,31 @@ export default function Transcript() {
   return (
     <FontLoader>
       <LinearGradient
-        colors={["#f0f0f0", "#f0f0f0"]}
+        colors={['#f0f0f0', '#f0f0f0']}
         style={{
           flex: 1,
-          flexDirection: "column",
+          flexDirection: 'column',
           paddingHorizontal: 20,
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        <Handlebar rgba={'rgba(0,0,0,0.2)'} />
         {!transcript && !patient && <TranscriptSkeleton />}
         {transcript && patient && (
           <View style={{ marginTop: 16 }}>
             <View
               style={{
-                flexDirection: "row",
+                flexDirection: 'row',
                 marginBottom: 16,
               }}
             >
               <View style={{ flex: 1 }} />
               <Text
-                type="Medium"
+                type='Medium'
                 style={{
                   flex: 4,
                   letterSpacing: -0.3,
                   fontSize: 18,
-                  textAlign: "center",
+                  textAlign: 'center',
                 }}
               >
                 Transcript
@@ -81,20 +81,20 @@ export default function Transcript() {
               <Pressable
                 style={{
                   flex: 1,
-                  alignItems: "center",
-                  justifyContent: "center",
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
                 onPress={() => {
                   router.back();
                 }}
               >
                 <X
-                  weight={"bold"}
+                  weight={'bold'}
                   size={18}
                   style={{
                     marginRight: -20,
                     marginBottom: -4,
-                    color: "#5B5A5B",
+                    color: '#5B5A5B',
                   }}
                 />
               </Pressable>

@@ -39,7 +39,7 @@ import {
   useQuery,
   useQueryClient,
   useMutation
-} from "@tanstack/react-query";
+} from '@tanstack/react-query';
 import * as FileSystem from 'expo-file-system';
 import FontLoader from '../../components/FontLoader';
 
@@ -66,12 +66,12 @@ export default function YourDocustreams() {
   const deleteDocustreamMutation = useMutation({
     mutationFn: (docustreamId) => deleteDocustream(docustreamId),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+      await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
     },
   });
 
   const { data, isLoading } = useQuery({
-    queryKey: ["docustreams"],
+    queryKey: ['docustreams'],
     queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS, GENERATING, READY, COMPLETED]),
   });
 
@@ -90,10 +90,10 @@ export default function YourDocustreams() {
           flex: 1,
           paddingTop: 64,
           paddingHorizontal: 16,
-          flexDirection: "column",
+          flexDirection: 'column',
         }}
       >
-        <Helmet title="Your DocuStreams" />
+        <Helmet title='Your DocuStreams' />
         {isLoading ? (
           <SkeletonList />
         ) : (
@@ -122,17 +122,17 @@ export default function YourDocustreams() {
                   {docustream.id === selectedDocustreamId && (
                     <View
                       style={{
-                        flexDirection: "row",
-                        justifyContent: "space-between",
-                        alignItems: "center",
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                         paddingVertical: 8,
                       }}
                     >
                       <View style={{ flex: 1, marginRight: 3 }}>
                         <Button
-                          icon={<Play size={24} color="white" />}
-                          text="Resume"
-                          textColor="white"
+                          icon={<Play size={24} color='white' />}
+                          text='Resume'
+                          textColor='white'
                           textStyle={{
                             marginLeft: 8,
                             fontSize: 16,
@@ -140,15 +140,15 @@ export default function YourDocustreams() {
                           color={SEAFOAM}
                           onPress={async () => {
                             await setRecordDocustreamProps(docustream);
-                            router.push("/recordDocustream");
+                            router.push('/recordDocustream');
                           }}
                         />
                       </View>
                       <View style={{ flex: 1, marginHorizontal: 3 }}>
                         <Button
-                          icon={<CloudArrowUp size={24} color="white" />}
-                          text="Submit"
-                          textColor="white"
+                          icon={<CloudArrowUp size={24} color='white' />}
+                          text='Submit'
+                          textColor='white'
                           textStyle={{
                             marginLeft: 8,
                             fontSize: 16,
@@ -156,31 +156,31 @@ export default function YourDocustreams() {
                           color={FORREST}
                           onPress={async () => {
                             await setSubmitDocustreamProps(docustream);
-                            router.push("/submitDocustream");
+                            router.push('/submitDocustream');
                           }}
                         />
                       </View>
                       <View style={{ flex: 1, marginLeft: 3 }}>
                         <Button
-                          icon={<TrashSimple size={24} color="white" />}
-                          text="Discard"
-                          textColor="white"
+                          icon={<TrashSimple size={24} color='white' />}
+                          text='Discard'
+                          textColor='white'
                           textStyle={{
                             marginLeft: 8,
                             fontSize: 16,
                           }}
-                          color="#5B5A5B"
+                          color='#5B5A5B'
                           onPress={async () => {
                             Alert.alert(
-                              "Discard DocuStream",
+                              'Discard DocuStream',
                               `Are you sure you want to discard ${docustream.title}? You will not be able to recover any recordings.`,
                               [
                                 {
-                                  text: "Nevermind",
-                                  style: "cancel",
+                                  text: 'Nevermind',
+                                  style: 'cancel',
                                 },
                                 {
-                                  text: "Yes, delete",
+                                  text: 'Yes, delete',
                                   onPress: async () => {
                                     const removedRecordingData =
                                       await removeDocustreamRecordings(
@@ -213,9 +213,9 @@ export default function YourDocustreams() {
           >
             <View
               style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                alignItems: "center",
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                alignItems: 'center',
                 paddingVertical: 8,
               }}
             >

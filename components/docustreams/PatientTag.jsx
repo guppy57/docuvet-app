@@ -1,12 +1,12 @@
-import { View } from "react-native";
-import { createIconImage } from "../../utils/icons";
-import Text from "../SexyText";
-import FontLoader from "../FontLoader";
+import { View } from 'react-native';
+import { createIconImage } from '../../utils/icons';
+import Text from '../SexyText';
+import FontLoader from '../FontLoader';
 
 export default function PatientTag({ name, species }) {
   return (
     <FontLoader>
-      <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center' }}>
         {createIconImage(
           `patients/${species.toLowerCase()}/${species.toLowerCase()}_2.svg`,
           {
@@ -16,9 +16,9 @@ export default function PatientTag({ name, species }) {
           }
         )}
         <Text
-          type="Bold"
+          type='Bold'
           style={{
-            color: "black",
+            color: 'black',
             fontSize: 18,
             letterSpacing: 0.2,
           }}

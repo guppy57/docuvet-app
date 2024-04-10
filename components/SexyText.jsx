@@ -1,6 +1,6 @@
-import { Text } from "react-native";
+import { Text } from 'react-native';
 
-export default function SexyText({ children, style, type = "Regular" }) {
+export default function SexyText({ children, style, type = 'Regular' }) {
   return (
     <Text
       style={{

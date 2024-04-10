@@ -1,27 +1,27 @@
-import _ from "lodash";
-import { router } from "expo-router";
+import _ from 'lodash';
+import { router } from 'expo-router';
 import {
   View,
   Pressable,
   ScrollView,
   RefreshControl,
-} from "react-native";
-import Text from "../../components/SexyText";
-import FontLoader from "../../components/FontLoader";
-import { useState, useMemo, useCallback } from "react";
-import Helmet from "../../components/Helmet";
-import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
-import { getDocustreams } from "../../api/docuvet";
-import DocustreamSkeleton from "../../components/docustreams/DocustreamSkeleton";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import DocustreamRow from "../../components/docustreams/DocustreamRow";
-import { setDocustreamDetails } from "../../utils/async-storage";
+} from 'react-native';
+import Text from '../../components/SexyText';
+import FontLoader from '../../components/FontLoader';
+import { useState, useMemo, useCallback } from 'react';
+import Helmet from '../../components/Helmet';
+import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
+import { getDocustreams } from '../../api/docuvet';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import { setDocustreamDetails } from '../../utils/async-storage';
 import {
   GENERATING,
   READY,
   COMPLETED,
   IN_PROGRESS,
-} from "../../constants/docustream-statuses";
+} from '../../constants/docustream-statuses';
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
@@ -29,18 +29,18 @@ export default function Docustreams() {
   const queryClient = useQueryClient();
 
   const { data, isLoading, isSuccess } = useQuery({
-    queryKey: ["docustreams"],
+    queryKey: ['docustreams'],
     queryFn: async () =>
       await getDocustreams(null, null, [GENERATING, READY, COMPLETED, IN_PROGRESS]),
   });
 
   const docustreamsByStatus = useMemo(() => {
-    return _.groupBy(data?.docustreams || [], "status");
+    return _.groupBy(data?.docustreams || [], 'status');
   }, [data, refreshing]);
 
   const onRefresh = () => {
     setRefreshing(true);
-    queryClient.invalidateQueries({ queryKey: ["docustreams"] }).then(() => {
+    queryClient.invalidateQueries({ queryKey: ['docustreams'] }).then(() => {
       setRefreshing(false);
     });
   };
@@ -50,17 +50,17 @@ export default function Docustreams() {
       <View
         style={{
           flex: 1,
-          flexDirection: "column",
+          flexDirection: 'column',
           paddingTop: 64,
         }}
       >
         <View
           style={{
-            flexDirection: "column",
+            flexDirection: 'column',
             paddingHorizontal: 16,
           }}
         >
-          <Helmet title="Pipeline" />
+          <Helmet title='Pipeline' />
         </View>
         <ScrollView
           refreshControl={
@@ -72,21 +72,21 @@ export default function Docustreams() {
         >
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               marginVertical: 16,
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-              <Brain weight="bold" size={26} style={{ color: "#0C6F75" }} />
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              <Brain weight='bold' size={26} style={{ color: '#0C6F75' }} />
               <Text
-                type="Black"
+                type='Black'
                 style={{
                   fontSize: 22,
                   letterSpacing: -0.3,
                   marginLeft: 6,
-                  color: "#0C6F75",
+                  color: '#0C6F75',
                 }}
               >
                 GENERATING
@@ -99,18 +99,18 @@ export default function Docustreams() {
                   marginLeft: 6,
                   height: 24,
                   width: 24,
-                  backgroundColor: "#0C6F75",
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  alignItems: "center",
+                  backgroundColor: '#0C6F75',
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   borderRadius: 100,
                 }}
               >
                 <Text
-                  type="Bold"
+                  type='Bold'
                   style={{
                     fontSize: 14,
-                    color: "white",
+                    color: 'white',
                   }}
                 >
                   {docustreamsByStatus[GENERATING].length}
@@ -142,26 +142,26 @@ export default function Docustreams() {
           )}
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               marginVertical: 16,
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <FlagCheckered
-                weight="bold"
+                weight='bold'
                 size={26}
-                style={{ color: "#0E8F68" }}
+                style={{ color: '#0E8F68' }}
               />
               <Text
-                type="Black"
+                type='Black'
                 style={{
                   fontSize: 22,
-                  fontWeight: "bold",
+                  fontWeight: 'bold',
                   letterSpacing: -0.3,
                   marginLeft: 6,
-                  color: "#0E8F68",
+                  color: '#0E8F68',
                 }}
               >
                 READY FOR REVIEW
@@ -174,18 +174,18 @@ export default function Docustreams() {
                   marginLeft: 6,
                   height: 24,
                   width: 24,
-                  backgroundColor: "#0E8F68",
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  alignItems: "center",
+                  backgroundColor: '#0E8F68',
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   borderRadius: 100,
                 }}
               >
                 <Text
-                  type="Bold"
+                  type='Bold'
                   style={{
                     fontSize: 14,
-                    color: "white",
+                    color: 'white',
                   }}
                 >
                   {docustreamsByStatus[READY].length}
@@ -206,7 +206,7 @@ export default function Docustreams() {
                   key={docuStream.id}
                   onPress={() => {
                     setDocustreamDetails(docuStream).then(() => {
-                      router.push("../docustreamDetails");
+                      router.push('../docustreamDetails');
                     });
                   }}
                 >
@@ -225,26 +225,26 @@ export default function Docustreams() {
           )}
           <View
             style={{
-              flexDirection: "row",
-              alignItems: "center",
-              justifyContent: "space-between",
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
               marginVertical: 16,
             }}
           >
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
               <SealCheck
-                weight="bold"
+                weight='bold'
                 size={26}
-                style={{ color: "#4DAE2A" }}
+                style={{ color: '#4DAE2A' }}
               />
               <Text
-                type="Black"
+                type='Black'
                 style={{
                   fontSize: 22,
-                  fontWeight: "bold",
+                  fontWeight: 'bold',
                   letterSpacing: -0.3,
                   marginLeft: 6,
-                  color: "#4DAE2A",
+                  color: '#4DAE2A',
                 }}
               >
                 MARKED COMPLETE
@@ -256,18 +256,18 @@ export default function Docustreams() {
                   marginLeft: 6,
                   height: 24,
                   width: 24,
-                  backgroundColor: "#4DAE2A",
-                  flexDirection: "row",
-                  justifyContent: "center",
-                  alignItems: "center",
+                  backgroundColor: '#4DAE2A',
+                  flexDirection: 'row',
+                  justifyContent: 'center',
+                  alignItems: 'center',
                   borderRadius: 100,
                 }}
               >
                 <Text
-                  type="Bold"
+                  type='Bold'
                   style={{
                     fontSize: 14,
-                    color: "white",
+                    color: 'white',
                   }}
                 >
                   {docustreamsByStatus[COMPLETED].length}
@@ -288,7 +288,7 @@ export default function Docustreams() {
                   key={docuStream.id}
                   onPress={() => {
                     setDocustreamDetails(docuStream).then(() => {
-                      router.push("../docustreamDetails");
+                      router.push('../docustreamDetails');
                     });
                   }}
                 >
