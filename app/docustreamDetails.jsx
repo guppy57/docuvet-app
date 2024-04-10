@@ -230,7 +230,7 @@ export default function DocuStreamDetails() {
               </View>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center" }}>
-              {createIconImage(
+              {docustream.inferred_patient_species && createIconImage(
                 `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
                 {
                   width: 52,
@@ -250,7 +250,7 @@ export default function DocuStreamDetails() {
                 >
                   Inferred Patient
                 </Text>
-                <Text
+                {docustream.inferred_patient_name && <Text
                   style={{ color: "white", fontSize: 20, fontWeight: "bold" }}
                 >
                   {docustream.inferred_patient_name}{" "}
@@ -262,7 +262,7 @@ export default function DocuStreamDetails() {
                     .toUpperCase()}${docustream.inferred_patient_species.substring(
                     1
                   )}`}
-                </Text>
+                </Text>}
               </View>
             </View>
           </SectionedInfoCard>
