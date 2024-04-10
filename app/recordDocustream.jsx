@@ -281,7 +281,7 @@ export default function RecordDocustream() {
               fontWeight: "500"
             }}
           >
-            Please state the Patient name and species before starting
+            Please state the Patient name and species before starting.
           </Text>
         </View>
       </View>
