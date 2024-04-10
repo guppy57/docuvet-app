@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { View, Image } from "react-native";
 import { Tabs } from "expo-router";
 import {
   Spinner,
@@ -9,9 +9,7 @@ import {
 } from "phosphor-react-native";
 import { router } from "expo-router";
 import { createDocustream } from "../../api/docuvet";
-import {
-  setRecordDocustreamProps
-} from "../../utils/async-storage";
+import { setRecordDocustreamProps } from "../../utils/async-storage";
 
 const SHARED_SCREEN_OPTIONS = {
   headerShown: false,
@@ -68,24 +66,28 @@ export default function TabsLayout() {
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: () => {
             return (
-              <View
-                style={{
-                  marginTop: -24,
-                  padding: 16,
-                  borderRadius: 48,
-                  borderWidth: 1,
-                  backgroundColor: "#ECFFF3",
-                  borderColor: "#0B846440",
-                }}
-              >
-                <Microphone
-                  weight="bold"
-                  {...{
-                    size: 48,
-                    color: "#0B7E5B",
-                  }}
-                />
-              </View>
+              // <View
+              //   style={{
+              //     marginTop: -24,
+              //     padding: 16,
+              //     borderRadius: 48,
+              //     borderWidth: 1,
+              //     backgroundColor: "#ECFFF3",
+              //     borderColor: "#0B846440",
+              //   }}
+              // >
+              //   <Microphone
+              //     weight="bold"
+              //     {...{
+              //       size: 48,
+              //       color: "#0B7E5B",
+              //     }}
+              //   />
+              // </View>
+              <Image
+                source={require("../../assets/recording-button.png")}
+                style={{ width: 112, height: 112, marginTop: -48  }}
+              />
             );
           },
         }}
