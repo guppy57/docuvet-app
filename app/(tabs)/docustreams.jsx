@@ -53,7 +53,7 @@ export default function Docustreams() {
 
   useEffect(() => {
     clearInterval(intervalId.current);
-    intervalId.current = setInterval(refresh, 1000);
+    intervalId.current = setInterval(refresh, 3000);
     return () => {
       clearInterval(intervalId.current);
     };

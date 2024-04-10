@@ -6,19 +6,16 @@ import {
 import Text from '../../components/SexyText';
 import {
   useMemo,
-  useState
+  useState,
+  useRef,
+  useEffect
 } from 'react';
 import {
   Play,
   CloudArrowUp,
   TrashSimple
 } from 'phosphor-react-native';
-import {
-  IN_PROGRESS,
-  GENERATING,
-  READY,
-  COMPLETED
-} from '../../constants/docustream-statuses';
+import {IN_PROGRESS} from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
   removeDocustreamRecordings,
@@ -60,6 +57,7 @@ function SkeletonList() {
 
 export default function YourDocustreams() {
   const [selectedDocustreamId, setSelectedDocustreamId] = useState(null);
+  const intervalId = useRef(null);
 
   const queryClient = useQueryClient();
 
@@ -75,13 +73,24 @@ export default function YourDocustreams() {
     queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS]),
   });
 
-  const inProgressDocustreams = useMemo(
+  const sortedDocustreams = useMemo(
     () => {
       if (!data) return [];
       return data.docustreams.sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
     },
     [data]
   );
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["inProgressDocustreams"] })
+
+  // useEffect(() => {
+  //   clearInterval(intervalId.current);
+  //   intervalId.current = setInterval(refresh, 3000);
+  //   return () => {
+  //     clearInterval(intervalId.current);
+  //   };
+  // }, [refresh]);
+
 
   return (
     <FontLoader>
@@ -101,7 +110,8 @@ export default function YourDocustreams() {
             style={{
                 height: '100%',
             }}
-            data={inProgressDocustreams}
+            refresh={refresh}
+            data={sortedDocustreams}
             renderDatum={(docustream) => {
               return (
                 <Pressable
