@@ -128,73 +128,79 @@ export default function YourDocustreams() {
                           paddingVertical: 8,
                         }}
                       >
-                        <Button
-                          icon={<Play size={24} color="white" />}
-                          text="Resume"
-                          textColor="white"
-                          textStyle={{
-                            marginLeft: 8,
-                            fontSize: 16,
-                          }}
-                          color={SEAFOAM}
-                          onPress={async () => {
-                            await setRecordDocustreamProps(docustream);
-                            router.push("/recordDocustream");
-                          }}
-                        />
-                        <Button
-                          icon={<CloudArrowUp size={24} color="white" />}
-                          text="Submit"
-                          textColor="white"
-                          textStyle={{
-                            marginLeft: 8,
-                            fontSize: 16,
-                          }}
-                          color={FORREST}
-                          onPress={async () => {
-                            await setSubmitDocustreamProps(docustream);
-                            router.push("/submitDocustream");
-                          }}
-                        />
-                        <Button
-                          icon={<TrashSimple size={24} color="white" />}
-                          text="Discard"
-                          textColor="white"
-                          textStyle={{
-                            marginLeft: 8,
-                            fontSize: 16,
-                          }}
-                          color="#5B5A5B"
-                          onPress={async () => {
-                            Alert.alert(
-                              "Discard DocuStream",
-                              `Are you sure you want to discard ${docustream.title}? You will not be able to recover any recordings.`,
-                              [
-                                {
-                                  text: "Nevermind",
-                                  style: "cancel",
-                                },
-                                {
-                                  text: "Yes, delete",
-                                  onPress: async () => {
-                                    const removedRecordingData =
-                                      await removeDocustreamRecordings(
+                        <View style={{ flex: 1, marginRight: 3 }}>
+                          <Button
+                            icon={<Play size={24} color="white" />}
+                            text="Resume"
+                            textColor="white"
+                            textStyle={{
+                              marginLeft: 8,
+                              fontSize: 16,
+                            }}
+                            color={SEAFOAM}
+                            onPress={async () => {
+                              await setRecordDocustreamProps(docustream);
+                              router.push("/recordDocustream");
+                            }}
+                          />
+                        </View>
+                        <View style={{ flex: 1, marginHorizontal: 3 }}>
+                          <Button
+                            icon={<CloudArrowUp size={24} color="white" />}
+                            text="Submit"
+                            textColor="white"
+                            textStyle={{
+                              marginLeft: 8,
+                              fontSize: 16,
+                            }}
+                            color={FORREST}
+                            onPress={async () => {
+                              await setSubmitDocustreamProps(docustream);
+                              router.push("/submitDocustream");
+                            }}
+                          />
+                        </View>
+                        <View style={{ flex: 1, marginLeft: 3 }}>
+                          <Button
+                            icon={<TrashSimple size={24} color="white" />}
+                            text="Discard"
+                            textColor="white"
+                            textStyle={{
+                              marginLeft: 8,
+                              fontSize: 16,
+                            }}
+                            color="#5B5A5B"
+                            onPress={async () => {
+                              Alert.alert(
+                                "Discard DocuStream",
+                                `Are you sure you want to discard ${docustream.title}? You will not be able to recover any recordings.`,
+                                [
+                                  {
+                                    text: "Nevermind",
+                                    style: "cancel",
+                                  },
+                                  {
+                                    text: "Yes, delete",
+                                    onPress: async () => {
+                                      const removedRecordingData =
+                                        await removeDocustreamRecordings(
+                                          docustream.id
+                                        );
+                                      for (const {
+                                        uri,
+                                      } of removedRecordingData) {
+                                        await FileSystem.deleteAsync(uri);
+                                      }
+                                      await deleteDocustreamMutation.mutateAsync(
                                         docustream.id
                                       );
-                                    for (const {
-                                      uri,
-                                    } of removedRecordingData) {
-                                      await FileSystem.deleteAsync(uri);
-                                    }
-                                    await deleteDocustreamMutation.mutateAsync(
-                                      docustream.id
-                                    );
+                                    },
                                   },
-                                },
-                              ]
-                            );
-                          }}
-                        />
+                                ]
+                              );
+                            }}
+                          />
+                        </View>
                       </View>
                     )}
                   </Pressable>
