@@ -5,7 +5,7 @@ import {
   TextInput,
   TouchableWithoutFeedback,
 } from "react-native";
-import { useState, useMemo, useEffect, useRef, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { router, useNavigation } from "expo-router";
 import {
   getRecordDocustreamProps,
@@ -13,7 +13,7 @@ import {
   setSubmitDocustreamProps,
 } from "../utils/async-storage";
 import { updateDocustream } from "../api/docuvet";
-import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { makeDateDisplay, makeTimeDisplay } from "../utils/dates";
 import { Pause, CloudArrowUp, Square, Play } from "phosphor-react-native";
 import { FORREST } from "../constants/colors";
