@@ -45,7 +45,7 @@ export default function SearchList(props) {
           {filter && (
             <View
               style={{
-                flexDirection: filter ? 'row' : 'row-reverse',
+                flexDirection: filter ? "row" : "row-reverse",
                 marginBottom: 8,
               }}
             >
@@ -69,6 +69,7 @@ export default function SearchList(props) {
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
             }
+            contentContainerStyle={{ paddingBottom: 148 }}
           >
             {filteredData.map(renderDatum)}
           </ScrollView>

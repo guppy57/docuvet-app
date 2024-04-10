@@ -80,9 +80,9 @@ export default function Docustreams() {
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={refresh} />
           }
-          style={{
-            height: "100%",
+          contentContainerStyle={{
             paddingHorizontal: 12,
+            paddingBottom: 78,
           }}
         >
           <View

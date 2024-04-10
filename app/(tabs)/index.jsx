@@ -210,7 +210,7 @@ export default function YourDocustreams() {
             }}
             loading={isLoading}
             style={{
-              paddingBottom: 96,
+              
             }}
           >
             <View
