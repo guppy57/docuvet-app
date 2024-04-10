@@ -115,11 +115,13 @@ export default function DocustreamRow({
             )}
           </View>
         </View>
-        <View style={{ flex: 1 }}>
+        <View style={{
+          flex: 1,
+          alignItems: 'flex-end',
+          paddingRight: 8
+        }}>
           {[READY, COMPLETED].includes(status) ? (
-            <View style={{ paddingRight: 6 }}>
-              <ArrowRight weight="bold" size={24} color="#6D6C6D" />
-            </View>
+            <ArrowRight weight="bold" size={24} color="#6D6C6D" />
           ) : (
             <Text
               type="Medium"
