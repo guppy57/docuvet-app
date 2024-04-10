@@ -255,7 +255,7 @@ export default function EditAppointment() {
                         <Text style={{
                             flex: 4,
                             textAlign: 'center',
-                            fontSize: 20,
+                            fontSize: 18,
                             color: 'white'
                         }}>{isEdit ? 'Edit' : 'New'} Appointment</Text>
                         <View style={{ flex: 1 }} />

@@ -1,9 +1,10 @@
 import {
-    Text,
     View,
     Pressable
 } from 'react-native';
 import { createIconImage } from '../utils/icons';
+import Text from './SexyText';
+import FontLoader from './FontLoader';
 
 
 export default function PatientRow({
@@ -27,35 +28,53 @@ export default function PatientRow({
     const customerFullName = `${customer_first_name} ${customer_last_name}`;
 
     return (
+      <FontLoader>
         <Pressable
-            style={{
-                flexDirection: 'row',
-                paddingVertical: 8,
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                borderBottomWidth: showDivider ? 1 : 0,
-                borderColor: '#DBDBDB',
-                ...style
-            }}
-            onPress={onPress}
+          style={{
+            flexDirection: "row",
+            paddingVertical: 8,
+            alignItems: "center",
+            justifyContent: "space-between",
+            borderBottomWidth: showDivider ? 1 : 0,
+            borderColor: "#DBDBDB",
+            ...style,
+          }}
+          onPress={onPress}
         >
-            <View style={{
-                flexDirection: 'row',
-                alignItems: 'center'
-            }}>
-                {createIconImage(`patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`, {
-                    width: 28,
-                    height: 28,
-                    marginRight: 8
-                })}
-                <Text style={{
-                    fontSize: 16
-                }}>{name}</Text>
-            </View>
-            <Text style={{
-                fontSize: 14,
-                color: '#9A999A'
-            }}>{customerFullName}</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+            }}
+          >
+            {createIconImage(
+              `patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`,
+              {
+                width: 28,
+                height: 28,
+                marginRight: 8,
+              }
+            )}
+            <Text
+              type="Bold"
+              style={{
+                fontSize: 16,
+                letterSpacing: -0.2,
+              }}
+            >
+              {name}
+            </Text>
+          </View>
+          <Text
+            type="Medium"
+            style={{
+              fontSize: 14,
+              color: "rgba(0,0,0,0.6)",
+            }}
+          >
+            {customerFullName}
+          </Text>
         </Pressable>
-    )
+      </FontLoader>
+    );
 }

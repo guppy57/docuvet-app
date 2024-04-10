@@ -57,7 +57,7 @@ export default function EditCustomer() {
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <LinearGradient
-        colors={[FORREST, MEDICAL_BLUE]}
+        colors={["#f0f0f0", "#f0f0f0"]}
         style={{
           flex: 1,
           flexDirection: "column",
@@ -84,18 +84,20 @@ export default function EditCustomer() {
               <Text
                 style={{
                   fontSize: 16,
-                  color: "#ffffff50",
+                  color: "rgba(0,0,0,0.50)",
                 }}
               >
                 Cancel
               </Text>
             </Pressable>
             <Text
+              type="Medium"
               style={{
                 flex: 4,
                 textAlign: "center",
-                fontSize: 20,
-                color: "white",
+                fontSize: 18,
+                color: "black",
+                letterSpacing: -0.2,
               }}
             >
               {isEdit ? "Edit" : "New"} Customer
@@ -116,7 +118,7 @@ export default function EditCustomer() {
           </View>
           <Text
             style={{
-              color: "white",
+              color: "black",
               marginBottom: 8,
             }}
           >
@@ -136,8 +138,8 @@ export default function EditCustomer() {
               validate={(text) => text?.length && text.length <= 48}
               setInvalidInputs={setInvalidInputs}
               placeholder="First name"
-              placeholderColor={"#ffffff75"}
-              textColor="white"
+              placeholderColor={"rgba(0,0,0,0.50)"}
+              textColor="black"
               style={{
                 flex: 1,
                 marginRight: 8,
@@ -151,8 +153,8 @@ export default function EditCustomer() {
               validate={(text) => text?.length && text.length <= 48}
               setInvalidInputs={setInvalidInputs}
               placeholder="Last name"
-              placeholderColor={"#ffffff75"}
-              textColor="white"
+              placeholderColor={"rgba(0,0,0,0.50)"}
+              textColor="black"
               style={{
                 flex: 1,
               }}
@@ -170,12 +172,12 @@ export default function EditCustomer() {
             }
             setInvalidInputs={setInvalidInputs}
             placeholder="Email address"
-            placeholderColor={"#ffffff75"}
-            textColor="white"
+            placeholderColor={"rgba(0,0,0,0.50)"}
+            textColor="black"
           />
           <Text
             style={{
-              color: "white",
+              color: "black",
               marginTop: 24,
               marginBottom: 8,
             }}
@@ -197,14 +199,14 @@ export default function EditCustomer() {
             }}
             setInvalidInputs={setInvalidInputs}
             placeholder="Phone number"
-            placeholderColor={"#ffffff75"}
-            textColor="white"
+            placeholderColor={"rgba(0,0,0,0.50)"}
+            textColor="black"
           />
         </View>
         <FormSubmitButton
           text="Done!"
-          color="white"
-          textColor="black"
+          color={FORREST}
+          textColor="white"
           style={{
             marginBottom: 20,
           }}

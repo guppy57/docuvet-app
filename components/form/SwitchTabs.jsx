@@ -1,8 +1,9 @@
 import {
     View,
-    Text,
     Pressable
 } from 'react-native';
+import Text from '../SexyText';
+import FontLoader from '../FontLoader';
 
 const BACKGROUND_GREY = '#F1F1F1';
 
@@ -13,36 +14,45 @@ export default function SwitchTabs({
     style
 }) {
     return (
-        <View style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexWrap: 'wrap',
+      <FontLoader>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            flexWrap: "wrap",
             backgroundColor: BACKGROUND_GREY,
             borderRadius: 8,
-            ...style
-        }}>
-            {tabs.map((tab, index) => {
-                const tabColor = activeTab === tab ? 'white' : BACKGROUND_GREY;
+            ...style,
+          }}
+        >
+          {tabs.map((tab, index) => {
+            const tabColor = activeTab === tab ? "white" : BACKGROUND_GREY;
 
-                return <Pressable
-                    key={index}
-                    style={{
-                        paddingVertical: 8,
-                        paddingHorizontal: 16,
-                        backgroundColor: tabColor,
-                        borderRadius: 8,
-                        margin: 2
-                    }}
-                    onPress={() => setActiveTab(tab)}
+            return (
+              <Pressable
+                key={index}
+                style={{
+                  paddingVertical: 8,
+                  paddingHorizontal: 16,
+                  backgroundColor: tabColor,
+                  borderRadius: 8,
+                  margin: 2,
+                }}
+                onPress={() => setActiveTab(tab)}
+              >
+                <Text
+                  type="Medium"
+                  style={{
+                    color: "black",
+                  }}
                 >
-                    <Text style={{
-                        color: 'black'
-                    }}>
-                        {tab}
-                    </Text>
-                </Pressable>
-            })}
+                  {tab}
+                </Text>
+              </Pressable>
+            );
+          })}
         </View>
-    )
+      </FontLoader>
+    );
 }

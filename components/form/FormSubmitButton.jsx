@@ -1,13 +1,13 @@
 import {
     Pressable,
-    Text,
     View,
 } from 'react-native';
 import { useState } from 'react';
 import {
     SEAFOAM
 } from '../../constants/colors';
-
+import Text from '../SexyText';
+import FontLoader from '../FontLoader';
 
 export default function FormSubmitButton({
     text,
@@ -20,85 +20,101 @@ export default function FormSubmitButton({
 }) {
     const [showConfirmation, setShowConfirmation] = useState(false);
 
-    return showConfirmation ? <View style ={{ flexDirection: 'row' }}>
+    return showConfirmation ? (
+      <FontLoader>
+        <View style={{ flexDirection: "row" }}>
+          <Pressable
+            style={{
+              flex: 1,
+              backgroundColor: "#ECECEC",
+              opacity: disabled ? 0.5 : 1,
+              paddingHorizontal: 24,
+              paddingVertical: 21,
+              marginRight: 8,
+              borderRadius: 200,
+              ...style,
+            }}
+            onPress={async () => {
+              if (!disabled) {
+                setShowConfirmation(false);
+              }
+            }}
+          >
+            <Text
+              type="Bold"
+              style={{
+                color: "black",
+                textAlign: "center",
+                fontSize: 17,
+                letterSpacing: -0.2,
+              }}
+            >
+              Cancel
+            </Text>
+          </Pressable>
+          <Pressable
+            style={{
+              flex: 1,
+              backgroundColor: SEAFOAM,
+              opacity: disabled ? 0.5 : 1,
+              borderRadius: 200,
+              paddingHorizontal: 24,
+              paddingVertical: 21,
+              ...style,
+            }}
+            onPress={async () => {
+              if (!disabled) {
+                await onPress();
+              }
+            }}
+          >
+            <Text
+              type="Bold"
+              style={{
+                color: "white",
+                textAlign: "center",
+                fontSize: 17,
+                letterSpacing: -0.2,
+              }}
+            >
+              Confirm
+            </Text>
+          </Pressable>
+        </View>
+      </FontLoader>
+    ) : (
+      <FontLoader>
         <Pressable
-            style={{
-                flex: 1,
-                backgroundColor: '#ECECEC',
-                opacity: disabled ? 0.5 : 1,
-                padding: 16,
-                marginRight: 8,
-                borderRadius: 20,
-                ...style
-            }}
-            onPress={async () => {
-                if (!disabled) {
-                    setShowConfirmation(false);
-                }
-            }}
+          style={{
+            paddingHorizontal: 24,
+            paddingVertical: 21,
+            backgroundColor: color,
+            opacity: disabled ? 0.5 : 1,
+            borderRadius: 200,
+            ...style,
+          }}
+          onPress={async () => {
+            if (!disabled) {
+              if (askConfirmation) {
+                setShowConfirmation(true);
+              } else {
+                await onPress();
+              }
+            }
+          }}
         >
-            <Text
-                style={{
-                    color: 'black',
-                    textAlign: 'center',
-                    fontSize: 16
-                }}
-            >
-                Cancel
-            </Text>
+          <Text
+            type="Bold"
+            style={{
+              color: textColor,
+              textAlign: "center",
+              fontSize: 17,
+              letterSpacing: -0.2,
+            }}
+          >
+            {text}
+          </Text>
         </Pressable>
-        <Pressable
-            style={{
-                flex: 1,
-                backgroundColor: SEAFOAM,
-                opacity: disabled ? 0.5 : 1,
-                padding: 16,
-                borderRadius: 20,
-                ...style
-            }}
-            onPress={async () => {
-                if (!disabled) {
-                    await onPress();
-                }
-            }}
-        >
-            <Text
-                style={{
-                    color: 'white',
-                    textAlign: 'center',
-                    fontSize: 16
-                }}
-            >
-                Confirm
-            </Text>
-        </Pressable>
-    </View> : <Pressable
-            style={{
-                backgroundColor: color,
-                opacity: disabled ? 0.5 : 1,
-                padding: 16,
-                borderRadius: 20,
-                ...style
-            }}
-            onPress={async () => {
-                if (!disabled) {
-                    if (askConfirmation) {
-                        setShowConfirmation(true);
-                    }
-                    else {
-                        await onPress();
-                    }
-                }
-            }}
-        >
-            <Text
-                style={{
-                    color: textColor,
-                    textAlign: 'center',
-                    fontSize: 16
-                }}
-            >
-                {text}
-            </Text>
-        </Pressable>;
+      </FontLoader>
+    );
 }

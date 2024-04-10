@@ -4,8 +4,10 @@ import {
 } from 'react';
 import {
     View,
-    Text
+
 } from 'react-native';
+import Text from './SexyText';
+import FontLoader from './FontLoader';
 import {
     setPatientDetail,
 } from '../utils/async-storage';
@@ -34,36 +36,42 @@ export default function Patients() {
     }
 
     return (
+      <FontLoader>
         <SearchList
-            data={patients}
-            renderDatum={(patient, index) => <PatientRow
-                key={patient.id}
-                patient={patient}
-                onPress={async () => {
-                    await setPatientDetail(patient);
-                    router.push('/editPatient');
-                }}
-                showDivider={index < patients.length - 1}
-            />}
-            filter={(patient, searchTerm) => {
-                const search = searchTerm.toLowerCase();
-                return patient.name.toLowerCase().includes(search);
-            }}
-            triggerRefetch={() => {
-                setPatients([]);
-                setRefetch(refetch + 1)
-            }}
-            loading={loading}
+          data={patients}
+          renderDatum={(patient, index) => (
+            <PatientRow
+              key={patient.id}
+              patient={patient}
+              onPress={async () => {
+                await setPatientDetail(patient);
+                router.push("/editPatient");
+              }}
+              showDivider={index < patients.length - 1}
+            />
+          )}
+          filter={(patient, searchTerm) => {
+            const search = searchTerm.toLowerCase();
+            return patient.name.toLowerCase().includes(search);
+          }}
+          triggerRefetch={() => {
+            setPatients([]);
+            setRefetch(refetch + 1);
+          }}
+          loading={loading}
         >
-            <View style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                paddingVertical: 8,
-            }}>
-                <Text>Name</Text>
-                <Text>Owner</Text>
-            </View>
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "space-between",
+              alignItems: "center",
+              paddingVertical: 8,
+            }}
+          >
+            <Text>Name</Text>
+            <Text>Owner</Text>
+          </View>
         </SearchList>
+      </FontLoader>
     );
 }
