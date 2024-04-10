@@ -66,13 +66,14 @@ export default function DocustreamRow({
             style={{ height: 58, width: 58, marginRight: 6 }}
             source={require("../../assets/audio-file-v2-4x.png")}
           />
-          <View>
+          <View style={{
+            width: '80%'
+          }}>
             <TextInput
               style={{
                 fontSize: 18,
                 fontWeight: "600",
-                marginBottom: 6,
-                width: '84%'
+                marginBottom: 6
               }}
               onBlur={async () => {
                 mutate(title);
