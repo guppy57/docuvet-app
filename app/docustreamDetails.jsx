@@ -19,15 +19,20 @@ import {
   ArrowLineLeft,
 } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
-import Handlebar from "../components/Handlebar";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDocuStreamById, deleteDocustream } from "../api/docuvet";
+import {
+  getDocuStreamById, 
+  deleteDocustream,
+  updateDocustream
+} from "../api/docuvet";
 import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
-import SectionedInfoCard from "../components/SectionedCard";
 import { createIconImage } from "../utils/icons";
-import CalendarIcon from "../components/CalendarIcon";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRefresh } from "../hooks/use-refresh";
+import { READY, COMPLETED } from "../constants/appointment-statuses";
+import Handlebar from "../components/Handlebar";
+import CalendarIcon from "../components/CalendarIcon";
+import SectionedInfoCard from "../components/SectionedCard";
 import SingleDocustreamSkeleton from "../components/docustreams/SingleDocustreamSkeleton";
 
 export default function DocuStreamDetails() {
@@ -38,6 +43,17 @@ export default function DocuStreamDetails() {
 
   const deleteMutation = useMutation({
     mutationFn: () => deleteDocustream(docustream.id),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+      router.push("docustreams");
+    },
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: (status) => updateDocustream({
+      id: docustream.id,
+      status
+    }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["docustreams"] });
       router.push("docustreams");
@@ -404,6 +420,7 @@ export default function DocuStreamDetails() {
             right: 20,
             borderRadius: 300,
           }}
+          onPress={async () => await updateStatusMutation.mutateAsync(COMPLETED)}
         >
           <SealCheck weight={"bold"} size={22} color="rgba(52, 51, 48, 0.79)" />
           <Text
@@ -439,6 +456,8 @@ export default function DocuStreamDetails() {
               right: 20,
               borderRadius: 300,
             }}
+            onPress={async () => await updateStatusMutation.mutateAsync(READY)}
+
           >
             <ArrowLineLeft
               weight={"bold"}
