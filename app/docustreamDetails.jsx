@@ -8,6 +8,7 @@ import {
   Pressable,
   Alert,
   ActivityIndicator,
+  ScrollView,
 } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
@@ -98,139 +99,141 @@ export default function DocuStreamDetails() {
         colors={[FORREST, MEDICAL_BLUE]}
         style={{
           flex: 1,
-          flexDirection: 'column',
+          flexDirection: "column",
           paddingHorizontal: 20,
         }}
       >
-        <Handlebar rgba={'rgba(255,255,255,0.3)'} />
+        <Handlebar rgba={"rgba(255,255,255,0.3)"} />
         {(!docustream || !provider) && <SingleDocustreamSkeleton />}
         {docustream && provider && (
-          <View
-            key={docustream.id}
-            style={{
-              flexDirection: 'column',
-              paddingTop: 32,
-            }}
-          >
-            <Text
-              type='Bold'
-              style={{
-                fontSize: calculateFontSize(),
-                color: 'white',
-                letterSpacing: -0.5,
-              }}
-            >
-              {docustream.title}
-            </Text>
+          <ScrollView contentContainerStyle={{ paddingBottom: 132 }}>
             <View
+              key={docustream.id}
               style={{
-                marginTop: 0,
-                flexDirection: 'row',
-                alignItems: 'baseline',
-                justifyContent: 'start',
+                flexDirection: "column",
+                paddingTop: 32,
               }}
             >
               <Text
+                type="Bold"
                 style={{
+                  fontSize: calculateFontSize(),
+                  color: "white",
                   letterSpacing: -0.5,
-                  fontSize: 18,
-                  color: '#DDDDDD',
                 }}
               >
-                for{' '}
-              </Text>
-              <Text
-                type='Medium'
-                style={{
-                  fontSize: 18,
-                  color: 'white',
-                  marginTop: 8,
-                  letterSpacing: -0.3,
-                }}
-              >
-                {docustream.appointment_type.title}{' '}
+                {docustream.title}
               </Text>
               <View
                 style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
+                  marginTop: 0,
+                  flexDirection: "row",
+                  alignItems: "baseline",
+                  justifyContent: "start",
                 }}
               >
                 <Text
                   style={{
+                    letterSpacing: -0.5,
                     fontSize: 18,
-                    color: '#DDDDDD',
+                    color: "#DDDDDD",
                   }}
                 >
-                  by
+                  for{" "}
                 </Text>
-                <Image
-                  source={{ uri: provider.profilePicture }}
-                  style={{
-                    width: 24,
-                    height: 24,
-                    marginLeft: 5,
-                    marginRight: 4,
-                    borderRadius: 100,
-                  }}
-                />
                 <Text
-                  type='Medium'
+                  type="Medium"
                   style={{
                     fontSize: 18,
-                    color: 'white',
+                    color: "white",
+                    marginTop: 8,
                     letterSpacing: -0.3,
                   }}
                 >
-                  {provider.prefix == 'Dr.' ? 'Dr. ' : ''}
-                  {provider.firstName + ' ' + provider.lastName}
+                  {docustream.appointment_type.title}{" "}
                 </Text>
-              </View>
-            </View>
-            <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                }}
-              >
-                <CalendarIcon month={'Mar'} date={28} />
-                <View style={{ marginLeft: 12 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
                   <Text
-                    type='Medium'
                     style={{
-                      color: 'rgba(255, 255, 255, 0.77)',
-                      fontSize: 16,
-                      marginBottom: 4,
+                      fontSize: 18,
+                      color: "#DDDDDD",
+                    }}
+                  >
+                    by
+                  </Text>
+                  <Image
+                    source={{ uri: provider.profilePicture }}
+                    style={{
+                      width: 24,
+                      height: 24,
+                      marginLeft: 5,
+                      marginRight: 4,
+                      borderRadius: 100,
+                    }}
+                  />
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 18,
+                      color: "white",
                       letterSpacing: -0.3,
                     }}
                   >
-                    {`${getDay(
-                      new Date(docustream.start_time).getDay()
-                    )}, ${getMonth(
-                      new Date(docustream.start_time).getMonth()
-                    )} ${new Date(docustream.start_time).getDate()} `}
-                  </Text>
-                  <Text
-                    type='Medium'
-                    style={{
-                      fontSize: 16,
-                      color: 'white',
-                      letterSpacing: -0.5,
-                    }}
-                  >
-                    {makeTimeDisplay(new Date(docustream.start_time))}{' '}
-                    <Text style={{ color: '#DDDDDD' }}>→</Text>{' '}
-                    {makeTimeDisplay(new Date(docustream.time_uploaded))}{' '}
-                    <Text style={{ color: '#DDDDDD' }}>·</Text>{' '}
-                    {`${Math.floor(docustream.length / 60)}m ${docustream.length % 60
-                      }s`}
+                    {provider.prefix == "Dr." ? "Dr. " : ""}
+                    {provider.firstName + " " + provider.lastName}
                   </Text>
                 </View>
               </View>
-              {(docustream.inferred_patient_name &&
-                docustream.inferred_patient_species) ? (
+              <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                  }}
+                >
+                  <CalendarIcon month={"Mar"} date={28} />
+                  <View style={{ marginLeft: 12 }}>
+                    <Text
+                      type="Medium"
+                      style={{
+                        color: "rgba(255, 255, 255, 0.77)",
+                        fontSize: 16,
+                        marginBottom: 4,
+                        letterSpacing: -0.3,
+                      }}
+                    >
+                      {`${getDay(
+                        new Date(docustream.start_time).getDay()
+                      )}, ${getMonth(
+                        new Date(docustream.start_time).getMonth()
+                      )} ${new Date(docustream.start_time).getDate()} `}
+                    </Text>
+                    <Text
+                      type="Medium"
+                      style={{
+                        fontSize: 16,
+                        color: "white",
+                        letterSpacing: -0.5,
+                      }}
+                    >
+                      {makeTimeDisplay(new Date(docustream.start_time))}{" "}
+                      <Text style={{ color: "#DDDDDD" }}>→</Text>{" "}
+                      {makeTimeDisplay(new Date(docustream.time_uploaded))}{" "}
+                      <Text style={{ color: "#DDDDDD" }}>·</Text>{" "}
+                      {`${Math.floor(docustream.length / 60)}m ${
+                        docustream.length % 60
+                      }s`}
+                    </Text>
+                  </View>
+                </View>
+                {docustream.inferred_patient_name &&
+                docustream.inferred_patient_species ? (
                   <View style={{ flexDirection: "row", alignItems: "center" }}>
                     {createIconImage(
                       `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
@@ -267,159 +270,160 @@ export default function DocuStreamDetails() {
                     </View>
                   </View>
                 ) : null}
-            </SectionedInfoCard>
-            <SectionedInfoCard style={{ marginBottom: 12 }}>
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingVertical: 3,
-                }}
-                onPress={() => {
-                  router.push('docustreamTranscript');
-                }}
-              >
-                <Text
-                  type='Medium'
+              </SectionedInfoCard>
+              <SectionedInfoCard style={{ marginBottom: 12 }}>
+                <Pressable
                   style={{
-                    fontSize: 16,
-                    color: 'white',
-                    letterSpacing: -0.3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingVertical: 3,
+                  }}
+                  onPress={() => {
+                    router.push("docustreamTranscript");
                   }}
                 >
-                  View transcript
-                </Text>
-                <ArrowRight size={18} color='white' />
-              </Pressable>
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingVertical: 3,
-                }}
-                onPress={() => {
-                  router.push('docustreamNotes');
-                }}
-              >
-                <Text
-                  type='Medium'
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    View transcript
+                  </Text>
+                  <ArrowRight size={18} color="white" />
+                </Pressable>
+                <Pressable
                   style={{
-                    fontSize: 16,
-                    color: 'white',
-                    letterSpacing: -0.3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingVertical: 3,
+                  }}
+                  onPress={() => {
+                    router.push("docustreamNotes");
                   }}
                 >
-                  View AI-powered notes
-                </Text>
-                <ArrowRight size={18} color='white' />
-              </Pressable>
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingVertical: 3,
-                }}
-                onPress={() => {
-                  router.push('docustreamEmail');
-                }}
-              >
-                <Text
-                  type='Medium'
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    View AI-powered notes
+                  </Text>
+                  <ArrowRight size={18} color="white" />
+                </Pressable>
+                <Pressable
                   style={{
-                    fontSize: 16,
-                    color: 'white',
-                    letterSpacing: -0.3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingVertical: 3,
+                  }}
+                  onPress={() => {
+                    router.push("docustreamEmail");
                   }}
                 >
-                  View client-facing email
-                </Text>
-                <ArrowRight size={18} color='white' />
-              </Pressable>
-            </SectionedInfoCard>
-            <SectionedInfoCard>
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingVertical: 1,
-                }}
-                onPress={() => {
-                  router.push('editDocustream');
-                }}
-              >
-                <Text
-                  type='Bold'
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    View client-facing email
+                  </Text>
+                  <ArrowRight size={18} color="white" />
+                </Pressable>
+              </SectionedInfoCard>
+              <SectionedInfoCard>
+                <Pressable
                   style={{
-                    fontSize: 16,
-                    color: 'white',
-                    letterSpacing: -0.3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingVertical: 1,
+                  }}
+                  onPress={() => {
+                    router.push("editDocustream");
                   }}
                 >
-                  Edit this DocuStream
-                </Text>
-                <PencilSimpleLine size={20} color='white' />
-              </Pressable>
-              <Pressable
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingVertical: 1,
-                }}
-                onPress={() => {
-                  Alert.alert(
-                    'Are you sure?',
-                    'By deleting this DocuStream, you will not be able to recover any notes, transcripts, or audio you have.',
-                    [
-                      {
-                        text: 'Nevermind',
-                        style: 'cancel',
-                      },
-                      {
-                        text: 'Yes, delete',
-                        onPress: () => {
-                          setDeleting(true);
-                          deleteMutation.mutateAsync();
+                  <Text
+                    type="Bold"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    Edit this DocuStream
+                  </Text>
+                  <PencilSimpleLine size={20} color="white" />
+                </Pressable>
+                <Pressable
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingVertical: 1,
+                  }}
+                  onPress={() => {
+                    Alert.alert(
+                      "Are you sure?",
+                      "By deleting this DocuStream, you will not be able to recover any notes, transcripts, or audio you have.",
+                      [
+                        {
+                          text: "Nevermind",
+                          style: "cancel",
                         },
-                      },
-                    ]
-                  );
-                }}
-              >
-                <Text
-                  type='Bold'
-                  style={{
-                    fontSize: 16,
-                    color: 'white',
-                    letterSpacing: -0.3,
+                        {
+                          text: "Yes, delete",
+                          onPress: () => {
+                            setDeleting(true);
+                            deleteMutation.mutateAsync();
+                          },
+                        },
+                      ]
+                    );
                   }}
                 >
-                  Delete this DocuStream
-                </Text>
-                <TrashSimple size={20} color='white' />
-              </Pressable>
-            </SectionedInfoCard>
-          </View>
+                  <Text
+                    type="Bold"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                    Delete this DocuStream
+                  </Text>
+                  <TrashSimple size={20} color="white" />
+                </Pressable>
+              </SectionedInfoCard>
+            </View>
+          </ScrollView>
         )}
         {docustream &&
           provider &&
           !deleting &&
-          docustream.status === 'Ready' && (
+          docustream.status === "Ready" && (
             <Pressable
               style={{
                 flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
                 paddingHorizontal: 24,
                 paddingVertical: 21,
-                backgroundColor: 'white',
-                color: 'black',
-                position: 'absolute',
+                backgroundColor: "white",
+                color: "black",
+                position: "absolute",
                 bottom: 42,
                 left: 20,
                 right: 20,
@@ -430,17 +434,17 @@ export default function DocuStreamDetails() {
               }
             >
               <SealCheck
-                weight={'bold'}
+                weight={"bold"}
                 size={22}
-                color='rgba(52, 51, 48, 0.79)'
+                color="rgba(52, 51, 48, 0.79)"
               />
               <Text
-                type='Bold'
+                type="Bold"
                 style={{
                   fontSize: 17,
                   marginLeft: 8,
                   letterSpacing: -0.4,
-                  color: '#333333',
+                  color: "#333333",
                 }}
               >
                 Mark this DocuStream complete
@@ -450,18 +454,18 @@ export default function DocuStreamDetails() {
         {docustream &&
           provider &&
           !deleting &&
-          docustream.status === 'Completed' && (
+          docustream.status === "Completed" && (
             <Pressable
               style={{
                 flex: 1,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
                 paddingHorizontal: 24,
                 paddingVertical: 21,
-                backgroundColor: 'white',
-                color: 'black',
-                position: 'absolute',
+                backgroundColor: "white",
+                color: "black",
+                position: "absolute",
                 bottom: 42,
                 left: 20,
                 right: 20,
@@ -472,17 +476,17 @@ export default function DocuStreamDetails() {
               }
             >
               <ArrowLineLeft
-                weight={'bold'}
+                weight={"bold"}
                 size={22}
-                color='rgba(52, 51, 48, 0.79)'
+                color="rgba(52, 51, 48, 0.79)"
               />
               <Text
-                type='Bold'
+                type="Bold"
                 style={{
                   fontSize: 17,
                   marginLeft: 8,
                   letterSpacing: -0.4,
-                  color: '#333333',
+                  color: "#333333",
                 }}
               >
                 Move back to Review
@@ -493,28 +497,28 @@ export default function DocuStreamDetails() {
           <View
             style={{
               flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'center',
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
               paddingHorizontal: 24,
               paddingVertical: 21,
-              backgroundColor: 'white',
-              color: 'black',
-              position: 'absolute',
+              backgroundColor: "white",
+              color: "black",
+              position: "absolute",
               bottom: 42,
               left: 20,
               right: 20,
               borderRadius: 300,
             }}
           >
-            <ActivityIndicator style='small' color={FORREST} />
+            <ActivityIndicator style="small" color={FORREST} />
             <Text
-              type='Bold'
+              type="Bold"
               style={{
                 fontSize: 17,
                 marginLeft: 8,
                 letterSpacing: -0.4,
-                color: '#333333',
+                color: "#333333",
               }}
             >
               Deleting...

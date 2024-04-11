@@ -1,26 +1,27 @@
-import { router } from 'expo-router';
-import { FORREST } from '../constants/colors';
-import { View, Pressable, Image } from 'react-native';
-import Text from '../components/SexyText';
-import FontLoader from '../components/FontLoader';
-import Handlebar from '../components/Handlebar';
-import { X, ArrowUpRight, SignOut } from 'phosphor-react-native';
-import { getAccount } from '../api/id';
-import { getCurrentUser } from '../api/docuvet';
-import { useQuery } from '@tanstack/react-query';
-import SectionedInfoCard from '../components/SectionedCard';
-import { Linking } from 'react-native';
-import { removeKreativeIdToken, removeAccount } from '../utils/async-storage';
-import ProfileSkeleton from '../components/ProfileSkeleton';
+import { router } from "expo-router";
+import { useState } from "react";
+import { FORREST } from "../constants/colors";
+import { View, Pressable, Image, ScrollView } from "react-native";
+import Text from "../components/SexyText";
+import FontLoader from "../components/FontLoader";
+import Handlebar from "../components/Handlebar";
+import { X, ArrowUpRight, SignOut } from "phosphor-react-native";
+import { getAccount } from "../api/id";
+import { getCurrentUser } from "../api/docuvet";
+import { useQuery } from "@tanstack/react-query";
+import SectionedInfoCard from "../components/SectionedCard";
+import { Linking } from "react-native";
+import { removeKreativeIdToken, removeAccount } from "../utils/async-storage";
+import ProfileSkeleton from "../components/ProfileSkeleton";
 
 export default function Profile() {
   const { data, isLoading } = useQuery({
-    queryKey: ['account'],
+    queryKey: ["account"],
     queryFn: getAccount,
   });
 
   const clinic = useQuery({
-    queryKey: ['userDetails'],
+    queryKey: ["userDetails"],
     queryFn: getCurrentUser,
   });
 
@@ -29,27 +30,27 @@ export default function Profile() {
       <View
         style={{
           flex: 1,
-          flexDirection: 'column',
+          flexDirection: "column",
           paddingHorizontal: 20,
-          backgroundColor: 'white',
+          backgroundColor: "white",
         }}
       >
-        <Handlebar rgba={'rgba(0,0,0,0.2)'} />
+        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
         <View style={{ marginTop: 16 }}>
           <View
             style={{
-              flexDirection: 'row',
+              flexDirection: "row",
               marginBottom: 16,
             }}
           >
             <View style={{ flex: 1 }} />
             <Text
-              type='Medium'
+              type="Medium"
               style={{
                 flex: 4,
                 letterSpacing: -0.3,
                 fontSize: 18,
-                textAlign: 'center',
+                textAlign: "center",
               }}
             >
               Your profile
@@ -57,33 +58,37 @@ export default function Profile() {
             <Pressable
               style={{
                 flex: 1,
-                alignItems: 'center',
-                justifyContent: 'center',
+                alignItems: "center",
+                justifyContent: "center",
               }}
               onPress={() => {
                 router.back();
               }}
             >
               <X
-                weight={'bold'}
+                weight={"bold"}
                 size={18}
                 style={{
                   marginRight: -20,
                   marginBottom: -4,
-                  color: '#5B5A5B',
+                  color: "#5B5A5B",
                 }}
               />
             </Pressable>
           </View>
           {(isLoading || clinic.isLoading) && <ProfileSkeleton />}
           {data && clinic.data && (
-            <View>
+            <ScrollView
+              contentContainerStyle={{
+                paddingBottom: 96,
+              }}
+            >
               <View
                 style={{
                   marginTop: 24,
-                  flexDirection: 'column',
-                  justifyContent: 'center',
-                  alignItems: 'center',
+                  flexDirection: "column",
+                  justifyContent: "center",
+                  alignItems: "center",
                 }}
               >
                 <Image
@@ -98,7 +103,7 @@ export default function Profile() {
                   }}
                 />
                 <Text
-                  type='Medium'
+                  type="Medium"
                   style={{
                     fontSize: 32,
                     letterSpacing: -0.5,
@@ -108,41 +113,41 @@ export default function Profile() {
                   {data.data.data.firstName} {data.data.data.lastName}
                 </Text>
                 <Text
-                  type='Medium'
+                  type="Medium"
                   style={{
                     fontSize: 20,
-                    color: '#6D6C6D',
+                    color: "#6D6C6D",
                   }}
                 >
                   {clinic.data.veterinarian.title}
                 </Text>
               </View>
               <SectionedInfoCard
-                background={'rgba(0,0,0,0.04)'}
+                background={"rgba(0,0,0,0.04)"}
                 style={{ marginTop: 20 }}
               >
                 <View
                   style={{
                     paddingVertical: 3,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
+                    flexDirection: "row",
+                    justifyContent: "space-between",
+                    alignItems: "center",
                   }}
                 >
-                  <Text style={{ fontSize: 16, fontWeight: '500' }}>Email</Text>
-                  <Text style={{ fontSize: 17, fontWeight: '400' }}>
+                  <Text style={{ fontSize: 16, fontWeight: "500" }}>Email</Text>
+                  <Text style={{ fontSize: 17, fontWeight: "400" }}>
                     {data.data.data.email}
                   </Text>
                 </View>
               </SectionedInfoCard>
               <SectionedInfoCard
-                background={'rgba(0,0,0,0.04)'}
+                background={"rgba(0,0,0,0.04)"}
                 style={{ marginTop: 20 }}
               >
                 <View style={{ paddingVertical: 3 }}>
                   <Text
                     style={{
-                      color: 'rgba(0, 0, 0, 0.60)',
+                      color: "rgba(0, 0, 0, 0.60)",
                       fontSize: 15,
                       marginBottom: 4,
                       letterSpacing: -0.4,
@@ -150,17 +155,14 @@ export default function Profile() {
                   >
                     Clinic name
                   </Text>
-                  <Text
-                    type='Medium'
-                    style={{ color: 'black', fontSize: 18 }}
-                  >
+                  <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
                     {clinic.data.clinic.name}
                   </Text>
                 </View>
                 <View style={{ paddingVertical: 3 }}>
                   <Text
                     style={{
-                      color: 'rgba(0, 0, 0, 0.60)',
+                      color: "rgba(0, 0, 0, 0.60)",
                       fontSize: 15,
                       marginBottom: 4,
                       letterSpacing: -0.4,
@@ -168,17 +170,14 @@ export default function Profile() {
                   >
                     Clinic address
                   </Text>
-                  <Text
-                    type='Medium'
-                    style={{ color: 'black', fontSize: 18 }}
-                  >
+                  <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
                     {clinic.data.clinic.address_1}
                   </Text>
                   {clinic.data.clinic.address_2 && (
                     <Text
-                      type='Medium'
+                      type="Medium"
                       style={{
-                        color: 'black',
+                        color: "black",
                         fontSize: 18,
                         marginTop: 3,
                       }}
@@ -187,89 +186,89 @@ export default function Profile() {
                     </Text>
                   )}
                   <Text
-                    type='Medium'
+                    type="Medium"
                     style={{
-                      color: 'black',
+                      color: "black",
                       fontSize: 18,
                       marginTop: 3,
                     }}
                   >
-                    {clinic.data.clinic.city}, {clinic.data.clinic.state}{' '}
+                    {clinic.data.clinic.city}, {clinic.data.clinic.state}{" "}
                     {clinic.data.clinic.zip}
                   </Text>
                 </View>
               </SectionedInfoCard>
               <SectionedInfoCard
-                background={'rgba(0,0,0,0.04)'}
+                background={"rgba(0,0,0,0.04)"}
                 style={{ marginVertical: 20 }}
               >
                 <Pressable
                   style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
                     paddingVertical: 3,
                   }}
                   onPress={async () => {
-                    await Linking.openURL('https://my.kreativeusa.com/account');
+                    await Linking.openURL("https://my.kreativeusa.com/account");
                   }}
                 >
                   <Text
-                    type='Medium'
+                    type="Medium"
                     style={{
                       fontSize: 16,
-                      color: 'black',
+                      color: "black",
                       letterSpacing: -0.3,
                     }}
                   >
                     Manage profile on MyKreative
                   </Text>
-                  <ArrowUpRight size={22} color='black' />
+                  <ArrowUpRight size={22} color="black" />
                 </Pressable>
                 <Pressable
                   style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
                     paddingVertical: 3,
                   }}
                   onPress={async () => {
                     await Linking.openURL(
-                      'https://docuvet.kreativeusa.com/dash/settings?tab=clinic'
+                      "https://docuvet.kreativeusa.com/dash/settings?tab=clinic"
                     );
                   }}
                 >
                   <Text
-                    type='Medium'
+                    type="Medium"
                     style={{
                       fontSize: 16,
-                      color: 'black',
+                      color: "black",
                       letterSpacing: -0.3,
                     }}
                   >
                     Manage clinic on the web
                   </Text>
-                  <ArrowUpRight size={22} color='black' />
+                  <ArrowUpRight size={22} color="black" />
                 </Pressable>
               </SectionedInfoCard>
               <Pressable
                 style={{
                   paddingVertical: 20,
                   paddingHorizontal: 20,
-                  backgroundColor: 'rgb(232, 250, 244)',
+                  backgroundColor: "rgb(232, 250, 244)",
                   borderRadius: 18,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
                 }}
                 onPress={async () => {
                   await removeKreativeIdToken();
                   await removeAccount();
-                  router.replace('/');
+                  router.replace("/");
                 }}
               >
                 <Text
-                  type='Bold'
+                  type="Bold"
                   style={{
                     color: FORREST,
                     fontSize: 16,
@@ -280,7 +279,7 @@ export default function Profile() {
                 </Text>
                 <SignOut size={22} color={FORREST} />
               </Pressable>
-            </View>
+            </ScrollView>
           )}
         </View>
       </View>
