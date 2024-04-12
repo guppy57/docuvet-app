@@ -16,7 +16,7 @@ export default function ProfileSkeleton() {
         <Skeleton width={78} height={78} borderRadius={200} bottom={16} />
         <Skeleton width={38} height={18} bottom={6} />
         <Skeleton width={22} height={10} bottom={20} />
-      </View>
+  </View>
       <SectionedInfoCard
         background={'rgba(0,0,0,0.04)'}
         style={{ marginTop: 20 }}

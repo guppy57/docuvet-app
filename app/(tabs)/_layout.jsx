@@ -14,12 +14,12 @@ const SHARED_SCREEN_OPTIONS = {
   headerShown: false,
   tabBarShowLabel: false,
   tabBarStyle: {
-    height: 80,
-    paddingTop: 16,
+    height: 76,
+    paddingBottom: 14,
   }
 };
 const TAB_ICON_PROPS = {
-  size: 28,
+  size: 32,
   weight: 'bold',
 };
 const ACTIVE_COLOR = '#232221';

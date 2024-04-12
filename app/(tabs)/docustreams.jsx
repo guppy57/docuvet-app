@@ -1,4 +1,4 @@
-import _ from "lodash";
+import _, { set } from "lodash";
 import { router } from "expo-router";
 import { View, Pressable, ScrollView, RefreshControl } from "react-native";
 import Text from "../../components/SexyText";
@@ -17,11 +17,7 @@ import {
   COMPLETED,
 } from "../../constants/docustream-statuses";
 
-const STATUSES = [
-  GENERATING,
-  READY,
-  COMPLETED,
-]
+const STATUSES = [GENERATING, READY, COMPLETED];
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
@@ -32,8 +28,7 @@ export default function Docustreams() {
 
   const { data, isLoading, isSuccess } = useQuery({
     queryKey: ["docustreams"],
-    queryFn: async () =>
-      await getDocustreams(null, null, STATUSES),
+    queryFn: async () => await getDocustreams(null, null, STATUSES),
   });
 
   const docustreamsByStatus = useMemo(() => {
@@ -49,7 +44,7 @@ export default function Docustreams() {
     return grouped;
   }, [data, refreshing]);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["docustreams"] })
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ["docustreams"] });
 
   useEffect(() => {
     clearInterval(intervalId.current);
