@@ -1,4 +1,4 @@
-import _, { set } from "lodash";
+import _ from "lodash";
 import { router } from "expo-router";
 import { View, Pressable, ScrollView, RefreshControl } from "react-native";
 import Text from "../../components/SexyText";
@@ -42,9 +42,13 @@ export default function Docustreams() {
     });
 
     return grouped;
-  }, [data, refreshing]);
+  }, [data]);
 
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+  const refresh = () => {
+    setRefreshing(true);
+    queryClient.invalidateQueries({ queryKey: ["docustreams"] });
+    setRefreshing(false);
+  };
 
   useEffect(() => {
     clearInterval(intervalId.current);
