@@ -165,132 +165,134 @@ export default function Recorder() {
                 <BottomSheet index={-1} ref={recorderRef} snapPoints={snapPoints} enablePanDownToClose={true}>
                     {loading && <Loading />}
                     {!loading && (
-                        
-                        <View
-                            style={{
-                                flex: 1,
-                            }}
-                        >
+                        <TouchableWithoutFeedback onPress={() => editTitleRef.current.blur()}>
                             <View
                                 style={{
                                     flex: 1,
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
                                 }}
                             >
-                                <Pressable
+                                <View
                                     style={{
-                                        flexDirection: 'row',
+                                        flex: 1,
                                         alignItems: 'center',
-                                        justifyContent: 'center',
-                                        width: '80%',
+                                        justifyContent: 'start',
+                                        paddingTop: 16,
                                     }}
-                                    onPress={() => editTitleRef.current.focus()}
                                 >
-                                    <TextInput
-                                        ref={editTitleRef}
+                                    <Pressable
                                         style={{
-                                            fontSize: 28,
-                                            fontFamily: 'Satoshi-Bold',
-                                            textAlign: 'center',
-                                            paddingBottom: 4,
-                                            letterSpacing: -0.3,
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            width: '80%',
                                         }}
-                                        value={title}
-                                        onChangeText={setTitle}
-                                        onBlur={async () => {
-                                            if (title !== docustream.title) {
-                                                const { docustream: updatedDocustream } =
+                                        onPress={() => editTitleRef.current.focus()}
+                                    >
+                                        <TextInput
+                                            ref={editTitleRef}
+                                            style={{
+                                                fontSize: 28,
+                                                fontFamily: 'Satoshi-Bold',
+                                                textAlign: 'center',
+                                                paddingBottom: 4,
+                                                letterSpacing: -0.3,
+                                            }}
+                                            value={title}
+                                            onChangeText={setTitle}
+                                            onBlur={async () => {
+                                                if (title !== docustream.title) {
+                                                    const { docustream: updatedDocustream } =
                                                               await updateDocustream({
                                                                   id: docustreamId,
                                                                   title,
                                                               });
-                                                queryClient.invalidateQueries({
-                                                    queryKey: ['inProgressDocustreams'],
-                                                });
+                                                    queryClient.invalidateQueries({
+                                                        queryKey: ['inProgressDocustreams'],
+                                                    });
 
-                                                setDocustream(updatedDocustream);
-                                            }
-                                        }}
-                                    />
-                                </Pressable>
-                                <Text
-                                    type='Medium'
-                                    style={{
-                                        fontSize: 20,
-                                        color: 'rgba(0,0,0,0.6)',
-                                    }}
-                                >
-                                    {dateDisplay} at {timeDisplay}
-                                </Text>
-                                <Text
-                                    type='Black'
-                                    style={{
-                                        marginBottom: 24,
-                                        marginTop: 18,
-                                        fontSize: 18,
-                                        color: '#13CA93',
-                                    }}
-                                >
-                                    {getDurationFormatted(length * 1000)}
-                                </Text>
-                                <View
-                                    style={{
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        justifyContent: 'space-between',
-                                        width: '64%',
-                                    }}
-                                >
-                                    <Pressable
-                                        style={{ padding: 4 }}
-                                        onPress={recording ? stopRecording : startRecording}
-                                    >
-                                        {recording ? (
-                                            <Pause weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
-                                        ) : (
-                                            <Play weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
-                                        )}
-                                    </Pressable>
-                                    <Pressable
-                                        onPress={async () => {
-                                            if (recording) {
-                                                await stopRecording();
-                                            }
-                                            handleClosePress();
-                                        }}
-                                    >
-                                        <Image
-                                            source={require('../assets/stop-button.png')}
-                                            style={{ width: 100, height: 100 }}
+                                                    setDocustream(updatedDocustream);
+                                                }
+                                            }}
                                         />
                                     </Pressable>
-                                    <Pressable
-                                        style={{ padding: 4 }}
-                                        onPress={async () => {
-                                            if (recording) {
-                                                await stopRecording();
-                                            }
-                                            await setSubmitDocustreamProps(docustream);
-                                            router.push('/submitDocustream');
+                                    <Text
+                                        type='Medium'
+                                        style={{
+                                            fontSize: 20,
+                                            color: 'rgba(0,0,0,0.6)',
                                         }}
                                     >
-                                        <CloudArrowUp weight='bold' size={28} color={FORREST} />
-                                    </Pressable>
-                                </View>
-                                <Text
-                                    type='Medium'
-                                    style={{
-                                        marginTop: 32,
-                                        fontSize: 18,
-                                        width: '70%',
-                                        textAlign: 'center',
-                                    }}
-                                >
+                                        {dateDisplay} at {timeDisplay}
+                                    </Text>
+                                    <Text
+                                        type='Black'
+                                        style={{
+                                            marginBottom: 24,
+                                            marginTop: 18,
+                                            fontSize: 18,
+                                            color: '#13CA93',
+                                        }}
+                                    >
+                                        {getDurationFormatted(length * 1000)}
+                                    </Text>
+                                    <View
+                                        style={{
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            width: '64%',
+                                        }}
+                                    >
+                                        <Pressable
+                                            style={{ padding: 4 }}
+                                            onPress={recording ? stopRecording : startRecording}
+                                        >
+                                            {recording ? (
+                                                <Pause weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
+                                            ) : (
+                                                <Play weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
+                                            )}
+                                        </Pressable>
+                                        <Pressable
+                                            onPress={async () => {
+                                                if (recording) {
+                                                    await stopRecording();
+                                                }
+                                                handleClosePress();
+                                            }}
+                                        >
+                                            <Image
+                                                source={require('../assets/stop-button.png')}
+                                                style={{ width: 100, height: 100 }}
+                                            />
+                                        </Pressable>
+                                        <Pressable
+                                            style={{ padding: 4 }}
+                                            onPress={async () => {
+                                                if (recording) {
+                                                    await stopRecording();
+                                                }
+                                                await setSubmitDocustreamProps(docustream);
+                                                router.push('/submitDocustream');
+                                            }}
+                                        >
+                                            <CloudArrowUp weight='bold' size={28} color={FORREST} />
+                                        </Pressable>
+                                    </View>
+                                    <Text
+                                        type='Medium'
+                                        style={{
+                                            marginTop: 32,
+                                            fontSize: 18,
+                                            width: '70%',
+                                            textAlign: 'center',
+                                        }}
+                                    >
               Please state the Patient name and species before starting.
-                                </Text>
+                                    </Text>
+                                </View>
                             </View>
-                        </View>
+                        </TouchableWithoutFeedback>
                     )}
                 </BottomSheet>
                 
