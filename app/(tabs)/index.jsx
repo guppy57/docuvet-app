@@ -7,8 +7,6 @@ import Text from '../../components/SexyText';
 import {
     useMemo,
     useState,
-    useRef,
-    useEffect
 } from 'react';
 import {
     Play,
@@ -16,7 +14,6 @@ import {
     TrashSimple
 } from 'phosphor-react-native';
 import {IN_PROGRESS} from '../../constants/docustream-statuses';
-import { SEAFOAM, FORREST } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
     setRecordDocustreamProps,
@@ -30,7 +27,6 @@ import { router } from 'expo-router';
 import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
-import Button from '../../components/Button';
 import ImageButton from '../../components/ImageButton';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
 import {
@@ -148,7 +144,7 @@ export default function YourDocustreams() {
                                                         marginLeft: 8,
                                                         fontSize: 16,
                                                     }}
-                                                    color="seafoam"
+                                                    color={'seafoam'}
                                                     onPress={async () => {
                                                         await setRecordDocustreamProps(docustream);
                                                         router.push('/recordDocustream');
@@ -180,7 +176,7 @@ export default function YourDocustreams() {
                                                         marginLeft: 8,
                                                         fontSize: 16,
                                                     }}
-                                                    color='grey'
+                                                    color={'red'}
                                                     onPress={async () => {
                                                         Alert.alert(
                                                             'Discard DocuStream',
@@ -194,9 +190,9 @@ export default function YourDocustreams() {
                                                                     text: 'Yes, delete',
                                                                     onPress: async () => {
                                                                         const removedRecordingData =
-                                      await removeDocustreamRecordings(
-                                          docustream.id
-                                      );
+                                                                        await removeDocustreamRecordings(
+                                                                            docustream.id
+                                                                        );
                                                                         for (const {
                                                                             uri,
                                                                         } of removedRecordingData) {

@@ -17,21 +17,28 @@ export default function DocuvetButton(props) {
         elevation: 7,
     };
 
+    const buttonStyles = {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        paddingVertical: 15,
+        paddingHorizontal: 16,
+        borderRadius: 8,
+    };
+
     if (color === 'seafoam') {
         return (
             <FontLoader>
-                <Pressable
-                    onPress={onPress}
-                    style={shadowStyle}
-                >
-                    <ImageBackground source={require('../assets/seafoam-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        paddingVertical: 14,
-                        paddingHorizontal: 16,
+                <ImageBackground source={require('../assets/seafoam-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} 
+                    style={{
+                        ...shadowStyle,
                         ...style,
-                    }}>
+                    }}
+                >
+                    <Pressable
+                        onPress={onPress}
+                        style={buttonStyles}
+                    >
                         {icon}
                         <Text
                             type='Bold'
@@ -43,8 +50,9 @@ export default function DocuvetButton(props) {
                         >
                             {text}
                         </Text>
-                    </ImageBackground>
-                </Pressable>
+                    
+                    </Pressable>
+                </ImageBackground>
             </FontLoader>
         );
     }
@@ -52,18 +60,15 @@ export default function DocuvetButton(props) {
     if (color === 'forrest') {
         return (
             <FontLoader>
-                <Pressable
-                    onPress={onPress}
-                    style={shadowStyle}
-                >
-                    <ImageBackground source={require('../assets/forrest-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        paddingVertical: 14,
-                        paddingHorizontal: 16,
-                        ...style,
-                    }}>
+                <ImageBackground source={require('../assets/forrest-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
+                    ...shadowStyle,
+                    ...style,
+                }}>
+                    <Pressable
+                        onPress={onPress}
+                        style={buttonStyles}
+                    >
+                    
                         {icon}
                         <Text
                             type='Bold'
@@ -75,8 +80,38 @@ export default function DocuvetButton(props) {
                         >
                             {text}
                         </Text>
-                    </ImageBackground>
-                </Pressable>
+                    
+                    </Pressable>
+                </ImageBackground>
+            </FontLoader>
+        );
+    }
+
+    if (color === 'red') {
+        return (
+            <FontLoader>
+                <ImageBackground source={require('../assets/red-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
+                    ...shadowStyle,
+                    ...style,
+                }}>
+                    <Pressable
+                        onPress={onPress}
+                        style={buttonStyles}
+                    >
+                        {icon}
+                        <Text
+                            type='Bold'
+                            style={{
+                                color: textColor,
+                                letterSpacing: -0.02,
+                                ...textStyle,
+                            }}
+                        >
+                            {text}
+                        </Text>
+                    
+                    </Pressable>
+                </ImageBackground>
             </FontLoader>
         );
     }
@@ -84,18 +119,14 @@ export default function DocuvetButton(props) {
     if (color === 'grey') {
         return (
             <FontLoader>
-                <Pressable
-                    onPress={onPress}
-                    style={shadowStyle}
-                >
-                    <ImageBackground source={require('../assets/grey-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        paddingVertical: 14,
-                        paddingHorizontal: 16,
-                        ...style,
-                    }}>
+                <ImageBackground source={require('../assets/grey-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
+                    ...shadowStyle,
+                    ...style,
+                }}>
+                    <Pressable
+                        onPress={onPress}
+                        style={buttonStyles}
+                    >
                         {icon}
                         <Text
                             type='Bold'
@@ -107,8 +138,9 @@ export default function DocuvetButton(props) {
                         >
                             {text}
                         </Text>
-                    </ImageBackground>
-                </Pressable>
+                    
+                    </Pressable>
+                </ImageBackground>
             </FontLoader>
         );
     }
