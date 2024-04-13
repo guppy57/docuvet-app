@@ -162,7 +162,6 @@ export default function Recorder() {
                 />
             </TouchableWithoutFeedback>
             <Portal>
-                
                 <BottomSheet index={-1} ref={recorderRef} snapPoints={snapPoints} enablePanDownToClose={true}>
                     {loading && <Loading />}
                     {!loading && (
