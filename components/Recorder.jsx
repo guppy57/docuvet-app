@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { router, useNavigation } from 'expo-router';
 import {
     addDocustreamRecording,
@@ -22,8 +22,7 @@ import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
 import { getDurationFormatted } from '../utils/av';
 import Loading from './Loading';
-import Handlebar from './Handlebar';
-import BottomSheet from '@gorhom/bottom-sheet';
+import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 
 const PAUSE_PLAY_ICON_PROPS = {
@@ -153,6 +152,9 @@ export default function Recorder() {
         recorderRef.current?.snapToIndex(0);
     };
 
+    const renderBackdrop = useCallback((props) => 
+        <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
+
     return (
         <FontLoader>
             <TouchableWithoutFeedback onPress={handleOpenPress}>
@@ -162,7 +164,27 @@ export default function Recorder() {
                 />
             </TouchableWithoutFeedback>
             <Portal>
-                <BottomSheet index={-1} ref={recorderRef} snapPoints={snapPoints} enablePanDownToClose={true}>
+                <BottomSheet 
+                    index={-1}
+                    ref={recorderRef}
+                    snapPoints={snapPoints}
+                    enablePanDownToClose={true}
+                    backdropComponent={renderBackdrop}
+                    onClose={async () => {
+                        if (recording) stopRecording();
+                    }}
+                    handleIndicatorStyle={{ 
+                        width: 75,
+                        height: 4,
+                        backgroundColor: 'rgba(0,0,0,0.17)',
+                        borderRadius: 100,
+                    }}
+                    backgroundStyle={{
+                        backgroundColor: 'rgba(247, 255, 250, 1)',
+                        borderTopLeftRadius: 28,
+                        borderTopRightRadius: 28,
+                    }}
+                >
                     {loading && <Loading />}
                     {!loading && (
                         <TouchableWithoutFeedback onPress={() => editTitleRef.current.blur()}>
