@@ -25,6 +25,7 @@ export default function DocustreamRow({
     length,
     apptTypeTitle,
     status,
+    alignRow = 'center',
 }) {
     const [title, setTitle] = useState(initialTitle);
 
@@ -58,7 +59,7 @@ export default function DocustreamRow({
                     style={{
                         flex: 5,
                         flexDirection: 'row',
-                        alignItems: 'center',
+                        alignItems: alignRow,
                         justifyContent: 'start'
                     }}
                 >

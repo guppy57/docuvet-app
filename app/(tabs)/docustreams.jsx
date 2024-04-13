@@ -150,6 +150,7 @@ export default function Docustreams() {
                                     length={docuStream.length}
                                     apptTypeTitle={docuStream.appointment_type.title}
                                     status={docuStream.status}
+                                    alignRow={'start'}
                                 />
                             ))}
                         </View>
@@ -234,6 +235,7 @@ export default function Docustreams() {
                                         length={docuStream.length}
                                         apptTypeTitle={docuStream.appointment_type.title}
                                         status={docuStream.status}
+                                        alignRow={'start'}
                                     />
                                 </Pressable>
                             ))}
@@ -315,6 +317,7 @@ export default function Docustreams() {
                                         length={docuStream.length}
                                         apptTypeTitle={docuStream.appointment_type.title}
                                         status={docuStream.status}
+                                        alignRow={'start'}
                                     />
                                 </Pressable>
                             ))}
