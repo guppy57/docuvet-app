@@ -31,6 +31,7 @@ import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import Button from '../../components/Button';
+import ImageButton from '../../components/ImageButton';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
 import {
     useQuery,
@@ -139,15 +140,15 @@ export default function YourDocustreams() {
                                             }}
                                         >
                                             <View style={{ flex: 1, marginRight: 3 }}>
-                                                <Button
-                                                    icon={<Play size={24} color='white' />}
+                                                <ImageButton
+                                                    icon={<Play size={24} color='white' weight="bold" />}
                                                     text='Resume'
                                                     textColor='white'
                                                     textStyle={{
                                                         marginLeft: 8,
                                                         fontSize: 16,
                                                     }}
-                                                    color={SEAFOAM}
+                                                    color="seafoam"
                                                     onPress={async () => {
                                                         await setRecordDocustreamProps(docustream);
                                                         router.push('/recordDocustream');
@@ -155,15 +156,15 @@ export default function YourDocustreams() {
                                                 />
                                             </View>
                                             <View style={{ flex: 1, marginHorizontal: 3 }}>
-                                                <Button
-                                                    icon={<CloudArrowUp size={24} color='white' />}
+                                                <ImageButton
+                                                    icon={<CloudArrowUp size={24} color='white' weight="bold" />}
                                                     text='Submit'
                                                     textColor='white'
                                                     textStyle={{
                                                         marginLeft: 8,
                                                         fontSize: 16,
                                                     }}
-                                                    color={FORREST}
+                                                    color={'forrest'}
                                                     onPress={async () => {
                                                         await setSubmitDocustreamProps(docustream);
                                                         router.push('/submitDocustream');
@@ -171,15 +172,15 @@ export default function YourDocustreams() {
                                                 />
                                             </View>
                                             <View style={{ flex: 1, marginLeft: 3 }}>
-                                                <Button
-                                                    icon={<TrashSimple size={24} color='white' />}
+                                                <ImageButton
+                                                    icon={<TrashSimple size={24} color='white' weight="bold" />}
                                                     text='Discard'
                                                     textColor='white'
                                                     textStyle={{
                                                         marginLeft: 8,
                                                         fontSize: 16,
                                                     }}
-                                                    color='#5B5A5B'
+                                                    color='grey'
                                                     onPress={async () => {
                                                         Alert.alert(
                                                             'Discard DocuStream',
