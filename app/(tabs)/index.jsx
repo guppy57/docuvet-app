@@ -2,6 +2,7 @@ import {
     View,
     Pressable,
     Alert,
+    TouchableOpacity,
 } from 'react-native';
 import Text from '../../components/SexyText';
 import {
@@ -17,13 +18,11 @@ import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import { SEAFOAM, FORREST, CHERRY } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
-    setSubmitDocustreamProps
 } from '../../utils/async-storage';
 import {
     deleteDocustream,
     getDocustreams
 } from '../../api/docuvet';
-import { router } from 'expo-router';
 import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
@@ -110,7 +109,8 @@ export default function YourDocustreams() {
                                     borderBottomWidth: 1,
                                     borderBottomColor: '#DBDBDB',
                                 }}>
-                                    <Pressable
+                                    <TouchableOpacity
+                                        activeOpacity={0.7}
                                         onPress={() => {
                                             const newSelectedDocustreamId =
                                           docustream.id === selectedDocustreamId
@@ -270,7 +270,7 @@ export default function YourDocustreams() {
                                                 </View>
                                             </Animated.View>
                                         )}
-                                    </Pressable>
+                                    </TouchableOpacity>
                                 </View>
                             );
                         }}

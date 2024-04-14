@@ -1,10 +1,3 @@
-// eventually when we implement the ability to toggle between
-// the clinic's pipeline and the signed in user's pipeline
-// we will need to display the provider as per the mockups.
-// that will require some finangling with the API to get that data
-
-// import { SvgXml } from 'react-native-svg';
-// import AudioFileXml from './AudioFileXml';
 
 import { useState } from 'react';
 import { View, Image, TextInput } from 'react-native';
@@ -65,7 +58,7 @@ export default function DocustreamRow({
                 >
                     <Image
                         style={{ height: 58, width: 58, marginRight: 6, marginLeft: -4 }}
-                        source={require('../../assets/audio-file-v2-4x.png')}
+                        source={require('../../assets/audio-file-w-shadow-2x.png')}
                     />
                     <View style={{
                         width: '80%'

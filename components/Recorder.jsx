@@ -3,6 +3,7 @@ import {
     Pressable,
     TextInput,
     TouchableWithoutFeedback,
+    TouchableOpacity,
     Image,
 } from 'react-native';
 import Text from './SexyText';
@@ -282,7 +283,8 @@ export default function Recorder({ children, givenDocustream }) {
                                                 <Play weight={'bold'} {...PAUSE_PLAY_ICON_PROPS} />
                                             )}
                                         </Pressable>
-                                        <Pressable
+                                        <TouchableOpacity
+                                            activeOpacity={0.7}
                                             onPress={async () => {
                                                 if (recording) {
                                                     await stopRecording();
@@ -294,7 +296,7 @@ export default function Recorder({ children, givenDocustream }) {
                                                 source={require('../assets/stop-button.png')}
                                                 style={{ width: 100, height: 100 }}
                                             />
-                                        </Pressable>
+                                        </TouchableOpacity>
                                         <SubmitDocustream
                                             backdropOpacity={0.5}
                                             docustream={docustream}
