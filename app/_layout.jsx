@@ -13,9 +13,9 @@ const RootLayout = () => {
         },
     });
     return (
-        <SafeAreaProvider>
-            <PortalProvider>
-                <QueryClientProvider client={queryClient}>
+        <QueryClientProvider client={queryClient}>
+            <SafeAreaProvider>
+                <PortalProvider>
                     <Stack>
                         <Stack.Screen
                             name='index'
@@ -149,9 +149,9 @@ const RootLayout = () => {
                             }}
                         />
                     </Stack>
-                </QueryClientProvider>
-            </PortalProvider>
-        </SafeAreaProvider>
+                </PortalProvider>
+            </SafeAreaProvider>
+        </QueryClientProvider>
     );
 };
 

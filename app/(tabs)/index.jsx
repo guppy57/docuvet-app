@@ -2,7 +2,6 @@ import {
     View,
     Pressable,
     Alert,
-    Image,
 } from 'react-native';
 import Text from '../../components/SexyText';
 import {
@@ -15,7 +14,7 @@ import {
     TrashSimple
 } from 'phosphor-react-native';
 import { IN_PROGRESS } from '../../constants/docustream-statuses';
-import { SEAFOAM } from '../../constants/colors';
+import { SEAFOAM, FORREST, CHERRY } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
     setSubmitDocustreamProps
@@ -39,6 +38,7 @@ import * as FileSystem from 'expo-file-system';
 import FontLoader from '../../components/FontLoader';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
+import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
 
 function SkeletonList() {
@@ -184,20 +184,48 @@ export default function YourDocustreams() {
                                                     </Recorder>
                                                 </View>
                                                 <View style={{ flex: 1, marginHorizontal: 3 }}>
-                                                    <ImageButton
-                                                        icon={<CloudArrowUp size={24} color='white' weight="bold" />}
-                                                        text='Submit'
-                                                        textColor='white'
-                                                        textStyle={{
-                                                            marginLeft: 8,
-                                                            fontSize: 16,
-                                                        }}
-                                                        color={'forrest'}
-                                                        onPress={async () => {
-                                                            await setSubmitDocustreamProps(docustream);
-                                                            router.push('/submitDocustream');
-                                                        }}
-                                                    />
+                                                    <SubmitDocustream backdropOpacity={0.75} docustream={docustream}>
+                                                        <View style={{
+                                                            shadowColor: '#000',
+                                                            shadowOffset: {
+                                                                width: 0,
+                                                                height: 3,
+                                                            },
+                                                            shadowOpacity: 0.29,
+                                                            shadowRadius: 4.65,
+                                                            elevation: 7,
+                                                        }}>
+                                                            <InsetShadow shadowRadius={5} shadowColor={'rgba(255,255,255,0.6)'} containerStyle={{
+                                                                flex: 1,
+                                                                borderRadius: 8,
+                                                            }}>
+                                                                <View
+                                                                    style={{
+                                                                        backgroundColor: FORREST,
+                                                                        flexDirection: 'row',
+                                                                        alignItems: 'center',
+                                                                        justifyContent: 'center',
+                                                                        paddingVertical: 15,
+                                                                        paddingHorizontal: 16,
+                                                                        borderRadius: 8,
+                                                                    }}
+                                                                >
+                                                                    <CloudArrowUp size={24} color='white' weight="bold" />
+                                                                    <Text
+                                                                        type='Bold'
+                                                                        style={{
+                                                                            color: 'white',
+                                                                            letterSpacing: -0.02,
+                                                                            marginLeft: 8,
+                                                                            fontSize: 16,
+                                                                        }}
+                                                                    >
+                                                                        Submit
+                                                                    </Text>
+                                                                </View>
+                                                            </InsetShadow>
+                                                        </View>
+                                                    </SubmitDocustream>
                                                 </View>
                                                 <View style={{ flex: 1, marginLeft: 3 }}>
                                                     <ImageButton

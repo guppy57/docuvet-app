@@ -8,10 +8,9 @@ import {
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { router, useNavigation } from 'expo-router';
+import { useNavigation } from 'expo-router';
 import {
     addDocustreamRecording,
-    setSubmitDocustreamProps,
     setRecordDocustreamProps
 } from '../utils/async-storage';
 import { updateDocustream, createDocustream } from '../api/docuvet';
@@ -24,6 +23,7 @@ import { getDurationFormatted } from '../utils/av';
 import Loading from './Loading';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
+import SubmitDocustream from './docustreams/SubmitDocustream';
 
 const PAUSE_PLAY_ICON_PROPS = {
     size: 28,
@@ -136,21 +136,18 @@ export default function Recorder({ children, givenDocustream }) {
         };
     }, [docustream]);
 
-    const snapPoints = useMemo(() => ['45%'], []);
+    const snapPoints = useMemo(() => ['45%', '60%'], []);
     const recorderRef = useRef(null);
 
     const handleClosePress = () => recorderRef.current?.close();
 
     const handleOpenPress = async () => {
-        console.log("handleOpenPress");
         let docustreamToUse = null;
 
         if (!givenDocustream) {
-            console.log("no ds given");
             const { docustream } = await createDocustream();
             docustreamToUse = docustream;
         } else {
-            console.log("ds given");
             docustreamToUse = givenDocustream;
         }
 
@@ -170,9 +167,9 @@ export default function Recorder({ children, givenDocustream }) {
 
     return (
         <FontLoader>
-            <TouchableWithoutFeedback onPress={handleOpenPress}>
+            <Pressable onPress={handleOpenPress}>
                 {children}
-            </TouchableWithoutFeedback>
+            </Pressable>
             <Portal>
                 <BottomSheet 
                     index={-1}
@@ -298,18 +295,15 @@ export default function Recorder({ children, givenDocustream }) {
                                                 style={{ width: 100, height: 100 }}
                                             />
                                         </Pressable>
-                                        <Pressable
-                                            style={{ padding: 4 }}
-                                            onPress={async () => {
-                                                if (recording) {
-                                                    await stopRecording();
-                                                }
-                                                await setSubmitDocustreamProps(docustream);
-                                                router.push('/submitDocustream');
+                                        <SubmitDocustream
+                                            backdropOpacity={0.5}
+                                            docustream={docustream}
+                                            parentOnPress={async () => {
+                                                if (recording) await stopRecording();
                                             }}
                                         >
-                                            <CloudArrowUp weight='bold' size={28} color={FORREST} />
-                                        </Pressable>
+                                            <CloudArrowUp weight='bold' size={28} color={FORREST} style={{ padding: 4 }} />
+                                        </SubmitDocustream>
                                     </View>
                                     <Text
                                         type='Medium'
