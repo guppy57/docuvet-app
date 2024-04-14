@@ -1,9 +1,11 @@
-import { Pressable, ImageBackground } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { FORREST, SEAFOAM, CHERRY, DARK_GREY } from '../constants/colors';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
+import InsetShadow from 'react-native-inset-shadow';
 
 export default function DocuvetButton(props) {
-    const { style, textStyle, icon, textColor, text, onPress, color = 'seafoam' } = props;
+    const { textStyle, icon, textColor, text, onPress, color = 'seafoam' } = props;
 
     const shadowStyle = {
         shadowColor: '#000',
@@ -13,8 +15,12 @@ export default function DocuvetButton(props) {
         },
         shadowOpacity: 0.29,
         shadowRadius: 4.65,
-
         elevation: 7,
+    };
+
+    const insetStyles = {
+        flex: 1,
+        borderRadius: 8,
     };
 
     const buttonStyles = {
@@ -29,30 +35,30 @@ export default function DocuvetButton(props) {
     if (color === 'seafoam') {
         return (
             <FontLoader>
-                <ImageBackground source={require('../assets/seafoam-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} 
-                    style={{
-                        ...shadowStyle,
-                        ...style,
-                    }}
-                >
-                    <Pressable
-                        onPress={onPress}
-                        style={buttonStyles}
-                    >
-                        {icon}
-                        <Text
-                            type='Bold'
+                <View style={shadowStyle}>
+                    <InsetShadow shadowRadius={5} shadowColor={'rgba(0,0,0,0.5)'} containerStyle={insetStyles}>
+                        <Pressable
+                            onPress={onPress}
                             style={{
-                                color: textColor,
-                                letterSpacing: -0.02,
-                                ...textStyle,
+                                backgroundColor: SEAFOAM,
+                                ...buttonStyles,
                             }}
                         >
-                            {text}
-                        </Text>
+                            {icon}
+                            <Text
+                                type='Bold'
+                                style={{
+                                    color: textColor,
+                                    letterSpacing: -0.02,
+                                    ...textStyle,
+                                }}
+                            >
+                                {text}
+                            </Text>
                     
-                    </Pressable>
-                </ImageBackground>
+                        </Pressable>
+                    </InsetShadow>
+                </View>
             </FontLoader>
         );
     }
@@ -60,29 +66,30 @@ export default function DocuvetButton(props) {
     if (color === 'forrest') {
         return (
             <FontLoader>
-                <ImageBackground source={require('../assets/forrest-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
-                    ...shadowStyle,
-                    ...style,
-                }}>
-                    <Pressable
-                        onPress={onPress}
-                        style={buttonStyles}
-                    >
-                    
-                        {icon}
-                        <Text
-                            type='Bold'
+                <View style={shadowStyle}>
+                    <InsetShadow shadowRadius={5} shadowColor={'rgba(255,255,255,0.6)'} containerStyle={insetStyles}>
+                        <Pressable
+                            onPress={onPress}
                             style={{
-                                color: textColor,
-                                letterSpacing: -0.02,
-                                ...textStyle,
+                                backgroundColor: FORREST,
+                                ...buttonStyles,
+                                ...shadowStyle,
                             }}
                         >
-                            {text}
-                        </Text>
-                    
-                    </Pressable>
-                </ImageBackground>
+                            {icon}
+                            <Text
+                                type='Bold'
+                                style={{
+                                    color: textColor,
+                                    letterSpacing: -0.02,
+                                    ...textStyle,
+                                }}
+                            >
+                                {text}
+                            </Text>
+                        </Pressable>
+                    </InsetShadow>
+                </View>
             </FontLoader>
         );
     }
@@ -90,28 +97,30 @@ export default function DocuvetButton(props) {
     if (color === 'red') {
         return (
             <FontLoader>
-                <ImageBackground source={require('../assets/red-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
-                    ...shadowStyle,
-                    ...style,
-                }}>
-                    <Pressable
-                        onPress={onPress}
-                        style={buttonStyles}
-                    >
-                        {icon}
-                        <Text
-                            type='Bold'
+                <View style={shadowStyle}>
+                    <InsetShadow shadowRadius={4} shadowColor={'rgba(0,0,0,0.7)'} containerStyle={insetStyles}>
+                        <Pressable
+                            onPress={onPress}
                             style={{
-                                color: textColor,
-                                letterSpacing: -0.02,
-                                ...textStyle,
+                                backgroundColor: CHERRY,
+                                ...buttonStyles,
+                                ...shadowStyle,
                             }}
                         >
-                            {text}
-                        </Text>
-                    
-                    </Pressable>
-                </ImageBackground>
+                            {icon}
+                            <Text
+                                type='Bold'
+                                style={{
+                                    color: textColor,
+                                    letterSpacing: -0.02,
+                                    ...textStyle,
+                                }}
+                            >
+                                {text}
+                            </Text>
+                        </Pressable>
+                    </InsetShadow>
+                </View>
             </FontLoader>
         );
     }
@@ -119,28 +128,30 @@ export default function DocuvetButton(props) {
     if (color === 'grey') {
         return (
             <FontLoader>
-                <ImageBackground source={require('../assets/grey-button-bg.png')} resizeMode="cover" imageStyle={{ borderRadius: 8 }} style={{
-                    ...shadowStyle,
-                    ...style,
-                }}>
-                    <Pressable
-                        onPress={onPress}
-                        style={buttonStyles}
-                    >
-                        {icon}
-                        <Text
-                            type='Bold'
+                <View style={shadowStyle}>
+                    <InsetShadow shadowRadius={5} shadowColor={'rgba(255,255,255,0.6)'} containerStyle={insetStyles}>
+                        <Pressable
+                            onPress={onPress}
                             style={{
-                                color: textColor,
-                                letterSpacing: -0.02,
-                                ...textStyle,
+                                backgroundColor: DARK_GREY,
+                                ...buttonStyles,
+                                ...shadowStyle,
                             }}
                         >
-                            {text}
-                        </Text>
-                    
-                    </Pressable>
-                </ImageBackground>
+                            {icon}
+                            <Text
+                                type='Bold'
+                                style={{
+                                    color: textColor,
+                                    letterSpacing: -0.02,
+                                    ...textStyle,
+                                }}
+                            >
+                                {text}
+                            </Text>
+                        </Pressable>
+                    </InsetShadow>
+                </View>
             </FontLoader>
         );
     }

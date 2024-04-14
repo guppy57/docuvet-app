@@ -14,7 +14,6 @@ export default function Helmet({ children, title, style }) {
 
     const getPic = () => {
         if (isSuccess && data) {
-            console.log(data);
             if (data.error) {
                 return <UserCircle size={40} />;
             }
