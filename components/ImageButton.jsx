@@ -1,11 +1,11 @@
 import { View, Pressable } from 'react-native';
-import { FORREST, SEAFOAM, CHERRY, DARK_GREY } from '../constants/colors';
+import { FORREST, CHERRY, DARK_GREY } from '../constants/colors';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import InsetShadow from 'react-native-inset-shadow';
 
 export default function DocuvetButton(props) {
-    const { textStyle, icon, textColor, text, onPress, color = 'seafoam' } = props;
+    const { textStyle, icon, textColor, text, onPress, color = 'forrest' } = props;
 
     const shadowStyle = {
         shadowColor: '#000',
@@ -31,37 +31,6 @@ export default function DocuvetButton(props) {
         paddingHorizontal: 16,
         borderRadius: 8,
     };
-
-    if (color === 'seafoam') {
-        return (
-            <FontLoader>
-                <View style={shadowStyle}>
-                    <InsetShadow shadowRadius={5} shadowColor={'rgba(0,0,0,0.5)'} containerStyle={insetStyles}>
-                        <Pressable
-                            onPress={onPress}
-                            style={{
-                                backgroundColor: SEAFOAM,
-                                ...buttonStyles,
-                            }}
-                        >
-                            {icon}
-                            <Text
-                                type='Bold'
-                                style={{
-                                    color: textColor,
-                                    letterSpacing: -0.02,
-                                    ...textStyle,
-                                }}
-                            >
-                                {text}
-                            </Text>
-                    
-                        </Pressable>
-                    </InsetShadow>
-                </View>
-            </FontLoader>
-        );
-    }
 
     if (color === 'forrest') {
         return (
@@ -103,37 +72,6 @@ export default function DocuvetButton(props) {
                             onPress={onPress}
                             style={{
                                 backgroundColor: CHERRY,
-                                ...buttonStyles,
-                                ...shadowStyle,
-                            }}
-                        >
-                            {icon}
-                            <Text
-                                type='Bold'
-                                style={{
-                                    color: textColor,
-                                    letterSpacing: -0.02,
-                                    ...textStyle,
-                                }}
-                            >
-                                {text}
-                            </Text>
-                        </Pressable>
-                    </InsetShadow>
-                </View>
-            </FontLoader>
-        );
-    }
-
-    if (color === 'grey') {
-        return (
-            <FontLoader>
-                <View style={shadowStyle}>
-                    <InsetShadow shadowRadius={5} shadowColor={'rgba(255,255,255,0.6)'} containerStyle={insetStyles}>
-                        <Pressable
-                            onPress={onPress}
-                            style={{
-                                backgroundColor: DARK_GREY,
                                 ...buttonStyles,
                                 ...shadowStyle,
                             }}

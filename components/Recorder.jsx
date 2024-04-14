@@ -30,7 +30,7 @@ const PAUSE_PLAY_ICON_PROPS = {
     color: FORREST,
 };
 
-export default function Recorder() {
+export default function Recorder({ children, givenDocustream }) {
     const [loading, setLoading] = useState(true);
     const [docustream, setDocustream] = useState({});
     const [length, setLength] = useState(0);
@@ -142,11 +142,24 @@ export default function Recorder() {
     const handleClosePress = () => recorderRef.current?.close();
 
     const handleOpenPress = async () => {
-        const { docustream } = await createDocustream();
-        await setRecordDocustreamProps(docustream);
-        setDocustream(docustream);
-        setLength(docustream.length);
-        setTitle(docustream.title);
+        console.log("handleOpenPress");
+        let docustreamToUse = null;
+
+        if (!givenDocustream) {
+            console.log("no ds given");
+            const { docustream } = await createDocustream();
+            docustreamToUse = docustream;
+        } else {
+            console.log("ds given");
+            docustreamToUse = givenDocustream;
+        }
+
+        console.log(docustreamToUse);
+
+        await setRecordDocustreamProps(docustreamToUse);
+        setDocustream(docustreamToUse);
+        setLength(docustreamToUse.length);
+        setTitle(docustreamToUse.title);
         setLoading(false);
         setInitiateRecording(true);
         recorderRef.current?.snapToIndex(0);
@@ -158,10 +171,7 @@ export default function Recorder() {
     return (
         <FontLoader>
             <TouchableWithoutFeedback onPress={handleOpenPress}>
-                <Image
-                    source={require('../assets/recording-button.png')}
-                    style={{ width: 112, height: 112, marginTop: -48 }}
-                />
+                {children}
             </TouchableWithoutFeedback>
             <Portal>
                 <BottomSheet 

@@ -1,3 +1,4 @@
+import { Image } from 'react-native';
 import { Tabs } from 'expo-router';
 import {
     Spinner,
@@ -62,7 +63,14 @@ export default function TabsLayout() {
                 name='recordDocustreamDummy'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
-                    tabBarIcon: () => <Recorder />
+                    tabBarIcon: () => (
+                        <Recorder>
+                            <Image
+                                source={require('../../assets/recording-button.png')}
+                                style={{ width: 112, height: 112, marginTop: -48 }}
+                            />
+                        </Recorder>
+                    )
                 }}
             />
             <Tabs.Screen
