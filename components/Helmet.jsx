@@ -7,56 +7,65 @@ import FontLoader from './FontLoader';
 import Text from './SexyText';
 
 export default function Helmet({ children, title, style }) {
-  const { data, isSuccess, isLoading } = useQuery({
-    queryKey: ['account'],
-    queryFn: getAccount,
-  });
+    const { data, isSuccess, isLoading } = useQuery({
+        queryKey: ['account'],
+        queryFn: getAccount,
+    });
 
-  return (
-    <FontLoader>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingBottom: 16,
-          ...style,
-        }}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-          }}
-        >
-          <Pressable
-            onPress={async () => {
-              router.push('profile');
-            }}
-          >
-            {isSuccess && data && (
-              <Image
-                source={{
-                  url: data.data.data.profilePicture,
+    const getPic = () => {
+        if (isSuccess && data) {
+            return (
+                <Image
+                    source={{
+                        url: data.data.data.profilePicture,
+                    }}
+                    style={{ width: 40, height: 40, borderRadius: 100 }}
+                />
+            );
+        }            
+        if (isLoading) {
+            return <UserCircle size={40} />;
+        }
+    };
+
+
+    return (
+        <FontLoader>
+            <View
+                style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    paddingBottom: 16,
+                    ...style,
                 }}
-                style={{ width: 40, height: 40, borderRadius: 100 }}
-              />
-            )}
-            {isLoading && <UserCircle size={40} />}
-          </Pressable>
-          <Text
-            type='Medium'
-            style={{
-              fontSize: 28,
-              marginLeft: 8,
-              letterSpacing: -0.3,
-            }}
-          >
-            {title}
-          </Text>
-        </View>
-        {children}
-      </View>
-    </FontLoader>
-  );
+            >
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                    }}
+                >
+                    <Pressable
+                        onPress={async () => {
+                            router.push('profile');
+                        }}
+                    >
+                        {getPic()}
+                    </Pressable>
+                    <Text
+                        type='Medium'
+                        style={{
+                            fontSize: 28,
+                            marginLeft: 8,
+                            letterSpacing: -0.3,
+                        }}
+                    >
+                        {title}
+                    </Text>
+                </View>
+                {children}
+            </View>
+        </FontLoader>
+    );
 }
