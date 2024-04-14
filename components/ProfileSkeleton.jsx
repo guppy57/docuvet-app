@@ -13,7 +13,7 @@ export default function ProfileSkeleton() {
           alignItems: 'center',
         }}
       >
-        <Skeleton width={78} height={78} borderRadius={200} bottom={16} />
+        <Skeleton width={20} height={20} rounded={200} bottom={16} />
         <Skeleton width={38} height={18} bottom={6} />
         <Skeleton width={22} height={10} bottom={20} />
       </View>
