@@ -184,7 +184,7 @@ export default function YourDocustreams() {
                                                     </Recorder>
                                                 </View>
                                                 <View style={{ flex: 1, marginHorizontal: 3 }}>
-                                                    <SubmitDocustream backdropOpacity={0.75} docustream={docustream}>
+                                                    <SubmitDocustream backdropOpacity={0.75} docustream={docustream} parentOnPress={() => {}}>
                                                         <View style={{
                                                             shadowColor: '#000',
                                                             shadowOffset: {

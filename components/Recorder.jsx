@@ -301,6 +301,9 @@ export default function Recorder({ children, givenDocustream }) {
                                             parentOnPress={async () => {
                                                 if (recording) await stopRecording();
                                             }}
+                                            afterSubmit={() => {
+                                                recorderRef.current?.close();
+                                            }}
                                         >
                                             <CloudArrowUp weight='bold' size={28} color={FORREST} style={{ padding: 4 }} />
                                         </SubmitDocustream>
