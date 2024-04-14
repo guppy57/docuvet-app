@@ -7,13 +7,18 @@ import FontLoader from './FontLoader';
 import Text from './SexyText';
 
 export default function Helmet({ children, title, style }) {
-    const { data, isSuccess, isLoading } = useQuery({
+    const { data, isSuccess, isLoading, isError } = useQuery({
         queryKey: ['account'],
         queryFn: getAccount,
     });
 
     const getPic = () => {
         if (isSuccess && data) {
+            console.log(data);
+            if (data.error) {
+                return <UserCircle size={40} />;
+            }
+
             return (
                 <Image
                     source={{
@@ -23,7 +28,7 @@ export default function Helmet({ children, title, style }) {
                 />
             );
         }            
-        if (isLoading) {
+        if (isLoading || isError) {
             return <UserCircle size={40} />;
         }
     };
