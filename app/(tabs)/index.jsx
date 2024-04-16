@@ -130,8 +130,8 @@ export default function YourDocustreams() {
                                     </TouchableOpacity>
                                     {docustream.id === selectedDocustreamId && (
                                         <Animated.View
-                                            entering={FadeIn.duration(200)}
-                                            exiting={FadeOut.duration(200)}
+                                            entering={FadeIn}
+                                            exiting={FadeOut}
                                             style={{
                                                 flexDirection: 'row',
                                                 justifyContent: 'space-between',
