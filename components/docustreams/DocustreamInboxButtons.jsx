@@ -19,7 +19,7 @@ import {
     useQueryClient,
     useMutation
 } from '@tanstack/react-query';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
 import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
@@ -36,7 +36,6 @@ export default function DocustreamInboxButtons({ docustream, }) {
 
     return <Animated.View
             entering={FadeIn}
-            exiting={FadeOut}
             style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
