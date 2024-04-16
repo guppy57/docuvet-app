@@ -8,6 +8,7 @@ export default function DocuvetButton(props) {
     const { textStyle, icon, textColor, text, onPress, color = 'forrest' } = props;
 
     const shadowStyle = {
+        backgroundColor: FORREST,
         shadowColor: '#000',
         shadowOffset: {
             width: 0,
@@ -16,6 +17,7 @@ export default function DocuvetButton(props) {
         shadowOpacity: 0.29,
         shadowRadius: 4.65,
         elevation: 7,
+        borderRadius: 8,
     };
 
     const insetStyles = {
@@ -28,8 +30,7 @@ export default function DocuvetButton(props) {
         alignItems: 'center',
         justifyContent: 'center',
         paddingVertical: 15,
-        paddingHorizontal: 16,
-        borderRadius: 8,
+        paddingHorizontal: 16
     };
 
     if (color === 'forrest') {
@@ -40,7 +41,6 @@ export default function DocuvetButton(props) {
                         <Pressable
                             onPress={onPress}
                             style={{
-                                backgroundColor: FORREST,
                                 ...buttonStyles,
                                 ...shadowStyle,
                             }}
