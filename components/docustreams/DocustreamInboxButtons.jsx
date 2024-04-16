@@ -4,7 +4,7 @@ import {
     Alert,
 } from 'react-native';
 import { useMemo } from 'react';
-import { SEAFOAM, FORREST } from '../../constants/colors';
+import { SEAFOAM, FORREST, CHERRY } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
 } from '../../utils/async-storage';
@@ -25,9 +25,6 @@ import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
 import * as FileSystem from 'expo-file-system';
 
-const fadeIn = new FadeIn();
-const fadeOut = new FadeOut();
-
 export default function DocustreamInboxButtons({ docustream, }) {
     const queryClient = useQueryClient();
     const deleteDocustreamMutation = useMutation({
@@ -37,17 +34,9 @@ export default function DocustreamInboxButtons({ docustream, }) {
         },
     });
 
-    const {
-        enter,
-        exit
-    } = useMemo(() => ({
-        enter: fadeIn,
-        exit: fadeOut
-    }), []);
-
     return <Animated.View
-            entering={enter}
-            exiting={exit}
+            entering={FadeIn}
+            exiting={FadeOut}
             style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
@@ -154,7 +143,7 @@ export default function DocustreamInboxButtons({ docustream, }) {
                         marginLeft: 8,
                         fontSize: 16,
                     }}
-                    color={'red'}
+                    color={CHERRY}
                     onPress={async () => {
                         Alert.alert(
                             'Discard DocuStream',

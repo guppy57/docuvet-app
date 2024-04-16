@@ -1,14 +1,14 @@
 import { View, Pressable } from 'react-native';
-import { FORREST, CHERRY, DARK_GREY } from '../constants/colors';
+import { FORREST, CHERRY } from '../constants/colors';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import InsetShadow from 'react-native-inset-shadow';
 
-export default function DocuvetButton(props) {
-    const { textStyle, icon, textColor, text, onPress, color = 'forrest' } = props;
+export default function ImageButton(props) {
+    const { textStyle, icon, textColor, text, onPress, color = FORREST } = props;
 
     const shadowStyle = {
-        backgroundColor: FORREST,
+        backgroundColor: color,
         shadowColor: '#000',
         shadowOffset: {
             width: 0,
@@ -33,64 +33,34 @@ export default function DocuvetButton(props) {
         paddingHorizontal: 16
     };
 
-    if (color === 'forrest') {
-        return (
-            <FontLoader>
-                <View style={shadowStyle}>
-                    <InsetShadow shadowRadius={5} shadowColor={'rgba(255,255,255,0.6)'} containerStyle={insetStyles}>
-                        <Pressable
-                            onPress={onPress}
-                            style={{
-                                ...buttonStyles,
-                                ...shadowStyle,
-                            }}
-                        >
-                            {icon}
-                            <Text
-                                type='Bold'
-                                style={{
-                                    color: textColor,
-                                    letterSpacing: -0.02,
-                                    ...textStyle,
-                                }}
-                            >
-                                {text}
-                            </Text>
-                        </Pressable>
-                    </InsetShadow>
-                </View>
-            </FontLoader>
-        );
-    }
+    const shadowColor = color === CHERRY ? 'rgba(0,0,0,0.7)' : 'rgba(255,255,255,0.6)';
+    const shadowRadius = color === CHERRY ? 4 : 5;
 
-    if (color === 'red') {
-        return (
-            <FontLoader>
-                <View style={shadowStyle}>
-                    <InsetShadow shadowRadius={4} shadowColor={'rgba(0,0,0,0.7)'} containerStyle={insetStyles}>
-                        <Pressable
-                            onPress={onPress}
+    return (
+        <FontLoader>
+            <View style={shadowStyle}>
+                <InsetShadow shadowRadius={shadowRadius} shadowColor={shadowColor} containerStyle={insetStyles}>
+                    <Pressable
+                        onPress={onPress}
+                        style={{
+                            ...buttonStyles,
+                            ...shadowStyle,
+                        }}
+                    >
+                        {icon}
+                        <Text
+                            type='Bold'
                             style={{
-                                backgroundColor: CHERRY,
-                                ...buttonStyles,
-                                ...shadowStyle,
+                                color: textColor,
+                                letterSpacing: -0.02,
+                                ...textStyle,
                             }}
                         >
-                            {icon}
-                            <Text
-                                type='Bold'
-                                style={{
-                                    color: textColor,
-                                    letterSpacing: -0.02,
-                                    ...textStyle,
-                                }}
-                            >
-                                {text}
-                            </Text>
-                        </Pressable>
-                    </InsetShadow>
-                </View>
-            </FontLoader>
-        );
-    }
+                            {text}
+                        </Text>
+                    </Pressable>
+                </InsetShadow>
+            </View>
+        </FontLoader>
+    );
 }
