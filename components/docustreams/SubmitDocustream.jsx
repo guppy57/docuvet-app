@@ -1,0 +1,254 @@
+import {
+    View,
+    Pressable,
+} from 'react-native';
+import {
+    useState,
+    useRef,
+    useMemo,
+    useCallback,
+} from 'react';
+import Text from '../../components/SexyText';
+import FontLoader from '../../components/FontLoader';
+import {
+    getDocustreamRecordings,
+    removeDocustreamRecordings,
+} from '../../utils/async-storage';
+import { X } from 'phosphor-react-native';
+import { router } from 'expo-router';
+import { getMonth, makeTimeDisplay } from '../../utils/dates';
+import {
+    submitDocustreamAudio,
+    getAppointmentTypes,
+    updateDocustream,
+} from '../../api/docuvet';
+import { FORREST } from '../../constants/colors';
+import { useQueryClient, useQuery } from '@tanstack/react-query';
+import ButtonSelectList from '../../components/ButtonSelectList';
+import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
+import { Portal, PortalHost } from '@gorhom/portal';
+import Loading from '../../components/Loading';
+
+export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
+    const [isSubmitting, setIsSubmitting] = useState(false);
+
+    const queryClient = useQueryClient();
+
+    const { data, isLoading } = useQuery({
+        queryKey: ['appointmentTypes'],
+        queryFn: async () => await getAppointmentTypes(),
+    });
+
+    const startDateTime = new Date(docustream?.start_time);
+    const day = startDateTime.getDate();
+    const month = getMonth(startDateTime.getMonth());
+
+    const snapPoints = useMemo(() => ['60%', '75%', '90%'], []);
+    const bottomSheetRef = useRef(null);
+
+    const renderBackdrop = useCallback((props) => 
+        <BottomSheetBackdrop opacity={backdropOpacity} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
+
+    return (
+        <FontLoader>
+            <Pressable onPress={async () => {
+                await parentOnPress();
+                bottomSheetRef.current?.snapToIndex(0);
+            }}>
+                {children}
+            </Pressable>
+            <Portal>
+                <BottomSheet
+                    snapPoints={snapPoints}
+                    ref={bottomSheetRef}
+                    enablePanDownToClose={true}
+                    index={-1} 
+                    backdropComponent={renderBackdrop}
+                    handleIndicatorStyle={{ 
+                        width: 75,
+                        height: 4,
+                        backgroundColor: 'rgba(0,0,0,0.17)',
+                        borderRadius: 100,
+                    }}
+                    backgroundStyle={{
+                        backgroundColor: '#F6F6F6',
+                        borderTopLeftRadius: 28,
+                        borderTopRightRadius: 28,
+                    }}
+                >
+                    {isLoading && <Loading />}
+                    {!isLoading && (
+                        <View style={{
+                            flex: 1,
+                            paddingHorizontal: 20,
+                        }}>
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    marginBottom: 24,
+                                    marginTop: 8,
+                                }}
+                            >
+                                <View style={{ flex: 1 }} />
+                                <Text
+                                    type='Medium'
+                                    style={{
+                                        flex: 4,
+                                        letterSpacing: -0.3,
+                                        fontSize: 16,
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    Submit DocuStream
+                                </Text>
+                                <Pressable
+                                    style={{
+                                        flex: 1,
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                    onPress={() => bottomSheetRef.current?.close()}
+                                >
+                                    <X
+                                        weight={'bold'}
+                                        size={18}
+                                        style={{
+                                            marginRight: -36,
+                                            marginBottom: -4,
+                                            color: '#5B5A5B',
+                                        }}
+                                    />
+                                </Pressable>
+                            </View>
+                            <View
+                                style={{
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                }}
+                            >
+                                <View
+                                    style={{
+                                        width: '100%',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <Text
+                                        type='Bold'
+                                        style={{
+                                            color: FORREST,
+                                            width: '100%',
+                                            textAlign: 'center',
+                                            fontSize: 24,
+                                            letterSpacing: -0.3,
+                                        }}
+                                    >
+                                    What type of DocuStream is this?
+                                    </Text>
+                                    <Text
+                                        type='Medium'
+                                        style={{
+                                            fontSize: 18,
+                                            fontWeight: '500',
+                                            color: '#413F40',
+                                            marginTop: 8,
+                                            marginBottom: 16,
+                                        }}
+                                    >
+                                        {`${month.substring(0, 3)} ${day} `}
+                                        <Text type='Medium' style={{ color: '#6D6C6D', fontWeight: '400' }}>
+                  started at
+                                        </Text>
+                                        {` ${makeTimeDisplay(new Date(startDateTime))} `}
+                                    </Text>
+                                    <ButtonSelectList
+                                        buttons={data?.appointment_types.map(
+                                            ({ id, title }) => ({
+                                                datum: id,
+                                                text: title,
+                                            }),
+                                            [data?.appointment_types]
+                                        )}
+                                        onSelect={async (appointmentTypeId) => {
+                                            setIsSubmitting(true);
+
+                                            const allRecordingData = await getDocustreamRecordings();
+                                            const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
+
+                                            if (!uris) {
+                                                console.log("no uris found");
+                                                router.push('/error');
+                                                return;
+                                            }
+
+                                            await updateDocustream({
+                                                id: docustream.id,
+                                                appointment_type_id: appointmentTypeId,
+                                            });
+                                            await submitDocustreamAudio(
+                                                docustream.id,
+                                                uris
+                                            );
+                                            await removeDocustreamRecordings(docustream.id);
+                                            
+                                            if (afterSubmit) afterSubmit();
+                                            bottomSheetRef.current?.close();
+                                            router.push('(tabs)/docustreams');
+
+                                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
+
+                                            setIsSubmitting(false);
+                                        }}
+                                        style={{
+                                            width: '100%',
+                                        }}
+                                        containerStyle={{
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                        }}
+                                        buttonStyle={{
+                                            marginBottom: 8,
+                                            paddingVertical: 16,
+                                            borderRadius: 16,
+                                        }}
+                                        disabled={isSubmitting}
+                                    />
+                                    <Text
+                                        type='Medium'
+                                        style={{
+                                            marginTop: 16,
+                                            fontSize: 16,
+                                            textAlign: 'center',
+                                        }}
+                                    >
+                                        <Text
+                                            type='Bold'
+                                            style={{
+                                                fontSize: 16,
+                                            }}
+                                        >
+                  Note:{' '}
+                                        </Text>
+                You
+                                        <Text
+                                            type='Medium'
+                                            style={{
+                                                fontSize: 16,
+                                                color: 'red',
+                                            }}
+                                        >
+                                            {' '}
+                  cannot{' '}
+                                        </Text>
+                update your recordings after selecting an appointment type
+                                    </Text>
+                                </View>
+                            </View>
+                        </View>
+                    )}
+                </BottomSheet>
+            </Portal>
+            <PortalHost name="submitDocustream" />
+        </FontLoader>
+    );
+}
