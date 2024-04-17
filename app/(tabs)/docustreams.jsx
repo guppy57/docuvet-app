@@ -32,8 +32,13 @@ export default function Docustreams() {
 
     const { data, isLoading, isSuccess } = useQuery({
         queryKey: ['docustreams'],
-        queryFn: async () =>
-            await getDocustreams(null, null, STATUSES),
+        queryFn: async () => {
+            const docustreams = await getDocustreams(null, null, STATUSES);
+            if (docustreams) return docustreams;
+            else return {
+                docustreams: [],
+            };
+        }
     });
 
     const docustreamsByStatus = useMemo(() => {

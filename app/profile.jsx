@@ -1,5 +1,5 @@
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { StackActions } from '@react-navigation/native';
+import { router, useNavigation } from 'expo-router';
 import { FORREST } from '../constants/colors';
 import { View, Pressable, Image, ScrollView } from 'react-native';
 import Text from '../components/SexyText';
@@ -11,10 +11,12 @@ import { getCurrentUser } from '../api/docuvet';
 import { useQuery } from '@tanstack/react-query';
 import SectionedInfoCard from '../components/SectionedCard';
 import { Linking } from 'react-native';
-import { removeKreativeIdToken, removeAccount } from '../utils/async-storage';
+import { removeKreativeIdToken, removeAccount, getKreativeIdToken } from '../utils/async-storage';
 import ProfileSkeleton from '../components/ProfileSkeleton';
 
 export default function Profile() {
+    const rootNavigation = useNavigation();
+
     const { data, isLoading } = useQuery({
         queryKey: ['account'],
         queryFn: getAccount,
@@ -24,6 +26,11 @@ export default function Profile() {
         queryKey: ['userDetails'],
         queryFn: getCurrentUser,
     });
+
+    const goToLogin = () => {
+        rootNavigation.dispatch(StackActions.popToTop());
+        router.replace('/');
+    };
 
     return (
         <FontLoader>
@@ -263,8 +270,10 @@ export default function Profile() {
                                 }}
                                 onPress={async () => {
                                     await removeKreativeIdToken();
+                                    const token = await getKreativeIdToken();
                                     await removeAccount();
-                                    router.replace('/');
+                                    console.log('token', token);
+                                    goToLogin();
                                 }}
                             >
                                 <Text
