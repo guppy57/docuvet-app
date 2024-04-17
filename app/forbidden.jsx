@@ -13,7 +13,7 @@ export default function Forbidden() {
         }}>
             <Text style={{
                 fontSize: 24,
-            }}>You aren't allowed to do that! 😅</Text>
+            }}>You aren&apos;t allowed to do that! 😅</Text>
             <Text
                 style={{
                     color: '#5B5A5B'

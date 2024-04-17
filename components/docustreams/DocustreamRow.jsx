@@ -57,8 +57,8 @@ export default function DocustreamRow({
                     }}
                 >
                     <Image
-                        style={{ height: 58, width: 58, marginRight: 6, marginLeft: -4 }}
-                        source={require('../../assets/audio-file-w-shadow-2x.png')}
+                        style={{ height: 58, width: 58, marginRight: 6, marginLeft: -6 }}
+                        source={require('../../assets/file-shadow-2x.png')}
                     />
                     <View style={{
                         width: '80%'
