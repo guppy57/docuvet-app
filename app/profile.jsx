@@ -11,7 +11,7 @@ import { getCurrentUser } from '../api/docuvet';
 import { useQuery } from '@tanstack/react-query';
 import SectionedInfoCard from '../components/SectionedCard';
 import { Linking } from 'react-native';
-import { removeKreativeIdToken, removeAccount, getKreativeIdToken } from '../utils/async-storage';
+import { removeKreativeIdToken, removeAccount } from '../utils/async-storage';
 import ProfileSkeleton from '../components/ProfileSkeleton';
 
 export default function Profile() {
@@ -270,9 +270,7 @@ export default function Profile() {
                                 }}
                                 onPress={async () => {
                                     await removeKreativeIdToken();
-                                    const token = await getKreativeIdToken();
                                     await removeAccount();
-                                    console.log('token', token);
                                     goToLogin();
                                 }}
                             >
