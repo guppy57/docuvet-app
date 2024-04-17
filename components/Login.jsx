@@ -6,16 +6,21 @@ import {
   Linking,
   Image,
 } from "react-native";
+// TODO: remove and replace uses with native react-native components
+import { useState } from "react";
+import { signin } from "../api/id";
+import {
+  setKreativeIdToken,
+  setAccount,
+  setCurrentUser,
+} from "../utils/async-storage";
+import { router } from "expo-router";
+import { ArrowLineUpRight } from "phosphor-react-native";
+import { getCurrentUser } from "../api/docuvet";
+import Button from "./form/Button";
 import Text from "./SexyText";
 import FontLoader from "./FontLoader";
 import TextInput from "./form/TextInput";
-// TODO: remove and replace uses with native react-native components
-import Button from "./form/Button";
-import { useState } from "react";
-import { signin } from "../api/id";
-import { setKreativeIdToken, setAccount } from "../utils/async-storage";
-import { router } from "expo-router";
-import { ArrowLineUpRight } from "phosphor-react-native";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -43,9 +48,12 @@ export default function Login() {
       keychain: { key },
     } = signinData;
 
+    const currentUserResponse = await getCurrentUser();
+
     // FAQ: why not just use Promise.all? React Native is single threaded
     await setAccount(account);
     await setKreativeIdToken(key);
+    await setCurrentUser(currentUserResponse);
     setLoading(false);
 
     router.replace("(tabs)");

@@ -1,26 +1,56 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import { FORREST } from "../constants/colors";
 import { View, Pressable, Image, ScrollView } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import Handlebar from "../components/Handlebar";
 import { X, ArrowUpRight, SignOut } from "phosphor-react-native";
-import { getAccount } from "../api/id";
-import { getCurrentUser } from "../api/docuvet";
+import { getAccount as getAccountApi } from "../api/id";
+import { getCurrentUser as getCurrentUserApi } from "../api/docuvet";
+import {
+  getCurrentUser as getStoredCurrentUser,
+  getAccount as getStoredAccount,
+} from "../utils/async-storage";
 import { useQuery } from "@tanstack/react-query";
 import SectionedInfoCard from "../components/SectionedCard";
 import { Linking } from "react-native";
-import { removeKreativeIdToken, removeAccount } from "../utils/async-storage";
+import {
+  removeKreativeIdToken,
+  removeAccount,
+  removeCurrentUser
+} from "../utils/async-storage";
 import ProfileSkeleton from "../components/ProfileSkeleton";
+import NetInfo from '@react-native-community/netinfo';
+
+async function getAccount() {
+  const { isConnected } = await NetInfo.fetch();
+  if (isConnected) {
+    return await getAccountApi();
+  }
+  return await getStoredAccount();
+}
+
+async function getCurrentUser() {
+  const { isConnected } = await NetInfo.fetch();
+  if (isConnected) {
+    return await getCurrentUserApi();
+  }
+  return await getStoredCurrentUser();
+}
 
 export default function Profile() {
-  const { data, isLoading } = useQuery({
+  const {
+    data: accountData,
+    isLoading: accountIsLoading
+  } = useQuery({
     queryKey: ["account"],
     queryFn: getAccount,
   });
 
-  const clinic = useQuery({
+  const {
+    data: userDetailsData,
+    isLoading: userDetailsIsLoading
+  } = useQuery({
     queryKey: ["userDetails"],
     queryFn: getCurrentUser,
   });
@@ -76,8 +106,8 @@ export default function Profile() {
               />
             </Pressable>
           </View>
-          {(isLoading || clinic.isLoading) && <ProfileSkeleton />}
-          {data && clinic.data && (
+          {(accountIsLoading || userDetailsIsLoading) && <ProfileSkeleton />}
+          {accountData && userDetailsData && (
             <ScrollView
               contentContainerStyle={{
                 paddingBottom: 96,
@@ -93,7 +123,7 @@ export default function Profile() {
               >
                 <Image
                   source={{
-                    url: data.data.data.profilePicture,
+                    url: accountData.data.data.profilePicture,
                   }}
                   style={{
                     width: 78,
@@ -110,7 +140,7 @@ export default function Profile() {
                     marginBottom: 6,
                   }}
                 >
-                  {data.data.data.firstName} {data.data.data.lastName}
+                  {accountData.data.data.firstName} {accountData.data.data.lastName}
                 </Text>
                 <Text
                   type="Medium"
@@ -119,7 +149,7 @@ export default function Profile() {
                     color: "#6D6C6D",
                   }}
                 >
-                  {clinic.data.veterinarian.title}
+                  {userDetailsData.veterinarian.title}
                 </Text>
               </View>
               <SectionedInfoCard
@@ -136,7 +166,7 @@ export default function Profile() {
                 >
                   <Text style={{ fontSize: 16, fontWeight: "500" }}>Email</Text>
                   <Text style={{ fontSize: 17, fontWeight: "400" }}>
-                    {data.data.data.email}
+                    {accountData.data.data.email}
                   </Text>
                 </View>
               </SectionedInfoCard>
@@ -156,7 +186,7 @@ export default function Profile() {
                     Clinic name
                   </Text>
                   <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
-                    {clinic.data.clinic.name}
+                    {userDetailsData.clinic.name}
                   </Text>
                 </View>
                 <View style={{ paddingVertical: 3 }}>
@@ -171,9 +201,9 @@ export default function Profile() {
                     Clinic address
                   </Text>
                   <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
-                    {clinic.data.clinic.address_1}
+                    {userDetailsData.clinic.address_1}
                   </Text>
-                  {clinic.data.clinic.address_2 && (
+                  {userDetailsData.clinic.address_2 && (
                     <Text
                       type="Medium"
                       style={{
@@ -182,7 +212,7 @@ export default function Profile() {
                         marginTop: 3,
                       }}
                     >
-                      {clinic.data.clinic.address_2}
+                      {userDetailsData.clinic.address_2}
                     </Text>
                   )}
                   <Text
@@ -193,8 +223,8 @@ export default function Profile() {
                       marginTop: 3,
                     }}
                   >
-                    {clinic.data.clinic.city}, {clinic.data.clinic.state}{" "}
-                    {clinic.data.clinic.zip}
+                    {userDetailsData.clinic.city}, {userDetailsData.clinic.state}{" "}
+                    {userDetailsData.clinic.zip}
                   </Text>
                 </View>
               </SectionedInfoCard>
@@ -264,6 +294,7 @@ export default function Profile() {
                 onPress={async () => {
                   await removeKreativeIdToken();
                   await removeAccount();
+                  await removeCurrentUser();
                   router.replace("/");
                 }}
               >
