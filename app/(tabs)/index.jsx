@@ -19,6 +19,7 @@ import {
 } from '@tanstack/react-query';
 import FontLoader from '../../components/FontLoader';
 import DocustreamInboxButtons from '../../components/docustreams/DocustreamInboxButtons';
+import NoNetwork from '../../components/NoNetwork';
 
 function SkeletonList() {
     return (
@@ -71,7 +72,7 @@ export default function YourDocustreams() {
                 <View style={{ paddingHorizontal: 16 }}>
                     <Helmet title='Your DocuStreams' />
                 </View>
-                {isLoading ? (
+                {/* {isLoading ? (
                     <SkeletonList />
                 ) : (
                     <SearchList
@@ -124,7 +125,10 @@ export default function YourDocustreams() {
                             <Text>Length</Text>
                         </View>
                     </SearchList>
-                )}
+                )} */}
+                <View style={{ flex: 1, paddingBottom: 100, justifyContent: 'center', alignItems: 'center'}}>
+                    <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." />
+                </View>
             </View>
         </FontLoader>
     );

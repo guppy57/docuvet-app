@@ -5,7 +5,7 @@ import FontLoader from './FontLoader';
 import InsetShadow from 'react-native-inset-shadow';
 
 export default function ImageButton(props) {
-    const { textStyle, icon, textColor, text, onPress, color = FORREST } = props;
+    const { textStyle, icon, textColor, text, onPress, color = FORREST, vertical = 15 } = props;
 
     const shadowStyle = {
         backgroundColor: color,
@@ -29,7 +29,7 @@ export default function ImageButton(props) {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
-        paddingVertical: 15,
+        paddingVertical: vertical,
         paddingHorizontal: 16
     };
 
