@@ -13,26 +13,26 @@ import {
 import {
     useUpcomingAppointments,
     usePastAppointments
-} from '../../hooks/use-appointments';
-import { useRefresh } from '../../hooks/use-refresh';
+} from '../hooks/use-appointments';
+import { useRefresh } from '../hooks/use-refresh';
 import {
     ArrowsClockwise,
     Circle,
     Plus
 } from 'phosphor-react-native';
-import { SEAFOAM } from '../../constants/colors';
+import { SEAFOAM } from '../constants/colors';
 import { router } from 'expo-router';
 import {
     makeDateDisplay,
     DAYS,
     getDateOneWeekLater
-} from '../../utils/dates';
+} from '../utils/dates';
 import {
     removeAppointmentDetails
-} from '../../utils/async-storage';
-import TopTab from '../../components/TopTab';
-import AppointmentCard from '../../components/AppointmentCard';
-import Helmet from '../../components/Helmet';
+} from '../utils/async-storage';
+import TopTab from '../components/TopTab';
+import AppointmentCard from '../components/AppointmentCard';
+import Helmet from '../components/Helmet';
 import _ from 'lodash';
 
 
