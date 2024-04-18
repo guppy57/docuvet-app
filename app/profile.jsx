@@ -189,8 +189,8 @@ export default function Profile() {
                                         alignItems: 'center',
                                     }}
                                 >
-                                    <Text style={{ fontSize: 16, fontWeight: '500' }}>Email</Text>
-                                    <Text style={{ fontSize: 17, fontWeight: '400' }}>
+                                    <Text style={{ fontSize: 16 }}>Email</Text>
+                                    <Text style={{ fontSize: 17 }} type='Medium'>
                                         {account.email}
                                     </Text>
                                 </View>
