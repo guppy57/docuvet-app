@@ -5,6 +5,7 @@ import {
     AddressBook,
     Tray,
     CalendarBlank,
+    Bell,
 } from 'phosphor-react-native';
 import Recorder from '../../components/Recorder';
 
@@ -12,8 +13,8 @@ const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
     tabBarShowLabel: false,
     tabBarStyle: {
-        height: 80,
-        paddingTop: 16,
+        height: 72,
+        paddingBottom: 12,
     }
 };
 const TAB_ICON_PROPS = {
@@ -91,11 +92,11 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
-                name='appointments'
+                name='notifications'
                 options={{
                     ...SHARED_SCREEN_OPTIONS,
                     tabBarIcon: ({ focused }) => (
-                        <CalendarBlank
+                        <Bell
                             {...{
                                 ...TAB_ICON_PROPS,
                                 color: chooseColor(focused),
