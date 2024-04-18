@@ -33,7 +33,12 @@ export default function Docustreams() {
     const { data, isLoading, isSuccess } = useQuery({
         queryKey: ['docustreams'],
         queryFn: async () => {
+            setRefreshing(true);
+
             const docustreams = await getDocustreams(null, null, STATUSES);
+
+            setRefreshing(false);
+
             if (docustreams) return docustreams;
             else return {
                 docustreams: [],
@@ -54,7 +59,7 @@ export default function Docustreams() {
         return grouped;
     }, [data, refreshing]);
 
-    const refresh = () => queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+    const refresh = async () => await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
 
     useEffect(() => {
         clearInterval(intervalId.current);
@@ -186,7 +191,7 @@ export default function Docustreams() {
                                     color: '#0E8F68',
                                 }}
                             >
-                READY FOR REVIEW
+                                READY FOR REVIEW
                             </Text>
                         </View>
                         {isSuccess && data && (
@@ -268,7 +273,7 @@ export default function Docustreams() {
                                     color: '#4DAE2A',
                                 }}
                             >
-                MARKED COMPLETE
+                                MARKED COMPLETE
                             </Text>
                         </View>
                         {isSuccess && data && (

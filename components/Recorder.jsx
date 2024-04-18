@@ -152,8 +152,6 @@ export default function Recorder({ children, givenDocustream }) {
             docustreamToUse = givenDocustream;
         }
 
-        console.log(docustreamToUse);
-
         await setRecordDocustreamProps(docustreamToUse);
         setDocustream(docustreamToUse);
         setLength(docustreamToUse.length);

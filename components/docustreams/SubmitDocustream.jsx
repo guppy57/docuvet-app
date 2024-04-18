@@ -176,7 +176,6 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
 
                                             if (!uris) {
-                                                console.log("no uris found");
                                                 router.push('/error');
                                                 return;
                                             }
