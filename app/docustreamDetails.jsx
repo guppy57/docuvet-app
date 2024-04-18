@@ -8,6 +8,7 @@ import {
     Pressable,
     Alert,
     ActivityIndicator,
+    ScrollView,
 } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
@@ -105,11 +106,14 @@ export default function DocuStreamDetails() {
                 <Handlebar rgba={'rgba(255,255,255,0.3)'} />
                 {(!docustream || !provider) && <SingleDocustreamSkeleton />}
                 {docustream && provider && (
-                    <View
+                    <ScrollView
                         key={docustream.id}
                         style={{
                             flexDirection: 'column',
                             paddingTop: 32,
+                        }}
+                        contentContainerStyle={{
+                            paddingBottom: 170,
                         }}
                     >
                         <Text
@@ -403,7 +407,7 @@ export default function DocuStreamDetails() {
                                 <TrashSimple size={20} color='white' />
                             </Pressable>
                         </SectionedInfoCard>
-                    </View>
+                    </ScrollView>
                 )}
                 {docustream &&
           provider &&
