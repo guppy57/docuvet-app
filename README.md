@@ -11,5 +11,5 @@ eas build --profile production --platform all
 
 submit:
 ```
-eas submit --profile production
+eas submit --profile production --platform all
 ```
