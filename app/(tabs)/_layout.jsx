@@ -12,8 +12,8 @@ const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
     tabBarShowLabel: false,
     tabBarStyle: {
-        height: 80,
-        paddingTop: 16,
+        height: 72,
+        paddingBottom: 12,
     }
 };
 const TAB_ICON_PROPS = {
