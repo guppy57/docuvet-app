@@ -13,7 +13,13 @@ import TextInput from './form/TextInput';
 import Button from './form/Button';
 import { useState } from 'react';
 import { signin } from '../api/id';
-import { setKreativeIdToken, setAccount } from '../utils/async-storage';
+import { getCurrentUser as getCurrentUser } from '../api/docuvet';
+import {
+    setKreativeIdToken,
+    setAccount,
+    setCurrentUser,
+    setClinic
+} from '../utils/async-storage';
 import { router } from 'expo-router';
 import { ArrowLineUpRight } from 'phosphor-react-native';
 
@@ -46,6 +52,14 @@ export default function Login() {
         // FAQ: why not just use Promise.all? React Native is single threaded
         await setAccount(account);
         await setKreativeIdToken(key);
+
+        const {
+            veterinarian: currentuser,
+            clinic
+        } = await getCurrentUser();
+
+        await setCurrentUser(currentuser);
+        await setClinic(clinic);
         setLoading(false);
 
         router.replace('(tabs)');
@@ -67,7 +81,7 @@ export default function Login() {
                         />
                     </View>
                     <Text type="Bold" style={{ fontSize: 32, letterSpacing: -0.5 }}>
-            Sign in to your account
+                        Sign in to your account
                     </Text>
                     <Text
                         type="Medium"
@@ -79,7 +93,7 @@ export default function Login() {
                             marginBottom: 12,
                         }}
                     >
-            and continue to Kreative DocuVet
+                        and continue to Kreative DocuVet
                     </Text>
                     <TextInput
                         label="Email"
@@ -115,7 +129,7 @@ export default function Login() {
                         disabled={loading}
                     >
                         <Text type="Medium" style={{ fontSize: 20, letterSpacing: -0.3 }}>
-              Sign in and continue
+                            Sign in and continue
                         </Text>
                     </Button>
                     <Text
@@ -137,7 +151,7 @@ export default function Login() {
                             marginBottom: 12,
                         }}
                     >
-            Forgot your password?&nbsp;
+                        Forgot your password?&nbsp;
                         <Text
                             type="Bold"
                             onPress={() => {
@@ -146,7 +160,7 @@ export default function Login() {
                                 );
                             }}
                         >
-              Reset it here <ArrowLineUpRight size={16} />
+                            Reset it here <ArrowLineUpRight size={16} />
                         </Text>
                     </Text>
                 </View>

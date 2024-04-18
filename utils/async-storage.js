@@ -237,6 +237,30 @@ export async function removeAccount() {
     await removeItem('account');
 }
 
+export async function getCurrentUser() {
+    return getItem('currentUser');
+}
+
+export async function setCurrentUser(value) {
+    await setItem('currentUser', value);
+}
+
+export async function removeCurrentUser() {
+    await removeItem('currentUser');
+}
+
+export async function getClinic() {
+    return getItem('clinic');
+}
+
+export async function setClinic(value) {
+    await setItem('clinic', value);
+}
+
+export async function removeClinic() {
+    await removeItem('clinic');
+}
+
 export async function setTranscriptProps(value) {
     await setItem('transcriptProps', value);
 }
