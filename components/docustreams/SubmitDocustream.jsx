@@ -46,7 +46,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
     const snapPoints = useMemo(() => ['60%', '75%', '90%'], []);
     const bottomSheetRef = useRef(null);
 
-    const renderBackdrop = useCallback((props) => 
+    const renderBackdrop = useCallback((props) =>
         <BottomSheetBackdrop opacity={backdropOpacity} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
 
     return (
@@ -62,9 +62,9 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                     snapPoints={snapPoints}
                     ref={bottomSheetRef}
                     enablePanDownToClose={true}
-                    index={-1} 
+                    index={-1}
                     backdropComponent={renderBackdrop}
-                    handleIndicatorStyle={{ 
+                    handleIndicatorStyle={{
                         width: 75,
                         height: 4,
                         backgroundColor: 'rgba(0,0,0,0.17)',
@@ -143,7 +143,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                                    What type of DocuStream is this?
+                                        What type of DocuStream is this?
                                     </Text>
                                     <Text
                                         type='Medium'
@@ -157,7 +157,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                     >
                                         {`${month.substring(0, 3)} ${day} `}
                                         <Text type='Medium' style={{ color: '#6D6C6D', fontWeight: '400' }}>
-                  started at
+                                            started at
                                         </Text>
                                         {` ${makeTimeDisplay(new Date(startDateTime))} `}
                                     </Text>
@@ -176,7 +176,6 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
 
                                             if (!uris) {
-                                                console.log("no uris found");
                                                 router.push('/error');
                                                 return;
                                             }
@@ -190,10 +189,13 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 uris
                                             );
                                             await removeDocustreamRecordings(docustream.id);
-                                            
+
                                             if (afterSubmit) afterSubmit();
                                             bottomSheetRef.current?.close();
                                             router.push('(tabs)/docustreams');
+                                            router.setParams({
+                                                scrollToTopOfPipeline: true
+                                            });
 
                                             await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
 
@@ -227,9 +229,9 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 fontSize: 16,
                                             }}
                                         >
-                  Note:{' '}
+                                            Note:{' '}
                                         </Text>
-                You
+                                        You
                                         <Text
                                             type='Medium'
                                             style={{
@@ -238,9 +240,9 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             }}
                                         >
                                             {' '}
-                  cannot{' '}
+                                            cannot{' '}
                                         </Text>
-                update your recordings after selecting an appointment type
+                                        update your recordings after selecting an appointment type
                                     </Text>
                                 </View>
                             </View>
