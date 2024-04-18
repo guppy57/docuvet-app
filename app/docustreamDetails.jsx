@@ -43,6 +43,17 @@ export default function DocuStreamDetails() {
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
 
+    const shadowStyle = {
+        shadowColor: 'rgba(255,255,255,1)',
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
+        shadowOpacity: 0.45,
+        shadowRadius: 4.65,
+        elevation: 7,
+    };
+
     const deleteMutation = useMutation({
         mutationFn: () => deleteDocustream(docustream.id),
         onSuccess: async () => {
@@ -428,6 +439,7 @@ export default function DocuStreamDetails() {
                             left: 20,
                             right: 20,
                             borderRadius: 300,
+                            ...shadowStyle,
                         }}
                         onPress={async () =>
                             await updateStatusMutation.mutateAsync(COMPLETED)
@@ -470,6 +482,7 @@ export default function DocuStreamDetails() {
                             left: 20,
                             right: 20,
                             borderRadius: 300,
+                            ...shadowStyle,
                         }}
                         onPress={async () =>
                             await updateStatusMutation.mutateAsync(READY)
@@ -509,6 +522,7 @@ export default function DocuStreamDetails() {
                             left: 20,
                             right: 20,
                             borderRadius: 300,
+                            ...shadowStyle,
                         }}
                     >
                         <ActivityIndicator style='small' color={FORREST} />
