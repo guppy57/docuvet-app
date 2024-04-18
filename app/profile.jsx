@@ -8,29 +8,77 @@ import Handlebar from '../components/Handlebar';
 import { X, ArrowUpRight, SignOut } from 'phosphor-react-native';
 import { getAccount } from '../api/id';
 import { getCurrentUser } from '../api/docuvet';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import SectionedInfoCard from '../components/SectionedCard';
 import { Linking } from 'react-native';
-import { removeKreativeIdToken, removeAccount } from '../utils/async-storage';
+import {
+    removeKreativeIdToken,
+    removeAccount,
+    removeCurrentUser,
+    removeClinic,
+    getAccount as getStoredAccount,
+    getCurrentUser as getStoredCurrentUser,
+    getClinic as getStoredClinic,
+    setAccount as setStoredAccount,
+    setCurrentUser as setStoredCurrentUser,
+    setClinic as setStoredClinic,
+} from '../utils/async-storage';
+import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import ProfileSkeleton from '../components/ProfileSkeleton';
 
+
+async function profileQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (isConnected) {
+        const {
+            clinic,
+            veterinarian: currentUser
+        } = await getCurrentUser();
+
+        const {
+            data: {
+                data: account
+            }
+        } = await getAccount();
+
+        await setStoredAccount(account);
+        await setStoredCurrentUser(currentUser);
+        await setStoredClinic(clinic);
+
+        return {
+            account,
+            currentUser,
+            clinic,
+        };
+    }
+
+    return {
+        account: await getStoredAccount(),
+        currentUser: await getStoredCurrentUser(),
+        clinic: await getStoredClinic(),
+    };
+}
+
 export default function Profile() {
-    const rootNavigation = useNavigation();
-
+    const queryClient = useQueryClient();
     const { data, isLoading } = useQuery({
-        queryKey: ['account'],
-        queryFn: getAccount,
+        queryKey: ['profileQuery'],
+        queryFn: profileQuery,
     });
 
-    const clinic = useQuery({
-        queryKey: ['userDetails'],
-        queryFn: getCurrentUser,
-    });
-
+    const rootNavigation = useNavigation();
     const goToLogin = () => {
         rootNavigation.dispatch(StackActions.popToTop());
         router.replace('/');
+        queryClient.invalidateQueries({ queryKey: ['profileQuery'] });
     };
+
+    const {
+        account,
+        currentUser,
+        clinic
+    } = isLoading ? {} : data;
 
     return (
         <FontLoader>
@@ -60,7 +108,7 @@ export default function Profile() {
                                 textAlign: 'center',
                             }}
                         >
-              Your profile
+                            Your profile
                         </Text>
                         <Pressable
                             style={{
@@ -83,8 +131,8 @@ export default function Profile() {
                             />
                         </Pressable>
                     </View>
-                    {(isLoading || clinic.isLoading) && <ProfileSkeleton />}
-                    {data && clinic.data && (
+                    {isLoading && <ProfileSkeleton />}
+                    {!isLoading && (
                         <ScrollView
                             contentContainerStyle={{
                                 paddingBottom: 96,
@@ -100,7 +148,7 @@ export default function Profile() {
                             >
                                 <Image
                                     source={{
-                                        url: data.data.data.profilePicture,
+                                        url: account.profilePicture,
                                     }}
                                     style={{
                                         width: 78,
@@ -117,7 +165,7 @@ export default function Profile() {
                                         marginBottom: 6,
                                     }}
                                 >
-                                    {data.data.data.firstName} {data.data.data.lastName}
+                                    {account.firstName} {account.lastName}
                                 </Text>
                                 <Text
                                     type="Medium"
@@ -126,7 +174,7 @@ export default function Profile() {
                                         color: '#6D6C6D',
                                     }}
                                 >
-                                    {clinic.data.veterinarian.title}
+                                    {currentUser.title}
                                 </Text>
                             </View>
                             <SectionedInfoCard
@@ -141,9 +189,9 @@ export default function Profile() {
                                         alignItems: 'center',
                                     }}
                                 >
-                                    <Text style={{ fontSize: 16, fontWeight: '500' }}>Email</Text>
-                                    <Text style={{ fontSize: 17, fontWeight: '400' }}>
-                                        {data.data.data.email}
+                                    <Text style={{ fontSize: 16 }}>Email</Text>
+                                    <Text style={{ fontSize: 17 }} type='Medium'>
+                                        {account.email}
                                     </Text>
                                 </View>
                             </SectionedInfoCard>
@@ -160,10 +208,10 @@ export default function Profile() {
                                             letterSpacing: -0.4,
                                         }}
                                     >
-                    Clinic name
+                                        Clinic name
                                     </Text>
                                     <Text type="Medium" style={{ color: 'black', fontSize: 18 }}>
-                                        {clinic.data.clinic.name}
+                                        {clinic.name}
                                     </Text>
                                 </View>
                                 <View style={{ paddingVertical: 3 }}>
@@ -175,12 +223,12 @@ export default function Profile() {
                                             letterSpacing: -0.4,
                                         }}
                                     >
-                    Clinic address
+                                        Clinic address
                                     </Text>
                                     <Text type="Medium" style={{ color: 'black', fontSize: 18 }}>
-                                        {clinic.data.clinic.address_1}
+                                        {clinic.address_1}
                                     </Text>
-                                    {clinic.data.clinic.address_2 && (
+                                    {clinic.address_2 && (
                                         <Text
                                             type="Medium"
                                             style={{
@@ -189,7 +237,7 @@ export default function Profile() {
                                                 marginTop: 3,
                                             }}
                                         >
-                                            {clinic.data.clinic.address_2}
+                                            {clinic.address_2}
                                         </Text>
                                     )}
                                     <Text
@@ -200,8 +248,8 @@ export default function Profile() {
                                             marginTop: 3,
                                         }}
                                     >
-                                        {clinic.data.clinic.city}, {clinic.data.clinic.state}{' '}
-                                        {clinic.data.clinic.zip}
+                                        {clinic.city}, {clinic.state}{' '}
+                                        {clinic.zip}
                                     </Text>
                                 </View>
                             </SectionedInfoCard>
@@ -228,7 +276,7 @@ export default function Profile() {
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                    Manage profile on MyKreative
+                                        Manage profile on MyKreative
                                     </Text>
                                     <ArrowUpRight size={22} color="black" />
                                 </Pressable>
@@ -253,7 +301,7 @@ export default function Profile() {
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                    Manage clinic on the web
+                                        Manage clinic on the web
                                     </Text>
                                     <ArrowUpRight size={22} color="black" />
                                 </Pressable>
@@ -271,6 +319,8 @@ export default function Profile() {
                                 onPress={async () => {
                                     await removeKreativeIdToken();
                                     await removeAccount();
+                                    await removeCurrentUser();
+                                    await removeClinic();
                                     goToLogin();
                                 }}
                             >
@@ -282,7 +332,7 @@ export default function Profile() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  Logout
+                                    Logout
                                 </Text>
                                 <SignOut size={22} color={FORREST} />
                             </Pressable>

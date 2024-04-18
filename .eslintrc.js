@@ -29,7 +29,8 @@ module.exports = {
     ],
     'rules': {
         'indent': [
-            2
+            2,
+            4
         ],
         'linebreak-style': 'off',
         'quotes': [
