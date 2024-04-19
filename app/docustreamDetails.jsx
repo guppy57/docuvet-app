@@ -143,6 +143,7 @@ export default function DocuStreamDetails() {
                                 flexDirection: 'row',
                                 alignItems: 'baseline',
                                 justifyContent: 'start',
+                                flexWrap: 'wrap',
                             }}
                         >
                             <Text
@@ -152,7 +153,7 @@ export default function DocuStreamDetails() {
                                     color: '#DDDDDD',
                                 }}
                             >
-                for{' '}
+                                for{' '}
                             </Text>
                             <Text
                                 type='Medium'
@@ -178,7 +179,7 @@ export default function DocuStreamDetails() {
                                         color: '#DDDDDD',
                                     }}
                                 >
-                  by
+                                    by
                                 </Text>
                                 <Image
                                     source={{ uri: provider.profilePicture }}
