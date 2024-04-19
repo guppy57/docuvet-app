@@ -8,6 +8,7 @@ import {
     Pressable,
     Alert,
     ActivityIndicator,
+    ScrollView,
 } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
@@ -41,6 +42,17 @@ export default function DocuStreamDetails() {
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
+
+    const shadowStyle = {
+        shadowColor: 'rgba(255,255,255,1)',
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
+        shadowOpacity: 0.45,
+        shadowRadius: 4.65,
+        elevation: 7,
+    };
 
     const deleteMutation = useMutation({
         mutationFn: () => deleteDocustream(docustream.id),
@@ -105,11 +117,14 @@ export default function DocuStreamDetails() {
                 <Handlebar rgba={'rgba(255,255,255,0.3)'} />
                 {(!docustream || !provider) && <SingleDocustreamSkeleton />}
                 {docustream && provider && (
-                    <View
+                    <ScrollView
                         key={docustream.id}
                         style={{
                             flexDirection: 'column',
                             paddingTop: 32,
+                        }}
+                        contentContainerStyle={{
+                            paddingBottom: 170,
                         }}
                     >
                         <Text
@@ -403,7 +418,7 @@ export default function DocuStreamDetails() {
                                 <TrashSimple size={20} color='white' />
                             </Pressable>
                         </SectionedInfoCard>
-                    </View>
+                    </ScrollView>
                 )}
                 {docustream &&
           provider &&
@@ -424,6 +439,7 @@ export default function DocuStreamDetails() {
                             left: 20,
                             right: 20,
                             borderRadius: 300,
+                            ...shadowStyle,
                         }}
                         onPress={async () =>
                             await updateStatusMutation.mutateAsync(COMPLETED)
@@ -466,6 +482,7 @@ export default function DocuStreamDetails() {
                             left: 20,
                             right: 20,
                             borderRadius: 300,
+                            ...shadowStyle,
                         }}
                         onPress={async () =>
                             await updateStatusMutation.mutateAsync(READY)
@@ -505,6 +522,7 @@ export default function DocuStreamDetails() {
                             left: 20,
                             right: 20,
                             borderRadius: 300,
+                            ...shadowStyle,
                         }}
                     >
                         <ActivityIndicator style='small' color={FORREST} />

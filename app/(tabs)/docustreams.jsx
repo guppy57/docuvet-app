@@ -1,5 +1,5 @@
 import _ from 'lodash';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { View, Pressable, ScrollView, RefreshControl } from 'react-native';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
@@ -25,12 +25,13 @@ const STATUSES = [
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
+    const scrollViewRef = useRef(null);
     const [refreshing, setRefreshing] = useState(false);
     const intervalId = useRef(null);
 
     const queryClient = useQueryClient();
 
-    const { data, isLoading, isSuccess } = useQuery({
+    const { data, isLoading, isSuccess, refetch } = useQuery({
         queryKey: ['docustreams'],
         queryFn: async () => {
             setRefreshing(true);
@@ -59,15 +60,29 @@ export default function Docustreams() {
         return grouped;
     }, [data, refreshing]);
 
-    const refresh = async () => await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+    const refresh = async () => {
+        setRefreshing(true);
+        await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+        setRefreshing(false);
+    };
 
     useEffect(() => {
         clearInterval(intervalId.current);
-        intervalId.current = setInterval(refresh, 3000);
+        intervalId.current = setInterval(refetch, 3000);
         return () => {
             clearInterval(intervalId.current);
         };
     }, [refresh]);
+
+    const { scrollToTopOfPipeline } = useLocalSearchParams();
+    useEffect(() => {
+        if (scrollToTopOfPipeline) {
+            scrollViewRef.current?.scrollTo({ y: 0 });
+            router.setParams({
+                scrollToTopOfPipeline: false
+            });
+        }
+    }, [scrollToTopOfPipeline]);
 
     return (
         <FontLoader>
@@ -87,6 +102,7 @@ export default function Docustreams() {
                     <Helmet title="Pipeline" />
                 </View>
                 <ScrollView
+                    ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
                     }
