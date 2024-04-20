@@ -12,10 +12,7 @@ import {
     getDocustreams,
     upsertOfflineDocustreams
 } from '../../api/docuvet';
-import {
-    useQuery,
-    useQueryClient
-} from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
     getDocustreams as getStoredDocustreams,
     setDocustreams as setStoredDocustreams,
@@ -66,8 +63,6 @@ async function inProgressDocustreamsQuery() {
 export default function YourDocustreams() {
     const [selectedDocustreamId, setSelectedDocustreamId] = useState(null);
 
-    const queryClient = useQueryClient();
-
     const { data: docustreams, isLoading, refetch } = useQuery({
         queryKey: ['inProgressDocustreamsQuery'],
         queryFn: inProgressDocustreamsQuery,
@@ -80,8 +75,6 @@ export default function YourDocustreams() {
         },
         [docustreams]
     );
-
-    const refresh = () => queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
 
     const ResumeSubmitDiscardButtons = useMemo(() => <DocustreamInboxButtons
         docustream={sortedDocustreams.find(docustream => docustream.id === selectedDocustreamId)}
