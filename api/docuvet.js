@@ -290,10 +290,10 @@ export async function createDocustream() {
     });
 }
 
-export async function createOfflineDocustreams(offline_docustreams) {
+export async function upsertOfflineDocustreams(offline_docustreams) {
     return tryRequest({
         path: '/docustreams/offline',
-        method: POST,
+        method: PUT,
         data: { offline_docustreams },
     });
 }

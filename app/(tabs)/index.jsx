@@ -10,7 +10,7 @@ import {
 import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import {
     getDocustreams,
-    createOfflineDocustreams
+    upsertOfflineDocustreams
 } from '../../api/docuvet';
 import {
     useQuery,
@@ -19,8 +19,6 @@ import {
 import {
     getDocustreams as getStoredDocustreams,
     setDocustreams as setStoredDocustreams,
-    getOfflineDocustreams,
-    setOfflineDocustreams
 } from '../../utils/async-storage';
 import FontLoader from '../../components/FontLoader';
 import DocustreamInboxButtons from '../../components/docustreams/DocustreamInboxButtons';
@@ -47,26 +45,22 @@ function SkeletonList() {
 
 async function inProgressDocustreamsQuery() {
     const { isConnected } = await fetchNetInfo();
+    const storedDocustreams = await getStoredDocustreams();
 
     if (isConnected) {
-        const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])
-
-        const offlineDocustreams = await getOfflineDocustreams();
+        const offlineDocustreams = storedDocustreams.filter(({ hasOfflineEdits }) => hasOfflineEdits);
         if (offlineDocustreams?.length) {
-            const { docustreams: newDocustreams } = await createOfflineDocustreams(offlineDocustreams);
-            await setOfflineDocustreams([]);
-            docustreams.push(...newDocustreams);
+            await upsertOfflineDocustreams(offlineDocustreams);
         }
+
+        const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])
 
         await setStoredDocustreams(docustreams);
 
-        return docustreams
+        return docustreams;
     }
 
-    const storedDocustreams = await getStoredDocustreams();
-    const offlineDocustreams = await getOfflineDocustreams();
-
-    return [...storedDocustreams, ...offlineDocustreams];
+    return storedDocustreams;
 }
 
 export default function YourDocustreams() {

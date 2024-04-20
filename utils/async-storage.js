@@ -84,18 +84,6 @@ export async function removeDocustreams() {
     await removeItem('docustreams');
 }
 
-export async function getOfflineDocustreams() {
-    return getItem('offlineDocustreams');
-}
-
-export async function setOfflineDocustreams(value) {
-    await setItem('offlineDocustreams', value);
-}
-
-export async function removeOfflineDocustreams() {
-    await removeItem('offlineDocustreams');
-}
-
 export async function setAppointmentPatientRecordsProps(value) {
     await setItem('appointmentPatientRecordsProps', value);
 }

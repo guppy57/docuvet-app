@@ -6,13 +6,13 @@ import {
     TouchableOpacity,
     Image,
 } from 'react-native';
-import Text from './SexyText';
-import FontLoader from './FontLoader';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigation } from 'expo-router';
 import {
     addDocustreamRecording,
-    setRecordDocustreamProps
+    setRecordDocustreamProps,
+    getDocustreams,
+    setDocustreams
 } from '../utils/async-storage';
 import { updateDocustream, createDocustream } from '../api/docuvet';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,15 +21,69 @@ import { Pause, CloudArrowUp, Play } from 'phosphor-react-native';
 import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
 import { getDurationFormatted } from '../utils/av';
+import { Portal, PortalHost } from '@gorhom/portal';
+import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import Loading from './Loading';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
-import { Portal, PortalHost } from '@gorhom/portal';
 import SubmitDocustream from './docustreams/SubmitDocustream';
+import Text from './SexyText';
+import FontLoader from './FontLoader';
+import chance from 'chance';
 
 const PAUSE_PLAY_ICON_PROPS = {
     size: 28,
     color: FORREST,
 };
+
+const GPT_ADJECTIVES = [
+    'adorable', 'bubbly', 'charming', 'delightful', 'enchanting', 'fluffy', 'giggly', 'happy',
+    'irresistible', 'joyful', 'kooky', 'lively', 'magical', 'nice', 'optimistic', 'playful',
+    'quirky', 'rosy', 'sparkly', 'twinkly', 'upbeat', 'vibrant', 'whimsical', 'zesty',
+    'amusing', 'beaming', 'cuddly', 'dreamy', 'effervescent', 'frolicsome', 'glittery', 'humorous',
+    'inviting', 'jubilant', 'kind', 'lovable', 'merry', 'nifty', 'outgoing', 'precious',
+    'radiant', 'sunny', 'tender', 'unique', 'velvety', 'witty', 'xoxo', 'yummy', 'zippy',
+    'airy', 'breezy', 'cheery', 'dainty', 'energetic', 'fanciful', 'gentle', 'heartwarming',
+    'imaginative', 'jolly', 'knickknack', 'light-hearted', 'mystical', 'nuzzly', 'ornate', 'peppy',
+    'quaint', 'refreshing', 'snuggly', 'ticklish', 'uplifting', 'vivid', 'warm', 'youthful',
+    'zappy', 'angelic', 'blissful', 'cute', 'dazzling', 'elegant', 'fizzy', 'golden',
+    'hilarious', 'incredible', 'jovial', 'keen', 'lush', 'mirthful', 'opulent', 'plush',
+    'restful', 'sugary', 'thrilling', 'ultra', 'exuberant', 'fancy', 'glowing', 'hip',
+    'idyllic', 'jaunty', 'kitschy', 'luxurious'
+];
+
+const GPT_NOUNS = [
+    'apple', 'book', 'cloud', 'desk', 'flower', 'garden', 'hat',
+    'ice', 'jacket', 'kite', 'leaf', 'moon', 'nest', 'ocean', 'pencil', 'quilt',
+    'river', 'sun', 'tree', 'umbrella', 'vase', 'window', 'xylophone', 'yarn',
+    'bag', 'egg', 'grass', 'hill', 'island', 'juice',
+    'lamp', 'mountain', 'notebook', 'pillow', 'queen', 'rainbow',
+    'star', 'violin', 'water', 'potato', 'yogurt', 'zoo', 'beach',
+    'chair', 'flowerpot', 'grape', 'house', 'iceberg', 'jar', 'key',
+    'lemon', 'mango', 'nut', 'orange', 'pear', 'quill', 'rock', 'sand',
+    'teapot', 'valley', 'zucchini', 'balloon',
+    'coin', 'envelope', 'glove', 'heart', 'ink', 'jungle',
+    'kettle', 'lighthouse', 'mirror', 'napkin', 'paintbrush', 'quest',
+    'rose', 'ship', 'train', 'village', 'wall', 'box', 'candle', 'daisy', 'feather',
+    'basket', 'clock', 'door', 'frame', 'globe', 'keychain', 'letter', 'map',
+    'note', 'paper', 'ribbon', 'spoon', 'tent', 'wheel'
+];
+
+async function createOfflineDocustream() {
+    const randomTitle = `${chance.pickone(GPT_ADJECTIVES)} ${chance.pickone(GPT_NOUNS)}`;
+    const nowISO = new Date().toISOString();
+
+    const offlineDocustream = {
+        title: randomTitle,
+        start_time: nowISO,
+        length: 0,
+        hasOfflineEdits: true,
+    };
+
+    const storedDocustreams = await getDocustreams();
+    await setDocustreams([...storedDocustreams, offlineDocustream]);
+
+    return offlineDocustream;
+}
 
 export default function Recorder({ children, givenDocustream }) {
     const [loading, setLoading] = useState(true);
@@ -90,7 +144,7 @@ export default function Recorder({ children, givenDocustream }) {
         setRecording(null);
         await addDocustreamRecording(docustreamId, recordingData);
 
-        // ?? is there a way to not await this so it can update "in the background"?
+        // ?? is there a way to not await this so it can update 'in the background'?
         const { docustream: updatedDocustream } = await updateDocustream({
             id: docustreamId,
             length,
@@ -145,9 +199,15 @@ export default function Recorder({ children, givenDocustream }) {
     const handleOpenPress = async () => {
         let docustreamToUse = null;
 
+        const { isConnected } = await fetchNetInfo()
+
         if (!givenDocustream) {
-            const { docustream } = await createDocustream();
-            docustreamToUse = docustream;
+            if (isConnected) {
+                const { docustream } = await createDocustream();
+                docustreamToUse = docustream;
+            } else {
+                docustreamToUse = await createOfflineDocustream();
+            }
         } else {
             docustreamToUse = givenDocustream;
         }
@@ -326,7 +386,7 @@ export default function Recorder({ children, givenDocustream }) {
                 </BottomSheet>
 
             </Portal>
-            <PortalHost name="recorder" />
+            <PortalHost name='recorder' />
         </FontLoader>
     );
 }
