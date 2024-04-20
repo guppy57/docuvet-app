@@ -130,7 +130,6 @@ export default function YourDocustreams() {
                                 </View>
                             );
                         }}
-                        loading={isLoading}
                     >
                         <View
                             style={{
