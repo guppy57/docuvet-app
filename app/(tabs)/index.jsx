@@ -50,6 +50,7 @@ async function inProgressDocustreamsQuery() {
             await upsertOfflineDocustreams(offlineDocustreams);
         }
 
+        // implicitly clears hasOfflineEdits
         const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])
 
         await setStoredDocustreams(docustreams);

@@ -6,9 +6,14 @@ import { ArrowRight } from 'phosphor-react-native';
 import { READY, COMPLETED } from '../../constants/docustream-statuses';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateDocustream } from '../../api/docuvet';
+import {
+    getDocustreams as getStoredDocustreams,
+    setDocustreams as setStoredDocustreams
+} from '../../utils/async-storage';
+import { FORREST } from '../../constants/colors';
+import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import Text from '../SexyText';
 import FontLoader from '../FontLoader';
-import { FORREST } from '../../constants/colors';
 
 export default function DocustreamRow({
     id,
@@ -30,10 +35,21 @@ export default function DocustreamRow({
 
     const { mutate } = useMutation({
         mutationFn: async (title) => {
-            await updateDocustream({ id, title });
+            const { isConnected } = await fetchNetInfo();
+
+            if (isConnected) {
+                await updateDocustream({ id, title });
+            } else {
+                const storedDocustreams = await getStoredDocustreams();
+                const docustreamIndex = storedDocustreams.findIndex((docustream) => docustream.id === id);
+                storedDocustreams[docustreamIndex].title = title;
+                storedDocustreams[docustreamIndex].hasOfflineEdits = true;
+                await setStoredDocustreams(storedDocustreams);
+            }
         },
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
         },
     });
 
