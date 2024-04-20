@@ -197,7 +197,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 scrollToTopOfPipeline: true
                                             });
 
-                                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
+                                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
 
                                             setIsSubmitting(false);
                                         }}

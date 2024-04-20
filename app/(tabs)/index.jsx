@@ -8,17 +8,27 @@ import {
     useState,
 } from 'react';
 import { IN_PROGRESS } from '../../constants/docustream-statuses';
-import { getDocustreams } from '../../api/docuvet';
-import Helmet from '../../components/Helmet';
-import SearchList from '../../components/SearchList';
-import DocustreamRow from '../../components/docustreams/DocustreamRow';
-import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import {
+    getDocustreams,
+    createOfflineDocustreams
+} from '../../api/docuvet';
 import {
     useQuery,
     useQueryClient
 } from '@tanstack/react-query';
+import {
+    getDocustreams as getStoredDocustreams,
+    setDocustreams as setStoredDocustreams,
+    getOfflineDocustreams,
+    setOfflineDocustreams
+} from '../../utils/async-storage';
 import FontLoader from '../../components/FontLoader';
 import DocustreamInboxButtons from '../../components/docustreams/DocustreamInboxButtons';
+import Helmet from '../../components/Helmet';
+import SearchList from '../../components/SearchList';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 
 function SkeletonList() {
     return (
@@ -35,22 +45,46 @@ function SkeletonList() {
     );
 }
 
+async function inProgressDocustreamsQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (isConnected) {
+        const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])
+
+        const offlineDocustreams = await getOfflineDocustreams();
+        if (offlineDocustreams?.length) {
+            const { docustreams: newDocustreams } = await createOfflineDocustreams(offlineDocustreams);
+            await setOfflineDocustreams([]);
+            docustreams.push(...newDocustreams);
+        }
+
+        await setStoredDocustreams(docustreams);
+
+        return docustreams
+    }
+
+    const storedDocustreams = await getStoredDocustreams();
+    const offlineDocustreams = await getOfflineDocustreams();
+
+    return [...storedDocustreams, ...offlineDocustreams];
+}
+
 export default function YourDocustreams() {
     const [selectedDocustreamId, setSelectedDocustreamId] = useState(null);
 
     const queryClient = useQueryClient();
 
-    const { data, isLoading } = useQuery({
-        queryKey: ['inProgressDocustreams'],
-        queryFn: async () => await getDocustreams(null, null, [IN_PROGRESS]),
+    const { data: docustreams, isLoading, refetch } = useQuery({
+        queryKey: ['inProgressDocustreamsQuery'],
+        queryFn: inProgressDocustreamsQuery,
     });
 
     const sortedDocustreams = useMemo(
         () => {
-            if (!data) return [];
-            return data.docustreams.sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+            if (!docustreams) return [];
+            return docustreams.sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
         },
-        [data]
+        [docustreams]
     );
 
     const refresh = () => queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
@@ -78,7 +112,7 @@ export default function YourDocustreams() {
                         style={{
                             height: '100%',
                         }}
-                        refresh={refresh}
+                        refresh={refetch}
                         data={sortedDocustreams}
                         renderDatum={(docustream) => {
                             return (

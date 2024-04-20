@@ -101,7 +101,7 @@ export default function SubmitDocustream() {
                             letterSpacing: -0.3,
                         }}
                     >
-          What type of DocuStream is this?
+                        What type of DocuStream is this?
                     </Text>
                     <Text
                         type='Medium'
@@ -115,7 +115,7 @@ export default function SubmitDocustream() {
                     >
                         {`${month.substring(0, 3)} ${day} `}
                         <Text type='Medium' style={{ color: '#6D6C6D', fontWeight: '400' }}>
-            started at
+                            started at
                         </Text>
                         {` ${makeTimeDisplay(new Date(startDateTime))} `}
                     </Text>
@@ -143,7 +143,7 @@ export default function SubmitDocustream() {
                             await removeDocustreamRecordings(docustream.id);
                             router.back();
 
-                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
+                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
 
                             setIsSubmitting(false);
                         }}
@@ -173,9 +173,9 @@ export default function SubmitDocustream() {
                                 fontSize: 16,
                             }}
                         >
-            Note:{' '}
+                            Note:{' '}
                         </Text>
-          You
+                        You
                         <Text
                             type='Medium'
                             style={{
@@ -184,9 +184,9 @@ export default function SubmitDocustream() {
                             }}
                         >
                             {' '}
-            cannot{' '}
+                            cannot{' '}
                         </Text>
-          update your recordings after selecting an appointment type
+                        update your recordings after selecting an appointment type
                     </Text>
                     {/* <Text style={{
                     marginTop: 16,

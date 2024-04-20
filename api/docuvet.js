@@ -5,10 +5,10 @@ import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
 import { GET, POST, PUT, DELETE } from '../constants/http-methods';
 
 // dev
-// const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
+const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
 
 // prod
-const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
+// const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
@@ -34,18 +34,18 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
-    /* eslint-disable indent */
-    switch (error.response?.status) {
-      case UNAUTHORIZED:
-      case FORBIDDEN:
-        router.push('/forbidden');
-        break;
-      case NOT_FOUND:
-        return {};
-      default:
-        router.push('/error');
-    }
-    /* eslint-enable indent */
+        /* eslint-disable indent */
+        switch (error.response?.status) {
+            case UNAUTHORIZED:
+            case FORBIDDEN:
+                router.push('/forbidden');
+                break;
+            case NOT_FOUND:
+                return {};
+            default:
+                router.push('/error');
+        }
+        /* eslint-enable indent */
     }
 }
 
@@ -287,6 +287,14 @@ export async function createDocustream() {
     return tryRequest({
         path: '/docustreams',
         method: POST,
+    });
+}
+
+export async function createOfflineDocustreams(offline_docustreams) {
+    return tryRequest({
+        path: '/docustreams/offline',
+        method: POST,
+        data: { offline_docustreams },
     });
 }
 

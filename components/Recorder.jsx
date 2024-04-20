@@ -98,7 +98,7 @@ export default function Recorder({ children, givenDocustream }) {
 
         setDocustream(updatedDocustream);
         setInitiateRecording(false);
-        await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
+        await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
     };
 
     useEffect(() => {
@@ -161,7 +161,7 @@ export default function Recorder({ children, givenDocustream }) {
         recorderRef.current?.snapToIndex(0);
     };
 
-    const renderBackdrop = useCallback((props) => 
+    const renderBackdrop = useCallback((props) =>
         <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
 
     return (
@@ -170,7 +170,7 @@ export default function Recorder({ children, givenDocustream }) {
                 {children}
             </Pressable>
             <Portal>
-                <BottomSheet 
+                <BottomSheet
                     index={-1}
                     ref={recorderRef}
                     snapPoints={snapPoints}
@@ -179,7 +179,7 @@ export default function Recorder({ children, givenDocustream }) {
                     onClose={async () => {
                         if (recording) stopRecording();
                     }}
-                    handleIndicatorStyle={{ 
+                    handleIndicatorStyle={{
                         width: 75,
                         height: 4,
                         backgroundColor: 'rgba(0,0,0,0.17)',
@@ -230,10 +230,10 @@ export default function Recorder({ children, givenDocustream }) {
                                             onBlur={async () => {
                                                 if (title !== docustream.title) {
                                                     const { docustream: updatedDocustream } =
-                                                              await updateDocustream({
-                                                                  id: docustreamId,
-                                                                  title,
-                                                              });
+                                                        await updateDocustream({
+                                                            id: docustreamId,
+                                                            title,
+                                                        });
                                                     queryClient.invalidateQueries({
                                                         queryKey: ['inProgressDocustreams'],
                                                     });
@@ -317,14 +317,14 @@ export default function Recorder({ children, givenDocustream }) {
                                             textAlign: 'center',
                                         }}
                                     >
-              Please state the Patient name and species before starting.
+                                        Please state the Patient name and species before starting.
                                     </Text>
                                 </View>
                             </View>
                         </TouchableWithoutFeedback>
                     )}
                 </BottomSheet>
-                
+
             </Portal>
             <PortalHost name="recorder" />
         </FontLoader>
