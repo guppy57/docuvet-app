@@ -62,7 +62,7 @@ async function inProgressDocustreamsQuery() {
 }
 
 export default function YourDocustreams() {
-    const [selectedDocustreamId, setSelectedDocustreamId] = useState(null);
+    const [selectedDocustream, setSelectedDocustream] = useState({});
 
     const { data: docustreams, isLoading, refetch } = useQuery({
         queryKey: ['inProgressDocustreamsQuery'],
@@ -72,14 +72,16 @@ export default function YourDocustreams() {
     const sortedDocustreams = useMemo(
         () => {
             if (!docustreams) return [];
-            return docustreams.sort((a, b) => new Date(b.start_time) - new Date(a.start_time));
+            return docustreams
+                .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+                .filter(({deleted}) => !deleted)
         },
         [docustreams]
     );
 
     const ResumeSubmitDiscardButtons = useMemo(() => <DocustreamInboxButtons
-        docustream={sortedDocustreams.find(docustream => docustream.id === selectedDocustreamId)}
-    />, [sortedDocustreams, selectedDocustreamId]);
+        docustream={sortedDocustreams.find(docustream => docustream.id === selectedDocustream.id)}
+    />, [sortedDocustreams, selectedDocustream]);
 
     return (
         <FontLoader>
@@ -111,11 +113,11 @@ export default function YourDocustreams() {
                                     <TouchableOpacity
                                         activeOpacity={0.7}
                                         onPress={() => {
-                                            const newSelectedDocustreamId =
-                                                docustream.id === selectedDocustreamId
-                                                    ? null
-                                                    : docustream.id;
-                                            setSelectedDocustreamId(newSelectedDocustreamId);
+                                            const newSelectedDocustream =
+                                                docustream.id === selectedDocustream.id
+                                                    ? {}
+                                                    : docustream;
+                                            setSelectedDocustream(newSelectedDocustream);
                                         }}
                                     >
                                         <DocustreamRow
@@ -127,7 +129,7 @@ export default function YourDocustreams() {
                                             status={docustream.status}
                                         />
                                     </TouchableOpacity>
-                                    {docustream.id === selectedDocustreamId && ResumeSubmitDiscardButtons}
+                                    {docustream.id === selectedDocustream.id && ResumeSubmitDiscardButtons}
                                 </View>
                             );
                         }}

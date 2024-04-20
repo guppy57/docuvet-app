@@ -77,6 +77,7 @@ async function createOfflineDocustream() {
         start_time: nowISO,
         length: 0,
         hasOfflineEdits: true,
+        createdOffline: true,
     };
 
     const storedDocustreams = await getDocustreams();

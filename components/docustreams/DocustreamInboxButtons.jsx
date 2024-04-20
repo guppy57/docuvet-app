@@ -3,7 +3,6 @@ import {
     View,
     Alert,
 } from 'react-native';
-import { useMemo } from 'react';
 import { SEAFOAM, FORREST, CHERRY } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
@@ -19,16 +18,43 @@ import {
     useQueryClient,
     useMutation
 } from '@tanstack/react-query';
+import {
+    getDocustreams,
+    setDocustreams
+} from '../../utils/async-storage';
+import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
 import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
 import * as FileSystem from 'expo-file-system';
 
-export default function DocustreamInboxButtons({ docustream, }) {
+export default function DocustreamInboxButtons({ docustream }) {
     const queryClient = useQueryClient();
     const deleteDocustreamMutation = useMutation({
-        mutationFn: (docustreamId) => deleteDocustream(docustreamId),
+        mutationFn: async (docustreamId) => {
+            const { isConnected } = await fetchNetInfo();
+
+            if (isConnected) {
+                await deleteDocustream(docustreamId)
+            } else {
+                const storedDocustreams = await getDocustreams();
+                const indexToDelete = storedDocustreams.findIndex(
+                    ({ id }) => id === docustreamId
+                );
+
+                if (storedDocustreams[indexToDelete].createdOffline) {
+                    storedDocustreams.splice(indexToDelete, 1);
+                    await setDocustreams(storedDocustreams);
+                    return;
+                }
+
+                storedDocustreams[indexToDelete].hasOfflineEdits = true;
+                storedDocustreams[indexToDelete].deleted = true;
+
+                await setDocustreams(storedDocustreams);
+            }
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
         },
