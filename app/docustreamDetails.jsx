@@ -43,6 +43,8 @@ export default function DocuStreamDetails() {
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
 
+    const species = ['canine', 'equine', 'feline', 'ovine', 'maurine', 'bovine', 'serpentine', 'caprine', 'porcine', 'swine'];
+
     const shadowStyle = {
         shadowColor: 'rgba(255,255,255,1)',
         shadowOffset: {
@@ -143,6 +145,7 @@ export default function DocuStreamDetails() {
                                 flexDirection: 'row',
                                 alignItems: 'baseline',
                                 justifyContent: 'start',
+                                flexWrap: 'wrap',
                             }}
                         >
                             <Text
@@ -152,7 +155,7 @@ export default function DocuStreamDetails() {
                                     color: '#DDDDDD',
                                 }}
                             >
-                for{' '}
+                                for{' '}
                             </Text>
                             <Text
                                 type='Medium'
@@ -178,7 +181,7 @@ export default function DocuStreamDetails() {
                                         color: '#DDDDDD',
                                     }}
                                 >
-                  by
+                                    by
                                 </Text>
                                 <Image
                                     source={{ uri: provider.profilePicture }}
@@ -247,13 +250,17 @@ export default function DocuStreamDetails() {
                             {(docustream.inferred_patient_name &&
                 docustream.inferred_patient_species) ? (
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                        {createIconImage(
-                                            `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                                            {
-                                                width: 52,
-                                                height: 52,
-                                                marginRight: 12,
-                                            }
+                                        {!species.includes(docustream.inferred_patient_species.toLowerCase()) ? (
+                                            <View style={{ width: 52, height: 52, marginRight: 12, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 100 }} />
+                                        ) : (
+                                            createIconImage(
+                                                `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                                                {
+                                                    width: 52,
+                                                    height: 52,
+                                                    marginRight: 12,
+                                                }
+                                            )
                                         )}
                                         <View>
                                             <Text
