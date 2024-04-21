@@ -15,6 +15,81 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 
+
+function Field({ field, fieldsLength }) {
+    return (
+        <View style={{ paddingBottom: 6 }}>
+            <Text
+                type="Bold"
+                style={{
+                    fontSize: 16,
+                    color: DEEPOCEAN,
+                    marginTop: 8,
+                    display:
+                        fieldsLength>
+                        1
+                            ? 'flex'
+                            : 'none',
+                }}
+            >
+                {field.field.title}
+            </Text>
+            <Text
+                style={{
+                    marginTop: 6,
+                    color: '#413f40',
+                    fontSize: 15,
+                }}
+            >
+                {field.value.includes('NA') ||
+                                    field.value.includes('N/A') ? (
+                        <Text
+                            style={{
+                                fontStyle: 'italic',
+                                color: '#6d6c6d',
+                            }}
+                        >
+                            Not mentioned
+                        </Text>
+                    ) : (
+                        <Text>
+                            {field.value.trim().replace(/\*/g, '-')}
+                        </Text>
+                    )}
+            </Text>
+        </View>
+    );
+}
+
+function Section({ section, groupedRecords }) {
+    return (
+        <View style={{ marginBottom: 8 }}>
+            <View style={{ borderBottomColor: '#c7c7c7', borderBottomWidth: 1.5 }}>
+                <Text
+                    type="Bold"
+                    style={{
+                        color: FORREST,
+                        fontSize: 20,
+                        letterSpacing: 0.1,
+                                                        
+                    }}
+                >
+                    {section.title}
+                </Text>
+            </View>
+            <View style={{ marginBottom: 12 }}>
+                {groupedRecords.map(
+                    (field, index) => {
+                        return (
+                            <Field key={index} field={field} fieldsLength={groupedRecords.length} />
+                        );
+                    }
+                )}
+            </View>
+        </View>
+    );
+}
+
 export default function Notes() {
     const [notesAndSections, setNotesAndSections] = useState(null);
     const [patient, setPatient] = useState(null);
@@ -169,70 +244,7 @@ export default function Notes() {
                                 <View style={{ flex: 1, paddingBottom: 200 }}>
                                     {getSortedSections().map((section, index) => {
                                         return (
-                                            <View key={index} style={{ marginBottom: 8 }}>
-                                                <View style={{ borderBottomColor: '#c7c7c7', borderBottomWidth: 1.5 }}>
-                                                    <Text
-                                                        type="Bold"
-                                                        style={{
-                                                            color: FORREST,
-                                                            fontSize: 20,
-                                                            letterSpacing: 0.1,
-                                                        
-                                                        }}
-                                                    >
-                                                        {section.title}
-                                                    </Text>
-                                                </View>
-                                                <View style={{ marginBottom: 12 }}>
-                                                    {getGroupedRecords()[section.id].map(
-                                                        (field, index) => {
-                                                            return (
-                                                                <View key={index} style={{ paddingBottom: 6 }}>
-                                                                    <Text
-                                                                        type="Bold"
-                                                                        style={{
-                                                                            fontSize: 16,
-                                                                            color: DEEPOCEAN,
-                                                                            marginTop: 8,
-                                                                            display:
-                                        getGroupedRecords()[section.id].length >
-                                        1
-                                            ? 'flex'
-                                            : 'none',
-                                                                        }}
-                                                                    >
-                                                                        {field.field.title}
-                                                                    </Text>
-                                                                    <Text
-                                                                        style={{
-                                                                            marginTop: 6,
-                                                                            color: '#413f40',
-                                                                            fontSize: 15,
-                                                                            // whitespace-pre-line??
-                                                                        }}
-                                                                    >
-                                                                        {field.value.includes('NA') ||
-                                    field.value.includes('N/A') ? (
-                                                                                <Text
-                                                                                    style={{
-                                                                                        fontStyle: 'italic',
-                                                                                        color: '#6d6c6d',
-                                                                                    }}
-                                                                                >
-                                        Not mentioned
-                                                                                </Text>
-                                                                            ) : (
-                                                                                <Text>
-                                                                                    {field.value.trim().replace(/\*/g, '-')}
-                                                                                </Text>
-                                                                            )}
-                                                                    </Text>
-                                                                </View>
-                                                            );
-                                                        }
-                                                    )}
-                                                </View>
-                                            </View>
+                                            <Section key={index} section={section} groupedRecords={getGroupedRecords()[section.id]} />
                                         );
                                     })}
                                 </View>
