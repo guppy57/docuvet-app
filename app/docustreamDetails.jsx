@@ -21,6 +21,7 @@ import {
     ArrowLineLeft,
 } from 'phosphor-react-native';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
+import { SPECIES } from '../constants/species';
 import { getDocustreamDetails } from '../utils/async-storage';
 import {
     getDocuStreamById,
@@ -42,19 +43,6 @@ export default function DocuStreamDetails() {
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
-
-    const species = [
-        'canine',
-        'equine',
-        'feline',
-        'ovine',
-        'maurine',
-        'bovine',
-        'serpentine',
-        'caprine',
-        'porcine',
-        'swine',
-    ];
 
     const shadowStyle = {
         shadowColor: 'rgba(255,255,255,1)',
@@ -262,7 +250,7 @@ export default function DocuStreamDetails() {
                             {docustream.inferred_patient_name &&
               docustream.inferred_patient_species ? (
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                        {!species.includes(
+                                        {!SPECIES.includes(
                                             docustream.inferred_patient_species.toLowerCase()
                                         ) ? (
                                                 <View
