@@ -17,46 +17,73 @@ import * as Haptics from 'expo-haptics';
 
 
 function Field({ field, fieldsLength }) {
+    console.log(field.field);
+
+    const getFieldValue = () => {
+        if (field.value.includes('NA') || field.value.includes('N/A')) {
+            return (
+                <Text
+                    style={{
+                        fontStyle: 'italic',
+                        color: '#6d6c6d',
+                    }}
+                >
+                            Not mentioned
+                </Text>
+            );
+        }
+        return (
+            <Text>
+                {field.value.trim().replace(/\*/g, '-')}
+            </Text>
+        );
+    };
+
     return (
         <View style={{ paddingBottom: 6 }}>
-            <Text
-                type="Bold"
-                style={{
-                    fontSize: 16,
-                    color: DEEPOCEAN,
-                    marginTop: 8,
-                    display:
+            {field.field.format !== 'One Line' && (
+                <View>
+                    <Text
+                        type="Bold"
+                        style={{
+                            fontSize: 16,
+                            color: DEEPOCEAN,
+                            marginTop: 8,
+                            display:
                         fieldsLength>
                         1
                             ? 'flex'
                             : 'none',
-                }}
-            >
-                {field.field.title}
-            </Text>
-            <Text
-                style={{
-                    marginTop: 6,
-                    color: '#413f40',
-                    fontSize: 15,
-                }}
-            >
-                {field.value.includes('NA') ||
-                                    field.value.includes('N/A') ? (
-                        <Text
-                            style={{
-                                fontStyle: 'italic',
-                                color: '#6d6c6d',
-                            }}
-                        >
-                            Not mentioned
+                        }}
+                    >
+                        {field.field.title}
+                    </Text>
+                    <Text
+                        style={{
+                            marginTop: 6,
+                            color: '#413f40',
+                            fontSize: 15,
+                        }}
+                    >
+                        {getFieldValue()}
+                    </Text>
+                </View>
+            )}
+            {field.field.format === 'One Line' && (
+                <View style={{ marginTop: 8 }}>
+                    <Text>
+                        <Text type="Bold" style={{ fontSize: 16, color: DEEPOCEAN, display:
+                        fieldsLength>
+                        1
+                            ? 'flex'
+                            : 'none',
+                        }}>
+                            {`${field.field.title}:`}{' '}
                         </Text>
-                    ) : (
-                        <Text>
-                            {field.value.trim().replace(/\*/g, '-')}
-                        </Text>
-                    )}
-            </Text>
+                        <Text style={{ color: '#413f40', fontSize: 15 }}>{getFieldValue()}</Text>
+                    </Text>
+                </View>
+            )}
         </View>
     );
 }
