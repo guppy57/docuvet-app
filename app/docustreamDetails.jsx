@@ -25,7 +25,7 @@ import { getDocustreamDetails } from '../utils/async-storage';
 import {
     getDocuStreamById,
     deleteDocustream,
-    updateDocustream
+    updateDocustream,
 } from '../api/docuvet';
 import { getMonth, makeTimeDisplay, getDay } from '../utils/dates';
 import { createIconImage } from '../utils/icons';
@@ -43,7 +43,18 @@ export default function DocuStreamDetails() {
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
 
-    const species = ['canine', 'equine', 'feline', 'ovine', 'maurine', 'bovine', 'serpentine', 'caprine', 'porcine', 'swine'];
+    const species = [
+        'canine',
+        'equine',
+        'feline',
+        'ovine',
+        'maurine',
+        'bovine',
+        'serpentine',
+        'caprine',
+        'porcine',
+        'swine',
+    ];
 
     const shadowStyle = {
         shadowColor: 'rgba(255,255,255,1)',
@@ -130,7 +141,7 @@ export default function DocuStreamDetails() {
                         }}
                     >
                         <Text
-                            type='Bold'
+                            type="Bold"
                             style={{
                                 fontSize: calculateFontSize(),
                                 color: 'white',
@@ -155,10 +166,10 @@ export default function DocuStreamDetails() {
                                     color: '#DDDDDD',
                                 }}
                             >
-                                for{' '}
+                for{' '}
                             </Text>
                             <Text
-                                type='Medium'
+                                type="Medium"
                                 style={{
                                     fontSize: 18,
                                     color: 'white',
@@ -181,7 +192,7 @@ export default function DocuStreamDetails() {
                                         color: '#DDDDDD',
                                     }}
                                 >
-                                    by
+                  by
                                 </Text>
                                 <Image
                                     source={{ uri: provider.profilePicture }}
@@ -194,7 +205,7 @@ export default function DocuStreamDetails() {
                                     }}
                                 />
                                 <Text
-                                    type='Medium'
+                                    type="Medium"
                                     style={{
                                         fontSize: 18,
                                         color: 'white',
@@ -216,7 +227,7 @@ export default function DocuStreamDetails() {
                                 <CalendarIcon month={'Mar'} date={28} />
                                 <View style={{ marginLeft: 12 }}>
                                     <Text
-                                        type='Medium'
+                                        type="Medium"
                                         style={{
                                             color: 'rgba(255, 255, 255, 0.77)',
                                             fontSize: 16,
@@ -231,7 +242,7 @@ export default function DocuStreamDetails() {
                                         )} ${new Date(docustream.start_time).getDate()} `}
                                     </Text>
                                     <Text
-                                        type='Medium'
+                                        type="Medium"
                                         style={{
                                             fontSize: 16,
                                             color: 'white',
@@ -242,26 +253,37 @@ export default function DocuStreamDetails() {
                                         <Text style={{ color: '#DDDDDD' }}>→</Text>{' '}
                                         {makeTimeDisplay(new Date(docustream.time_uploaded))}{' '}
                                         <Text style={{ color: '#DDDDDD' }}>·</Text>{' '}
-                                        {`${Math.floor(docustream.length / 60)}m ${docustream.length % 60
+                                        {`${Math.floor(docustream.length / 60)}m ${
+                                            docustream.length % 60
                                         }s`}
                                     </Text>
                                 </View>
                             </View>
-                            {(docustream.inferred_patient_name &&
-                docustream.inferred_patient_species) ? (
+                            {docustream.inferred_patient_name &&
+              docustream.inferred_patient_species ? (
                                     <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                        {!species.includes(docustream.inferred_patient_species.toLowerCase()) ? (
-                                            <View style={{ width: 52, height: 52, marginRight: 12, backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: 100 }} />
-                                        ) : (
-                                            createIconImage(
-                                                `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                                                {
-                                                    width: 52,
-                                                    height: 52,
-                                                    marginRight: 12,
-                                                }
-                                            )
-                                        )}
+                                        {!species.includes(
+                                            docustream.inferred_patient_species.toLowerCase()
+                                        ) ? (
+                                                <View
+                                                    style={{
+                                                        width: 52,
+                                                        height: 52,
+                                                        marginRight: 12,
+                                                        backgroundColor: 'rgba(255,255,255,0.7)',
+                                                        borderRadius: 100,
+                                                    }}
+                                                />
+                                            ) : (
+                                                createIconImage(
+                                                    `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                                                    {
+                                                        width: 52,
+                                                        height: 52,
+                                                        marginRight: 12,
+                                                    }
+                                                )
+                                            )}
                                         <View>
                                             <Text
                                                 type="Medium"
@@ -272,12 +294,9 @@ export default function DocuStreamDetails() {
                                                     letterSpacing: -0.3,
                                                 }}
                                             >
-                        Inferred Patient
+                      Inferred Patient
                                             </Text>
-                                            <Text
-                                                type="Bold"
-                                                style={{ color: 'white', fontSize: 20 }}
-                                            >
+                                            <Text type="Bold" style={{ color: 'white', fontSize: 20 }}>
                                                 {docustream.inferred_patient_name}{' '}
                                                 <Text style={{ color: '#DDDDDD' }}>as </Text>
                                                 {`${docustream.inferred_patient_species
@@ -303,7 +322,7 @@ export default function DocuStreamDetails() {
                                 }}
                             >
                                 <Text
-                                    type='Medium'
+                                    type="Medium"
                                     style={{
                                         fontSize: 16,
                                         color: 'white',
@@ -312,7 +331,7 @@ export default function DocuStreamDetails() {
                                 >
                   View transcript
                                 </Text>
-                                <ArrowRight size={18} color='white' />
+                                <ArrowRight size={18} color="white" />
                             </Pressable>
                             <Pressable
                                 style={{
@@ -326,7 +345,7 @@ export default function DocuStreamDetails() {
                                 }}
                             >
                                 <Text
-                                    type='Medium'
+                                    type="Medium"
                                     style={{
                                         fontSize: 16,
                                         color: 'white',
@@ -335,7 +354,7 @@ export default function DocuStreamDetails() {
                                 >
                   View AI-powered notes
                                 </Text>
-                                <ArrowRight size={18} color='white' />
+                                <ArrowRight size={18} color="white" />
                             </Pressable>
                             <Pressable
                                 style={{
@@ -349,7 +368,7 @@ export default function DocuStreamDetails() {
                                 }}
                             >
                                 <Text
-                                    type='Medium'
+                                    type="Medium"
                                     style={{
                                         fontSize: 16,
                                         color: 'white',
@@ -358,7 +377,7 @@ export default function DocuStreamDetails() {
                                 >
                   View client-facing email
                                 </Text>
-                                <ArrowRight size={18} color='white' />
+                                <ArrowRight size={18} color="white" />
                             </Pressable>
                         </SectionedInfoCard>
                         <SectionedInfoCard>
@@ -374,7 +393,7 @@ export default function DocuStreamDetails() {
                                 }}
                             >
                                 <Text
-                                    type='Bold'
+                                    type="Bold"
                                     style={{
                                         fontSize: 16,
                                         color: 'white',
@@ -383,7 +402,7 @@ export default function DocuStreamDetails() {
                                 >
                   Edit this DocuStream
                                 </Text>
-                                <PencilSimpleLine size={20} color='white' />
+                                <PencilSimpleLine size={20} color="white" />
                             </Pressable>
                             <Pressable
                                 style={{
@@ -413,7 +432,7 @@ export default function DocuStreamDetails() {
                                 }}
                             >
                                 <Text
-                                    type='Bold'
+                                    type="Bold"
                                     style={{
                                         fontSize: 16,
                                         color: 'white',
@@ -422,7 +441,7 @@ export default function DocuStreamDetails() {
                                 >
                   Delete this DocuStream
                                 </Text>
-                                <TrashSimple size={20} color='white' />
+                                <TrashSimple size={20} color="white" />
                             </Pressable>
                         </SectionedInfoCard>
                     </ScrollView>
@@ -455,10 +474,10 @@ export default function DocuStreamDetails() {
                         <SealCheck
                             weight={'bold'}
                             size={22}
-                            color='rgba(52, 51, 48, 0.79)'
+                            color="rgba(52, 51, 48, 0.79)"
                         />
                         <Text
-                            type='Bold'
+                            type="Bold"
                             style={{
                                 fontSize: 17,
                                 marginLeft: 8,
@@ -498,10 +517,10 @@ export default function DocuStreamDetails() {
                         <ArrowLineLeft
                             weight={'bold'}
                             size={22}
-                            color='rgba(52, 51, 48, 0.79)'
+                            color="rgba(52, 51, 48, 0.79)"
                         />
                         <Text
-                            type='Bold'
+                            type="Bold"
                             style={{
                                 fontSize: 17,
                                 marginLeft: 8,
@@ -532,9 +551,9 @@ export default function DocuStreamDetails() {
                             ...shadowStyle,
                         }}
                     >
-                        <ActivityIndicator style='small' color={FORREST} />
+                        <ActivityIndicator style="small" color={FORREST} />
                         <Text
-                            type='Bold'
+                            type="Bold"
                             style={{
                                 fontSize: 17,
                                 marginLeft: 8,
