@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system';
 
 export async function setItem(key, value) {
     if (typeof myVar === 'string') {
@@ -318,10 +319,12 @@ export async function removeDocustreamRecordings(docustreamId) {
 
         await setItem('docustreamRecordings', docustreamRecordings);
 
-        return removedRecordingData;
+        for (const {
+            uri,
+        } of removedRecordingData) {
+            await FileSystem.deleteAsync(uri);
+        }
     }
-
-    return [];
 }
 
 export async function removeDocustreamRecording(docustreamId, index) {

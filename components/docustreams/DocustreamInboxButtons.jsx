@@ -27,7 +27,6 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
 import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
-import * as FileSystem from 'expo-file-system';
 
 export default function DocustreamInboxButtons({ docustream }) {
     const queryClient = useQueryClient();
@@ -181,15 +180,9 @@ export default function DocustreamInboxButtons({ docustream }) {
                             {
                                 text: 'Yes, delete',
                                 onPress: async () => {
-                                    const removedRecordingData =
-                                        await removeDocustreamRecordings(
-                                            docustream.id
-                                        );
-                                    for (const {
-                                        uri,
-                                    } of removedRecordingData) {
-                                        await FileSystem.deleteAsync(uri);
-                                    }
+                                    await removeDocustreamRecordings(
+                                        docustream.id
+                                    );
                                     await deleteDocustreamMutation.mutateAsync(
                                         docustream.id
                                     );

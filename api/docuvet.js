@@ -235,6 +235,7 @@ export async function upsertAppointmentPatientField() {
 }
 
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
+    console.log('getDocustreams');
     const params = {};
     if (statuses) {
         params.statuses = statuses.join(',');
@@ -256,6 +257,7 @@ export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
 }
 
 export async function getDocuStreamById(id) {
+    console.log('getDocuStreamById');
     return tryRequest({
         path: `/docustreams/${id}`,
         method: GET,
@@ -263,6 +265,7 @@ export async function getDocuStreamById(id) {
 }
 
 export async function getDSTranscript(id) {
+    console.log('getDSTranscript');
     return tryRequest({
         path: `/transcripts/docustreams/${id}`,
         method: GET,
@@ -270,6 +273,7 @@ export async function getDSTranscript(id) {
 }
 
 export async function getDSNotes(id) {
+    console.log('getDSNotes');
     return tryRequest({
         path: `/docustreams/${id}/notes`,
         method: GET,
@@ -277,6 +281,7 @@ export async function getDSNotes(id) {
 }
 
 export async function getDSEmail(id) {
+    console.log('getDSEmail');
     return tryRequest({
         path: `/docustreams/${id}/email`,
         method: GET,
@@ -284,6 +289,7 @@ export async function getDSEmail(id) {
 }
 
 export async function createDocustream() {
+    console.log('createDocustream');
     return tryRequest({
         path: '/docustreams',
         method: POST,
@@ -291,6 +297,7 @@ export async function createDocustream() {
 }
 
 export async function upsertOfflineDocustreams(offline_docustreams) {
+    console.log('upsertOfflineDocustreams');
     return tryRequest({
         path: '/docustreams/offline',
         method: PUT,
@@ -299,6 +306,7 @@ export async function upsertOfflineDocustreams(offline_docustreams) {
 }
 
 export async function deleteDocustream(docustreamId) {
+    console.log('deleteDocustream');
     return tryRequest({
         path: `/docustreams/${docustreamId}`,
         method: DELETE,
@@ -306,6 +314,7 @@ export async function deleteDocustream(docustreamId) {
 }
 
 export async function updateDocustream(docustream) {
+    console.log('updateDocustream');
     return tryRequest({
         path: `/docustreams/${docustream.id}`,
         method: PUT,
@@ -317,6 +326,7 @@ export async function submitDocustreamAudio(
     docustreamId,
     audioUris
 ) {
+    console.log('submitDocustreamAudio');
     const formData = new FormData();
 
     audioUris.forEach((uri, index) => {

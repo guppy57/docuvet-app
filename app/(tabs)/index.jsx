@@ -10,12 +10,14 @@ import {
 import { IN_PROGRESS } from '../../constants/docustream-statuses';
 import {
     getDocustreams,
-    upsertOfflineDocustreams
+    upsertOfflineDocustreams,
+    deleteDocustream
 } from '../../api/docuvet';
 import { useQuery } from '@tanstack/react-query';
 import {
     getDocustreams as getStoredDocustreams,
     setDocustreams as setStoredDocustreams,
+    removeDocustreamRecordings,
 } from '../../utils/async-storage';
 import FontLoader from '../../components/FontLoader';
 import DocustreamInboxButtons from '../../components/docustreams/DocustreamInboxButtons';
@@ -40,15 +42,32 @@ function SkeletonList() {
     );
 }
 
+async function deleteDocustreamAndClearAudio(docustreamId) {
+    await deleteDocustream(docustreamId);
+    await removeDocustreamRecordings(docustreamId);
+}
+
 async function inProgressDocustreamsQuery() {
     const { isConnected } = await fetchNetInfo();
     const storedDocustreams = await getStoredDocustreams();
 
     if (isConnected) {
         const offlineDocustreams = storedDocustreams.filter(({ hasOfflineEdits }) => hasOfflineEdits);
+        const toDelete = [];
         if (offlineDocustreams?.length) {
-            await upsertOfflineDocustreams(offlineDocustreams);
+            const toUpsert = offlineDocustreams.reduce((acc, docustream) => {
+                if (docustream.deleted) {
+                    toDelete.push(docustream.id);
+                    return acc;
+                }
+
+                acc.push(docustream);
+
+                return acc;
+            }, []);
+            await upsertOfflineDocustreams(toUpsert);
         }
+        await Promise.all(toDelete.map(({ id }) => deleteDocustreamAndClearAudio(id)));
 
         // implicitly clears hasOfflineEdits
         const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])
@@ -74,7 +93,7 @@ export default function YourDocustreams() {
             if (!docustreams) return [];
             return docustreams
                 .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
-                .filter(({deleted}) => !deleted)
+                .filter(({ deleted }) => !deleted)
         },
         [docustreams]
     );

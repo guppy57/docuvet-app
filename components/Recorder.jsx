@@ -22,7 +22,10 @@ import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
 import { getDurationFormatted } from '../utils/av';
 import { Portal, PortalHost } from '@gorhom/portal';
-import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
+import {
+    fetch as fetchNetInfo,
+    useNetInfo
+} from '@react-native-community/netinfo';
 import Loading from './Loading';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import SubmitDocustream from './docustreams/SubmitDocustream';
@@ -104,7 +107,7 @@ export default function Recorder({ children, givenDocustream }) {
         { ask: true }
     );
     const navigation = useNavigation();
-
+    const { isConnected } = useNetInfo();
     const queryClient = useQueryClient();
 
     const startRecording = async () => {
@@ -146,10 +149,23 @@ export default function Recorder({ children, givenDocustream }) {
         await addDocustreamRecording(docustreamId, recordingData);
 
         // ?? is there a way to not await this so it can update 'in the background'?
-        const { docustream: updatedDocustream } = await updateDocustream({
-            id: docustreamId,
-            length,
-        });
+        if (isConnected) {
+            const { docustream: updatedDocustream } = await updateDocustream({
+                id: docustreamId,
+                length,
+            });
+        } else {
+            const storedDocustreams = await getDocustreams();
+            const updatedDocustreamIndex = storedDocustreams.findIndex(
+                ({ id }) => id === docustreamId
+            );
+            const updatedDocustream = {
+                ...storedDocustreams[updatedDocustreamIndex],
+                length,
+            };
+            storedDocustreams[updatedDocustreamIndex] = updatedDocustream;
+            await setDocustreams(storedDocustreams);
+        }
 
         setDocustream(updatedDocustream);
         setInitiateRecording(false);
