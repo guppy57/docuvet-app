@@ -34,11 +34,7 @@ export default function Docustreams() {
     const { data, isLoading, isSuccess, refetch } = useQuery({
         queryKey: ['docustreams'],
         queryFn: async () => {
-            setRefreshing(true);
-
             const docustreams = await getDocustreams(null, null, STATUSES);
-
-            setRefreshing(false);
 
             if (docustreams) return docustreams;
             else return {
