@@ -93,8 +93,8 @@ export default function DocustreamRow({
                         >
                         </TextInput>
                         <Text
-                            type='Medium'
-                            style={{ fontSize: 15, color: '#413F40' }}
+                            type='Bold'
+                            style={{ fontSize: 14, color: '#413F40' }}
                         >
                             {`${month.substring(0, 3)} ${date} `}
                             <Text style={{ color: '#6D6C6D' }}>
@@ -102,7 +102,7 @@ export default function DocustreamRow({
                             </Text>
                             {` ${makeTimeDisplay(new Date(startTime))} `}
                             {timeUploaded && (
-                                <Text type='Medium'>
+                                <Text type='Bold'>
                                     <Text type='Regular' style={{ color: '#6D6C6D' }}>
                     →
                                     </Text>
@@ -114,7 +114,7 @@ export default function DocustreamRow({
                             <Text
                                 type='Bold'
                                 style={{
-                                    fontSize: 18,
+                                    fontSize: 16,
                                     color: FORREST,
                                     fontWeight: '600',
                                     marginTop: 6,
