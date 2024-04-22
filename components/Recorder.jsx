@@ -149,17 +149,19 @@ export default function Recorder({ children, givenDocustream }) {
         await addDocustreamRecording(docustreamId, recordingData);
 
         // ?? is there a way to not await this so it can update 'in the background'?
-        if (isConnected) {
-            const { docustream: updatedDocustream } = await updateDocustream({
+        let updatedDocustream;
+        if (!isConnected) {
+            const { docustream: updatedDocustreamApi } = await updateDocustream({
                 id: docustreamId,
                 length,
             });
+            updatedDocustream = updatedDocustreamApi;
         } else {
             const storedDocustreams = await getDocustreams();
             const updatedDocustreamIndex = storedDocustreams.findIndex(
                 ({ id }) => id === docustreamId
             );
-            const updatedDocustream = {
+            updatedDocustream = {
                 ...storedDocustreams[updatedDocustreamIndex],
                 length,
             };
@@ -219,7 +221,7 @@ export default function Recorder({ children, givenDocustream }) {
         const { isConnected } = await fetchNetInfo()
 
         if (!givenDocustream) {
-            if (isConnected) {
+            if (!isConnected) {
                 const { docustream } = await createDocustream();
                 docustreamToUse = docustream;
             } else {

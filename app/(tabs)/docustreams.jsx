@@ -16,8 +16,13 @@ import {
     READY,
     COMPLETED,
 } from '../../constants/docustream-statuses';
+import {
+    useNetInfo,
+    fetch as fetchNetInfo
+} from '@react-native-community/netinfo';
+import NoNetwork from '../../components/NoNetwork';
 
-const STATUSES = [
+const PIPELINE_STATUSES = [
     GENERATING,
     READY,
     COMPLETED,
@@ -25,8 +30,10 @@ const STATUSES = [
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
-    const scrollViewRef = useRef(null);
     const [refreshing, setRefreshing] = useState(false);
+    const { isConnected } = useNetInfo();
+
+    const scrollViewRef = useRef(null);
     const intervalId = useRef(null);
 
     const queryClient = useQueryClient();
@@ -34,12 +41,15 @@ export default function Docustreams() {
     const { data, isLoading, isSuccess, refetch } = useQuery({
         queryKey: ['docustreams'],
         queryFn: async () => {
-            const docustreams = await getDocustreams(null, null, STATUSES);
+            const { isConnected } = await fetchNetInfo();
 
-            if (docustreams) return docustreams;
-            else return {
-                docustreams: [],
-            };
+            if (!isConnected) {
+                const docustreams = await getDocustreams(null, null, PIPELINE_STATUSES);
+
+                if (docustreams) return docustreams;
+            }
+
+            return { docustreams: [] }
         }
     });
 
@@ -47,7 +57,7 @@ export default function Docustreams() {
         const sorted = _.sortBy(data?.docustreams || [], 'start_time').reverse();
         const grouped = _.groupBy(sorted, 'status');
 
-        STATUSES.forEach((status) => {
+        PIPELINE_STATUSES.forEach((status) => {
             if (!grouped[status]) {
                 grouped[status] = [];
             }
@@ -63,12 +73,14 @@ export default function Docustreams() {
     };
 
     useEffect(() => {
-        clearInterval(intervalId.current);
-        intervalId.current = setInterval(refetch, 3000);
-        return () => {
+        if (!isConnected) {
             clearInterval(intervalId.current);
-        };
-    }, [refresh]);
+            intervalId.current = setInterval(refetch, 3000);
+            return () => {
+                clearInterval(intervalId.current);
+            };
+        }
+    }, [refresh, isConnected]);
 
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {
@@ -92,12 +104,16 @@ export default function Docustreams() {
                 <View
                     style={{
                         flexDirection: 'column',
-                        paddingHorizontal: 16,
+                        paddingHorizontal: 16
                     }}
                 >
                     <Helmet title="Pipeline" />
                 </View>
-                <ScrollView
+                {isConnected ? (
+                    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>
+                        <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
+                    </View>
+                ) : <ScrollView
                     ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
@@ -345,7 +361,7 @@ export default function Docustreams() {
                             ))}
                         </View>
                     )}
-                </ScrollView>
+                </ScrollView>}
             </View>
         </FontLoader>
     );

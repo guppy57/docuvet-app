@@ -51,7 +51,7 @@ async function inProgressDocustreamsQuery() {
     const { isConnected } = await fetchNetInfo();
     const storedDocustreams = await getStoredDocustreams();
 
-    if (isConnected) {
+    if (!isConnected) {
         const offlineDocustreams = storedDocustreams.filter(({ hasOfflineEdits }) => hasOfflineEdits);
         const toDelete = [];
         if (offlineDocustreams?.length) {
@@ -146,6 +146,7 @@ export default function YourDocustreams() {
                                             timeUploaded={docustream.time_uploaded}
                                             length={docustream.length}
                                             status={docustream.status}
+                                            hasOfflineEdits={docustream.hasOfflineEdits}
                                         />
                                     </TouchableOpacity>
                                     {docustream.id === selectedDocustream.id && ResumeSubmitDiscardButtons}

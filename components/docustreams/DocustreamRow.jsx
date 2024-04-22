@@ -2,7 +2,10 @@
 import { useState } from 'react';
 import { View, Image, TextInput } from 'react-native';
 import { getMonth, makeTimeDisplay } from '../../utils/dates';
-import { ArrowRight } from 'phosphor-react-native';
+import {
+    ArrowRight,
+    WifiSlash
+} from 'phosphor-react-native';
 import { READY, COMPLETED } from '../../constants/docustream-statuses';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateDocustream } from '../../api/docuvet';
@@ -10,7 +13,7 @@ import {
     getDocustreams as getStoredDocustreams,
     setDocustreams as setStoredDocustreams
 } from '../../utils/async-storage';
-import { FORREST } from '../../constants/colors';
+import { CHERRY, FORREST } from '../../constants/colors';
 import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import Text from '../SexyText';
 import FontLoader from '../FontLoader';
@@ -23,6 +26,7 @@ export default function DocustreamRow({
     length,
     apptTypeTitle,
     status,
+    hasOfflineEdits,
     alignRow = 'center',
 }) {
     const [title, setTitle] = useState(initialTitle);
@@ -37,7 +41,7 @@ export default function DocustreamRow({
         mutationFn: async (title) => {
             const { isConnected } = await fetchNetInfo();
 
-            if (isConnected) {
+            if (!isConnected) {
                 await updateDocustream({ id, title });
             } else {
                 const storedDocustreams = await getStoredDocustreams();
@@ -92,24 +96,33 @@ export default function DocustreamRow({
                             value={title}
                         >
                         </TextInput>
-                        <Text
-                            type='Bold'
-                            style={{ fontSize: 14, color: '#413F40' }}
-                        >
-                            {`${month.substring(0, 3)} ${date} `}
-                            <Text style={{ color: '#6D6C6D' }}>
-                from
-                            </Text>
-                            {` ${makeTimeDisplay(new Date(startTime))} `}
-                            {timeUploaded && (
-                                <Text type='Bold'>
-                                    <Text type='Regular' style={{ color: '#6D6C6D' }}>
-                    →
-                                    </Text>
-                                    {` ${makeTimeDisplay(new Date(timeUploaded))}`}
+                        <View style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'start'
+                        }}>
+                            <Text
+                                type='Bold'
+                                style={{ fontSize: 14, color: '#413F40' }}
+                            >
+                                {`${month.substring(0, 3)} ${date} `}
+                                <Text style={{ color: '#6D6C6D' }}>
+                                    from
                                 </Text>
+                                {` ${makeTimeDisplay(new Date(startTime))} `}
+                                {timeUploaded && (
+                                    <Text type='Bold'>
+                                        <Text type='Regular' style={{ color: '#6D6C6D' }}>
+                                            →
+                                        </Text>
+                                        {` ${makeTimeDisplay(new Date(timeUploaded))}`}
+                                    </Text>
+                                )}
+                            </Text>
+                            {hasOfflineEdits && (
+                               <WifiSlash key='icon' size={16} color={CHERRY} />
                             )}
-                        </Text>
+                        </View>
                         {apptTypeTitle && (
                             <Text
                                 type='Bold'

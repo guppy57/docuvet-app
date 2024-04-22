@@ -34,7 +34,7 @@ export default function DocustreamInboxButtons({ docustream }) {
         mutationFn: async (docustreamId) => {
             const { isConnected } = await fetchNetInfo();
 
-            if (isConnected) {
+            if (!isConnected) {
                 await deleteDocustream(docustreamId)
             } else {
                 const storedDocustreams = await getDocustreams();
