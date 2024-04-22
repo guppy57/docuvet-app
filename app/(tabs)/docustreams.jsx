@@ -17,11 +17,7 @@ import {
     COMPLETED,
 } from '../../constants/docustream-statuses';
 
-const STATUSES = [
-    GENERATING,
-    READY,
-    COMPLETED,
-];
+const STATUSES = [GENERATING, READY, COMPLETED];
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
@@ -36,10 +32,11 @@ export default function Docustreams() {
         queryFn: async () => {
             const docustreams = await getDocustreams(null, null, STATUSES);
             if (docustreams) return docustreams;
-            else return {
-                docustreams: [],
-            };
-        }
+            else
+                return {
+                    docustreams: [],
+                };
+        },
     });
 
     const docustreamsByStatus = useMemo(() => {
@@ -74,7 +71,7 @@ export default function Docustreams() {
         if (scrollToTopOfPipeline) {
             scrollViewRef.current?.scrollTo({ y: 0 });
             router.setParams({
-                scrollToTopOfPipeline: false
+                scrollToTopOfPipeline: false,
             });
         }
     }, [scrollToTopOfPipeline]);
@@ -125,7 +122,7 @@ export default function Docustreams() {
                                     color: '#0C6F75',
                                 }}
                             >
-                                GENERATING
+                GENERATING
                             </Text>
                         </View>
                         {isSuccess && data && (
@@ -160,7 +157,9 @@ export default function Docustreams() {
                         </View>
                     )}
                     {isSuccess && data && (
-                        <View style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
+                        <View
+                            style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
+                        >
                             {docustreamsByStatus[GENERATING].map((docuStream) => (
                                 <DocustreamRow
                                     id={docuStream.id}
@@ -202,7 +201,7 @@ export default function Docustreams() {
                                     color: '#0E8F68',
                                 }}
                             >
-                                READY FOR REVIEW
+                READY FOR REVIEW
                             </Text>
                         </View>
                         {isSuccess && data && (
@@ -284,7 +283,7 @@ export default function Docustreams() {
                                     color: '#4DAE2A',
                                 }}
                             >
-                                MARKED COMPLETE
+                MARKED COMPLETE
                             </Text>
                         </View>
                         {isSuccess && data && (
