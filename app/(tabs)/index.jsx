@@ -51,7 +51,7 @@ async function inProgressDocustreamsQuery() {
     const { isConnected } = await fetchNetInfo();
     const storedDocustreams = await getStoredDocustreams();
 
-    if (!isConnected) {
+    if (isConnected) {
         const offlineDocustreams = storedDocustreams.filter(({ hasOfflineEdits }) => hasOfflineEdits);
         const toDelete = [];
         if (offlineDocustreams?.length) {
