@@ -16,6 +16,7 @@ import {
     READY,
     COMPLETED,
 } from '../../constants/docustream-statuses';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const STATUSES = [GENERATING, READY, COMPLETED];
 
@@ -93,7 +94,7 @@ export default function Docustreams() {
                 >
                     <Helmet title="Pipeline" />
                 </View>
-                <ScrollView
+                <KeyboardAwareScrollView
                     ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
@@ -340,7 +341,7 @@ export default function Docustreams() {
                             ))}
                         </View>
                     )}
-                </ScrollView>
+                </KeyboardAwareScrollView>
             </View>
         </FontLoader>
     );
