@@ -190,14 +190,18 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             );
                                             await removeDocustreamRecordings(docustream.id);
 
+                                            Promise.all([    
+                                                queryClient.invalidateQueries(['inProgressDocustreams']),
+                                                queryClient.invalidateQueries(['docustreams']),
+                                            ]);
+
                                             if (afterSubmit) afterSubmit();
+                                            
                                             bottomSheetRef.current?.close();
                                             router.push('(tabs)/docustreams');
                                             router.setParams({
                                                 scrollToTopOfPipeline: true
                                             });
-
-                                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
 
                                             setIsSubmitting(false);
                                         }}
