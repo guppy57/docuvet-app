@@ -237,6 +237,10 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
 
                                             if (!uris) {
                                                 router.push('/error');
+                                                router.setParams({
+                                                    errorMessage: 'No URIs found',
+                                                    referringPage: 'SubmitDocustream.jsx modal'
+                                                });
                                                 return;
                                             }
 
