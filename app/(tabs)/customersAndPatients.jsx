@@ -1,6 +1,8 @@
 import {
     useState,
+    useEffect
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
     View,
     Pressable
@@ -24,6 +26,14 @@ export default function CustomersAndPatients() {
     const [activeTab, setActiveTab] = useState(PATIENT_TAB);
 
     const { isConnected } = useNetInfo();
+    const queryClient = useQueryClient();
+
+    useEffect(() => {
+        if (isConnected) {
+            queryClient.invalidateQueries('patientsQuery');
+            queryClient.invalidateQueries('customersQuery');
+        }
+    }, [isConnected]);
 
     return (
         <View style={{
@@ -62,7 +72,7 @@ export default function CustomersAndPatients() {
             </View>
             {/* Q: Why not just conditionally render? A: Re-rendering due to tab change causes refetch of data. Render both to prevent refetches */}
             {
-                !isConnected ? <>
+                isConnected ? <>
                     <View style={{
                         display: activeTab === PATIENT_TAB ? 'flex' : 'none'
                     }}>
