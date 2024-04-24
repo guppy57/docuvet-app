@@ -161,6 +161,36 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                         </Text>
                                         {` ${makeTimeDisplay(new Date(startDateTime))} `}
                                     </Text>
+                                    <Text
+                                        type='Medium'
+                                        style={{
+                                            fontSize: 16,
+                                            textAlign: 'center',
+                                            opacity: 0.5,
+                                            marginBottom: 18,
+                                        }}
+                                    >
+                                        <Text
+                                            type='Bold'
+                                            style={{
+                                                fontSize: 16,
+                                            }}
+                                        >
+                                            Note:{' '}
+                                        </Text>
+                                        You
+                                        <Text
+                                            type='Medium'
+                                            style={{
+                                                fontSize: 16,
+                                                color: 'red',
+                                            }}
+                                        >
+                                            {' '}
+                                            cannot{' '}
+                                        </Text>
+                                        update your recordings after selecting an appointment type
+                                    </Text>
                                     <ButtonSelectList
                                         buttons={data?.appointment_types.map(
                                             ({ id, title }) => ({
@@ -196,7 +226,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             ]);
 
                                             if (afterSubmit) afterSubmit();
-                                            
+
                                             bottomSheetRef.current?.close();
                                             router.push('(tabs)/docustreams');
                                             router.setParams({
@@ -211,6 +241,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                         containerStyle={{
                                             alignItems: 'center',
                                             justifyContent: 'center',
+                                            paddingBottom: 48,
                                         }}
                                         buttonStyle={{
                                             marginBottom: 8,
@@ -219,35 +250,6 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                         }}
                                         disabled={isSubmitting}
                                     />
-                                    <Text
-                                        type='Medium'
-                                        style={{
-                                            marginTop: 16,
-                                            fontSize: 16,
-                                            textAlign: 'center',
-                                        }}
-                                    >
-                                        <Text
-                                            type='Bold'
-                                            style={{
-                                                fontSize: 16,
-                                            }}
-                                        >
-                                            Note:{' '}
-                                        </Text>
-                                        You
-                                        <Text
-                                            type='Medium'
-                                            style={{
-                                                fontSize: 16,
-                                                color: 'red',
-                                            }}
-                                        >
-                                            {' '}
-                                            cannot{' '}
-                                        </Text>
-                                        update your recordings after selecting an appointment type
-                                    </Text>
                                 </View>
                             </View>
                         </View>
