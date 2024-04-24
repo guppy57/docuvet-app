@@ -64,7 +64,14 @@ export default function Docustreams() {
     });
 
     const docustreamsByStatus = useMemo(() => {
-        const sorted = _.sortBy(data?.docustreams || [], 'start_time').reverse();
+        const sorted = data?.docustreams || [];
+
+        sorted.sort((a, b) => {
+            const dateA = new Date(a.start_time);
+            const dateB = new Date(b.start_time);
+            return dateB - dateA;
+        });
+
         const grouped = _.groupBy(sorted, 'status');
 
         PIPELINE_STATUSES.forEach((status) => {
