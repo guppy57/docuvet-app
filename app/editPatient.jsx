@@ -6,11 +6,15 @@ import {
 } from 'react-native';
 import { useState, useEffect } from 'react';
 import { FORREST } from '../constants/colors';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Hash, PaintBrush, Note } from 'phosphor-react-native';
 import { createIconImage } from '../utils/icons';
 import { updatePatient, createPatient } from '../api/docuvet';
-import { getPatientDetail } from '../utils/async-storage';
+import {
+  getPatientDetail,
+  getNewCustomer,
+  removeNewCustomer
+} from '../utils/async-storage';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useQueryClient } from '@tanstack/react-query';
 import FormInput from '../components/form/FormInput';
@@ -53,10 +57,16 @@ export default function EditPatient() {
     });
   }, []);
 
-  console.log('invalidInputs', invalidInputs);
-  console.log('loading', loading)
-  console.log('patient.breed', breed)
-  console.log('patient.color', color)
+  const { newCustomerId } = useLocalSearchParams();
+
+  useEffect(() => {
+    if (newCustomerId) {
+      getNewCustomer().then((newCustomer) => {
+        setCustomer(newCustomer);
+        removeNewCustomer();
+      });
+    }
+  }, [newCustomerId]);
 
   return (
     <FontLoader>
@@ -318,7 +328,7 @@ export default function EditPatient() {
                 await createPatient(patient);
               }
 
-              queryClient.invalidateQueries('patientsQuery');
+              await queryClient.invalidateQueries('patientsQuery');
 
               router.back();
               setLoading(false);
