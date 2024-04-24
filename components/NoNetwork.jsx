@@ -23,7 +23,7 @@ export default function NoNetwork({ message, onTryAgain }) {
                 <WifiSlash weight="bold" size={112} color={'rgba(14, 143, 104, 1)'} style={{ paddingBottom: 12 }} />
                 <Text type="Black" style={{ fontSize: 52, letterSpacing: -0.08, color: 'rgba(14, 143, 104, 1)', paddingBottom: 12 }}>Oops!</Text>
                 <Text type="Medium" style={{ fontSize: 20, letterSpacing: -0.03, color: 'rgba(65, 63, 64, 1)', textAlign: 'center' }}>{message}</Text>
-                <TouchableOpacity
+                {onTryAgain && <TouchableOpacity
                     onPress={onTryAgain}
                     activeOpacity={0.7}
                     style={{
@@ -48,9 +48,9 @@ export default function NoNetwork({ message, onTryAgain }) {
                             fontSize: 16,
                         }}
                     >
-                    Try again
+                        Try again
                     </Text>
-                </TouchableOpacity>
+                </TouchableOpacity>}
             </View>
         </FontLoader>
     );

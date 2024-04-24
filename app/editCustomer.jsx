@@ -6,20 +6,24 @@ import {
   TouchableWithoutFeedback,
 } from 'react-native';
 import { useState, useEffect } from 'react';
-import FormInput from '../components/form/FormInput';
 import { LinearGradient } from 'expo-linear-gradient';
-import { FORREST, MEDICAL_BLUE } from '../constants/colors';
+import { FORREST } from '../constants/colors';
 import { getCustomerDetail, setNewCustomer } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
 import { createCustomer, updateCustomer } from '../api/docuvet';
+import { useQueryClient } from '@tanstack/react-query';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
+import FormInput from '../components/form/FormInput';
+
 
 export default function EditCustomer() {
   const [isEdit, setIsEdit] = useState(false);
   const [customerId, setCustomerId] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  const queryClient = useQueryClient();
 
   // required fields
   const [firstName, setFirstName] = useState('');
@@ -223,19 +227,21 @@ export default function EditCustomer() {
               avatar_bg_int: avatarBgInt,
             };
 
+            let newCustomerId = customerId;
             if (isEdit) {
               await updateCustomer(customer);
-              router.back();
             } else {
               const { customer: newCustomer } = await createCustomer(customer);
-              const newCustomerId = newCustomer.id;
-
-              await setNewCustomer(newCustomer);
-              router.back();
-              router.setParams({
-                newCustomerId,
-              });
+              setNewCustomer(newCustomer);
+              newCustomerId = newCustomer.id;
             }
+
+            await queryClient.invalidateQueries('customersQuery');
+
+            router.back();
+            router.setParams({
+              newCustomerId,
+            });
 
             setLoading(false);
           }}
