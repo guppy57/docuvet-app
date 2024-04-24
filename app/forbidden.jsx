@@ -1,7 +1,8 @@
 import {
     View,
     Linking,
-    Pressable
+    Pressable,
+    Dimensions,
 } from 'react-native';
 import { ArrowLineLeft } from 'phosphor-react-native';
 import Text from '../components/SexyText';
@@ -16,6 +17,7 @@ import { useQueryClient } from '@tanstack/react-query';
 export default function Forbidden() {
     const queryClient = useQueryClient();
     const rootNavigation = useNavigation();
+    const windowHeight = Dimensions.get('window').height;
 
     const goToLogin = () => {
         rootNavigation.dispatch(StackActions.popToTop());
@@ -29,7 +31,7 @@ export default function Forbidden() {
                 flex: 1,
                 flexDirection: 'column',
                 paddingHorizontal: 24,
-                paddingTop: 64,
+                paddingTop: windowHeight < 900 ? 36 : 64,
             }}>
                 <View
                     style={{
@@ -50,15 +52,15 @@ export default function Forbidden() {
                     </Text>
                 </View>
                 <View style={{
-                    flex: 0.75,
+                    flex: windowHeight < 900 ? 0.6 : 0.75,
                     justifyContent: 'center',
                     alignItems: 'center',
                 }}>
-                    <Prohibit weight="bold" size={164} style={{ color: FORREST }} />
-                    <Text type="Bold" style={{ fontSize: 36, color: FORREST, textAlign: 'center', letterSpacing: -0.8, marginBottom: 16 }}>
+                    <Prohibit weight="bold" size={windowHeight < 900 ? 112 : 164} style={{ color: FORREST }} />
+                    <Text type="Bold" style={{ fontSize: windowHeight < 900 ? 30 : 36, color: FORREST, textAlign: 'center', letterSpacing: -0.8, marginBottom: 16 }}>
                       You don&apos;t have access to Kreative DocuVet
                     </Text>
-                    <Text type="Medium" style={{ fontSize: 20, color: 'rgba(0,0,0,0.7)', textAlign: 'center', letterSpacing: -0.5 }}>
+                    <Text type="Medium" style={{ fontSize: windowHeight < 900 ? 18 : 20, color: 'rgba(0,0,0,0.7)', textAlign: 'center', letterSpacing: -0.5 }}>
                       Your account currently doesn&apos;t have access to the mobile app. If you believe this is an error, please send us a message or contact your administrator.
                     </Text>
                 </View>

@@ -4,12 +4,14 @@ import {
     Pressable,
     TextInput,
     ActivityIndicator,
+    Dimensions,
 } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import axios from 'axios';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
 import Handlebar from '../components/Handlebar';
-import { X, SealWarning, ArrowLeft } from 'phosphor-react-native';
+import { X, SealWarning, ArrowLeft, Key } from 'phosphor-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { CHERRY, FORREST } from '../constants/colors';
@@ -21,6 +23,7 @@ export default function Error() {
     const [feedback, setFeedback] = useState('');
     const { referringPage, errorMessage } = useLocalSearchParams();
     const [loading, setLoading] = useState(false);
+    const windowHeight = Dimensions.get('window').height;
   
     const handleSubmit = async () => {
         setLoading(true);
@@ -99,145 +102,149 @@ export default function Error() {
                         </Pressable>
                     </View>
                 </View>
-                <View style={{ paddingTop: 48 }}>
-                    <Text type="Bold" style={{ fontSize: 38, color: CHERRY, letterSpacing: -0.8, lineHeight: 40 }}>
+                <KeyboardAwareScrollView behavior="padding" style={{ flex: 1 }}>
+                    <View style={{ paddingTop: windowHeight < 900 ? 12 : 48 }}>
+                        <Text type="Bold" style={{ fontSize: windowHeight < 900 ? 28 : 38, color: CHERRY, letterSpacing: -0.8, lineHeight: windowHeight < 900 ? 32 : 40 }}>
                     Something went {'\n'}wrong on our end.
-                    </Text>
-                    <Text type="Medium" style={{ fontSize: 18, color: 'rgba(0,0,0,0.7)', letterSpacing: -0.4, marginTop: 12 }}>
+                        </Text>
+                        <Text type="Medium" style={{ fontSize: windowHeight < 900 ? 16 : 18, color: 'rgba(0,0,0,0.7)', letterSpacing: -0.4, marginTop: 12 }}>
                       We apologize for the hang up. Using the button below, you can report the issue to our team and get back to the app.
-                    </Text>
-                    <View style={{ paddingVertical: 16, flexDirection: 'row' }}>
-                        <Pressable onPress={() => setLevel('low')} style={{
-                            flex: 1,
-                            padding: 16,
-                            borderColor: '#1F9ED4',
-                            borderWidth: 1,
-                            marginRight: 2,
-                            borderRadius: 12,
-                            backgroundColor: '#DFF5FF',
-                            opacity: level === 'low' ? 1 : 0.5,
-                            shadowColor: '#1F9ED4',
-                            shadowOffset: {
-                                width: 0,
-                                height: 3,
-                            },
-                            shadowOpacity: level === 'low' ? 0.50 : 0,
-                            shadowRadius: 4.65,
-                            elevation: 7,
-                        }}>
-                            <Text type="Bold" style={{ fontSize: 18, color: '#1F9ED4', letterSpacing: -0.4, paddingBottom: 6 }}>
+                        </Text>
+                        <View style={{ paddingVertical: 16, flexDirection: 'row' }}>
+                            <Pressable onPress={() => setLevel('low')} style={{
+                                flex: 1,
+                                padding: windowHeight < 900 ? 14 : 16,
+                                borderColor: '#1F9ED4',
+                                borderWidth: 1,
+                                marginRight: 2,
+                                borderRadius: 12,
+                                backgroundColor: '#DFF5FF',
+                                opacity: level === 'low' ? 1 : 0.5,
+                                shadowColor: '#1F9ED4',
+                                shadowOffset: {
+                                    width: 0,
+                                    height: 3,
+                                },
+                                shadowOpacity: level === 'low' ? 0.50 : 0,
+                                shadowRadius: 4.65,
+                                elevation: 7,
+                            }}>
+                                <Text type="Bold" style={{ fontSize: 18, color: '#1F9ED4', letterSpacing: -0.4, paddingBottom: 6 }}>
                                 Low
-                            </Text>
-                            <Text type="Medium" style={{ fontSize: 16, color: '#1F9ED4', letterSpacing: -0.4 }}>
+                                </Text>
+                                <Text type="Medium" style={{ fontSize: 16, color: '#1F9ED4', letterSpacing: -0.4 }}>
                                 Something is a little off.
-                            </Text>
-                        </Pressable>
-                        <Pressable onPress={() => setLevel('medium')} style={{
-                            flex: 1,
-                            padding: 16,
-                            borderColor: '#E98610',
-                            borderWidth: 1,
-                            marginHorizontal: 2,
-                            borderRadius: 12,
-                            backgroundColor: '#FFF6F6',
-                            opacity: level === 'medium' ? 1 : 0.5,
-                            shadowColor: '#E98610',
-                            shadowOffset: {
-                                width: 0,
-                                height: 3,
-                            },
-                            shadowOpacity: level === 'medium' ? 0.50 : 0,
-                            shadowRadius: 4.65,
-                            elevation: 7,
-                        }}>
-                            <Text type="Bold" style={{ fontSize: 18, color: '#E98610', letterSpacing: -0.4, paddingBottom: 6 }}>
+                                </Text>
+                            </Pressable>
+                            <Pressable onPress={() => setLevel('medium')} style={{
+                                flex: 1,
+                                padding: windowHeight < 900 ? 14 : 16,
+                                borderColor: '#E98610',
+                                borderWidth: 1,
+                                marginHorizontal: 2,
+                                borderRadius: 12,
+                                backgroundColor: '#FFF6F6',
+                                opacity: level === 'medium' ? 1 : 0.5,
+                                shadowColor: '#E98610',
+                                shadowOffset: {
+                                    width: 0,
+                                    height: 3,
+                                },
+                                shadowOpacity: level === 'medium' ? 0.50 : 0,
+                                shadowRadius: 4.65,
+                                elevation: 7,
+                            }}>
+                                <Text type="Bold" style={{ fontSize: 18, color: '#E98610', letterSpacing: -0.4, paddingBottom: 6 }}>
                                 Medium
-                            </Text>
-                            <Text style="Medium" style={{ fontSize: 16, color: '#E98610', letterSpacing: -0.4 }}>
+                                </Text>
+                                <Text style="Medium" style={{ fontSize: 16, color: '#E98610', letterSpacing: -0.4 }}>
                                 I&apos;m annoyed but I&apos;ll live.
-                            </Text>
-                        </Pressable>
-                        <Pressable onPress={() => setLevel('high')} style={{
-                            flex: 1,
-                            padding: 16,
-                            borderColor: '#DF1D1D',
-                            borderWidth: 1,
-                            marginLeft: 2,
-                            borderRadius: 12,
-                            backgroundColor: '#FFF6F6',
-                            opacity: level === 'high' ? 1 : 0.5,
-                            shadowColor: '#DF1D1D',
-                            shadowOffset: {
-                                width: 0,
-                                height: 3,
-                            },
-                            shadowOpacity: level === 'high' ? 0.50 : 0,
-                            shadowRadius: 4.65,
-                            elevation: 7,
-                        }}>
-                            <Text type="Bold" style={{ fontSize: 18, color: '#DF1D1D', letterSpacing: -0.4, paddingBottom: 6 }}>
+                                </Text>
+                            </Pressable>
+                            <Pressable onPress={() => setLevel('high')} style={{
+                                flex: 1,
+                                padding: windowHeight < 900 ? 14 : 16,
+                                borderColor: '#DF1D1D',
+                                borderWidth: 1,
+                                marginLeft: 2,
+                                borderRadius: 12,
+                                backgroundColor: '#FFF6F6',
+                                opacity: level === 'high' ? 1 : 0.5,
+                                shadowColor: '#DF1D1D',
+                                shadowOffset: {
+                                    width: 0,
+                                    height: 3,
+                                },
+                                shadowOpacity: level === 'high' ? 0.50 : 0,
+                                shadowRadius: 4.65,
+                                elevation: 7,
+                            }}>
+                                <Text type="Bold" style={{ fontSize: 18, color: '#DF1D1D', letterSpacing: -0.4, paddingBottom: 6 }}>
                                 High
-                            </Text>
-                            <Text type="Medium" style={{ fontSize: 16, color: '#DF1D1D', letterSpacing: -0.4 }}>
+                                </Text>
+                                <Text type="Medium" style={{ fontSize: 16, color: '#DF1D1D', letterSpacing: -0.4 }}>
                                 I can&apos;t use DocuVet.
-                            </Text>
-                        </Pressable>
+                                </Text>
+                            </Pressable>
+                        </View>
+                        <TextInput 
+                            multiline={true} 
+                            numberOfLines={5} 
+                            placeholder='I just thought you should know...' 
+                            value={feedback}
+                            onChangeText={setFeedback}
+                            style={{
+                                fontSize: windowHeight < 900 ? 16 : 18,
+                                paddingTop: 16,
+                                padding: 16,
+                                borderColor: '#E7E7E7',
+                                borderWidth: 1,
+                                borderRadius: 8,
+                                backgroundColor: 'white',
+                                height: windowHeight < 900 ? 136 : 200,
+                                textAlignVertical: 'top'
+                            }}
+                        />
                     </View>
-                    <TextInput 
-                        multiline={true} 
-                        numberOfLines={5} 
-                        placeholder='I just thought you should know...' 
-                        value={feedback}
-                        onChangeText={setFeedback}
-                        style={{
-                            fontSize: 18,
-                            paddingTop: 16,
-                            padding: 16,
-                            borderColor: '#E7E7E7',
-                            borderWidth: 1,
-                            borderRadius: 8,
-                            backgroundColor: 'white',
-                            height: 200,
-                            textAlignVertical: 'top'
-                        }}
-                    />
-                </View>
+                </KeyboardAwareScrollView>
                 <View style={{
                     position: 'absolute',
-                    bottom: 42,
+                    bottom: windowHeight < 900 ? 24 : 42,
                     left: 20,
                     right: 20,
                 }}>
-                    <Pressable
-                        onPress={() => {
-                            Linking.openURL('https://support.kreativeusa.com/docuvet/');
-                        }}
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: '#413F40',
-                            borderRadius: 300,
-                            borderColor: '#E7E7E7',
-                            borderWidth: 1,
-                        }}
-                    >
-                        <Text
-                            type="Medium"
+                    {windowHeight >= 900 && (
+                        <Pressable
+                            onPress={() => {
+                                Linking.openURL('https://support.kreativeusa.com/docuvet/');
+                            }}
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: '#413F40',
+                                borderRadius: 300,
+                                borderColor: '#E7E7E7',
+                                borderWidth: 1,
                             }}
                         >
-              Contact Kreative Support
-                        </Text>
-                    </Pressable>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
+                                Contact Kreative Support
+                            </Text>
+                        </Pressable>
+                    )}
                     <Pressable
                         onPress={handleSubmit}
                         style={{
@@ -301,6 +308,32 @@ export default function Error() {
                             </View>
                         )}
                     </Pressable>
+                    {windowHeight < 900 && (
+                        <Pressable
+                            onPress={() => {
+                                Linking.openURL('https://support.kreativeusa.com/docuvet/');
+                            }}
+                            style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingTop: 20,
+                                color: '#413F40',
+                            }}
+                        >
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
+                                Contact Kreative Support
+                            </Text>
+                        </Pressable>
+                    )}
                 </View>
             </LinearGradient>
         </FontLoader>
