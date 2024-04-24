@@ -11,15 +11,19 @@ import {
 } from '../../utils/async-storage';
 import { router } from 'expo-router';
 import { Plus } from 'phosphor-react-native';
+import { useNetInfo } from '@react-native-community/netinfo';
 import CustomerList from '../../components/CustomerList';
 import PatientList from '../../components/PatientList';
 import SwitchTabs from '../../components/form/SwitchTabs';
+import NoNetwork from '../../components/NoNetwork';
 
 const PATIENT_TAB = 'Patients';
 const CUSTOMER_TAB = 'Customers';
 
 export default function CustomersAndPatients() {
     const [activeTab, setActiveTab] = useState(PATIENT_TAB);
+
+    const { isConnected } = useNetInfo();
 
     return (
         <View style={{
@@ -57,16 +61,27 @@ export default function CustomersAndPatients() {
                 </Pressable>
             </View>
             {/* Q: Why not just conditionally render? A: Re-rendering due to tab change causes refetch of data. Render both to prevent refetches */}
-            <View style={{
-                display: activeTab === PATIENT_TAB ? 'flex' : 'none'
-            }}>
-                <PatientList />
-            </View>
-            <View style={{
-                display: activeTab === CUSTOMER_TAB ? 'flex' : 'none'
-            }}>
-                <CustomerList />
-            </View>
+            {
+                !isConnected ? <>
+                    <View style={{
+                        display: activeTab === PATIENT_TAB ? 'flex' : 'none'
+                    }}>
+                        <PatientList />
+                    </View>
+                    <View style={{
+                        display: activeTab === CUSTOMER_TAB ? 'flex' : 'none'
+                    }}>
+                        <CustomerList />
+                    </View>
+                </> : <View style={{
+                    flex: 1,
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingBottom: 64
+                }}>
+                    <NoNetwork message='Patients & Customers are currently not supported when offline' />
+                </View>
+            }
         </View>
     );
 }
