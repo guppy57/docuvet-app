@@ -128,13 +128,6 @@ const RootLayout = () => {
                             }}
                         />
                         <Stack.Screen
-                            name='submitDocustream'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
                             name='editDocustream'
                             options={{
                                 headerShown: false,

@@ -17,8 +17,6 @@ import * as Haptics from 'expo-haptics';
 
 
 function Field({ field, fieldsLength }) {
-    console.log(field.field);
-
     const getFieldValue = () => {
         if (field.value.includes('NA') || field.value.includes('N/A')) {
             return (

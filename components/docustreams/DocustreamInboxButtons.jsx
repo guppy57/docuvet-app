@@ -7,7 +7,7 @@ import { SEAFOAM, FORREST, CHERRY } from '../../constants/colors';
 import {
     removeDocustreamRecordings,
 } from '../../utils/async-storage';
-import {deleteDocustream} from '../../api/docuvet';
+import { deleteDocustream } from '../../api/docuvet';
 import {
     Play,
     CloudArrowUp,
@@ -18,18 +18,44 @@ import {
     useQueryClient,
     useMutation
 } from '@tanstack/react-query';
+import {
+    getDocustreams,
+    setDocustreams
+} from '../../utils/async-storage';
+import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
 import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
-import * as FileSystem from 'expo-file-system';
 
-export default function DocustreamInboxButtons({ docustream, }) {
+export default function DocustreamInboxButtons({ docustream }) {
     const queryClient = useQueryClient();
     const deleteDocustreamMutation = useMutation({
-        mutationFn: (docustreamId) => deleteDocustream(docustreamId),
+        mutationFn: async (docustreamId) => {
+            const { isConnected } = await fetchNetInfo();
+
+            if (!isConnected) {
+                await deleteDocustream(docustreamId)
+            } else {
+                const storedDocustreams = await getDocustreams();
+                const indexToDelete = storedDocustreams.findIndex(
+                    ({ id }) => id === docustreamId
+                );
+
+                if (storedDocustreams[indexToDelete].createdOffline) {
+                    storedDocustreams.splice(indexToDelete, 1);
+                    await setDocustreams(storedDocustreams);
+                    return;
+                }
+
+                storedDocustreams[indexToDelete].hasOfflineEdits = true;
+                storedDocustreams[indexToDelete].deleted = true;
+
+                await setDocustreams(storedDocustreams);
+            }
+        },
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
         },
     });
 
@@ -81,7 +107,7 @@ export default function DocustreamInboxButtons({ docustream, }) {
                                     fontSize: 16,
                                 }}
                             >
-                                    Resume
+                                Resume
                             </Text>
                         </View>
                     </InsetShadow>
@@ -125,7 +151,7 @@ export default function DocustreamInboxButtons({ docustream, }) {
                                     fontSize: 16,
                                 }}
                             >
-                                    Submit
+                                Submit
                             </Text>
                         </View>
                     </InsetShadow>
@@ -154,15 +180,9 @@ export default function DocustreamInboxButtons({ docustream, }) {
                             {
                                 text: 'Yes, delete',
                                 onPress: async () => {
-                                    const removedRecordingData =
-                                            await removeDocustreamRecordings(
-                                                docustream.id
-                                            );
-                                    for (const {
-                                        uri,
-                                    } of removedRecordingData) {
-                                        await FileSystem.deleteAsync(uri);
-                                    }
+                                    await removeDocustreamRecordings(
+                                        docustream.id
+                                    );
                                     await deleteDocustreamMutation.mutateAsync(
                                         docustream.id
                                     );

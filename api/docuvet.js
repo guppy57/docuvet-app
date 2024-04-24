@@ -34,18 +34,18 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
-    /* eslint-disable indent */
-    switch (error.response?.status) {
-      case UNAUTHORIZED:
-      case FORBIDDEN:
-        router.push('/forbidden');
-        break;
-      case NOT_FOUND:
-        return {};
-      default:
-        router.push('/error');
-    }
-    /* eslint-enable indent */
+        /* eslint-disable indent */
+        switch (error.response?.status) {
+            case UNAUTHORIZED:
+            case FORBIDDEN:
+                router.push('/forbidden');
+                break;
+            case NOT_FOUND:
+                return {};
+            default:
+                router.push('/error');
+        }
+        /* eslint-enable indent */
     }
 }
 
@@ -287,6 +287,20 @@ export async function createDocustream() {
     return tryRequest({
         path: '/docustreams',
         method: POST,
+    });
+}
+
+export async function upsertOfflineDocustreams(offline_docustreams) {
+    const offline_docustreams_fixed = offline_docustreams.map((docustream) => {
+        return {
+            ...docustream,
+            start_time: new Date(docustream.start_time).toISOString(),
+        };
+    });
+    return tryRequest({
+        path: '/docustreams/offline',
+        method: PUT,
+        data: { offline_docustreams: offline_docustreams_fixed },
     });
 }
 
