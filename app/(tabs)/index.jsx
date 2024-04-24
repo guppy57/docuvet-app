@@ -53,11 +53,11 @@ async function inProgressDocustreamsQuery() {
 
     if (isConnected) {
         const offlineDocustreams = storedDocustreams.filter(({ hasOfflineEdits }) => hasOfflineEdits);
-        const toDelete = [];
+        const idsToDelete = [];
         if (offlineDocustreams?.length) {
             const toUpsert = offlineDocustreams.reduce((acc, docustream) => {
                 if (docustream.deleted) {
-                    toDelete.push(docustream.id);
+                    idsToDelete.push(docustream.id);
                     return acc;
                 }
 
@@ -65,9 +65,10 @@ async function inProgressDocustreamsQuery() {
 
                 return acc;
             }, []);
-            await upsertOfflineDocustreams(toUpsert);
+
+            if (toUpsert.length) await upsertOfflineDocustreams(toUpsert);
         }
-        await Promise.all(toDelete.map(({ id }) => deleteDocustreamAndClearAudio(id)));
+        await Promise.all(idsToDelete.map((id) => deleteDocustreamAndClearAudio(id)));
 
         // implicitly clears hasOfflineEdits
         const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])

@@ -43,7 +43,7 @@ export default function Docustreams() {
         queryFn: async () => {
             const { isConnected } = await fetchNetInfo();
 
-            if (isConnected) {
+            if (!isConnected) {
                 const docustreams = await getDocustreams(null, null, PIPELINE_STATUSES);
 
                 if (docustreams) return docustreams;
@@ -73,7 +73,7 @@ export default function Docustreams() {
     };
 
     useEffect(() => {
-        if (isConnected) {
+        if (!isConnected) {
             clearInterval(intervalId.current);
             intervalId.current = setInterval(refetch, 3000);
             return () => {
