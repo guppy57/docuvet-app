@@ -299,10 +299,16 @@ export async function createDocustream() {
 
 export async function upsertOfflineDocustreams(offline_docustreams) {
     console.log('upsertOfflineDocustreams');
+    const offline_docustreams_fixed = offline_docustreams.map((docustream) => {
+        return {
+            ...docustream,
+            start_time: new Date(docustream.start_time).toISOString(),
+        }
+    });
     return tryRequest({
         path: '/docustreams/offline',
         method: PUT,
-        data: { offline_docustreams },
+        data: { offline_docustreams: offline_docustreams_fixed },
     });
 }
 
