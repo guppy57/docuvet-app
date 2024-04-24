@@ -123,9 +123,9 @@ export default function YourDocustreams() {
                         }}
                         refresh={refetch}
                         data={sortedDocustreams}
-                        renderDatum={(docustream) => {
+                        renderDatum={(docustream, index) => {
                             return (
-                                <View key={docustream.id} style={{
+                                <View key={docustream.id || -1 * index} style={{
                                     borderBottomWidth: 1,
                                     borderBottomColor: '#DBDBDB',
                                 }}>

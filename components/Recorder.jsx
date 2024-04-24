@@ -31,7 +31,9 @@ import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import SubmitDocustream from './docustreams/SubmitDocustream';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
-import chance from 'chance';
+import Chance from 'chance';
+
+const chance = new Chance();
 
 const PAUSE_PLAY_ICON_PROPS = {
     size: 28,
