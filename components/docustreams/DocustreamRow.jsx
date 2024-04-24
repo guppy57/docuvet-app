@@ -41,7 +41,7 @@ export default function DocustreamRow({
         mutationFn: async (title) => {
             const { isConnected } = await fetchNetInfo();
 
-            if (!isConnected) {
+            if (isConnected) {
                 await updateDocustream({ id, title });
             } else {
                 const storedDocustreams = await getStoredDocustreams();

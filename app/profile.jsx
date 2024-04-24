@@ -30,7 +30,7 @@ import ProfileSkeleton from '../components/ProfileSkeleton';
 async function profileQuery() {
     const { isConnected } = await fetchNetInfo();
 
-    if (!isConnected) {
+    if (isConnected) {
         const {
             clinic,
             veterinarian: currentUser
