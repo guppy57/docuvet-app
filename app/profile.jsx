@@ -374,7 +374,10 @@ export default function Profile() {
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
                                         }}
-                                        onPress={() => router.push('/error')}
+                                        onPress={() => {
+                                            router.push('/error');
+                                            router.setParams({ errorMessage: 'Test error message', referringPage: '/page/test/2'});
+                                        }}
                                     >
                                         <Text
                                             type="Bold"
