@@ -30,13 +30,6 @@ const RootLayout = () => {
                             }}
                         />
                         <Stack.Screen
-                            name='appointmentDetails'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
                             name='editCustomer'
                             options={{
                                 headerShown: false,
@@ -45,41 +38,6 @@ const RootLayout = () => {
                         />
                         <Stack.Screen
                             name='editPatient'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='editAppointment'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='recordAppointment'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='appointmentPatientRecords'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='editAppointmentPatientRecords'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='appointmentPatientTranscript'
                             options={{
                                 headerShown: false,
                                 presentation: 'modal',
