@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import Text from '../../components/SexyText';
 import {
+    useEffect,
     useMemo,
     useState,
 } from 'react';
@@ -13,7 +14,10 @@ import {
     upsertOfflineDocustreams,
     deleteDocustream
 } from '../../api/docuvet';
-import { useQuery } from '@tanstack/react-query';
+import {
+    useQuery,
+    useQueryClient
+} from '@tanstack/react-query';
 import {
     getDocustreams as getStoredDocustreams,
     setDocustreams as setStoredDocustreams,
@@ -25,7 +29,10 @@ import Helmet from '../../components/Helmet';
 import SearchList from '../../components/SearchList';
 import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
-import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
+import {
+    fetch as fetchNetInfo,
+    useNetInfo
+} from '@react-native-community/netinfo';
 
 function SkeletonList() {
     return (
@@ -84,10 +91,20 @@ async function inProgressDocustreamsQuery() {
 export default function YourDocustreams() {
     const [selectedDocustream, setSelectedDocustream] = useState({});
 
+    const { isConnected } = useNetInfo();
+    const queryClient = useQueryClient();
+
     const { data: docustreams, isLoading, refetch } = useQuery({
         queryKey: ['inProgressDocustreamsQuery'],
         queryFn: inProgressDocustreamsQuery,
     });
+
+    useEffect(() => {
+        if (isConnected) {
+            queryClient.invalidateQueries('inProgressDocustreamsQuery');
+        }
+    }, [isConnected]);
+
 
     const sortedDocustreams = useMemo(
         () => {
