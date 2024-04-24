@@ -157,13 +157,10 @@ export default function Docustreams() {
                         </View>
                     )}
                     {isSuccess && data && (
-                        <View
-                            style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
-                        >
-                            {docustreamsByStatus[GENERATING].map((docuStream) => (
+                        docustreamsByStatus[GENERATING].map((docuStream) => (
+                            <View key={docuStream.id} style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
                                 <DocustreamRow
                                     id={docuStream.id}
-                                    key={docuStream.id}
                                     title={docuStream.title}
                                     startTime={docuStream.start_time}
                                     timeUploaded={docuStream.time_uploaded}
@@ -172,8 +169,8 @@ export default function Docustreams() {
                                     status={docuStream.status}
                                     alignRow={'start'}
                                 />
-                            ))}
-                        </View>
+                            </View>
+                        ))
                     )}
                     <View
                         style={{
