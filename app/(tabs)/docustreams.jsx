@@ -21,6 +21,7 @@ import {
     fetch as fetchNetInfo
 } from '@react-native-community/netinfo';
 import NoNetwork from '../../components/NoNetwork';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -113,7 +114,7 @@ export default function Docustreams() {
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>
                         <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
                     </View>
-                ) : <ScrollView
+                ) : <KeyboardAwareScrollView
                     ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
@@ -360,7 +361,7 @@ export default function Docustreams() {
                             ))}
                         </View>
                     )}
-                </ScrollView>}
+                </KeyboardAwareScrollView>}
             </View>
         </FontLoader>
     );
