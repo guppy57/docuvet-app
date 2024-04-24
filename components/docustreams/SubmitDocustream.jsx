@@ -7,6 +7,7 @@ import {
     useRef,
     useMemo,
     useCallback,
+    useEffect,
 } from 'react';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
@@ -28,15 +29,39 @@ import ButtonSelectList from '../../components/ButtonSelectList';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 import Loading from '../../components/Loading';
+import {
+    fetch as fetchNetInfo,
+    useNetInfo,
+} from '@react-native-community/netinfo';
+import NoNetwork from '../NoNetwork';
+
+async function submitDocustreamQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (!isConnected) {
+        return [];
+    }
+
+    const { appointment_types } = await getAppointmentTypes();
+    return appointment_types;
+}
 
 export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const queryClient = useQueryClient();
 
-    const { data, isLoading } = useQuery({
-        queryKey: ['appointmentTypes'],
-        queryFn: async () => await getAppointmentTypes(),
+    const { isConnected } = useNetInfo();
+
+    useEffect(() => {
+        if (isConnected) {
+            queryClient.invalidateQueries(['submitDocustreamQuery']);
+        }
+    }, [isConnected]);
+
+    const { data: appointmentTypes, isLoading, refetch } = useQuery({
+        queryKey: ['submitDocustreamQuery'],
+        queryFn: submitDocustreamQuery,
     });
 
     const startDateTime = new Date(docustream?.start_time);
@@ -191,13 +216,18 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                         </Text>
                                         update your recordings after selecting an appointment type
                                     </Text>
-                                    <ButtonSelectList
-                                        buttons={data?.appointment_types.map(
+                                    {
+                                        !isConnected && <NoNetwork
+                                            message={'You\'ll be able to submit your DocuStream once you\'re back online.'}
+                                            onTryAgain={refetch}
+                                        />
+                                    }
+                                    {!isLoading && isConnected && <ButtonSelectList
+                                        buttons={appointmentTypes.map(
                                             ({ id, title }) => ({
                                                 datum: id,
                                                 text: title,
-                                            }),
-                                            [data?.appointment_types]
+                                            })
                                         )}
                                         onSelect={async (appointmentTypeId) => {
                                             setIsSubmitting(true);
@@ -220,7 +250,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             );
                                             await removeDocustreamRecordings(docustream.id);
 
-                                            Promise.all([    
+                                            Promise.all([
                                                 queryClient.invalidateQueries(['inProgressDocustreams']),
                                                 queryClient.invalidateQueries(['docustreams']),
                                             ]);
@@ -251,7 +281,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             borderRadius: 16,
                                         }}
                                         disabled={isSubmitting}
-                                    />
+                                    />}
                                 </View>
                             </View>
                         </View>
