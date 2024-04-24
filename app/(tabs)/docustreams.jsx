@@ -36,6 +36,18 @@ const PIPELINE_STATUSES = [
     COMPLETED,
 ];
 
+async function docustreamsPipelineQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (isConnected) {
+        const docustreamsResponse = await getDocustreams(null, null, PIPELINE_STATUSES);
+
+        if (docustreamsResponse) return docustreamsResponse;
+    }
+
+    return { docustreams: [] };
+}
+
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
@@ -47,19 +59,8 @@ export default function Docustreams() {
     const queryClient = useQueryClient();
 
     const { data, isLoading, isSuccess, refetch } = useQuery({
-        queryKey: ['docustreams'],
-        queryFn: async () => {
-            console.log('docustreams');
-            const { isConnected } = await fetchNetInfo();
-
-            if (isConnected) {
-                const docustreamsResponse = await getDocustreams(null, null, PIPELINE_STATUSES);
-
-                if (docustreamsResponse) return docustreamsResponse;
-            }
-
-            return { docustreams: [] }
-        }
+        queryKey: ['docustreamsPipelineQuery'],
+        queryFn: docustreamsPipelineQuery
     });
 
     const docustreamsByStatus = useMemo(() => {
