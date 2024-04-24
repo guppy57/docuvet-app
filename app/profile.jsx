@@ -349,7 +349,9 @@ export default function Profile() {
                                             justifyContent: 'space-between',
                                             marginBottom: 12,
                                         }}
-                                        onPress={() => router.push('/forbidden')}
+                                        onPress={() => {
+                                            router.replace('/forbidden');
+                                        }}
                                     >
                                         <Text
                                             type="Bold"
