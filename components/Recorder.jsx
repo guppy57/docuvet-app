@@ -5,6 +5,7 @@ import {
     TouchableWithoutFeedback,
     TouchableOpacity,
     Image,
+    Dimensions,
 } from 'react-native';
 import { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { useNavigation } from 'expo-router';
@@ -98,6 +99,7 @@ export default function Recorder({ children, givenDocustream }) {
     const [title, setTitle] = useState(null);
     const [recording, setRecording] = useState(null);
     const [initiateRecording, setInitiateRecording] = useState(false);
+    const windowHeight = Dimensions.get('window').height;
 
     const intervalId = useRef(null);
     const unsubscribeListener = useRef(null);
@@ -241,7 +243,7 @@ export default function Recorder({ children, givenDocustream }) {
         setTitle(docustreamToUse.title);
         setLoading(false);
         setInitiateRecording(true);
-        recorderRef.current?.snapToIndex(1);
+        recorderRef.current?.snapToIndex(windowHeight < 900 ? 1 : 0);
     };
 
     const renderBackdrop = useCallback((props) =>
