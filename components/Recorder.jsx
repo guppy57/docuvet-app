@@ -152,6 +152,7 @@ export default function Recorder({ children, givenDocustream }) {
 
         // ?? is there a way to not await this so it can update 'in the background'?
         let updatedDocustream;
+
         if (isConnected) {
             const { docustream: updatedDocustreamApi } = await updateDocustream({
                 id: docustreamId,
@@ -173,7 +174,8 @@ export default function Recorder({ children, givenDocustream }) {
 
         setDocustream(updatedDocustream);
         setInitiateRecording(false);
-        await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
+
+        queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
     };
 
     useEffect(() => {
@@ -220,7 +222,7 @@ export default function Recorder({ children, givenDocustream }) {
     const handleOpenPress = async () => {
         let docustreamToUse = null;
 
-        const { isConnected } = await fetchNetInfo()
+        const { isConnected } = await fetchNetInfo();
 
         if (!givenDocustream) {
             if (isConnected) {
@@ -239,7 +241,7 @@ export default function Recorder({ children, givenDocustream }) {
         setTitle(docustreamToUse.title);
         setLoading(false);
         setInitiateRecording(true);
-        recorderRef.current?.snapToIndex(0);
+        recorderRef.current?.snapToIndex(1);
     };
 
     const renderBackdrop = useCallback((props) =>
