@@ -85,6 +85,7 @@ export default function FormInput({
                         fontSize: 16,
                         height: height,
                         flex: 10,
+                        fontFamily: 'Satoshi-Regular'
                     }}
                     placeholderTextColor={placeholderColor}
                     value={value}
