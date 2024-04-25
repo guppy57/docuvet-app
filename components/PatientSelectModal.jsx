@@ -48,7 +48,7 @@ export default function PatientSelectModal({
             isVisible={isVisible}
             addNew={async () => {
                 await removePatientDetail();
-                router.push('/editPatient')
+                router.push('/editPatient');
                 closeModal();
             }}
             style={{
