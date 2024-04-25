@@ -24,7 +24,7 @@ import {
     getAppointmentTypes,
     updateDocustream,
 } from '../../api/docuvet';
-import { FORREST } from '../../constants/colors';
+import { CHERRY, FORREST } from '../../constants/colors';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import ButtonSelectList from '../../components/ButtonSelectList';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
@@ -77,7 +77,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
     const day = startDateTime.getDate();
     const month = getMonth(startDateTime.getMonth());
 
-    const snapPoints = useMemo(() => ['60%', '75%', '90%', '97%'], []);
+    const snapPoints = useMemo(() => ['60%', '75%', '93%'], []);
     const bottomSheetRef = useRef(null);
 
     const renderBackdrop = useCallback((props) =>
@@ -271,47 +271,57 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                         color: FORREST,
                                         letterSpacing: -0.1,
                                     }}>Optionally, attach a patient before submitting</Text>
-                                    <Pressable
-                                        style={{
-                                            flexDirection: 'row',
-                                            width: '100%',
-                                            padding: 12,
-                                            borderRadius: 12,
-                                            backgroundColor: '#F2F1F2',
-                                            alignItems: 'center',
-                                            justifyContent: 'space-between',
-                                            marginTop: 16
-                                        }}
-                                        onPress={() => setPatientSelectVisible(true)}
-                                    >
-                                        {patient ? <PatientRow
-                                            patient={patient}
-                                            showDivider={false}
-                                            style={{
-                                                flex: 1,
-                                                paddingRight: 8
-                                            }}
-                                        /> : <View style={{
-                                            flexDirection: 'row',
-                                            alignItems: 'center'
-                                        }}>
-                                            <Stethoscope size={20} color='#838388' />
-                                            <Text style={{
-                                                color: '#838388',
-                                                fontSize: 16,
-                                                marginLeft: 8
-                                            }}>Select Patient</Text>
-                                        </View>}
-                                        <ArrowRight size={20} color='#838388' />
-                                    </Pressable>
                                     <PatientSelectModal
-                                        isVisible={patientSelectVisible}
-                                        closeModal={() => setPatientSelectVisible(false)}
                                         setPatient={(patient) => {
                                             setPatient(patient);
-                                            setPatientSelectVisible(false);
                                         }}
-                                    />
+                                    >
+                                        <View
+                                            style={{
+                                                flexDirection: 'row',
+                                                width: '100%',  
+                                                padding: 16,
+                                                borderRadius: 12,
+                                                backgroundColor: 'rgba(0,0,0,0.07)',
+                                                alignItems: 'center',
+                                                justifyContent: 'space-between',
+                                                marginTop: 16
+                                            }}
+                                        >
+                                            {patient ? <PatientRow
+                                                patient={patient}
+                                                showDivider={false}
+                                                customerText={'owned by '}
+                                                verticalPadding={0}
+                                                disabled={true}
+                                                style={{
+                                                    flex: 1,
+                                                    paddingRight: 8
+                                                }}
+                                            /> : <View style={{
+                                                flex: 1,
+                                                flexDirection: 'row',
+                                                alignItems: 'center',
+                                            }}>
+                                                <Stethoscope size={20} color='#838388' />
+                                                <Text style={{
+                                                    color: '#838388',
+                                                    fontSize: 16,
+                                                    marginLeft: 8
+                                                }}>Select Patient</Text>
+                                            </View>}
+                                            <ArrowRight size={20} color='#838388' />
+                                        </View>
+                                    </PatientSelectModal>
+                                    {patient && (
+                                        <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
+                                            setPatient(null);
+                                        }}>
+                                            <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
+                                              Unselect {patient?.name}
+                                            </Text>
+                                        </Pressable>
+                                    )}
                                 </View>
                             </ScrollView>
                         </View>
