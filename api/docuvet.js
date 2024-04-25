@@ -45,7 +45,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({ 
-                  errorMessage: `Error when trying to make a request: ${url} with method: ${method}, with data: ${data.toString()}`,
+                  errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${data.toString()}, params: ${params.toString()}`,
                 });
         }
         /* eslint-enable indent */
@@ -57,28 +57,6 @@ export async function getCurrentUser() {
     return tryRequest({
         path: '/veterinarians/me',
         method: GET,
-    });
-}
-
-export async function getCurrentVetAppointments(startDateISO, endDateISO) {
-    return tryRequest({
-        path: '/veterinarians/appointments',
-        method: GET,
-        params: {
-            start_time: startDateISO,
-            end_time: endDateISO,
-        },
-    });
-}
-
-export async function getAppointments(startDateISO, endDateISO) {
-    return tryRequest({
-        path: '/appointments',
-        method: GET,
-        params: {
-            start_time: startDateISO,
-            end_time: endDateISO,
-        },
     });
 }
 
@@ -140,101 +118,6 @@ export async function getAppointmentTypes() {
         path: '/appointment_types',
         method: GET,
     });
-}
-
-export async function createAppointment(appointment) {
-    return tryRequest({
-        path: '/appointments',
-        method: POST,
-        data: appointment,
-    });
-}
-
-export async function deleteAppointment(appointmentId) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}`,
-        method: DELETE,
-    });
-}
-
-export async function updateAppointment(appointment) {
-    return tryRequest({
-        path: `/appointments/${appointment.id}`,
-        method: PUT,
-        data: appointment,
-    });
-}
-
-export async function upsertAppointmentPatient(
-    appointmentId,
-    patientId,
-    appointmentTypeId
-) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}/patients`,
-        method: PUT,
-        data: {
-            patient_id: patientId,
-            appointment_type_id: appointmentTypeId,
-        },
-    });
-}
-
-export async function deleteAppointmentPatient(appointmentId, patientId) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}/patients/${patientId}`,
-        method: DELETE,
-    });
-}
-
-// PUT /api/audio takes form data with audio_files (list of audio files), appointment_id, and patient_id
-export async function uploadAppointmentPatientAudio(
-    appointmentId,
-    patientId,
-    audioUris
-) {
-    const formData = new FormData();
-    formData.append('appointment_id', appointmentId);
-    formData.append('patient_id', patientId);
-
-    audioUris.forEach((uri, index) => {
-        formData.append('audio_files', {
-            uri,
-            name: `audio-${index}.m4a`,
-            type: 'audio/m4a',
-        });
-    });
-
-    return tryRequest({
-        path: '/audio',
-        method: PUT,
-        data: formData,
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
-    });
-}
-
-export async function getAppointmentPatientRecords(appointmentId, patientId) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}/patients/${patientId}/records`,
-        method: GET,
-    });
-}
-
-export async function getTranscript(appointmentId, patientId) {
-    return tryRequest({
-        path: '/transcripts',
-        method: GET,
-        params: {
-            appointment_id: appointmentId,
-            patient_id: patientId,
-        },
-    });
-}
-
-export async function upsertAppointmentPatientField() {
-    return tryRequest({});
 }
 
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
