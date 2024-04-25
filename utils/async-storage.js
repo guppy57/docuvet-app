@@ -26,7 +26,8 @@ export async function removeItem(key) {
 }
 
 export async function getDocustreams() {
-    return getItem('docustreams');
+    const storedDocustreams = await getItem('docustreams');
+    return storedDocustreams || [];
 }
 
 export async function setDocustreams(value) {
