@@ -1,9 +1,15 @@
 import _ from 'lodash';
 import { router, useLocalSearchParams } from 'expo-router';
-import { View, Pressable, ScrollView, RefreshControl } from 'react-native';
+import { View, Pressable, RefreshControl } from 'react-native';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import {
+    useState,
+    useMemo,
+    useEffect,
+    useRef,
+    useCallback,
+} from 'react';
 import Helmet from '../../components/Helmet';
 import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
 import { getDocustreams } from '../../api/docuvet';
@@ -20,6 +26,7 @@ import {
     useNetInfo,
     fetch as fetchNetInfo
 } from '@react-native-community/netinfo';
+import { useFocusEffect } from '@react-navigation/native';
 import NoNetwork from '../../components/NoNetwork';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
@@ -28,6 +35,18 @@ const PIPELINE_STATUSES = [
     READY,
     COMPLETED,
 ];
+
+async function docustreamsPipelineQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (isConnected) {
+        const docustreamsResponse = await getDocustreams(null, null, PIPELINE_STATUSES);
+
+        if (docustreamsResponse) return docustreamsResponse;
+    }
+
+    return { docustreams: [] };
+}
 
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
@@ -40,22 +59,19 @@ export default function Docustreams() {
     const queryClient = useQueryClient();
 
     const { data, isLoading, isSuccess, refetch } = useQuery({
-        queryKey: ['docustreams'],
-        queryFn: async () => {
-            const { isConnected } = await fetchNetInfo();
-
-            if (!isConnected) {
-                const docustreams = await getDocustreams(null, null, PIPELINE_STATUSES);
-
-                if (docustreams) return docustreams;
-            }
-
-            return { docustreams: [] }
-        }
+        queryKey: ['docustreamsPipelineQuery'],
+        queryFn: docustreamsPipelineQuery
     });
 
     const docustreamsByStatus = useMemo(() => {
-        const sorted = _.sortBy(data?.docustreams || [], 'start_time').reverse();
+        const sorted = data?.docustreams || [];
+
+        sorted.sort((a, b) => {
+            const dateA = new Date(a.start_time);
+            const dateB = new Date(b.start_time);
+            return dateB - dateA;
+        });
+
         const grouped = _.groupBy(sorted, 'status');
 
         PIPELINE_STATUSES.forEach((status) => {
@@ -73,15 +89,21 @@ export default function Docustreams() {
         setRefreshing(false);
     };
 
-    useEffect(() => {
-        if (!isConnected) {
-            clearInterval(intervalId.current);
-            intervalId.current = setInterval(refetch, 3000);
+    useFocusEffect(
+        useCallback(() => {
+            if (isConnected) {
+                refetch();
+                clearInterval(intervalId.current);
+                intervalId.current = setInterval(refetch, 3000);
+                return () => {
+                    clearInterval(intervalId.current);
+                };
+            }
             return () => {
                 clearInterval(intervalId.current);
             };
-        }
-    }, [refresh, isConnected]);
+        }, [refetch, isConnected, intervalId.current])
+    );
 
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {

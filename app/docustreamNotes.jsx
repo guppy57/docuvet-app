@@ -44,6 +44,7 @@ function Field({ field, fieldsLength }) {
                     <Text
                         type="Bold"
                         style={{
+                            letterSpacing: -0.05,
                             fontSize: 16,
                             color: DEEPOCEAN,
                             marginTop: 8,
@@ -95,11 +96,11 @@ function Section({ section, groupedRecords }) {
                     style={{
                         color: FORREST,
                         fontSize: 20,
-                        letterSpacing: 0.1,
+                        letterSpacing: -0.1,
                                                         
                     }}
                 >
-                    {section.title}
+                    {section.section.title}
                 </Text>
             </View>
             <View style={{ marginBottom: 12 }}>
@@ -129,11 +130,13 @@ export default function Notes() {
             const dsNotesAndSections = await getDSNotes(docuStream.id);
 
             let textToCopy = '';
+            const sortedSections = _.sortBy(dsNotesAndSections.sections, 'order').reverse();
 
-            dsNotesAndSections.sections.forEach((section) => {
-                textToCopy += `\n\n# ${section.title}`;
+            sortedSections.forEach((section) => {
+                textToCopy += `\n\n# ${section.section.title}`;
+
                 dsNotesAndSections.notes.forEach((note) => {
-                    if (note.field.section_id === section.id) {
+                    if (note.field.section_id === section.section.id) {
                         textToCopy += `\n\n${note.field.title}:\n${
                             note.value.includes('NA') || note.value.includes('N/A')
                                 ? 'Not mentioned'
@@ -164,9 +167,7 @@ export default function Notes() {
     }
 
     function getSortedSections() {
-        const sortedSections = _.sortBy(notesAndSections.sections, (item) =>
-            item.title.toLowerCase()
-        );
+        const sortedSections = _.sortBy(notesAndSections.sections, 'order').reverse();
         return sortedSections;
     }
 
@@ -269,7 +270,7 @@ export default function Notes() {
                                 <View style={{ flex: 1, paddingBottom: 200 }}>
                                     {getSortedSections().map((section, index) => {
                                         return (
-                                            <Section key={index} section={section} groupedRecords={getGroupedRecords()[section.id]} />
+                                            <Section key={index} section={section} groupedRecords={getGroupedRecords()[section.section.id]} />
                                         );
                                     })}
                                 </View>

@@ -1,6 +1,6 @@
 import { StackActions } from '@react-navigation/native';
 import { router, useNavigation } from 'expo-router';
-import { FORREST } from '../constants/colors';
+import { CHERRY, FORREST } from '../constants/colors';
 import { View, Pressable, Image, ScrollView } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
@@ -26,11 +26,10 @@ import {
 import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import ProfileSkeleton from '../components/ProfileSkeleton';
 
-
 async function profileQuery() {
     const { isConnected } = await fetchNetInfo();
 
-    if (!isConnected) {
+    if (isConnected) {
         const {
             clinic,
             veterinarian: currentUser
@@ -336,6 +335,63 @@ export default function Profile() {
                                 </Text>
                                 <SignOut size={22} color={FORREST} />
                             </Pressable>
+                            {process.env.EXPO_PUBLIC_ENV === 'development' && (
+                                <View style={{ paddingTop: 24 }}>
+                                    <Text type="MediumItalic" style={{ paddingBottom: 16 }}>Developer Options</Text>
+                                    <Pressable
+                                        style={{
+                                            paddingVertical: 20,
+                                            paddingHorizontal: 20,
+                                            backgroundColor: 'rgba(255, 102, 102, 0.2)',
+                                            borderRadius: 18,
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                            marginBottom: 12,
+                                        }}
+                                        onPress={() => {
+                                            router.replace('/forbidden');
+                                        }}
+                                    >
+                                        <Text
+                                            type="Bold"
+                                            style={{
+                                                color: CHERRY,
+                                                fontSize: 16,
+                                                letterSpacing: -0.3,
+                                            }}
+                                        >
+                                    Open Forbidden
+                                        </Text>
+                                    </Pressable>
+                                    <Pressable
+                                        style={{
+                                            paddingVertical: 20,
+                                            paddingHorizontal: 20,
+                                            backgroundColor: 'rgba(255, 102, 102, 0.2)',
+                                            borderRadius: 18,
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'space-between',
+                                        }}
+                                        onPress={() => {
+                                            router.push('/error');
+                                            router.setParams({ errorMessage: 'Test error message', referringPage: '/page/test/2'});
+                                        }}
+                                    >
+                                        <Text
+                                            type="Bold"
+                                            style={{
+                                                color: CHERRY,
+                                                fontSize: 16,
+                                                letterSpacing: -0.3,
+                                            }}
+                                        >
+                                    Open Error
+                                        </Text>
+                                    </Pressable>
+                                </View>
+                            )}
                         </ScrollView>
                     )}
                 </View>

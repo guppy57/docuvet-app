@@ -38,12 +38,12 @@ import NoNetwork from '../NoNetwork';
 async function submitDocustreamQuery() {
     const { isConnected } = await fetchNetInfo();
 
-    if (!isConnected) {
-        return [];
+    if (isConnected) {
+        const { appointment_types } = await getAppointmentTypes();
+        return appointment_types;
     }
 
-    const { appointment_types } = await getAppointmentTypes();
-    return appointment_types;
+    return [];
 }
 
 export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
@@ -237,6 +237,10 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
 
                                             if (!uris) {
                                                 router.push('/error');
+                                                router.setParams({
+                                                    errorMessage: 'No URIs found',
+                                                    referringPage: 'SubmitDocustream.jsx modal'
+                                                });
                                                 return;
                                             }
 

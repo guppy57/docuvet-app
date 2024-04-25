@@ -78,7 +78,13 @@ async function inProgressDocustreamsQuery() {
         await Promise.all(idsToDelete.map((id) => deleteDocustreamAndClearAudio(id)));
 
         // implicitly clears hasOfflineEdits
-        const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS])
+        const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS]);
+
+        docustreams.sort((a, b) => {
+            const dateA = new Date(a.start_time);
+            const dateB = new Date(b.start_time);
+            return dateB - dateA;
+        });
 
         await setStoredDocustreams(docustreams);
 

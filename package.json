@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "scripts": {
-    "start": "expo start --go",
+    "start": "doppler run -- expo start --go",
+    "no-cache": "doppler run -- npx expo start -c --go",
     "fixlint": "eslint --fix *.{js,jsx} ."
   },
   "dependencies": {
