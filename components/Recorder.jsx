@@ -124,15 +124,9 @@ export default function Recorder({ children, givenDocustream }) {
             playsInSilentModeIOS: true,
         });
 
-        try {
-            const { recording: newRecording } = await Audio.Recording.createAsync(
-                Audio.RecordingOptionsPresets.HIGH_QUALITY
-            );
-        } catch (error) {
-            console.log(error);
-        }
-
-        console.log(recording);
+        const { recording: newRecording } = await Audio.Recording.createAsync(
+            Audio.RecordingOptionsPresets.HIGH_QUALITY
+        );
 
         setRecording(newRecording);
 
