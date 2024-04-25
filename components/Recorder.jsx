@@ -117,14 +117,23 @@ export default function Recorder({ children, givenDocustream }) {
     const startRecording = async () => {
         await requestPermission();
 
+        console.log(recordingPermission);
+
         await Audio.setAudioModeAsync({
             allowsRecordingIOS: true,
             playsInSilentModeIOS: true,
         });
 
-        const { recording: newRecording } = await Audio.Recording.createAsync(
-            Audio.RecordingOptionsPresets.HIGH_QUALITY
-        );
+        try {
+            const { recording: newRecording } = await Audio.Recording.createAsync(
+                Audio.RecordingOptionsPresets.HIGH_QUALITY
+            );
+        } catch (error) {
+            console.log(error);
+        }
+
+        console.log(recording);
+
         setRecording(newRecording);
 
         let currentLength = docustream.length;

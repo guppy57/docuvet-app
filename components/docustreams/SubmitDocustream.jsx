@@ -24,7 +24,7 @@ import {
     getAppointmentTypes,
     updateDocustream,
 } from '../../api/docuvet';
-import { CHERRY, FORREST } from '../../constants/colors';
+import { CHERRY, DEEPOCEAN, FORREST } from '../../constants/colors';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import ButtonSelectList from '../../components/ButtonSelectList';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
@@ -303,14 +303,14 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 flexDirection: 'row',
                                                 alignItems: 'center',
                                             }}>
-                                                <Stethoscope size={20} color='#838388' />
+                                                <Stethoscope weight="bold" size={20} color="rgba(0,0,0,0.6)" />
                                                 <Text style={{
-                                                    color: '#838388',
+                                                    color: 'rgba(0,0,0,0.6)',
                                                     fontSize: 16,
                                                     marginLeft: 8
                                                 }}>Select Patient</Text>
                                             </View>}
-                                            <ArrowRight size={20} color='#838388' />
+                                            <ArrowRight size={20} color='rgba(0,0,0,0.6)' />
                                         </View>
                                     </PatientSelectModal>
                                     {patient && (

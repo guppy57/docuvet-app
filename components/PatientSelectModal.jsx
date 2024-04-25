@@ -15,7 +15,7 @@ import SearchModal from './SearchModal';
 import PatientRow from './PatientRow';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
-
+import AddNewPatientModal from './AddNewPatientModal';
 export default function PatientSelectModal({
     setPatient,
     customer,
@@ -72,8 +72,8 @@ export default function PatientSelectModal({
                                 key={patient.id}
                                 patient={patient}
                                 onPress={() => {
-                                  setPatient(patient);
-                                  handleClosePress();
+                                    setPatient(patient);
+                                    handleClosePress();
                                 }}
                                 showDivider={index < filteredPatients.length - 1}
                             />
@@ -84,11 +84,22 @@ export default function PatientSelectModal({
                             return patient.name.includes(searchTermLower);
                         }}
                         isVisible={true}
-                        addNew={async () => {
-                            await removePatientDetail();
-                            router.push('/editPatient');
-                            handleClosePress();
-                        }}
+                        addNewComponent={
+                            <AddNewPatientModal
+                                parentOnPress={async () => await removePatientDetail()}
+                                parentOnSubmit={() => console.log('parent on press clicked')}
+                            >
+                                <View style={{
+                                    paddingVertical: 8,
+                                    paddingLeft: 16,
+                                    paddingRight: 8,
+                                }}>
+                                    <Text style={{
+                                        fontSize: 16
+                                    }}>Add New</Text>
+                                </View>
+                            </AddNewPatientModal>
+                        }
                         style={{
                             width: '100%',
                             borderRadius: 8,

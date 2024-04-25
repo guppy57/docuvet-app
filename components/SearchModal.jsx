@@ -31,6 +31,7 @@ export default function SearchModal(props) {
         isVisible,
         closeModal,
         addNew,
+        addNewComponent,
         triggerRefetch,
         children
     } = props;
@@ -70,18 +71,7 @@ export default function SearchModal(props) {
                             <View style={{
                                 flexDirection: 'row',
                             }}>
-                                {addNew && <Pressable
-                                    style={{
-                                        paddingVertical: 8,
-                                        paddingLeft: 16,
-                                        paddingRight: 8,
-                                    }}
-                                    onPress={addNew}
-                                >
-                                    <Text style={{
-                                        fontSize: 16
-                                    }}>Add New</Text>
-                                </Pressable>}
+                                {addNewComponent && (addNewComponent)}
                                 <Pressable
                                     style={{
                                         paddingVertical: 8,
