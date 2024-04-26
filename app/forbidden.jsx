@@ -31,7 +31,7 @@ export default function Forbidden() {
                 flex: 1,
                 flexDirection: 'column',
                 paddingHorizontal: 24,
-                paddingTop: windowHeight < 900 ? 36 : 64,
+                paddingTop: windowHeight < 700 ? 36 : 64,
             }}>
                 <View
                     style={{
