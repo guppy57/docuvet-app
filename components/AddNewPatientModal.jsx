@@ -8,7 +8,12 @@ import FormInput from './form/FormInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import RNPickerSelect from 'react-native-picker-select';
 import { getSpecies } from '../api/docuvet';
-import { FORREST } from '../constants/colors';
+import { FORREST, CHERRY } from '../constants/colors';
+import { AddressBook, ArrowRight, Plus, X } from 'phosphor-react-native';
+import CustomerSelectModal from './CustomerSelectModal';
+import CustomerRow from './CustomerRow';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createPatient, createCustomer } from '../api/docuvet';
 
 export default function AddNewPatientModal({ 
     parentOnPress,
@@ -21,6 +26,8 @@ export default function AddNewPatientModal({
     const [loading, setLoading] = useState(false);
     const [existingCustomer, setExistingCustomer] = useState(null);
     const [newCustomerName, setNewCustomerName] = useState('');
+    const [addingNew, setAddingNew] = useState(false);
+    const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
 
@@ -28,11 +35,72 @@ export default function AddNewPatientModal({
         getSpecies().then(({species}) => setSpecies(species));
     }, []);
 
-    const handleSubmit = () => {
-        if (parentOnSubmit) parentOnSubmit();
+    const customerMutation = useMutation({
+        mutationFn: (customer) => {
+            return createCustomer(customer);
+        }
+    });
+
+    const patientMutation = useMutation({
+        mutationFn: (patient) => {
+            return createPatient(patient);
+        }
+    }); 
+        
+
+    const handlePatientMutation = (customerId) => {
+        // TODO allow customer_id to be null if the user doesn't set any customer
+        patientMutation.mutate({
+            name,
+            species_id: selectedSpecies,
+            customer_id: customerId,
+        }, {
+            onSuccess: async (data) => {
+                await queryClient.invalidateQueries('patients');
+                setLoading(false);
+                handleClosePress();
+                setName('');
+                setSelectedSpecies(null);
+                setExistingCustomer(null);
+                setNewCustomerName('');
+                setAddingNew(false);
+                parentOnSubmit(data.patient);
+            },
+            onError: () => {
+                // TODO correctly redirect to error page with setParams
+                setLoading(false);
+            },
+        });
     };
 
-    const snapPoints = useMemo(() => ['50%'], []);
+    const handleSubmit = () => {
+        setLoading(true);
+
+        if (parentOnSubmit) parentOnSubmit();
+
+        if (addingNew) {
+            console.log(newCustomerName);
+            // TODO: remove last_name and email after the API changes
+            customerMutation.mutate({
+                first_name: newCustomerName,
+                last_name: '',
+                email: '',
+            }, {
+                onSuccess: (data) => {
+                    handlePatientMutation(data.customer.id);
+                },
+                onError: (error) => {
+                    console.log(error);
+                    // TODO correctly redirect to error page with setParams
+                    setLoading(false);
+                },
+            });
+        } else {
+            handlePatientMutation(existingCustomer.id);
+        } 
+    };
+
+    const snapPoints = useMemo(() => ['57%'], []);
     const recorderRef = useRef(null);
 
     const handleClosePress = () => recorderRef.current?.close();
@@ -146,6 +214,81 @@ export default function AddNewPatientModal({
                                 onValueChange={(value) => setSelectedSpecies(value)}
                                 items={species?.map(({ id, name }) => ({ label: name, value: id }))}
                             />
+                        )}
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+                            <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 20, paddingTop: 24 }}>
+                                Add a Customer (optional)
+                            </Text>
+                            <Pressable 
+                                onPress={() => {
+                                    if (addingNew) setNewCustomerName(null);
+                                    else setExistingCustomer(null);
+                                    setAddingNew(!addingNew);
+                                }}
+                                style={{ paddingHorizontal: 8, paddingBottom: 20, paddingTop: 24 }}
+                            >
+                                {!addingNew ? <Plus size={20} color={'rgba(0,0,0,0.8)'} /> : <X size={20} color={'rgba(0,0,0,0.8)'} />}
+                            </Pressable>
+                        </View>
+                        {addingNew ? (
+                            <FormInput
+                                height={48}
+                                placeholder={'New Customer name'}
+                                placeholderColor={'rgba(0,0,0,0.5)'}
+                                value={newCustomerName}
+                                onChange={setNewCustomerName}
+                            /> 
+                        ) : (
+                            <View>
+                                <CustomerSelectModal
+                                    setCustomer={setExistingCustomer}
+                                >
+                                    <View
+                                        style={{
+                                            flexDirection: 'row',
+                                            width: '100%',  
+                                            padding: 16,
+                                            borderRadius: 12,
+                                            alignItems: 'center',
+                                            backgroundColor: 'rgba(0,0,0,0.04)',
+                                            justifyContent: 'space-between',
+                                        }}
+                                    >
+                                        {existingCustomer ? (
+                                            <CustomerRow 
+                                                customer={existingCustomer}
+                                                verticalPadding={0}
+                                                showDivider={false}
+                                            />
+                                        ) : (
+                                            <View style={{
+                                                flex: 1,
+                                                flexDirection: 'row',
+                                                alignItems: 'center',
+                                            }}>
+                                                <AddressBook weight="bold" size={20} color="rgba(0,0,0,0.6)" />
+                                                <Text style={{
+                                                    color: 'rgba(0,0,0,0.6)',
+                                                    fontSize: 16,
+                                                    marginLeft: 8
+                                                }}>Select Existing Customer</Text>
+                                            </View>
+                                        )}
+                                        <ArrowRight size={20} color='rgba(0,0,0,0.6)' />
+                                    </View>
+                                </CustomerSelectModal>
+                                {existingCustomer && (
+                                    <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                                        <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
+                                            setExistingCustomer(null);
+                                        }}>
+                                            <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
+                                              Unselect {existingCustomer?.first_name}
+                                            </Text>
+                                        </Pressable>
+                                    </View>
+                                )}
+                            </View>
                         )}
                     </KeyboardAwareScrollView>
                     <Pressable

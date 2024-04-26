@@ -16,20 +16,21 @@ import PatientRow from './PatientRow';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 import AddNewPatientModal from './AddNewPatientModal';
+import { useQuery } from '@tanstack/react-query';
+
 export default function PatientSelectModal({
     setPatient,
     customer,
     selectedPatientsIds = new Set(),
     children,
 }) {
-    const [patients, setPatients] = useState([]);
-
-    useEffect(() => {
-        getPatients().then(({ patients }) => setPatients(patients));
-    }, []);
+    const { data, isLoading } = useQuery({
+        queryKey: ['patients'],
+        queryFn: getPatients,
+    });
 
     // only display unselected patients and of the same customer
-    const filteredPatients = useMemo(() => patients.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [patients, customer]);
+    const filteredPatients = useMemo(() => data?.patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [data, customer]);
 
     const snapPoints = useMemo(() => ['90%'], []);
     const recorderRef = useRef(null);
@@ -66,6 +67,8 @@ export default function PatientSelectModal({
                     }}
                 >
                     <SearchModal
+                        isLoading={isLoading}
+                        showRightSideWhileLoading={true}
                         data={filteredPatients}
                         renderDatum={(patient, index) => (
                             <PatientRow
@@ -80,14 +83,19 @@ export default function PatientSelectModal({
                         )}
                         filter={(patient, searchTerm) => {
                             const searchTermLower = searchTerm.toLowerCase();
-
                             return patient.name.includes(searchTermLower);
                         }}
                         isVisible={true}
                         addNewComponent={
                             <AddNewPatientModal
-                                parentOnPress={async () => await removePatientDetail()}
-                                parentOnSubmit={() => console.log('parent on press clicked')}
+                                parentOnPress={async () => {
+                                    handleClosePress();
+                                    await removePatientDetail();
+                                }}
+                                parentOnSubmit={async (patient) => {
+                                    await setPatient(patient);
+                                    handleClosePress();
+                                }}
                             >
                                 <View style={{
                                     paddingVertical: 8,
@@ -103,7 +111,6 @@ export default function PatientSelectModal({
                         style={{
                             width: '100%',
                             borderRadius: 8,
-                            bottom: 0,
                         }}
                         closeModal={handleClosePress}
                         searchPlaceholder='Search patients'
