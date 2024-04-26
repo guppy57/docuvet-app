@@ -100,11 +100,11 @@ function Section({ section, groupedRecords }) {
                                                         
                     }}
                 >
-                    {section.section.title}
+                    {section.title}
                 </Text>
             </View>
             <View style={{ marginBottom: 12 }}>
-                {groupedRecords.map(
+                {groupedRecords !== undefined && groupedRecords.map(
                     (field, index) => {
                         return (
                             <Field key={index} field={field} fieldsLength={groupedRecords.length} />
@@ -133,10 +133,10 @@ export default function Notes() {
             const sortedSections = _.sortBy(dsNotesAndSections.sections, 'order').reverse();
 
             sortedSections.forEach((section) => {
-                textToCopy += `\n\n# ${section.section.title}`;
+                textToCopy += `\n\n# ${section.title}`;
 
                 dsNotesAndSections.notes.forEach((note) => {
-                    if (note.field.section_id === section.section.id) {
+                    if (note.field.section_id === section.id) {
                         textToCopy += `\n\n${note.field.title}:\n${
                             note.value.includes('NA') || note.value.includes('N/A')
                                 ? 'Not mentioned'
@@ -270,7 +270,7 @@ export default function Notes() {
                                 <View style={{ flex: 1, paddingBottom: 200 }}>
                                     {getSortedSections().map((section, index) => {
                                         return (
-                                            <Section key={index} section={section} groupedRecords={getGroupedRecords()[section.section.id]} />
+                                            <Section key={index} section={section} groupedRecords={getGroupedRecords()[section.id]} />
                                         );
                                     })}
                                 </View>
