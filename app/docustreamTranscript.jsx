@@ -38,10 +38,18 @@ export default function Transcript() {
             if (!docuStream) return;
             const dsTranscript = await getDSTranscript(docuStream.id);
             setTranscript(dsTranscript.transcript);
-            setPatient({
-                name: docuStream.inferred_patient_name,
-                species: docuStream.inferred_patient_species,
-            });
+
+            if (docuStream.patient) {
+                setPatient({
+                    name: docuStream.patient.name,
+                    species: docuStream.patient.species.name,
+                });
+            } else {
+                setPatient({
+                    name: docuStream.inferred_patient_name,
+                    species: docuStream.inferred_patient_species,
+                });
+            }
         }
         fetchTranscript();
     }, []);

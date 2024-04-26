@@ -150,10 +150,18 @@ export default function Notes() {
 
             setNotesAndSections(dsNotesAndSections);
             setApptType(docuStream.appointment_type.title);
-            setPatient({
-                name: docuStream.inferred_patient_name,
-                species: docuStream.inferred_patient_species,
-            });
+
+            if (docuStream.patient) {
+                setPatient({
+                    name: docuStream.patient.name,
+                    species: docuStream.patient.species.name,
+                });
+            } else {
+                setPatient({
+                    name: docuStream.inferred_patient_name,
+                    species: docuStream.inferred_patient_species,
+                });
+            }
         }
         fetchNotes();
     }, []);

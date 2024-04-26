@@ -27,10 +27,18 @@ export default function Email() {
             const _email = await getDSEmail(docuStream.id);
             setClipboardText(_email.email + '\n[Your name]');
             setEmail(_email.email);
-            setPatient({
-                name: docuStream.inferred_patient_name,
-                species: docuStream.inferred_patient_species,
-            });
+            
+            if (docuStream.patient) {
+                setPatient({
+                    name: docuStream.patient.name,
+                    species: docuStream.patient.species.name,
+                });
+            } else {
+                setPatient({
+                    name: docuStream.inferred_patient_name,
+                    species: docuStream.inferred_patient_species,
+                });
+            }
         }
         fetchNotes();
     }, []);
