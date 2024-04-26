@@ -32,11 +32,13 @@ export default function Email() {
                 setPatient({
                     name: docuStream.patient.name,
                     species: docuStream.patient.species.name,
+                    icon_int: docuStream.patient.icon_int,
                 });
             } else {
                 setPatient({
                     name: docuStream.inferred_patient_name,
                     species: docuStream.inferred_patient_species,
+                    icon_int: null,
                 });
             }
         }
@@ -106,7 +108,7 @@ export default function Email() {
                             }}
                         >
                             {patient.name && (
-                                <PatientTag name={patient.name} species={patient.species} />
+                                <PatientTag name={patient.name} species={patient.species} icon_int={patient.icon_int} />
                             )}
                             {showCopy ? (
                                 <Pressable

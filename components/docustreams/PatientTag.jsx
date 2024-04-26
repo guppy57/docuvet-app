@@ -5,7 +5,7 @@ import FontLoader from '../FontLoader';
 import { SPECIES } from '../../constants/species';
 import { Seal, SealQuestion } from 'phosphor-react-native';
 
-export default function PatientTag({ name, species }) {
+export default function PatientTag({ name, species, icon_int = 2 }) {
     return (
         <FontLoader>
             <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -27,7 +27,7 @@ export default function PatientTag({ name, species }) {
                         </View>
                     ) : (
                         createIconImage(
-                            `patients/${species.toLowerCase()}/${species.toLowerCase()}_2.svg`,
+                            `patients/${species.toLowerCase()}/${species.toLowerCase()}_${icon_int}.svg`,
                             {
                                 width: 26,
                                 height: 26,

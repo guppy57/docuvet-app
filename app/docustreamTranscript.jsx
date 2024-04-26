@@ -43,11 +43,13 @@ export default function Transcript() {
                 setPatient({
                     name: docuStream.patient.name,
                     species: docuStream.patient.species.name,
+                    icon_int: docuStream.patient.icon_int,
                 });
             } else {
                 setPatient({
                     name: docuStream.inferred_patient_name,
                     species: docuStream.inferred_patient_species,
+                    icon_int: null,
                 });
             }
         }
@@ -107,7 +109,7 @@ export default function Transcript() {
                                 />
                             </Pressable>
                         </View>
-                        {patient.name && <PatientTag name={patient.name} species={patient.species} />}
+                        {patient.name && <PatientTag name={patient.name} species={patient.species} icon_int={patient.icon_int} />}
                         <ScrollView style={{ marginTop: 24 }}>
                             <View style={{ paddingBottom: 200 }}>
                                 <FormattedText text={transcript} />
