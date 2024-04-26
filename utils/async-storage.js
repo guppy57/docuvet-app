@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as FileSystem from 'expo-file-system';
 
 export async function setItem(key, value) {
     if (typeof myVar === 'string') {
@@ -24,56 +25,9 @@ export async function removeItem(key) {
     await AsyncStorage.removeItem(key);
 }
 
-export async function getUpcomingAppointments() {
-    return getItem('upcomingAppointments');
-}
-
-export async function setUpcomingAppointments(value) {
-    await setItem('upcomingAppointments', value);
-}
-
-export async function removeUpcomingAppointments() {
-    await removeItem('upcomingAppointments');
-}
-
-export async function getPastAppointments() {
-    return getItem('pastAppointments');
-}
-
-export async function setPastAppointments(value) {
-    await setItem('pastAppointments', value);
-}
-
-export async function removePastAppointments() {
-    await removeItem('pastAppointments');
-}
-
-export async function getAppointmentsMaxDate() {
-    return getItem('appointmentsMaxDate');
-}
-
-export async function setAppointmentsMaxDate(value) {
-    await setItem('appointmentsMaxDate', value);
-}
-
-export async function removeAppointmentsMaxDate() {
-    await removeItem('appointmentsMaxDate');
-}
-
-export async function getAppointmentsMinDate() {
-    return getItem('appointmentsMinDate');
-}
-
-export async function setAppointmentsMinDate(value) {
-    await setItem('appointmentsMinDate', value);
-}
-
-export async function removeAppointmentsMinDate() {
-    await removeItem('appointmentsMinDate');
-}
-
 export async function getDocustreams() {
-    return getItem('docustreams');
+    const storedDocustreams = await getItem('docustreams');
+    return storedDocustreams || [];
 }
 
 export async function setDocustreams(value) {
@@ -82,87 +36,6 @@ export async function setDocustreams(value) {
 
 export async function removeDocustreams() {
     await removeItem('docustreams');
-}
-
-export async function setAppointmentPatientRecordsProps(value) {
-    await setItem('appointmentPatientRecordsProps', value);
-}
-
-export async function getAppointmentPatientRecordsProps() {
-    return getItem('appointmentPatientRecordsProps');
-}
-
-export async function removeappointmentPatientRecordsProps() {
-    await removeItem('appointmentPatientRecordsProps');
-}
-
-export async function setAppointmentDetails(value) {
-    await setItem('appointmentDetails', value);
-}
-
-export async function getAppointmentDetails() {
-    return getItem('appointmentDetails');
-}
-
-export async function removeAppointmentDetails() {
-    await removeItem('appointmentDetails');
-}
-
-export async function appointmentIsInProgress(appointmentId) {
-    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
-
-    return appointmentPatientRecordings ? appointmentPatientRecordings[appointmentId] : false;
-}
-
-export async function addAppointmentPatientRecording(
-    appointmentId,
-    patientId,
-    // recordingData has shape { uri: 'location of recording', duration: milliseconds }
-    newRecordingDataList
-) {
-    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
-
-    const newAppointmentPatientRecordings = appointmentPatientRecordings ? {
-        ...appointmentPatientRecordings,
-        [appointmentId]: {
-            ...(appointmentPatientRecordings[appointmentId] || {}),
-            [patientId]: newRecordingDataList
-        }
-    } : {
-        [appointmentId]: {
-            [patientId]: newRecordingDataList
-        }
-    };
-
-    await setItem('appointmentPatientRecordings', newAppointmentPatientRecordings);
-}
-
-export async function getAppointmentPatientRecordings() {
-    return getItem('appointmentPatientRecordings');
-}
-
-export async function removeAppointmentRecordings(appointmentId) {
-    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
-
-    if (appointmentPatientRecordings) {
-        delete appointmentPatientRecordings[appointmentId];
-
-        await setItem('appointmentPatientRecordings', appointmentPatientRecordings);
-    }
-}
-
-export async function removeAppointmentPatientRecording(appointmentId, patientId) {
-    const appointmentPatientRecordings = await getAppointmentPatientRecordings();
-
-    if (appointmentPatientRecordings) {
-        delete appointmentPatientRecordings[appointmentId][patientId];
-
-        await setItem('appointmentPatientRecordings', appointmentPatientRecordings);
-    }
-}
-
-export async function clearAppointmentPatientRecordings() {
-    await removeItem('appointmentPatientRecordings');
 }
 
 export async function setCustomerDetail(value) {
@@ -318,10 +191,12 @@ export async function removeDocustreamRecordings(docustreamId) {
 
         await setItem('docustreamRecordings', docustreamRecordings);
 
-        return removedRecordingData;
+        for (const {
+            uri,
+        } of removedRecordingData) {
+            await FileSystem.deleteAsync(uri);
+        }
     }
-
-    return [];
 }
 
 export async function removeDocustreamRecording(docustreamId, index) {

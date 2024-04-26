@@ -7,6 +7,7 @@ import {
     useRef,
     useMemo,
     useCallback,
+    useEffect,
 } from 'react';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
@@ -28,15 +29,39 @@ import ButtonSelectList from '../../components/ButtonSelectList';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 import Loading from '../../components/Loading';
+import {
+    fetch as fetchNetInfo,
+    useNetInfo,
+} from '@react-native-community/netinfo';
+import NoNetwork from '../NoNetwork';
+
+async function submitDocustreamQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (isConnected) {
+        const { appointment_types } = await getAppointmentTypes();
+        return appointment_types;
+    }
+
+    return [];
+}
 
 export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const queryClient = useQueryClient();
 
-    const { data, isLoading } = useQuery({
-        queryKey: ['appointmentTypes'],
-        queryFn: async () => await getAppointmentTypes(),
+    const { isConnected } = useNetInfo();
+
+    useEffect(() => {
+        if (isConnected) {
+            queryClient.invalidateQueries(['submitDocustreamQuery']);
+        }
+    }, [isConnected]);
+
+    const { data: appointmentTypes, isLoading, refetch } = useQuery({
+        queryKey: ['submitDocustreamQuery'],
+        queryFn: submitDocustreamQuery,
     });
 
     const startDateTime = new Date(docustream?.start_time);
@@ -81,6 +106,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                         <View style={{
                             flex: 1,
                             paddingHorizontal: 20,
+                            alignItems: !isConnected ? 'center' : undefined,
                         }}>
                             <View
                                 style={{
@@ -120,132 +146,147 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                     />
                                 </Pressable>
                             </View>
-                            <View
-                                style={{
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                }}
-                            >
-                                <View
+                            {
+                                !isConnected ? <NoNetwork
+                                    message={'You\'ll be able to submit your DocuStream once you\'re back online.'}
+                                    onTryAgain={refetch}
+                                /> : <View
                                     style={{
-                                        width: '100%',
                                         alignItems: 'center',
-                                        justifyContent: 'center',
+                                        justifyContent: 'space-between',
                                     }}
                                 >
-                                    <Text
-                                        type='Bold'
-                                        style={{
-                                            color: FORREST,
-                                            width: '100%',
-                                            textAlign: 'center',
-                                            fontSize: 24,
-                                            letterSpacing: -0.3,
-                                        }}
-                                    >
-                                        What type of DocuStream is this?
-                                    </Text>
-                                    <Text
-                                        type='Medium'
-                                        style={{
-                                            fontSize: 18,
-                                            fontWeight: '500',
-                                            color: '#413F40',
-                                            marginTop: 8,
-                                            marginBottom: 16,
-                                        }}
-                                    >
-                                        {`${month.substring(0, 3)} ${day} `}
-                                        <Text type='Medium' style={{ color: '#6D6C6D', fontWeight: '400' }}>
-                                            started at
-                                        </Text>
-                                        {` ${makeTimeDisplay(new Date(startDateTime))} `}
-                                    </Text>
-                                    <ButtonSelectList
-                                        buttons={data?.appointment_types.map(
-                                            ({ id, title }) => ({
-                                                datum: id,
-                                                text: title,
-                                            }),
-                                            [data?.appointment_types]
-                                        )}
-                                        onSelect={async (appointmentTypeId) => {
-                                            setIsSubmitting(true);
-
-                                            const allRecordingData = await getDocustreamRecordings();
-                                            const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
-
-                                            if (!uris) {
-                                                router.push('/error');
-                                                return;
-                                            }
-
-                                            await updateDocustream({
-                                                id: docustream.id,
-                                                appointment_type_id: appointmentTypeId,
-                                            });
-                                            await submitDocustreamAudio(
-                                                docustream.id,
-                                                uris
-                                            );
-                                            await removeDocustreamRecordings(docustream.id);
-
-                                            if (afterSubmit) afterSubmit();
-                                            bottomSheetRef.current?.close();
-                                            router.push('(tabs)/docustreams');
-                                            router.setParams({
-                                                scrollToTopOfPipeline: true
-                                            });
-
-                                            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] });
-
-                                            setIsSubmitting(false);
-                                        }}
+                                    <View
                                         style={{
                                             width: '100%',
-                                        }}
-                                        containerStyle={{
                                             alignItems: 'center',
                                             justifyContent: 'center',
-                                        }}
-                                        buttonStyle={{
-                                            marginBottom: 8,
-                                            paddingVertical: 16,
-                                            borderRadius: 16,
-                                        }}
-                                        disabled={isSubmitting}
-                                    />
-                                    <Text
-                                        type='Medium'
-                                        style={{
-                                            marginTop: 16,
-                                            fontSize: 16,
-                                            textAlign: 'center',
                                         }}
                                     >
                                         <Text
                                             type='Bold'
                                             style={{
-                                                fontSize: 16,
+                                                color: FORREST,
+                                                width: '100%',
+                                                textAlign: 'center',
+                                                fontSize: 24,
+                                                letterSpacing: -0.3,
                                             }}
                                         >
-                                            Note:{' '}
+                                            What type of DocuStream is this?
                                         </Text>
-                                        You
+                                        <Text
+                                            type='Medium'
+                                            style={{
+                                                fontSize: 18,
+                                                fontWeight: '500',
+                                                color: '#413F40',
+                                                marginTop: 8,
+                                                marginBottom: 16,
+                                            }}
+                                        >
+                                            {`${month.substring(0, 3)} ${day} `}
+                                            <Text type='Medium' style={{ color: '#6D6C6D', fontWeight: '400' }}>
+                                                started at
+                                            </Text>
+                                            {` ${makeTimeDisplay(new Date(startDateTime))} `}
+                                        </Text>
                                         <Text
                                             type='Medium'
                                             style={{
                                                 fontSize: 16,
-                                                color: 'red',
+                                                textAlign: 'center',
+                                                opacity: 0.5,
+                                                marginBottom: 18,
                                             }}
                                         >
-                                            {' '}
-                                            cannot{' '}
+                                            <Text
+                                                type='Bold'
+                                                style={{
+                                                    fontSize: 16,
+                                                }}
+                                            >
+                                                Note:{' '}
+                                            </Text>
+                                            You
+                                            <Text
+                                                type='Medium'
+                                                style={{
+                                                    fontSize: 16,
+                                                    color: 'red',
+                                                }}
+                                            >
+                                                {' '}
+                                                cannot{' '}
+                                            </Text>
+                                            update your recordings after selecting an appointment type
                                         </Text>
-                                        update your recordings after selecting an appointment type
-                                    </Text>
-                                </View>
-                            </View>
+                                        {!isLoading && <ButtonSelectList
+                                            buttons={appointmentTypes.map(
+                                                ({ id, title }) => ({
+                                                    datum: id,
+                                                    text: title,
+                                                })
+                                            )}
+                                            onSelect={async (appointmentTypeId) => {
+                                                setIsSubmitting(true);
+
+                                                const allRecordingData = await getDocustreamRecordings();
+                                                const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
+
+                                                if (!uris) {
+                                                    router.push('/error');
+                                                    router.setParams({
+                                                        errorMessage: 'No URIs found',
+                                                        referringPage: 'SubmitDocustream.jsx modal'
+                                                    });
+                                                    return;
+                                                }
+
+                                                await updateDocustream({
+                                                    id: docustream.id,
+                                                    appointment_type_id: appointmentTypeId,
+                                                });
+                                                await submitDocustreamAudio(
+                                                    docustream.id,
+                                                    uris
+                                                );
+                                                await removeDocustreamRecordings(docustream.id);
+
+                                                Promise.all([
+                                                    queryClient.invalidateQueries(['inProgressDocustreams']),
+                                                    queryClient.invalidateQueries(['docustreams']),
+                                                ]);
+
+                                                if (afterSubmit) afterSubmit();
+
+                                                bottomSheetRef.current?.close();
+                                                router.push('(tabs)/docustreams');
+                                                router.setParams({
+                                                    scrollToTopOfPipeline: true
+                                                });
+
+                                                await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
+
+                                                setIsSubmitting(false);
+                                            }}
+                                            style={{
+                                                width: '100%',
+                                            }}
+                                            containerStyle={{
+                                                alignItems: 'center',
+                                                justifyContent: 'center',
+                                                paddingBottom: 48,
+                                            }}
+                                            buttonStyle={{
+                                                marginBottom: 8,
+                                                paddingVertical: 16,
+                                                borderRadius: 16,
+                                            }}
+                                            disabled={isSubmitting}
+                                        />}
+                                    </View>
+                                </View>}
                         </View>
                     )}
                 </BottomSheet>

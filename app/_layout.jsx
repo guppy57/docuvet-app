@@ -30,13 +30,6 @@ const RootLayout = () => {
                             }}
                         />
                         <Stack.Screen
-                            name='appointmentDetails'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
                             name='editCustomer'
                             options={{
                                 headerShown: false,
@@ -50,48 +43,7 @@ const RootLayout = () => {
                                 presentation: 'modal',
                             }}
                         />
-                        <Stack.Screen
-                            name='editAppointment'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='recordAppointment'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='appointmentPatientRecords'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='editAppointmentPatientRecords'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='appointmentPatientTranscript'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='forbidden'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
+                        <Stack.Screen name='forbidden' options={{ headerShown: false }} />
                         <Stack.Screen
                             name='error'
                             options={{
@@ -122,13 +74,6 @@ const RootLayout = () => {
                         />
                         <Stack.Screen
                             name='docustreamEmail'
-                            options={{
-                                headerShown: false,
-                                presentation: 'modal',
-                            }}
-                        />
-                        <Stack.Screen
-                            name='submitDocustream'
                             options={{
                                 headerShown: false,
                                 presentation: 'modal',

@@ -4,8 +4,6 @@ import {
   Keyboard,
   TouchableWithoutFeedback,
 } from 'react-native';
-import Text from '../components/SexyText';
-import FontLoader from '../components/FontLoader';
 import { useState, useEffect } from 'react';
 import { FORREST } from '../constants/colors';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -13,22 +11,26 @@ import { Hash, PaintBrush, Note } from 'phosphor-react-native';
 import { createIconImage } from '../utils/icons';
 import { updatePatient, createPatient } from '../api/docuvet';
 import {
-  getNewCustomer,
   getPatientDetail,
-  removeNewCustomer,
-  setNewPatient,
+  getNewCustomer,
+  removeNewCustomer
 } from '../utils/async-storage';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useQueryClient } from '@tanstack/react-query';
 import FormInput from '../components/form/FormInput';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import CustomerSelectModal from '../components/CustomerSelectModal';
 import SpeciesSelectModal from '../components/SpeciesSelectModal';
-import { LinearGradient } from 'expo-linear-gradient';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
 
 export default function EditPatient() {
   const [isEdit, setIsEdit] = useState(false);
   const [showCustomerModal, setShowCustomerModal] = useState(false);
   const [showSpeciesModal, setShowSpeciesModal] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const queryClient = useQueryClient();
 
   // required fields
   const [name, setName] = useState('');
@@ -59,11 +61,9 @@ export default function EditPatient() {
 
   useEffect(() => {
     if (newCustomerId) {
-      setLoading(true);
-
       getNewCustomer().then((newCustomer) => {
         setCustomer(newCustomer);
-        removeNewCustomer().then(() => setLoading(false));
+        removeNewCustomer();
       });
     }
   }, [newCustomerId]);
@@ -98,7 +98,7 @@ export default function EditPatient() {
                 }}
               >
                 <Text
-                type='Medium'
+                  type='Medium'
                   style={{
                     fontSize: 16,
                     color: 'rgba(0,0,0,0.6)',
@@ -263,7 +263,7 @@ export default function EditPatient() {
                 setBreed(text);
               }}
               setInvalidInputs={setInvalidInputs}
-              validate={(text) => text?.length <= 64}
+              validate={(text) => (text?.length || 0) <= 64}
               placeholder='Breed'
               placeholderColor='#838388'
               textColor='black'
@@ -278,7 +278,7 @@ export default function EditPatient() {
                 setColor(text);
               }}
               setInvalidInputs={setInvalidInputs}
-              validate={(text) => text?.length <= 64}
+              validate={(text) => (text?.length || 0) <= 64}
               placeholder='Color'
               placeholderColor='#838388'
               textColor='black'
@@ -292,7 +292,6 @@ export default function EditPatient() {
               onChange={(text) => {
                 setDescription(text);
               }}
-              setInvalidInputs={setInvalidInputs}
               placeholder='Description'
               placeholderColor='#838388'
               textColor='black'
@@ -326,14 +325,12 @@ export default function EditPatient() {
                 await updatePatient(patient);
                 router.back();
               } else {
-                const { patient: newPatient } = await createPatient(patient);
-                const newPatientId = newPatient.id;
-
-                await setNewPatient(newPatient);
-                router.back();
-                router.setParams({ newPatientId });
+                await createPatient(patient);
               }
 
+              await queryClient.invalidateQueries('patientsQuery');
+
+              router.back();
               setLoading(false);
             }}
           />

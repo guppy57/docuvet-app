@@ -5,10 +5,10 @@ import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
 import { GET, POST, PUT, DELETE } from '../constants/http-methods';
 
 // dev
-// const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
+const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
 
 // prod
-const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
+// const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
@@ -34,18 +34,21 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
-    /* eslint-disable indent */
-    switch (error.response?.status) {
-      case UNAUTHORIZED:
-      case FORBIDDEN:
-        router.push('/forbidden');
-        break;
-      case NOT_FOUND:
-        return {};
-      default:
-        router.push('/error');
-    }
-    /* eslint-enable indent */
+        /* eslint-disable indent */
+        switch (error.response?.status) {
+            case UNAUTHORIZED:
+            case FORBIDDEN:
+                router.push('/forbidden');
+                break;
+            case NOT_FOUND:
+                return {};
+            default:
+                router.push('/error');
+                router.setParams({
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${data.toString()}, params: ${params.toString()}`,
+                });
+        }
+        /* eslint-enable indent */
     }
 }
 
@@ -54,28 +57,6 @@ export async function getCurrentUser() {
     return tryRequest({
         path: '/veterinarians/me',
         method: GET,
-    });
-}
-
-export async function getCurrentVetAppointments(startDateISO, endDateISO) {
-    return tryRequest({
-        path: '/veterinarians/appointments',
-        method: GET,
-        params: {
-            start_time: startDateISO,
-            end_time: endDateISO,
-        },
-    });
-}
-
-export async function getAppointments(startDateISO, endDateISO) {
-    return tryRequest({
-        path: '/appointments',
-        method: GET,
-        params: {
-            start_time: startDateISO,
-            end_time: endDateISO,
-        },
     });
 }
 
@@ -139,101 +120,6 @@ export async function getAppointmentTypes() {
     });
 }
 
-export async function createAppointment(appointment) {
-    return tryRequest({
-        path: '/appointments',
-        method: POST,
-        data: appointment,
-    });
-}
-
-export async function deleteAppointment(appointmentId) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}`,
-        method: DELETE,
-    });
-}
-
-export async function updateAppointment(appointment) {
-    return tryRequest({
-        path: `/appointments/${appointment.id}`,
-        method: PUT,
-        data: appointment,
-    });
-}
-
-export async function upsertAppointmentPatient(
-    appointmentId,
-    patientId,
-    appointmentTypeId
-) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}/patients`,
-        method: PUT,
-        data: {
-            patient_id: patientId,
-            appointment_type_id: appointmentTypeId,
-        },
-    });
-}
-
-export async function deleteAppointmentPatient(appointmentId, patientId) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}/patients/${patientId}`,
-        method: DELETE,
-    });
-}
-
-// PUT /api/audio takes form data with audio_files (list of audio files), appointment_id, and patient_id
-export async function uploadAppointmentPatientAudio(
-    appointmentId,
-    patientId,
-    audioUris
-) {
-    const formData = new FormData();
-    formData.append('appointment_id', appointmentId);
-    formData.append('patient_id', patientId);
-
-    audioUris.forEach((uri, index) => {
-        formData.append('audio_files', {
-            uri,
-            name: `audio-${index}.m4a`,
-            type: 'audio/m4a',
-        });
-    });
-
-    return tryRequest({
-        path: '/audio',
-        method: PUT,
-        data: formData,
-        headers: {
-            'Content-Type': 'multipart/form-data',
-        },
-    });
-}
-
-export async function getAppointmentPatientRecords(appointmentId, patientId) {
-    return tryRequest({
-        path: `/appointments/${appointmentId}/patients/${patientId}/records`,
-        method: GET,
-    });
-}
-
-export async function getTranscript(appointmentId, patientId) {
-    return tryRequest({
-        path: '/transcripts',
-        method: GET,
-        params: {
-            appointment_id: appointmentId,
-            patient_id: patientId,
-        },
-    });
-}
-
-export async function upsertAppointmentPatientField() {
-    return tryRequest({});
-}
-
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
     const params = {};
     if (statuses) {
@@ -287,6 +173,20 @@ export async function createDocustream() {
     return tryRequest({
         path: '/docustreams',
         method: POST,
+    });
+}
+
+export async function upsertOfflineDocustreams(offline_docustreams) {
+    const offline_docustreams_fixed = offline_docustreams.map((docustream) => {
+        return {
+            ...docustream,
+            start_time: new Date(docustream.start_time).toISOString(),
+        };
+    });
+    return tryRequest({
+        path: '/docustreams/offline',
+        method: PUT,
+        data: { offline_docustreams: offline_docustreams_fixed },
     });
 }
 

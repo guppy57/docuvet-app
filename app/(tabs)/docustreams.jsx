@@ -1,9 +1,15 @@
 import _ from 'lodash';
 import { router, useLocalSearchParams } from 'expo-router';
-import { View, Pressable, ScrollView, RefreshControl } from 'react-native';
+import { View, Pressable, RefreshControl } from 'react-native';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import {
+    useState,
+    useMemo,
+    useEffect,
+    useRef,
+    useCallback,
+} from 'react';
 import Helmet from '../../components/Helmet';
 import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
 import { getDocustreams } from '../../api/docuvet';
@@ -16,37 +22,59 @@ import {
     READY,
     COMPLETED,
 } from '../../constants/docustream-statuses';
+import {
+    useNetInfo,
+    fetch as fetchNetInfo
+} from '@react-native-community/netinfo';
+import { useFocusEffect } from '@react-navigation/native';
+import NoNetwork from '../../components/NoNetwork';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 
-const STATUSES = [
+const PIPELINE_STATUSES = [
     GENERATING,
     READY,
     COMPLETED,
 ];
 
+async function docustreamsPipelineQuery() {
+    const { isConnected } = await fetchNetInfo();
+
+    if (isConnected) {
+        const docustreamsResponse = await getDocustreams(null, null, PIPELINE_STATUSES);
+
+        if (docustreamsResponse) return docustreamsResponse;
+    }
+
+    return { docustreams: [] };
+}
+
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
-    const scrollViewRef = useRef(null);
     const [refreshing, setRefreshing] = useState(false);
+    const { isConnected } = useNetInfo();
+
+    const scrollViewRef = useRef(null);
     const intervalId = useRef(null);
 
     const queryClient = useQueryClient();
 
     const { data, isLoading, isSuccess, refetch } = useQuery({
-        queryKey: ['docustreams'],
-        queryFn: async () => {
-            const docustreams = await getDocustreams(null, null, STATUSES);
-            if (docustreams) return docustreams;
-            else return {
-                docustreams: [],
-            };
-        }
+        queryKey: ['docustreamsPipelineQuery'],
+        queryFn: docustreamsPipelineQuery
     });
 
     const docustreamsByStatus = useMemo(() => {
-        const sorted = _.sortBy(data?.docustreams || [], 'start_time').reverse();
+        const sorted = data?.docustreams || [];
+
+        sorted.sort((a, b) => {
+            const dateA = new Date(a.start_time);
+            const dateB = new Date(b.start_time);
+            return dateB - dateA;
+        });
+
         const grouped = _.groupBy(sorted, 'status');
 
-        STATUSES.forEach((status) => {
+        PIPELINE_STATUSES.forEach((status) => {
             if (!grouped[status]) {
                 grouped[status] = [];
             }
@@ -61,20 +89,28 @@ export default function Docustreams() {
         setRefreshing(false);
     };
 
-    useEffect(() => {
-        clearInterval(intervalId.current);
-        intervalId.current = setInterval(refetch, 3000);
-        return () => {
-            clearInterval(intervalId.current);
-        };
-    }, [refresh]);
+    useFocusEffect(
+        useCallback(() => {
+            if (isConnected) {
+                refetch();
+                clearInterval(intervalId.current);
+                intervalId.current = setInterval(refetch, 3000);
+                return () => {
+                    clearInterval(intervalId.current);
+                };
+            }
+            return () => {
+                clearInterval(intervalId.current);
+            };
+        }, [refetch, isConnected, intervalId.current])
+    );
 
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {
         if (scrollToTopOfPipeline) {
             scrollViewRef.current?.scrollTo({ y: 0 });
             router.setParams({
-                scrollToTopOfPipeline: false
+                scrollToTopOfPipeline: false,
             });
         }
     }, [scrollToTopOfPipeline]);
@@ -91,12 +127,16 @@ export default function Docustreams() {
                 <View
                     style={{
                         flexDirection: 'column',
-                        paddingHorizontal: 16,
+                        paddingHorizontal: 16
                     }}
                 >
                     <Helmet title="Pipeline" />
                 </View>
-                <ScrollView
+                {!isConnected ? (
+                    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>
+                        <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
+                    </View>
+                ) : <KeyboardAwareScrollView
                     ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
@@ -160,11 +200,10 @@ export default function Docustreams() {
                         </View>
                     )}
                     {isSuccess && data && (
-                        <View style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
-                            {docustreamsByStatus[GENERATING].map((docuStream) => (
+                        docustreamsByStatus[GENERATING].map((docuStream) => (
+                            <View key={docuStream.id} style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
                                 <DocustreamRow
                                     id={docuStream.id}
-                                    key={docuStream.id}
                                     title={docuStream.title}
                                     startTime={docuStream.start_time}
                                     timeUploaded={docuStream.time_uploaded}
@@ -173,8 +212,8 @@ export default function Docustreams() {
                                     status={docuStream.status}
                                     alignRow={'start'}
                                 />
-                            ))}
-                        </View>
+                            </View>
+                        ))
                     )}
                     <View
                         style={{
@@ -344,7 +383,7 @@ export default function Docustreams() {
                             ))}
                         </View>
                     )}
-                </ScrollView>
+                </KeyboardAwareScrollView>}
             </View>
         </FontLoader>
     );
