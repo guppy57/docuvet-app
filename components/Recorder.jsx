@@ -117,8 +117,6 @@ export default function Recorder({ children, givenDocustream }) {
     const startRecording = async () => {
         await requestPermission();
 
-        console.log(recordingPermission);
-
         await Audio.setAudioModeAsync({
             allowsRecordingIOS: true,
             playsInSilentModeIOS: true,

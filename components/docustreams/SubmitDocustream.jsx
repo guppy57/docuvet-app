@@ -25,7 +25,7 @@ import {
     getAppointmentTypes,
     updateDocustream,
 } from '../../api/docuvet';
-import { CHERRY, DEEPOCEAN, FORREST } from '../../constants/colors';
+import { CHERRY, FORREST } from '../../constants/colors';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import ButtonSelectList from '../../components/ButtonSelectList';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
@@ -55,7 +55,6 @@ async function submitDocustreamQuery() {
 }
 
 export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
-    const [patientSelectVisible, setPatientSelectVisible] = useState(false);
     const [patient, setPatient] = useState(null);  
     const [isSubmitting, setIsSubmitting] = useState(false);
     const windowWidth = Dimensions.get('window').width;
@@ -228,6 +227,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 await updateDocustream({
                                                     id: docustream.id,
                                                     appointment_type_id: appointmentTypeId,
+                                                    patient_id: patient?.id || null,
                                                 });
                                                 await submitDocustreamAudio(
                                                     docustream.id,
@@ -243,12 +243,12 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 if (afterSubmit) afterSubmit();
 
                                                 bottomSheetRef.current?.close();
+                                                setPatient(null);
+
                                                 router.push('(tabs)/docustreams');
                                                 router.setParams({
                                                     scrollToTopOfPipeline: true
                                                 });
-
-                                                await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
 
                                                 setIsSubmitting(false);
                                             }}

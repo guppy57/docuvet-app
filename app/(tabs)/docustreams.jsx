@@ -108,7 +108,9 @@ export default function Docustreams() {
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {
         if (scrollToTopOfPipeline) {
-            scrollViewRef.current?.scrollTo({ y: 0 });
+            if (scrollViewRef.current?.scrollTo !== undefined) {
+                scrollViewRef.current?.scrollTo({ y: 0 });
+            }
             router.setParams({
                 scrollToTopOfPipeline: false,
             });
