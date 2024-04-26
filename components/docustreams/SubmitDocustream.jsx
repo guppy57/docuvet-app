@@ -2,6 +2,7 @@ import {
     View,
     Pressable,
     ScrollView,
+    Dimensions,
 } from 'react-native';
 import {
     useState,
@@ -57,6 +58,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
     const [patientSelectVisible, setPatientSelectVisible] = useState(false);
     const [patient, setPatient] = useState(null);  
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const windowWidth = Dimensions.get('window').width;
 
     const queryClient = useQueryClient();
 
@@ -291,7 +293,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             {patient ? <PatientRow
                                                 patient={patient}
                                                 showDivider={false}
-                                                customerText={'owned by '}
+                                                customerText={windowWidth > 550 ? 'owned by ' : ''}
                                                 verticalPadding={0}
                                                 disabled={true}
                                                 style={{
