@@ -1,4 +1,10 @@
-import { View, Pressable, Image } from 'react-native';
+import {
+    View,
+    Pressable,
+    Image,
+    Keyboard,
+    TouchableWithoutFeedback
+} from 'react-native';
 import { UserCircle } from 'phosphor-react-native';
 import { router } from 'expo-router';
 import { getAccount } from '../api/id';
@@ -26,7 +32,7 @@ export default function Helmet({ children, title, style }) {
                     style={{ width: 40, height: 40, borderRadius: 100 }}
                 />
             );
-        }            
+        }
         if (isLoading || isError) {
             return <UserCircle size={40} />;
         }
@@ -35,41 +41,44 @@ export default function Helmet({ children, title, style }) {
 
     return (
         <FontLoader>
-            <View
-                style={{
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    paddingBottom: 16,
-                    ...style,
-                }}
-            >
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+
                 <View
                     style={{
                         flexDirection: 'row',
                         alignItems: 'center',
+                        justifyContent: 'space-between',
+                        paddingBottom: 16,
+                        ...style,
                     }}
                 >
-                    <Pressable
-                        onPress={async () => {
-                            router.push('profile');
-                        }}
-                    >
-                        {getPic()}
-                    </Pressable>
-                    <Text
-                        type='Medium'
+                    <View
                         style={{
-                            fontSize: 28,
-                            marginLeft: 8,
-                            letterSpacing: -0.3,
+                            flexDirection: 'row',
+                            alignItems: 'center',
                         }}
                     >
-                        {title}
-                    </Text>
+                        <Pressable
+                            onPress={async () => {
+                                router.push('profile');
+                            }}
+                        >
+                            {getPic()}
+                        </Pressable>
+                        <Text
+                            type='Medium'
+                            style={{
+                                fontSize: 28,
+                                marginLeft: 8,
+                                letterSpacing: -0.3,
+                            }}
+                        >
+                            {title}
+                        </Text>
+                    </View>
+                    {children}
                 </View>
-                {children}
-            </View>
+            </TouchableWithoutFeedback>
         </FontLoader>
     );
 }
