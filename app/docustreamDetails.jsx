@@ -19,6 +19,7 @@ import {
     PencilSimpleLine,
     SealCheck,
     ArrowLineLeft,
+    SealQuestion,
 } from 'phosphor-react-native';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { SPECIES } from '../constants/species';
@@ -258,10 +259,14 @@ export default function DocuStreamDetails() {
                                                         width: 52,
                                                         height: 52,
                                                         marginRight: 12,
-                                                        backgroundColor: 'rgba(255,255,255,0.7)',
+                                                        backgroundColor: 'rgba(255,255,255,0.6)',
                                                         borderRadius: 100,
+                                                        justifyContent: 'center',
+                                                        alignItems: 'center',
                                                     }}
-                                                />
+                                                >
+                                                    <SealQuestion size={36} weight="bold" color="white" />
+                                                </View>
                                             ) : (
                                                 createIconImage(
                                                     `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
