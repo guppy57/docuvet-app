@@ -4,7 +4,7 @@ import { View, Image, TextInput } from 'react-native';
 import { getMonth, makeTimeDisplay } from '../../utils/dates';
 import {
     ArrowRight,
-    WifiSlash
+    CloudWarning
 } from 'phosphor-react-native';
 import { READY, COMPLETED } from '../../constants/docustream-statuses';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -120,7 +120,16 @@ export default function DocustreamRow({
                                 )}
                             </Text>
                             {hasOfflineEdits && (
-                               <WifiSlash key='icon' size={16} color={CHERRY} />
+                               <CloudWarning
+                                key='icon'
+                                size={16}
+                                color={CHERRY}
+                                weight='bold'
+                                style={{
+                                    marginLeft: 4,
+                                    marginBottom: -1
+                                }}
+                            />
                             )}
                         </View>
                         {apptTypeTitle && (

@@ -44,8 +44,8 @@ export async function tryRequest({ path, method, data, headers, params }) {
                 return {};
             default:
                 router.push('/error');
-                router.setParams({ 
-                  errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${data.toString()}, params: ${params.toString()}`,
+                router.setParams({
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${data.toString()}, params: ${params.toString()}`,
                 });
         }
         /* eslint-enable indent */
