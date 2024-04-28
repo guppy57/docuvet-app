@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { patientsQuery } from '../utils/tanstack-queries';
 import PatientRow from './PatientRow';
@@ -11,6 +11,8 @@ import EditPatientModal from './EditPatientModal';
 
 export default function PatientList() {
   const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
+  const [patientToEdit, setPatientToEdit] = useState({});
+  const editPatientModalRef = useRef(null);
 
   if (isLoading) {
     return <Loading />;
@@ -21,12 +23,12 @@ export default function PatientList() {
       <SearchList
         data={patients}
         renderDatum={(patient, index) => (
-          // TODO: Can't put EditPatientModel here because it causes a render of the modal for each patient
           <PatientRow
             key={patient.id}
             patient={patient}
             onPress={async () => {
-              // TODO: open EditPatientModal
+              setPatientToEdit(patient);
+              editPatientModalRef.current.snapToIndex(0);
             }}
             showDivider={index < patients.length - 1}
           />
@@ -50,6 +52,10 @@ export default function PatientList() {
           <Text>Owner</Text>
         </View>
       </SearchList>
+      <EditPatientModal
+        patientToEdit={patientToEdit}
+        modalRef={editPatientModalRef}
+      />
     </FontLoader>
   );
 }
