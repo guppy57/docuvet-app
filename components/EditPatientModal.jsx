@@ -1,6 +1,6 @@
 import {
     useCallback,
-    useMemo,
+    useRef,
     useState,
     useEffect
 } from 'react';
@@ -42,6 +42,7 @@ export default function EditPatientModal({
     const [addingNew, setAddingNew] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [invalidInputs, setInvalidInputs] = useState(new Set());
+    const isFirstRender = useRef(!Boolean(patientToEdit));
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -88,6 +89,7 @@ export default function EditPatientModal({
                 setExistingCustomer(null);
                 setNewCustomerName('');
                 setAddingNew(false);
+                isFirstRender.current = true;
                 if (parentOnSubmit) parentOnSubmit(data.patient);
             },
             onError: () => {
@@ -96,7 +98,8 @@ export default function EditPatientModal({
         });
     };
 
-    const disabled = invalidInputs.size > 0 || isSaving || isLoading;
+    const hasSpeciesError = !selectedSpeciesId && !isFirstRender.current;
+    const disabled = invalidInputs.size > 0 || isSaving || isLoading || hasSpeciesError;
     const handleSubmit = () => {
         if (disabled) return;
 
@@ -137,6 +140,11 @@ export default function EditPatientModal({
     )) : 'Select a species';
 
     useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+
         if (selectedSpeciesId) {
             setInvalidInputs((prevInvalidInputs) => {
                 const newInvalidInputs = new Set(prevInvalidInputs);
@@ -247,7 +255,7 @@ export default function EditPatientModal({
                                         backgroundColor: '#00000010',
                                         fontFamily: 'Satoshi-Regular',
                                         borderColor: 'red',
-                                        borderWidth: invalidInputs.has('species') ? 1 : 0,
+                                        borderWidth: hasSpeciesError ? 1 : 0,
                                     },
                                     inputAndroid: {
                                         fontSize: 16,
