@@ -63,6 +63,7 @@ export default function EditPatientModal({
 
     const patientMutation = useMutation({
         mutationFn: (patient) => {
+            console.log(patient);
             if (patient.id) return updatePatient(patient);
             return createPatient(patient);
         }
@@ -100,11 +101,8 @@ export default function EditPatientModal({
         if (parentOnSubmit) parentOnSubmit();
 
         if (addingNew) {
-            // TODO: remove last_name and email
             customerMutation.mutate({
-                first_name: newCustomerName,
-                last_name: '',
-                email: '',
+                name: newCustomerName,
             }, {
                 onSuccess: (data) => {
                     handlePatientMutation(data.customer.id);

@@ -16,6 +16,9 @@ export default function PatientRow({
     verticalPadding = 8,
     disabled = false,
 }) {
+    if (patient.name === 'Apples') {
+        console.log('Apples', patient);
+    }
     const {
         name,
         icon_int,
