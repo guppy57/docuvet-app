@@ -32,7 +32,7 @@ export default function EditDocuStream() {
         title,
       }),
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+      await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
 
       const newDS = docustream;
       newDS.title = title;

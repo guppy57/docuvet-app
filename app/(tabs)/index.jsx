@@ -107,7 +107,7 @@ export default function YourDocustreams() {
 
     useEffect(() => {
         if (isConnected) {
-            queryClient.invalidateQueries('inProgressDocustreamsQuery');
+            queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
         }
     }, [isConnected]);
 

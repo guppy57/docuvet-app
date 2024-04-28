@@ -29,8 +29,8 @@ export default function CustomersAndPatients() {
 
     useEffect(() => {
         if (isConnected) {
-            queryClient.invalidateQueries('patientsQuery');
-            queryClient.invalidateQueries('customersQuery');
+            queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
+            queryClient.invalidateQueries({ queryKey: ['customersQuery'] });
         }
     }, [isConnected]);
 

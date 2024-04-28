@@ -21,7 +21,11 @@ import {
     useQuery,
     useQueryClient
 } from '@tanstack/react-query';
-import { createPatient, createCustomer } from '../api/docuvet';
+import {
+    createPatient,
+    updatePatient,
+    createCustomer
+} from '../api/docuvet';
 import { speciesQuery } from '../utils/tanstack-queries';
 
 export default function EditPatientModal({
@@ -59,6 +63,7 @@ export default function EditPatientModal({
 
     const patientMutation = useMutation({
         mutationFn: (patient) => {
+            if (patient.id) return updatePatient(patient);
             return createPatient(patient);
         }
     });
@@ -67,12 +72,13 @@ export default function EditPatientModal({
     const handlePatientMutation = (customerId) => {
         // TODO allow customer_id to be null if the user doesn't set any customer
         patientMutation.mutate({
+            id: patientToEdit?.id,
             name,
             species_id: selectedSpeciesId,
             customer_id: customerId,
         }, {
             onSuccess: async (data) => {
-                await queryClient.invalidateQueries('patients');
+                await queryClient.invalidateQueries({ queryKey: 'patientsQuery' });
                 setIsCreating(false);
                 handleClosePress();
                 setName('');
@@ -182,7 +188,7 @@ export default function EditPatientModal({
                                 textAlign: 'center',
                             }}
                         >
-                            New patient
+                            {patientToEdit ? 'Edit Patient' : 'New patient'}
                         </Text>
                         <View style={{ flex: 1 }} />
                     </View>
@@ -345,7 +351,7 @@ export default function EditPatientModal({
                                         color: 'white',
                                     }}
                                 >
-                                    Create new patient
+                                    {patientToEdit ? 'Save changes' : 'Create new patient'}
                                 </Text>
                             </View>
                         )}
