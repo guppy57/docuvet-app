@@ -9,7 +9,7 @@ import Text from './SexyText';
 import FontLoader from './FontLoader';
 import EditPatientModal from './EditPatientModal';
 
-export default function Patients() {
+export default function PatientList() {
   const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
 
   if (isLoading) {
