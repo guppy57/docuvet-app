@@ -24,7 +24,7 @@ export default function PatientList() {
         data={patients}
         renderDatum={(patient, index) => (
           <PatientRow
-            key={patient.id}
+            key={index}
             patient={patient}
             onPress={async () => {
               setPatientToEdit(patient);
