@@ -23,7 +23,6 @@ export default function SearchList(props) {
         renderDatum = () => 'hey soul sister',
         style,
         refresh,
-        loading,
         children
     } = props;
 
