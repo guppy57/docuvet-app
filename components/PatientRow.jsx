@@ -22,13 +22,15 @@ export default function PatientRow({
         species: {
             name: species_name
         },
-        customer: {
-            first_name: customer_first_name,
-            last_name: customer_last_name
-        }
+        customer
     } = patient;
+    const {
+        name: customer_name,
+        first_name: customer_first_name,
+        last_name: customer_last_name
+    } = customer || {};
     const species_name_lower = species_name.toLowerCase();
-    const customerFullName = `${customer_first_name} ${customer_last_name}`;
+    const customerFullName = customer_name || `${customer_first_name || ''} ${customer_last_name || ''}`;
 
     return (
         <FontLoader>

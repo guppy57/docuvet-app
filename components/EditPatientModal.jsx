@@ -109,7 +109,7 @@ export default function EditPatientModal({
                 },
             });
         } else {
-            handlePatientMutation(existingCustomer.id);
+            handlePatientMutation(existingCustomer?.id);
         }
     };
 
