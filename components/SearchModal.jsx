@@ -15,7 +15,7 @@ import {
 import {
     MagnifyingGlass,
 } from 'phosphor-react-native';
-import SearchModalSkeleton from './SearchModalSkeleton';
+import SearchResultsSkeleton from './SearchResultsSkeleton';
 
 export default function SearchModal(props) {
     const {
@@ -82,18 +82,16 @@ export default function SearchModal(props) {
             </View>
             <View style={{ paddingHorizontal: 16 }}>{children}</View>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-                {isLoading ? (
-                    <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 48 }}>
-                        <SearchModalSkeleton showRight={showRightSideWhileLoading} />
-                    </ScrollView>
-                ) : (
-                    <ScrollView contentContainerStyle={{ paddingBottom: 48, paddingHorizontal: 16, }}>
-                        {filteredData.length === 0 ? <Text style={{
+                <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 48 }}>
+                    {isLoading ? ( 
+                        <SearchResultsSkeleton showRight={showRightSideWhileLoading} />
+                    ) : (
+                        filteredData.length === 0 ? <Text style={{
                             fontSize: 16,
                             color: '#00000070'
-                        }}>{noDataMessage}</Text> : filteredData.map(renderDatum)}
-                    </ScrollView>
-                )}
+                        }}>{noDataMessage}</Text> : filteredData.map(renderDatum)
+                    )}
+                </ScrollView>
             </TouchableWithoutFeedback>
         </FontLoader>
     );

@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import Skeleton from './Skeleton';
 
-export default function SearchModalSkeleton({ showRight }) {
+export default function SearchResultsSkeleton({ showRight }) {
     return (
         <View>
             <View style={{
