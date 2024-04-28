@@ -36,6 +36,16 @@ export default function CustomersAndPatients() {
         }
     }, [isConnected]);
 
+    // TODO: AddNewCustomerModal
+    const AddNewModal = activeTab === PATIENT_TAB ? AddNewPatientModal : ({ children }) => (
+        <Pressable onPress={async () => {
+            await removeCustomerDetail();
+            router.push('editCustomer');
+        }}>
+            {children}
+        </Pressable>
+    );
+
     return (
         <View style={{
             flex: 1,
@@ -54,22 +64,9 @@ export default function CustomersAndPatients() {
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
                 />
-                <Pressable
-                    style={{
-                        padding: 8
-                    }}
-                    onPress={async () => {
-                        if (activeTab === PATIENT_TAB) {
-                            await removePatientDetail();
-                            router.push('/editPatient');
-                        } else {
-                            await removeCustomerDetail();
-                            router.push('/editCustomer');
-                        }
-                    }}
-                >
+                <AddNewModal>
                     <Plus size={24} />
-                </Pressable>
+                </AddNewModal>
             </View>
             {/* Q: Why not just conditionally render? A: Re-rendering due to tab change causes refetch of data. Render both to prevent refetches */}
             {
