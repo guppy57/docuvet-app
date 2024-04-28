@@ -34,6 +34,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
+        console.log(error);
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:
@@ -45,7 +46,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${data.toString()}, params: ${params.toString()}`,
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params.toString()}`,
                 });
         }
         /* eslint-enable indent */
