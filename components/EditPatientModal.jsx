@@ -7,16 +7,17 @@ import { Portal, PortalHost } from '@gorhom/portal';
 import FormInput from './form/FormInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import RNPickerSelect from 'react-native-picker-select';
-import { getSpecies } from '../api/docuvet';
 import { FORREST, CHERRY } from '../constants/colors';
 import { AddressBook, ArrowRight, Plus, X } from 'phosphor-react-native';
 import CustomerSelectModal from './CustomerSelectModal';
 import CustomerRow from './CustomerRow';
 import {
     useMutation,
+    useQuery,
     useQueryClient
 } from '@tanstack/react-query';
 import { createPatient, createCustomer } from '../api/docuvet';
+import { speciesQuery } from '../utils/tanstack-queries';
 
 export default function EditPatientModal({
     parentOnPress,
@@ -24,19 +25,16 @@ export default function EditPatientModal({
     children
 }) {
     const [name, setName] = useState('');
-    const [species, setSpecies] = useState('');
     const [selectedSpecies, setSelectedSpecies] = useState(null);
-    const [loading, setLoading] = useState(false);
     const [existingCustomer, setExistingCustomer] = useState(null);
     const [newCustomerName, setNewCustomerName] = useState('');
     const [addingNew, setAddingNew] = useState(false);
+    const [isCreating, setIsCreating] = useState(false);
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
 
-    useEffect(() => {
-        getSpecies().then(({ species }) => setSpecies(species));
-    }, []);
+    const { data: species, isLoading } = useQuery(speciesQuery);
 
     const customerMutation = useMutation({
         mutationFn: (customer) => {
@@ -60,7 +58,7 @@ export default function EditPatientModal({
         }, {
             onSuccess: async (data) => {
                 await queryClient.invalidateQueries('patients');
-                setLoading(false);
+                setIsCreating(false);
                 handleClosePress();
                 setName('');
                 setSelectedSpecies(null);
@@ -71,13 +69,12 @@ export default function EditPatientModal({
             },
             onError: () => {
                 // TODO correctly redirect to error page with setParams
-                setLoading(false);
             },
         });
     };
 
     const handleSubmit = () => {
-        setLoading(true);
+        setIsCreating(true);
 
         if (parentOnSubmit) parentOnSubmit();
 
@@ -95,7 +92,6 @@ export default function EditPatientModal({
                 onError: (error) => {
                     console.log(error);
                     // TODO correctly redirect to error page with setParams
-                    setLoading(false);
                 },
             });
         } else {
@@ -320,7 +316,7 @@ export default function EditPatientModal({
                             right: 0,
                         }}
                     >
-                        {!loading && (
+                        {!isLoading && (
                             <View style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
@@ -339,7 +335,7 @@ export default function EditPatientModal({
                                 </Text>
                             </View>
                         )}
-                        {loading && (
+                        {isCreating && (
                             <View style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',

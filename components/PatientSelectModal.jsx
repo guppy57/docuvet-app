@@ -5,7 +5,6 @@ import {
     useCallback,
 } from 'react';
 import { removePatientDetail } from '../utils/async-storage';
-import { getPatients } from '../api/docuvet';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import SearchModal from './SearchModal';
@@ -14,6 +13,7 @@ import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 import EditPatientModal from './EditPatientModal';
 import { useQuery } from '@tanstack/react-query';
+import { patientsQuery } from '../utils/tanstack-queries';
 
 export default function PatientSelectModal({
     setPatient,
@@ -21,13 +21,10 @@ export default function PatientSelectModal({
     selectedPatientsIds = new Set(),
     children,
 }) {
-    const { data, isLoading } = useQuery({
-        queryKey: ['patients'],
-        queryFn: getPatients,
-    });
+    const { data: patients, isLoading } = useQuery(patientsQuery);
 
     // only display unselected patients and of the same customer
-    const filteredPatients = useMemo(() => data?.patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [data, customer]);
+    const filteredPatients = useMemo(() => patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [patients, customer]);
 
     const snapPoints = useMemo(() => ['90%'], []);
     const bottomSheetRef = useRef(null);

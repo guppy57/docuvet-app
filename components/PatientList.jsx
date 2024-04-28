@@ -1,9 +1,6 @@
 import { View } from 'react-native';
-import { setPatientDetail, } from '../utils/async-storage';
-import { router } from 'expo-router';
-import { getPatients } from '../api/docuvet';
-import { sortBy } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
+import { patientsQuery } from '../utils/tanstack-queries';
 import PatientRow from './PatientRow';
 import SearchList from './SearchList';
 import Loading from './Loading';
@@ -11,17 +8,10 @@ import Text from './SexyText';
 import FontLoader from './FontLoader';
 
 
-async function patientsQuery() {
-  const { patients } = await getPatients();
 
-  return sortBy(patients, ['name']);
-}
 
 export default function Patients() {
-  const { data: patients, isLoading, refetch } = useQuery({
-    queryKey: ['patientsQuery'],
-    queryFn: patientsQuery,
-  });
+  const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
 
   if (isLoading) {
     return <Loading />;
