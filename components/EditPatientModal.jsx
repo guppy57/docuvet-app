@@ -40,7 +40,7 @@ export default function EditPatientModal({
     const [existingCustomer, setExistingCustomer] = useState(null);
     const [newCustomerName, setNewCustomerName] = useState('');
     const [addingNew, setAddingNew] = useState(false);
-    const [isCreating, setIsCreating] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -79,8 +79,8 @@ export default function EditPatientModal({
             customer_id: customerId,
         }, {
             onSuccess: async (data) => {
-                await queryClient.invalidateQueries({ queryKey: 'patientsQuery' });
-                setIsCreating(false);
+                await queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
+                setIsSaving(false);
                 handleClosePress();
                 setName('');
                 setSelectedSpeciesId(null);
@@ -96,7 +96,7 @@ export default function EditPatientModal({
     };
 
     const handleSubmit = () => {
-        setIsCreating(true);
+        setIsSaving(true);
 
         if (parentOnSubmit) parentOnSubmit();
 
@@ -334,7 +334,7 @@ export default function EditPatientModal({
                             right: 0,
                         }}
                     >
-                        {!isLoading && (
+                        {!isLoading && !isSaving && (
                             <View style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
@@ -353,7 +353,7 @@ export default function EditPatientModal({
                                 </Text>
                             </View>
                         )}
-                        {isCreating && (
+                        {isSaving && (
                             <View style={{
                                 flexDirection: 'row',
                                 alignItems: 'center',
@@ -369,7 +369,7 @@ export default function EditPatientModal({
                                         color: 'white',
                                     }}
                                 >
-                                    Creating...
+                                    {patientToEdit ? 'Saving...' : 'Creating...'}
                                 </Text>
                             </View>
                         )}
