@@ -37,7 +37,7 @@ export default function PatientList() {
           const search = searchTerm.toLowerCase();
           return patient.name.toLowerCase().includes(search);
         }}
-        triggerRefetch={refetch}
+        refresh={refetch}
         loading={isLoading}
       >
         <View
