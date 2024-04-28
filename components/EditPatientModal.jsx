@@ -41,6 +41,7 @@ export default function EditPatientModal({
     const [newCustomerName, setNewCustomerName] = useState('');
     const [addingNew, setAddingNew] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
+    const [invalidInputs, setInvalidInputs] = useState(new Set());
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -95,7 +96,10 @@ export default function EditPatientModal({
         });
     };
 
+    const disabled = invalidInputs.size > 0 || isSaving || isLoading;
     const handleSubmit = () => {
+        if (disabled) return;
+
         setIsSaving(true);
 
         if (parentOnSubmit) parentOnSubmit();
@@ -117,10 +121,7 @@ export default function EditPatientModal({
         }
     };
 
-    const snapPoints = useMemo(() => ['57%'], []);
-
     const handleClosePress = () => modalRef.current?.close();
-
     const handleOpenPress = () => {
         if (parentOnPress) parentOnPress();
         modalRef.current?.snapToIndex(0);
@@ -128,6 +129,34 @@ export default function EditPatientModal({
 
     const renderBackdrop = useCallback((props) =>
         <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
+
+    const submitButtonText = selectedSpeciesId ? (isSaving ? (
+        patientToEdit ? 'Saving...' : 'Creating...'
+    ) : (
+        patientToEdit ? 'Save changes' : 'Create new patient'
+    )) : 'Select a species';
+
+    useEffect(() => {
+        if (selectedSpeciesId) {
+            setInvalidInputs((prevInvalidInputs) => {
+                const newInvalidInputs = new Set(prevInvalidInputs);
+
+                newInvalidInputs.delete('species');
+
+                return newInvalidInputs;
+            });
+
+            return;
+        }
+
+        setInvalidInputs((prevInvalidInputs) => {
+            const newInvalidInputs = new Set(prevInvalidInputs);
+
+            newInvalidInputs.add('species');
+
+            return newInvalidInputs;
+        });
+    }, [selectedSpeciesId]);
 
     return (
         <FontLoader>
@@ -138,7 +167,7 @@ export default function EditPatientModal({
                 <BottomSheet
                     index={-1}
                     ref={modalRef}
-                    snapPoints={snapPoints}
+                    snapPoints={['57%']}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
                     onClose={handleClosePress}
@@ -198,8 +227,10 @@ export default function EditPatientModal({
                             value={name}
                             onChange={setName}
                             style={{ marginBottom: 12 }}
+                            validate={(text) => text?.length}
+                            setInvalidInputs={setInvalidInputs}
                         />
-                        {species && (
+                        {!isLoading && (
                             <RNPickerSelect
                                 placeholder={{ label: 'Select a species', value: null }}
                                 style={{
@@ -215,6 +246,8 @@ export default function EditPatientModal({
                                         paddingRight: 30,
                                         backgroundColor: '#00000010',
                                         fontFamily: 'Satoshi-Regular',
+                                        borderColor: 'red',
+                                        borderWidth: invalidInputs.has('species') ? 1 : 0,
                                     },
                                     inputAndroid: {
                                         fontSize: 16,
@@ -225,6 +258,8 @@ export default function EditPatientModal({
                                         paddingRight: 30,
                                         backgroundColor: '#00000010',
                                         placeholderColor: 'rgba(0,0,0,0.5)',
+                                        fontFamily: 'Satoshi-Regular',
+                                        borderColor: 'red',
                                     }
                                 }}
                                 onValueChange={(value) => setSelectedSpeciesId(value)}
@@ -318,7 +353,7 @@ export default function EditPatientModal({
                             marginTop: 12,
                             paddingHorizontal: 24,
                             paddingVertical: 21,
-                            backgroundColor: FORREST,
+                            backgroundColor: disabled ? `${FORREST}50` : FORREST,
                             borderRadius: 300,
                             shadowColor: 'rgba(0,0,0,1)',
                             shadowOffset: {
@@ -334,45 +369,24 @@ export default function EditPatientModal({
                             right: 0,
                         }}
                     >
-                        {!isLoading && !isSaving && (
-                            <View style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}>
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 17,
-                                        marginLeft: 12,
-                                        letterSpacing: -0.4,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {patientToEdit ? 'Save changes' : 'Create new patient'}
-                                </Text>
-                            </View>
-                        )}
-                        {isSaving && (
-                            <View style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}>
-                                <ActivityIndicator color="white" />
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 17,
-                                        marginLeft: 12,
-                                        letterSpacing: -0.4,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {patientToEdit ? 'Saving...' : 'Creating...'}
-                                </Text>
-                            </View>
-                        )}
+                        <View style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}>
+                            {isSaving && <ActivityIndicator color="white" />}
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 12,
+                                    letterSpacing: -0.4,
+                                    color: 'white',
+                                }}
+                            >
+                                {submitButtonText}
+                            </Text>
+                        </View>
                     </Pressable>
                 </BottomSheet>
             </Portal>
