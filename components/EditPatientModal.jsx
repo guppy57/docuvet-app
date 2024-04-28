@@ -22,10 +22,11 @@ import { speciesQuery } from '../utils/tanstack-queries';
 export default function EditPatientModal({
     parentOnPress,
     parentOnSubmit,
-    children
+    children,
+    patientToEdit
 }) {
     const [name, setName] = useState('');
-    const [selectedSpecies, setSelectedSpecies] = useState(null);
+    const [selectedSpeciesId, setSelectedSpeciesId] = useState(null);
     const [existingCustomer, setExistingCustomer] = useState(null);
     const [newCustomerName, setNewCustomerName] = useState('');
     const [addingNew, setAddingNew] = useState(false);
@@ -33,6 +34,14 @@ export default function EditPatientModal({
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
+
+    useEffect(() => {
+        if (patientToEdit) {
+            setName(patientToEdit.name);
+            setSelectedSpeciesId(patientToEdit.species_id);
+            setExistingCustomer(patientToEdit.customer);
+        }
+    }, [patientToEdit]);
 
     const { data: species, isLoading } = useQuery(speciesQuery);
 
@@ -53,7 +62,7 @@ export default function EditPatientModal({
         // TODO allow customer_id to be null if the user doesn't set any customer
         patientMutation.mutate({
             name,
-            species_id: selectedSpecies,
+            species_id: selectedSpeciesId,
             customer_id: customerId,
         }, {
             onSuccess: async (data) => {
@@ -61,11 +70,11 @@ export default function EditPatientModal({
                 setIsCreating(false);
                 handleClosePress();
                 setName('');
-                setSelectedSpecies(null);
+                setSelectedSpeciesId(null);
                 setExistingCustomer(null);
                 setNewCustomerName('');
                 setAddingNew(false);
-                parentOnSubmit(data.patient);
+                if (parentOnSubmit) parentOnSubmit(data.patient);
             },
             onError: () => {
                 // TODO correctly redirect to error page with setParams
@@ -79,7 +88,6 @@ export default function EditPatientModal({
         if (parentOnSubmit) parentOnSubmit();
 
         if (addingNew) {
-            console.log(newCustomerName);
             // TODO: remove last_name and email after the API changes
             customerMutation.mutate({
                 first_name: newCustomerName,
@@ -210,7 +218,7 @@ export default function EditPatientModal({
                                         placeholderColor: 'rgba(0,0,0,0.5)',
                                     }
                                 }}
-                                onValueChange={(value) => setSelectedSpecies(value)}
+                                onValueChange={(value) => setSelectedSpeciesId(value)}
                                 items={species?.map(({ id, name }) => ({ label: name, value: id }))}
                             />
                         )}

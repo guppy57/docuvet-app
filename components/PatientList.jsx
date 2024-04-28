@@ -1,4 +1,5 @@
 import { View } from 'react-native';
+import { useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { patientsQuery } from '../utils/tanstack-queries';
 import PatientRow from './PatientRow';
@@ -6,9 +7,7 @@ import SearchList from './SearchList';
 import Loading from './Loading';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
-
-
-
+import EditPatientModal from './EditPatientModal';
 
 export default function Patients() {
   const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
@@ -22,6 +21,7 @@ export default function Patients() {
       <SearchList
         data={patients}
         renderDatum={(patient, index) => (
+          // TODO: Can't put EditPatientModel here because it causes a render of the modal for each patient
           <PatientRow
             key={patient.id}
             patient={patient}
