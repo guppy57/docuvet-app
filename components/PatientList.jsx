@@ -38,7 +38,6 @@ export default function PatientList() {
           return patient.name.toLowerCase().includes(search);
         }}
         refresh={refetch}
-        loading={isLoading}
       >
         <View
           style={{
