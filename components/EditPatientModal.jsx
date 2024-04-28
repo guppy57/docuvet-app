@@ -1,4 +1,9 @@
-import { useRef, useCallback, useMemo, useState, useEffect } from 'react';
+import {
+    useCallback,
+    useMemo,
+    useState,
+    useEffect
+} from 'react';
 import { Pressable, View, Dimensions, ActivityIndicator } from 'react-native';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
@@ -89,7 +94,7 @@ export default function EditPatientModal({
         if (parentOnSubmit) parentOnSubmit();
 
         if (addingNew) {
-            // TODO: remove last_name and email after the API changes
+            // TODO: remove last_name and email
             customerMutation.mutate({
                 first_name: newCustomerName,
                 last_name: '',
@@ -220,6 +225,7 @@ export default function EditPatientModal({
                                 }}
                                 onValueChange={(value) => setSelectedSpeciesId(value)}
                                 items={species?.map(({ id, name }) => ({ label: name, value: id }))}
+                                value={selectedSpeciesId}
                             />
                         )}
                         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
