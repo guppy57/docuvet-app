@@ -101,13 +101,13 @@ export default function AddNewPatientModal({
     };
 
     const snapPoints = useMemo(() => ['57%'], []);
-    const recorderRef = useRef(null);
+    const bottomSheetRef = useRef(null);
 
-    const handleClosePress = () => recorderRef.current?.close();
+    const handleClosePress = () => bottomSheetRef.current?.close();
 
     const handleOpenPress = () => {
         if (parentOnPress) parentOnPress();
-        recorderRef.current?.snapToIndex(0);
+        bottomSheetRef.current?.snapToIndex(0);
     };
 
     const renderBackdrop = useCallback((props) =>
@@ -121,7 +121,7 @@ export default function AddNewPatientModal({
             <Portal>
                 <BottomSheet
                     index={-1}
-                    ref={recorderRef}
+                    ref={bottomSheetRef}
                     snapPoints={snapPoints}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}

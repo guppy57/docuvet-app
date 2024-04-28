@@ -18,6 +18,7 @@ import CustomerList from '../../components/CustomerList';
 import PatientList from '../../components/PatientList';
 import SwitchTabs from '../../components/form/SwitchTabs';
 import NoNetwork from '../../components/NoNetwork';
+import AddNewPatientModal from '../../components/AddNewPatientModal';
 
 const PATIENT_TAB = 'Patients';
 const CUSTOMER_TAB = 'Customers';

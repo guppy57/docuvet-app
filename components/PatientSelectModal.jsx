@@ -1,12 +1,9 @@
 import { Pressable, View } from 'react-native';
 import {
-    useEffect,
-    useState,
     useMemo,
     useRef,
     useCallback,
 } from 'react';
-import { router } from 'expo-router';
 import { removePatientDetail } from '../utils/async-storage';
 import { getPatients } from '../api/docuvet';
 import Text from './SexyText';
@@ -33,10 +30,10 @@ export default function PatientSelectModal({
     const filteredPatients = useMemo(() => data?.patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [data, customer]);
 
     const snapPoints = useMemo(() => ['90%'], []);
-    const recorderRef = useRef(null);
+    const bottomSheetRef = useRef(null);
 
-    const handleClosePress = () => recorderRef.current?.close();
-    const handleOpenPress = () => recorderRef.current?.snapToIndex(0);
+    const handleClosePress = () => bottomSheetRef.current?.close();
+    const handleOpenPress = () => bottomSheetRef.current?.snapToIndex(0);
 
     const renderBackdrop = useCallback((props) =>
         <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
@@ -49,7 +46,7 @@ export default function PatientSelectModal({
             <Portal>
                 <BottomSheet
                     index={-1}
-                    ref={recorderRef}
+                    ref={bottomSheetRef}
                     snapPoints={snapPoints}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
