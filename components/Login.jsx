@@ -22,12 +22,15 @@ import {
 } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { ArrowLineUpRight } from 'phosphor-react-native';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [errorMessage, setErrorMessage] = useState('');
     const [loading, setLoading] = useState(false);
+
+    const queryClient = useQueryClient();
 
     const handleSignin = async () => {
         if (!email || !password) {
@@ -43,6 +46,8 @@ export default function Login() {
                 'We weren\'t able to sign you in. Please check your email and password and try again.'
             );
         }
+
+        await queryClient.resetQueries();
 
         const {
             account,
