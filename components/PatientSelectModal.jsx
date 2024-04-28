@@ -27,10 +27,11 @@ export default function PatientSelectModal({
     const filteredPatients = useMemo(() => patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [patients, customer]);
 
     const snapPoints = useMemo(() => ['90%'], []);
-    const bottomSheetRef = useRef(null);
+    const patientSelectModalRef = useRef(null);
+    const editPatientModalRef = useRef(null);
 
-    const handleClosePress = () => bottomSheetRef.current?.close();
-    const handleOpenPress = () => bottomSheetRef.current?.snapToIndex(0);
+    const handleClosePress = () => patientSelectModalRef.current?.close();
+    const handleOpenPress = () => patientSelectModalRef.current?.snapToIndex(0);
 
     const renderBackdrop = useCallback((props) =>
         <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
@@ -43,7 +44,7 @@ export default function PatientSelectModal({
             <Portal>
                 <BottomSheet
                     index={-1}
-                    ref={bottomSheetRef}
+                    ref={patientSelectModalRef}
                     snapPoints={snapPoints}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
@@ -82,6 +83,7 @@ export default function PatientSelectModal({
                         isVisible={true}
                         addNewComponent={
                             <EditPatientModal
+                                modalRef={editPatientModalRef}
                                 parentOnPress={async () => {
                                     handleClosePress();
                                     await removePatientDetail();

@@ -1,16 +1,14 @@
 import {
     useState,
-    useEffect
+    useEffect,
+    useRef
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
     View,
     Pressable
 } from 'react-native';
-import {
-    removeCustomerDetail,
-    removePatientDetail
-} from '../../utils/async-storage';
+import { removeCustomerDetail } from '../../utils/async-storage';
 import { router } from 'expo-router';
 import { Plus } from 'phosphor-react-native';
 import { useNetInfo } from '@react-native-community/netinfo';
@@ -37,6 +35,7 @@ export default function CustomersAndPatients() {
     }, [isConnected]);
 
     // TODO: AddNewCustomerModal
+    const modalRef = useRef(null);
     const AddNewModal = activeTab === PATIENT_TAB ? EditPatientModal : ({ children }) => (
         <Pressable onPress={async () => {
             await removeCustomerDetail();
@@ -64,7 +63,7 @@ export default function CustomersAndPatients() {
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
                 />
-                <AddNewModal>
+                <AddNewModal modalRef={modalRef}>
                     <Plus size={24} />
                 </AddNewModal>
             </View>

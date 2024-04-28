@@ -23,7 +23,8 @@ export default function EditPatientModal({
     parentOnPress,
     parentOnSubmit,
     children,
-    patientToEdit
+    patientToEdit,
+    modalRef
 }) {
     const [name, setName] = useState('');
     const [selectedSpeciesId, setSelectedSpeciesId] = useState(null);
@@ -108,13 +109,12 @@ export default function EditPatientModal({
     };
 
     const snapPoints = useMemo(() => ['57%'], []);
-    const bottomSheetRef = useRef(null);
 
-    const handleClosePress = () => bottomSheetRef.current?.close();
+    const handleClosePress = () => modalRef.current?.close();
 
     const handleOpenPress = () => {
         if (parentOnPress) parentOnPress();
-        bottomSheetRef.current?.snapToIndex(0);
+        modalRef.current?.snapToIndex(0);
     };
 
     const renderBackdrop = useCallback((props) =>
@@ -128,7 +128,7 @@ export default function EditPatientModal({
             <Portal>
                 <BottomSheet
                     index={-1}
-                    ref={bottomSheetRef}
+                    ref={modalRef}
                     snapPoints={snapPoints}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
