@@ -18,7 +18,7 @@ import CustomerList from '../../components/CustomerList';
 import PatientList from '../../components/PatientList';
 import SwitchTabs from '../../components/form/SwitchTabs';
 import NoNetwork from '../../components/NoNetwork';
-import AddNewPatientModal from '../../components/AddNewPatientModal';
+import EditPatientModal from '../../components/EditPatientModal';
 
 const PATIENT_TAB = 'Patients';
 const CUSTOMER_TAB = 'Customers';
@@ -37,7 +37,7 @@ export default function CustomersAndPatients() {
     }, [isConnected]);
 
     // TODO: AddNewCustomerModal
-    const AddNewModal = activeTab === PATIENT_TAB ? AddNewPatientModal : ({ children }) => (
+    const AddNewModal = activeTab === PATIENT_TAB ? EditPatientModal : ({ children }) => (
         <Pressable onPress={async () => {
             await removeCustomerDetail();
             router.push('editCustomer');

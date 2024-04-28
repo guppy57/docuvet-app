@@ -12,10 +12,13 @@ import { FORREST, CHERRY } from '../constants/colors';
 import { AddressBook, ArrowRight, Plus, X } from 'phosphor-react-native';
 import CustomerSelectModal from './CustomerSelectModal';
 import CustomerRow from './CustomerRow';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+    useMutation,
+    useQueryClient
+} from '@tanstack/react-query';
 import { createPatient, createCustomer } from '../api/docuvet';
 
-export default function AddNewPatientModal({ 
+export default function EditPatientModal({
     parentOnPress,
     parentOnSubmit,
     children
@@ -32,7 +35,7 @@ export default function AddNewPatientModal({
     const windowHeight = Dimensions.get('window').height;
 
     useEffect(() => {
-        getSpecies().then(({species}) => setSpecies(species));
+        getSpecies().then(({ species }) => setSpecies(species));
     }, []);
 
     const customerMutation = useMutation({
@@ -45,8 +48,8 @@ export default function AddNewPatientModal({
         mutationFn: (patient) => {
             return createPatient(patient);
         }
-    }); 
-        
+    });
+
 
     const handlePatientMutation = (customerId) => {
         // TODO allow customer_id to be null if the user doesn't set any customer
@@ -97,7 +100,7 @@ export default function AddNewPatientModal({
             });
         } else {
             handlePatientMutation(existingCustomer.id);
-        } 
+        }
     };
 
     const snapPoints = useMemo(() => ['57%'], []);
@@ -111,8 +114,8 @@ export default function AddNewPatientModal({
     };
 
     const renderBackdrop = useCallback((props) =>
-        <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);   
-    
+        <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
+
     return (
         <FontLoader>
             <Pressable onPress={handleOpenPress}>
@@ -170,9 +173,9 @@ export default function AddNewPatientModal({
                                 textAlign: 'center',
                             }}
                         >
-                New patient
+                            New patient
                         </Text>
-                        <View style={{ flex: 1 }} /> 
+                        <View style={{ flex: 1 }} />
                     </View>
                     <KeyboardAwareScrollView>
                         <FormInput
@@ -215,11 +218,11 @@ export default function AddNewPatientModal({
                                 items={species?.map(({ id, name }) => ({ label: name, value: id }))}
                             />
                         )}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                             <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 20, paddingTop: 24 }}>
                                 Add a Customer (optional)
                             </Text>
-                            <Pressable 
+                            <Pressable
                                 onPress={() => {
                                     if (addingNew) setNewCustomerName(null);
                                     else setExistingCustomer(null);
@@ -237,7 +240,7 @@ export default function AddNewPatientModal({
                                 placeholderColor={'rgba(0,0,0,0.5)'}
                                 value={newCustomerName}
                                 onChange={setNewCustomerName}
-                            /> 
+                            />
                         ) : (
                             <View>
                                 <CustomerSelectModal
@@ -246,7 +249,7 @@ export default function AddNewPatientModal({
                                     <View
                                         style={{
                                             flexDirection: 'row',
-                                            width: '100%',  
+                                            width: '100%',
                                             padding: 16,
                                             borderRadius: 12,
                                             alignItems: 'center',
@@ -255,7 +258,7 @@ export default function AddNewPatientModal({
                                         }}
                                     >
                                         {existingCustomer ? (
-                                            <CustomerRow 
+                                            <CustomerRow
                                                 customer={existingCustomer}
                                                 verticalPadding={0}
                                                 showDivider={false}
@@ -278,12 +281,12 @@ export default function AddNewPatientModal({
                                     </View>
                                 </CustomerSelectModal>
                                 {existingCustomer && (
-                                    <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                                    <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center' }}>
                                         <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
                                             setExistingCustomer(null);
                                         }}>
                                             <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
-                                              Unselect {existingCustomer?.first_name}
+                                                Unselect {existingCustomer?.first_name}
                                             </Text>
                                         </Pressable>
                                     </View>
@@ -331,8 +334,8 @@ export default function AddNewPatientModal({
                                         letterSpacing: -0.4,
                                         color: 'white',
                                     }}
-                                >                            
-                            Create new patient
+                                >
+                                    Create new patient
                                 </Text>
                             </View>
                         )}
@@ -351,7 +354,7 @@ export default function AddNewPatientModal({
                                         letterSpacing: -0.4,
                                         color: 'white',
                                     }}
-                                >                            
+                                >
                                     Creating...
                                 </Text>
                             </View>
@@ -359,7 +362,7 @@ export default function AddNewPatientModal({
                     </Pressable>
                 </BottomSheet>
             </Portal>
-            <PortalHost name="addNewPatientModal" />
+            <PortalHost name="EditPatientModal" />
         </FontLoader>
     );
 }

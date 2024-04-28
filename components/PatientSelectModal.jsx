@@ -12,7 +12,7 @@ import SearchModal from './SearchModal';
 import PatientRow from './PatientRow';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
-import AddNewPatientModal from './AddNewPatientModal';
+import EditPatientModal from './EditPatientModal';
 import { useQuery } from '@tanstack/react-query';
 
 export default function PatientSelectModal({
@@ -84,7 +84,7 @@ export default function PatientSelectModal({
                         }}
                         isVisible={true}
                         addNewComponent={
-                            <AddNewPatientModal
+                            <EditPatientModal
                                 parentOnPress={async () => {
                                     handleClosePress();
                                     await removePatientDetail();
@@ -103,7 +103,7 @@ export default function PatientSelectModal({
                                         fontSize: 16
                                     }}>Add New</Text>
                                 </View>
-                            </AddNewPatientModal>
+                            </EditPatientModal>
                         }
                         style={{
                             width: '100%',

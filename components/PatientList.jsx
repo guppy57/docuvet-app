@@ -36,8 +36,7 @@ export default function Patients() {
             key={patient.id}
             patient={patient}
             onPress={async () => {
-              await setPatientDetail(patient);
-              router.push('/editPatient');
+              // TODO: open EditPatientModal
             }}
             showDivider={index < patients.length - 1}
           />
