@@ -85,7 +85,7 @@ export default function Docustreams() {
 
     const refresh = async () => {
         setRefreshing(true);
-        await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+        await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
         setRefreshing(false);
     };
 

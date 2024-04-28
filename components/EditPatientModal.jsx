@@ -1,4 +1,9 @@
-import { useRef, useCallback, useMemo, useState, useEffect } from 'react';
+import {
+    useCallback,
+    useRef,
+    useState,
+    useEffect
+} from 'react';
 import { Pressable, View, Dimensions, ActivityIndicator } from 'react-native';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
@@ -7,33 +12,50 @@ import { Portal, PortalHost } from '@gorhom/portal';
 import FormInput from './form/FormInput';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import RNPickerSelect from 'react-native-picker-select';
-import { getSpecies } from '../api/docuvet';
 import { FORREST, CHERRY } from '../constants/colors';
 import { AddressBook, ArrowRight, Plus, X } from 'phosphor-react-native';
 import CustomerSelectModal from './CustomerSelectModal';
 import CustomerRow from './CustomerRow';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createPatient, createCustomer } from '../api/docuvet';
+import {
+    useMutation,
+    useQuery,
+    useQueryClient
+} from '@tanstack/react-query';
+import {
+    createPatient,
+    updatePatient,
+    createCustomer
+} from '../api/docuvet';
+import { speciesQuery } from '../utils/tanstack-queries';
 
-export default function AddNewPatientModal({ 
+export default function EditPatientModal({
     parentOnPress,
     parentOnSubmit,
-    children
+    children,
+    patientToEdit,
+    modalRef
 }) {
     const [name, setName] = useState('');
-    const [species, setSpecies] = useState('');
-    const [selectedSpecies, setSelectedSpecies] = useState(null);
-    const [loading, setLoading] = useState(false);
+    const [selectedSpeciesId, setSelectedSpeciesId] = useState(null);
     const [existingCustomer, setExistingCustomer] = useState(null);
     const [newCustomerName, setNewCustomerName] = useState('');
     const [addingNew, setAddingNew] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [invalidInputs, setInvalidInputs] = useState(new Set());
+    const isFirstRender = useRef(!Boolean(patientToEdit));
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
 
     useEffect(() => {
-        getSpecies().then(({species}) => setSpecies(species));
-    }, []);
+        if (patientToEdit) {
+            setName(patientToEdit.name);
+            setSelectedSpeciesId(patientToEdit.species_id);
+            setExistingCustomer(patientToEdit.customer);
+        }
+    }, [patientToEdit]);
+
+    const { data: species, isLoading } = useQuery(speciesQuery);
 
     const customerMutation = useMutation({
         mutationFn: (customer) => {
@@ -43,48 +65,51 @@ export default function AddNewPatientModal({
 
     const patientMutation = useMutation({
         mutationFn: (patient) => {
+            console.log(patient);
+            if (patient.id) return updatePatient(patient);
             return createPatient(patient);
         }
-    }); 
-        
+    });
+
 
     const handlePatientMutation = (customerId) => {
         // TODO allow customer_id to be null if the user doesn't set any customer
         patientMutation.mutate({
+            id: patientToEdit?.id,
             name,
-            species_id: selectedSpecies,
+            species_id: selectedSpeciesId,
             customer_id: customerId,
         }, {
             onSuccess: async (data) => {
-                await queryClient.invalidateQueries('patients');
-                setLoading(false);
+                await queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
+                setIsSaving(false);
                 handleClosePress();
                 setName('');
-                setSelectedSpecies(null);
+                setSelectedSpeciesId(null);
                 setExistingCustomer(null);
                 setNewCustomerName('');
                 setAddingNew(false);
-                parentOnSubmit(data.patient);
+                isFirstRender.current = true;
+                if (parentOnSubmit) parentOnSubmit(data.patient);
             },
             onError: () => {
                 // TODO correctly redirect to error page with setParams
-                setLoading(false);
             },
         });
     };
 
+    const hasSpeciesError = !selectedSpeciesId && !isFirstRender.current;
+    const disabled = invalidInputs.size > 0 || isSaving || isLoading || hasSpeciesError;
     const handleSubmit = () => {
-        setLoading(true);
+        if (disabled) return;
+
+        setIsSaving(true);
 
         if (parentOnSubmit) parentOnSubmit();
 
         if (addingNew) {
-            console.log(newCustomerName);
-            // TODO: remove last_name and email after the API changes
             customerMutation.mutate({
-                first_name: newCustomerName,
-                last_name: '',
-                email: '',
+                name: newCustomerName,
             }, {
                 onSuccess: (data) => {
                     handlePatientMutation(data.customer.id);
@@ -92,27 +117,55 @@ export default function AddNewPatientModal({
                 onError: (error) => {
                     console.log(error);
                     // TODO correctly redirect to error page with setParams
-                    setLoading(false);
                 },
             });
         } else {
-            handlePatientMutation(existingCustomer.id);
-        } 
+            handlePatientMutation(existingCustomer?.id);
+        }
     };
 
-    const snapPoints = useMemo(() => ['57%'], []);
-    const recorderRef = useRef(null);
-
-    const handleClosePress = () => recorderRef.current?.close();
-
+    const handleClosePress = () => modalRef.current?.close();
     const handleOpenPress = () => {
         if (parentOnPress) parentOnPress();
-        recorderRef.current?.snapToIndex(0);
+        modalRef.current?.snapToIndex(0);
     };
 
     const renderBackdrop = useCallback((props) =>
-        <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);   
-    
+        <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
+
+    const submitButtonText = selectedSpeciesId ? (isSaving ? (
+        patientToEdit ? 'Saving...' : 'Creating...'
+    ) : (
+        patientToEdit ? 'Save changes' : 'Create new patient'
+    )) : 'Select a species';
+
+    useEffect(() => {
+        if (isFirstRender.current) {
+            isFirstRender.current = false;
+            return;
+        }
+
+        if (selectedSpeciesId) {
+            setInvalidInputs((prevInvalidInputs) => {
+                const newInvalidInputs = new Set(prevInvalidInputs);
+
+                newInvalidInputs.delete('species');
+
+                return newInvalidInputs;
+            });
+
+            return;
+        }
+
+        setInvalidInputs((prevInvalidInputs) => {
+            const newInvalidInputs = new Set(prevInvalidInputs);
+
+            newInvalidInputs.add('species');
+
+            return newInvalidInputs;
+        });
+    }, [selectedSpeciesId]);
+
     return (
         <FontLoader>
             <Pressable onPress={handleOpenPress}>
@@ -121,8 +174,8 @@ export default function AddNewPatientModal({
             <Portal>
                 <BottomSheet
                     index={-1}
-                    ref={recorderRef}
-                    snapPoints={snapPoints}
+                    ref={modalRef}
+                    snapPoints={['57%']}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
                     onClose={handleClosePress}
@@ -170,9 +223,9 @@ export default function AddNewPatientModal({
                                 textAlign: 'center',
                             }}
                         >
-                New patient
+                            {patientToEdit ? 'Edit Patient' : 'New patient'}
                         </Text>
-                        <View style={{ flex: 1 }} /> 
+                        <View style={{ flex: 1 }} />
                     </View>
                     <KeyboardAwareScrollView>
                         <FormInput
@@ -182,8 +235,10 @@ export default function AddNewPatientModal({
                             value={name}
                             onChange={setName}
                             style={{ marginBottom: 12 }}
+                            validate={(text) => text?.length}
+                            setInvalidInputs={setInvalidInputs}
                         />
-                        {species && (
+                        {!isLoading && (
                             <RNPickerSelect
                                 placeholder={{ label: 'Select a species', value: null }}
                                 style={{
@@ -199,6 +254,8 @@ export default function AddNewPatientModal({
                                         paddingRight: 30,
                                         backgroundColor: '#00000010',
                                         fontFamily: 'Satoshi-Regular',
+                                        borderColor: 'red',
+                                        borderWidth: hasSpeciesError ? 1 : 0,
                                     },
                                     inputAndroid: {
                                         fontSize: 16,
@@ -209,17 +266,20 @@ export default function AddNewPatientModal({
                                         paddingRight: 30,
                                         backgroundColor: '#00000010',
                                         placeholderColor: 'rgba(0,0,0,0.5)',
+                                        fontFamily: 'Satoshi-Regular',
+                                        borderColor: 'red',
                                     }
                                 }}
-                                onValueChange={(value) => setSelectedSpecies(value)}
+                                onValueChange={(value) => setSelectedSpeciesId(value)}
                                 items={species?.map(({ id, name }) => ({ label: name, value: id }))}
+                                value={selectedSpeciesId}
                             />
                         )}
-                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'}}>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
                             <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 20, paddingTop: 24 }}>
                                 Add a Customer (optional)
                             </Text>
-                            <Pressable 
+                            <Pressable
                                 onPress={() => {
                                     if (addingNew) setNewCustomerName(null);
                                     else setExistingCustomer(null);
@@ -237,7 +297,7 @@ export default function AddNewPatientModal({
                                 placeholderColor={'rgba(0,0,0,0.5)'}
                                 value={newCustomerName}
                                 onChange={setNewCustomerName}
-                            /> 
+                            />
                         ) : (
                             <View>
                                 <CustomerSelectModal
@@ -246,7 +306,7 @@ export default function AddNewPatientModal({
                                     <View
                                         style={{
                                             flexDirection: 'row',
-                                            width: '100%',  
+                                            width: '100%',
                                             padding: 16,
                                             borderRadius: 12,
                                             alignItems: 'center',
@@ -255,7 +315,7 @@ export default function AddNewPatientModal({
                                         }}
                                     >
                                         {existingCustomer ? (
-                                            <CustomerRow 
+                                            <CustomerRow
                                                 customer={existingCustomer}
                                                 verticalPadding={0}
                                                 showDivider={false}
@@ -278,12 +338,12 @@ export default function AddNewPatientModal({
                                     </View>
                                 </CustomerSelectModal>
                                 {existingCustomer && (
-                                    <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center'}}>
+                                    <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center' }}>
                                         <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
                                             setExistingCustomer(null);
                                         }}>
                                             <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
-                                              Unselect {existingCustomer?.first_name}
+                                                Unselect {existingCustomer?.first_name}
                                             </Text>
                                         </Pressable>
                                     </View>
@@ -301,7 +361,7 @@ export default function AddNewPatientModal({
                             marginTop: 12,
                             paddingHorizontal: 24,
                             paddingVertical: 21,
-                            backgroundColor: FORREST,
+                            backgroundColor: disabled ? `${FORREST}50` : FORREST,
                             borderRadius: 300,
                             shadowColor: 'rgba(0,0,0,1)',
                             shadowOffset: {
@@ -317,49 +377,28 @@ export default function AddNewPatientModal({
                             right: 0,
                         }}
                     >
-                        {!loading && (
-                            <View style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}>
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 17,
-                                        marginLeft: 12,
-                                        letterSpacing: -0.4,
-                                        color: 'white',
-                                    }}
-                                >                            
-                            Create new patient
-                                </Text>
-                            </View>
-                        )}
-                        {loading && (
-                            <View style={{
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                            }}>
-                                <ActivityIndicator color="white" />
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 17,
-                                        marginLeft: 12,
-                                        letterSpacing: -0.4,
-                                        color: 'white',
-                                    }}
-                                >                            
-                                    Creating...
-                                </Text>
-                            </View>
-                        )}
+                        <View style={{
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                        }}>
+                            {isSaving && <ActivityIndicator color="white" />}
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 12,
+                                    letterSpacing: -0.4,
+                                    color: 'white',
+                                }}
+                            >
+                                {submitButtonText}
+                            </Text>
+                        </View>
                     </Pressable>
                 </BottomSheet>
             </Portal>
-            <PortalHost name="addNewPatientModal" />
+            <PortalHost name="EditPatientModal" />
         </FontLoader>
     );
 }

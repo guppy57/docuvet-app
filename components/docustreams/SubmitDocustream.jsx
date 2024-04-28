@@ -55,7 +55,7 @@ async function submitDocustreamQuery() {
 }
 
 export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
-    const [patient, setPatient] = useState(null);  
+    const [patient, setPatient] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const windowWidth = Dimensions.get('window').width;
 
@@ -65,7 +65,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
 
     useEffect(() => {
         if (isConnected) {
-            queryClient.invalidateQueries(['submitDocustreamQuery']);
+            queryClient.invalidateQueries({ queryKey: ['submitDocustreamQuery'] });
         }
     }, [isConnected]);
 
@@ -236,8 +236,8 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 await removeDocustreamRecordings(docustream.id);
 
                                                 Promise.all([
-                                                    queryClient.invalidateQueries(['inProgressDocustreams']),
-                                                    queryClient.invalidateQueries(['docustreams']),
+                                                    queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] }),
+                                                    queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] }),
                                                 ]);
 
                                                 if (afterSubmit) afterSubmit();
@@ -280,7 +280,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             <View
                                                 style={{
                                                     flexDirection: 'row',
-                                                    width: '100%',  
+                                                    width: '100%',
                                                     padding: 16,
                                                     borderRadius: 12,
                                                     backgroundColor: 'rgba(0,0,0,0.04)',
@@ -321,7 +321,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 setPatient(null);
                                             }}>
                                                 <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
-                                              Unselect {patient?.name}
+                                                    Unselect {patient?.name}
                                                 </Text>
                                             </Pressable>
                                         )}

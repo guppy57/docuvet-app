@@ -236,7 +236,7 @@ export default function EditCustomer() {
               newCustomerId = newCustomer.id;
             }
 
-            await queryClient.invalidateQueries('customersQuery');
+            await queryClient.invalidateQueries({ queryKey: ['customersQuery']});
 
             router.back();
             router.setParams({

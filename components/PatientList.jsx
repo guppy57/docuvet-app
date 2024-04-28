@@ -1,22 +1,21 @@
 import { View } from 'react-native';
-import { setPatientDetail, } from '../utils/async-storage';
-import { router } from 'expo-router';
-import { getPatients } from '../api/docuvet';
-import { sortBy } from 'lodash';
+import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { patientsQuery } from '../utils/tanstack-queries';
 import PatientRow from './PatientRow';
 import SearchList from './SearchList';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
+import EditPatientModal from './EditPatientModal';
 
 export default function Patients() {
     const { data: patients, isLoading, refetch } = useQuery({
-        queryKey: ['patients'],
-        queryFn: async () => {
-            const { patients } = await getPatients();
-            return sortBy(patients, ['name']);
-        },
+        queryKey: ['patientsQuery'],
+        queryFn: patientsQuery,
     });
+
+    const [patientToEdit, setPatientToEdit] = useState({});
+    const editPatientModalRef = useRef(null);
 
     return (
         <FontLoader>
@@ -24,11 +23,11 @@ export default function Patients() {
                 data={patients}
                 renderDatum={(patient, index) => (
                     <PatientRow
-                        key={patient.id}
+                        key={index}
                         patient={patient}
                         onPress={async () => {
-                            await setPatientDetail(patient);
-                            router.push('/editPatient');
+                            setPatientToEdit(patient);
+                            editPatientModalRef.current.snapToIndex(0);
                         }}
                         showDivider={index < patients.length - 1}
                     />
@@ -37,7 +36,7 @@ export default function Patients() {
                     const search = searchTerm.toLowerCase();
                     return patient.name.toLowerCase().includes(search);
                 }}
-                triggerRefetch={refetch}
+                refresh={refetch}
                 isLoading={isLoading}
             >
                 <View
@@ -52,6 +51,10 @@ export default function Patients() {
                     <Text>Owner</Text>
                 </View>
             </SearchList>
+            <EditPatientModal
+                patientToEdit={patientToEdit}
+                modalRef={editPatientModalRef}
+            />
         </FontLoader>
     );
 }

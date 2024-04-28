@@ -59,7 +59,7 @@ export default function DocuStreamDetails() {
     const deleteMutation = useMutation({
         mutationFn: () => deleteDocustream(docustream.id),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
             router.push('docustreams');
         },
     });
@@ -71,7 +71,7 @@ export default function DocuStreamDetails() {
                 status,
             }),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
             router.push('docustreams');
         },
     });
