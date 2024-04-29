@@ -26,6 +26,7 @@ import {
     updatePatient,
     createCustomer
 } from '../api/docuvet';
+import { router } from 'expo-router';
 import { speciesQuery } from '../utils/tanstack-queries';
 
 export default function EditPatientModal({
@@ -65,7 +66,6 @@ export default function EditPatientModal({
 
     const patientMutation = useMutation({
         mutationFn: (patient) => {
-            console.log(patient);
             if (patient.id) return updatePatient(patient);
             return createPatient(patient);
         }
@@ -73,7 +73,6 @@ export default function EditPatientModal({
 
 
     const handlePatientMutation = (customerId) => {
-        // TODO allow customer_id to be null if the user doesn't set any customer
         patientMutation.mutate({
             id: patientToEdit?.id,
             name,
@@ -93,7 +92,10 @@ export default function EditPatientModal({
                 if (parentOnSubmit) parentOnSubmit(data.patient);
             },
             onError: () => {
-                // TODO correctly redirect to error page with setParams
+                router.push('/error');
+                router.setParams({
+                    errorMessage: JSON.stringify(error),
+                });
             },
         });
     };
@@ -115,8 +117,10 @@ export default function EditPatientModal({
                     handlePatientMutation(data.customer.id);
                 },
                 onError: (error) => {
-                    console.log(error);
-                    // TODO correctly redirect to error page with setParams
+                    router.push('/error');
+                    router.setParams({
+                        errorMessage: JSON.stringify(error),
+                    });
                 },
             });
         } else {

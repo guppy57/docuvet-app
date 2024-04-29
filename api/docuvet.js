@@ -34,7 +34,6 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
-        console.log(error);
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:

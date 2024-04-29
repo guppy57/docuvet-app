@@ -5,7 +5,6 @@ import {
 import { sortBy } from 'lodash';
 
 async function patientsQueryFn() {
-    console.log('patientsQueryFn');
     const { patients } = await getPatients();
 
     return sortBy(patients, ['name']);
