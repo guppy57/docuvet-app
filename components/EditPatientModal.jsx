@@ -50,7 +50,6 @@ export default function EditPatientModal({
     const [addingNew, setAddingNew] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [invalidInputs, setInvalidInputs] = useState(new Set());
-    const isFirstRender = useRef(!patientToEdit);
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -95,7 +94,6 @@ export default function EditPatientModal({
                 setExistingCustomer(null);
                 setNewCustomerName('');
                 setAddingNew(false);
-                isFirstRender.current = true;
                 if (parentOnSubmit) parentOnSubmit(data.patient);
             },
             onError: () => {
@@ -107,8 +105,7 @@ export default function EditPatientModal({
         });
     };
 
-    const hasSpeciesError = !selectedSpeciesId && !isFirstRender.current;
-    const disabled = invalidInputs.size > 0 || isSaving || isLoading || hasSpeciesError;
+    const disabled = invalidInputs.size > 0 || isSaving || isLoading;
     const handleSubmit = () => {
         if (disabled) return;
 
@@ -159,11 +156,6 @@ export default function EditPatientModal({
     )) : 'Add details first';
 
     useEffect(() => {
-        if (isFirstRender.current) {
-            isFirstRender.current = false;
-            return;
-        }
-
         if (selectedSpeciesId) {
             setInvalidInputs((prevInvalidInputs) => {
                 const newInvalidInputs = new Set(prevInvalidInputs);
@@ -275,8 +267,6 @@ export default function EditPatientModal({
                                         paddingRight: 30,
                                         backgroundColor: '#00000010',
                                         fontFamily: 'Satoshi-Regular',
-                                        borderColor: 'red',
-                                        borderWidth: hasSpeciesError ? 1 : 0,
                                     },
                                     inputAndroid: {
                                         fontSize: 16,
@@ -288,7 +278,6 @@ export default function EditPatientModal({
                                         backgroundColor: '#00000010',
                                         placeholderColor: 'rgba(0,0,0,0.5)',
                                         fontFamily: 'Satoshi-Regular',
-                                        borderColor: 'red',
                                     }
                                 }}
                                 onValueChange={(value) => setSelectedSpeciesId(value)}
