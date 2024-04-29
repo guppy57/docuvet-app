@@ -157,7 +157,7 @@ export default function Error() {
                                 <Text type="Bold" style={{ fontSize: 18, color: '#E98610', letterSpacing: -0.4, paddingBottom: 6 }}>
                                 Medium
                                 </Text>
-                                <Text style="Medium" style={{ fontSize: 16, color: '#E98610', letterSpacing: -0.4 }}>
+                                <Text type="Medium" style={{ fontSize: 16, color: '#E98610', letterSpacing: -0.4 }}>
                                 I&apos;m annoyed but I&apos;ll live.
                                 </Text>
                             </Pressable>
