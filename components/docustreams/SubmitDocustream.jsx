@@ -1,6 +1,8 @@
 import {
     View,
     Pressable,
+    ScrollView,
+    Dimensions,
 } from 'react-native';
 import {
     useState,
@@ -23,7 +25,7 @@ import {
     getAppointmentTypes,
     updateDocustream,
 } from '../../api/docuvet';
-import { FORREST } from '../../constants/colors';
+import { CHERRY, FORREST } from '../../constants/colors';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import ButtonSelectList from '../../components/ButtonSelectList';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
@@ -34,6 +36,12 @@ import {
     useNetInfo,
 } from '@react-native-community/netinfo';
 import NoNetwork from '../NoNetwork';
+import {
+    Stethoscope,
+    ArrowRight
+} from 'phosphor-react-native';
+import PatientSelectModal from '../../components/PatientSelectModal';
+import PatientRow from '../../components/PatientRow';
 
 async function submitDocustreamQuery() {
     const { isConnected } = await fetchNetInfo();
@@ -47,7 +55,9 @@ async function submitDocustreamQuery() {
 }
 
 export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
+    const [patient, setPatient] = useState(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const windowWidth = Dimensions.get('window').width;
 
     const queryClient = useQueryClient();
 
@@ -55,7 +65,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
 
     useEffect(() => {
         if (isConnected) {
-            queryClient.invalidateQueries(['submitDocustreamQuery']);
+            queryClient.invalidateQueries({ queryKey: ['submitDocustreamQuery'] });
         }
     }, [isConnected]);
 
@@ -68,7 +78,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
     const day = startDateTime.getDate();
     const month = getMonth(startDateTime.getMonth());
 
-    const snapPoints = useMemo(() => ['60%', '75%', '90%'], []);
+    const snapPoints = useMemo(() => ['60%', '75%', '93%'], []);
     const bottomSheetRef = useRef(null);
 
     const renderBackdrop = useCallback((props) =>
@@ -78,7 +88,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
         <FontLoader>
             <Pressable onPress={async () => {
                 await parentOnPress();
-                bottomSheetRef.current?.snapToIndex(0);
+                bottomSheetRef.current?.snapToIndex(2);
             }}>
                 {children}
             </Pressable>
@@ -150,10 +160,11 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                 !isConnected ? <NoNetwork
                                     message={'You\'ll be able to submit your DocuStream once you\'re back online.'}
                                     onTryAgain={refetch}
-                                /> : <View
-                                    style={{
+                                /> : <ScrollView
+                                    contentContainerStyle={{
                                         alignItems: 'center',
                                         justifyContent: 'space-between',
+                                        paddingBottom: 48,
                                     }}
                                 >
                                     <View
@@ -191,36 +202,6 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             </Text>
                                             {` ${makeTimeDisplay(new Date(startDateTime))} `}
                                         </Text>
-                                        <Text
-                                            type='Medium'
-                                            style={{
-                                                fontSize: 16,
-                                                textAlign: 'center',
-                                                opacity: 0.5,
-                                                marginBottom: 18,
-                                            }}
-                                        >
-                                            <Text
-                                                type='Bold'
-                                                style={{
-                                                    fontSize: 16,
-                                                }}
-                                            >
-                                                Note:{' '}
-                                            </Text>
-                                            You
-                                            <Text
-                                                type='Medium'
-                                                style={{
-                                                    fontSize: 16,
-                                                    color: 'red',
-                                                }}
-                                            >
-                                                {' '}
-                                                cannot{' '}
-                                            </Text>
-                                            update your recordings after selecting an appointment type
-                                        </Text>
                                         {!isLoading && <ButtonSelectList
                                             buttons={appointmentTypes.map(
                                                 ({ id, title }) => ({
@@ -246,6 +227,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 await updateDocustream({
                                                     id: docustream.id,
                                                     appointment_type_id: appointmentTypeId,
+                                                    patient_id: patient?.id || null,
                                                 });
                                                 await submitDocustreamAudio(
                                                     docustream.id,
@@ -254,19 +236,19 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                 await removeDocustreamRecordings(docustream.id);
 
                                                 Promise.all([
-                                                    queryClient.invalidateQueries(['inProgressDocustreams']),
-                                                    queryClient.invalidateQueries(['docustreams']),
+                                                    queryClient.invalidateQueries({ queryKey: ['inProgressDocustreams'] }),
+                                                    queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] }),
                                                 ]);
 
                                                 if (afterSubmit) afterSubmit();
 
                                                 bottomSheetRef.current?.close();
+                                                setPatient(null);
+
                                                 router.push('(tabs)/docustreams');
                                                 router.setParams({
                                                     scrollToTopOfPipeline: true
                                                 });
-
-                                                await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
 
                                                 setIsSubmitting(false);
                                             }}
@@ -276,7 +258,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             containerStyle={{
                                                 alignItems: 'center',
                                                 justifyContent: 'center',
-                                                paddingBottom: 48,
+                                                paddingBottom: 24,
                                             }}
                                             buttonStyle={{
                                                 marginBottom: 8,
@@ -285,8 +267,67 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             }}
                                             disabled={isSubmitting}
                                         />}
+                                        <Text type="Medium" style={{
+                                            fontSize: 16,
+                                            color: FORREST,
+                                            letterSpacing: -0.1,
+                                        }}>Optionally, attach a patient before submitting</Text>
+                                        <PatientSelectModal
+                                            setPatient={(patient) => {
+                                                setPatient(patient);
+                                            }}
+                                        >
+                                            <View
+                                                style={{
+                                                    flexDirection: 'row',
+                                                    width: '100%',
+                                                    padding: 16,
+                                                    borderRadius: 12,
+                                                    backgroundColor: 'rgba(0,0,0,0.04)',
+                                                    borderColor: 'rgba(0,0,0,0.08)',
+                                                    borderWidth: 1,
+                                                    alignItems: 'center',
+                                                    justifyContent: 'space-between',
+                                                    marginTop: 16
+                                                }}
+                                            >
+                                                {patient ? <PatientRow
+                                                    patient={patient}
+                                                    showDivider={false}
+                                                    customerText={windowWidth > 550 ? 'owned by ' : ''}
+                                                    verticalPadding={0}
+                                                    disabled={true}
+                                                    style={{
+                                                        flex: 1,
+                                                        paddingRight: 8
+                                                    }}
+                                                /> : <View style={{
+                                                    flex: 1,
+                                                    flexDirection: 'row',
+                                                    alignItems: 'center',
+                                                }}>
+                                                    <Stethoscope weight="bold" size={20} color="rgba(0,0,0,0.6)" />
+                                                    <Text style={{
+                                                        color: 'rgba(0,0,0,0.6)',
+                                                        fontSize: 16,
+                                                        marginLeft: 8
+                                                    }}>Select Patient</Text>
+                                                </View>}
+                                                <ArrowRight size={20} color='rgba(0,0,0,0.6)' />
+                                            </View>
+                                        </PatientSelectModal>
+                                        {patient && (
+                                            <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
+                                                setPatient(null);
+                                            }}>
+                                                <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
+                                                    Unselect {patient?.name}
+                                                </Text>
+                                            </Pressable>
+                                        )}
                                     </View>
-                                </View>}
+                                </ScrollView>
+                            }
                         </View>
                     )}
                 </BottomSheet>

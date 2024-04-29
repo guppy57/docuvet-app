@@ -9,6 +9,7 @@ import {
     Alert,
     ActivityIndicator,
     ScrollView,
+    Dimensions,
 } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
@@ -19,6 +20,7 @@ import {
     PencilSimpleLine,
     SealCheck,
     ArrowLineLeft,
+    SealQuestion,
 } from 'phosphor-react-native';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { SPECIES } from '../constants/species';
@@ -43,6 +45,7 @@ export default function DocuStreamDetails() {
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
+    const windowHeight = Dimensions.get('window').height;
 
     const shadowStyle = {
         shadowColor: 'rgba(255,255,255,1)',
@@ -58,7 +61,7 @@ export default function DocuStreamDetails() {
     const deleteMutation = useMutation({
         mutationFn: () => deleteDocustream(docustream.id),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
             router.push('docustreams');
         },
     });
@@ -70,7 +73,7 @@ export default function DocuStreamDetails() {
                 status,
             }),
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
             router.push('docustreams');
         },
     });
@@ -247,55 +250,91 @@ export default function DocuStreamDetails() {
                                     </Text>
                                 </View>
                             </View>
-                            {docustream.inferred_patient_name &&
-              docustream.inferred_patient_species ? (
-                                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-                                        {!SPECIES.includes(
-                                            docustream.inferred_patient_species.toLowerCase()
-                                        ) ? (
-                                                <View
-                                                    style={{
-                                                        width: 52,
-                                                        height: 52,
-                                                        marginRight: 12,
-                                                        backgroundColor: 'rgba(255,255,255,0.7)',
-                                                        borderRadius: 100,
-                                                    }}
-                                                />
-                                            ) : (
-                                                createIconImage(
-                                                    `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                                                    {
-                                                        width: 52,
-                                                        height: 52,
-                                                        marginRight: 12,
-                                                    }
-                                                )
-                                            )}
-                                        <View>
-                                            <Text
-                                                type="Medium"
+                            {docustream.patient ? (
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                    {createIconImage(
+                                        `patients/${docustream.patient.species.name.toLowerCase()}/${docustream.patient.species.name.toLowerCase()}_${docustream.patient.icon_int}.svg`,
+                                        {
+                                            width: 52,
+                                            height: 52,
+                                            marginRight: 12,
+                                        }
+                                    )}
+                                    <View>
+                                        <Text
+                                            type="Medium"
+                                            style={{
+                                                color: 'rgba(255, 255, 255, 0.77)',
+                                                fontSize: 16,
+                                                marginBottom: 4,
+                                                letterSpacing: -0.3,
+                                            }}
+                                        >
+                      Attached patient
+                                        </Text>
+                                        <Text type="Bold" style={{ color: 'white', fontSize: 20 }}>
+                                            {docustream.patient.name}{' '}
+                                            <Text style={{ color: '#DDDDDD' }}>as </Text>
+                                            {`${docustream.patient.species.name
+                                                .substring(0, 1)
+                                                .toUpperCase()}${docustream.patient.species.name.substring(
+                                                1
+                                            )}`}
+                                        </Text>
+                                    </View>
+                                </View>
+                            ) : (
+                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                    {!SPECIES.includes(
+                                        docustream.inferred_patient_species.toLowerCase()
+                                    ) ? (
+                                            <View
                                                 style={{
-                                                    color: 'rgba(255, 255, 255, 0.77)',
-                                                    fontSize: 16,
-                                                    marginBottom: 4,
-                                                    letterSpacing: -0.3,
+                                                    width: 52,
+                                                    height: 52,
+                                                    marginRight: 12,
+                                                    backgroundColor: 'rgba(255,255,255,0.6)',
+                                                    borderRadius: 100,
+                                                    justifyContent: 'center',
+                                                    alignItems: 'center',
                                                 }}
                                             >
-                      Inferred Patient
-                                            </Text>
-                                            <Text type="Bold" style={{ color: 'white', fontSize: 20 }}>
-                                                {docustream.inferred_patient_name}{' '}
-                                                <Text style={{ color: '#DDDDDD' }}>as </Text>
-                                                {`${docustream.inferred_patient_species
-                                                    .substring(0, 1)
-                                                    .toUpperCase()}${docustream.inferred_patient_species.substring(
-                                                    1
-                                                )}`}
-                                            </Text>
-                                        </View>
+                                                <SealQuestion size={36} weight="bold" color="white" />
+                                            </View>
+                                        ) : (
+                                            createIconImage(
+                                                `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                                                {
+                                                    width: 52,
+                                                    height: 52,
+                                                    marginRight: 12,
+                                                }
+                                            )
+                                        )}
+                                    <View>
+                                        <Text
+                                            type="Medium"
+                                            style={{
+                                                color: 'rgba(255, 255, 255, 0.77)',
+                                                fontSize: 16,
+                                                marginBottom: 4,
+                                                letterSpacing: -0.3,
+                                            }}
+                                        >
+                      Inferred patient
+                                        </Text>
+                                        <Text type="Bold" style={{ color: 'white', fontSize: 20 }}>
+                                            {docustream.inferred_patient_name}{' '}
+                                            <Text style={{ color: '#DDDDDD' }}>as </Text>
+                                            {`${docustream.inferred_patient_species
+                                                .substring(0, 1)
+                                                .toUpperCase()}${docustream.inferred_patient_species.substring(
+                                                1
+                                            )}`}
+                                        </Text>
                                     </View>
-                                ) : null}
+                                </View>
+                            )}
                         </SectionedInfoCard>
                         <SectionedInfoCard style={{ marginBottom: 12 }}>
                             <Pressable
@@ -449,7 +488,7 @@ export default function DocuStreamDetails() {
                             backgroundColor: 'white',
                             color: 'black',
                             position: 'absolute',
-                            bottom: 42,
+                            bottom: windowHeight ? 28 : 42,
                             left: 20,
                             right: 20,
                             borderRadius: 300,
@@ -492,7 +531,7 @@ export default function DocuStreamDetails() {
                             backgroundColor: 'white',
                             color: 'black',
                             position: 'absolute',
-                            bottom: 42,
+                            bottom: windowHeight ? 28 : 42,
                             left: 20,
                             right: 20,
                             borderRadius: 300,
@@ -532,7 +571,7 @@ export default function DocuStreamDetails() {
                             backgroundColor: 'white',
                             color: 'black',
                             position: 'absolute',
-                            bottom: 42,
+                            bottom: windowHeight ? 28 : 42,
                             left: 20,
                             right: 20,
                             borderRadius: 300,

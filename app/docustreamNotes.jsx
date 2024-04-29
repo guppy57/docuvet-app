@@ -150,10 +150,20 @@ export default function Notes() {
 
             setNotesAndSections(dsNotesAndSections);
             setApptType(docuStream.appointment_type.title);
-            setPatient({
-                name: docuStream.inferred_patient_name,
-                species: docuStream.inferred_patient_species,
-            });
+
+            if (docuStream.patient) {
+                setPatient({
+                    name: docuStream.patient.name,
+                    species: docuStream.patient.species.name,
+                    icon_int: docuStream.patient.icon_int,
+                });
+            } else {
+                setPatient({
+                    name: docuStream.inferred_patient_name,
+                    species: docuStream.inferred_patient_species,
+                    icon_int: null,
+                });
+            }
         }
         fetchNotes();
     }, []);
@@ -225,7 +235,7 @@ export default function Notes() {
                             </Pressable>
                         </View>
                         {patient.name && (
-                            <PatientTag name={patient.name} species={patient.species} />
+                            <PatientTag name={patient.name} species={patient.species} icon_int={patient.icon_int}/>
                         )}
                         <View style={{ marginTop: 24, marginBottom: 100 }}>
                             <View

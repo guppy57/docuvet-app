@@ -11,7 +11,10 @@ export default function PatientRow({
     patient,
     onPress,
     showDivider,
-    style
+    style,
+    customerText = '',
+    verticalPadding = 8,
+    disabled = false,
 }) {
     const {
         name,
@@ -19,62 +22,65 @@ export default function PatientRow({
         species: {
             name: species_name
         },
-        customer: {
-            first_name: customer_first_name,
-            last_name: customer_last_name
-        }
+        customer
     } = patient;
+    const {
+        name: customer_name,
+        first_name: customer_first_name,
+        last_name: customer_last_name
+    } = customer || {};
     const species_name_lower = species_name.toLowerCase();
-    const customerFullName = `${customer_first_name} ${customer_last_name}`;
+    const customerFullName = customer_name || `${customer_first_name || ''} ${customer_last_name || ''}`;
 
     return (
-      <FontLoader>
-        <Pressable
-          style={{
-            flexDirection: 'row',
-            paddingVertical: 8,
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            borderBottomWidth: showDivider ? 1 : 0,
-            borderColor: '#DBDBDB',
-            ...style,
-          }}
-          onPress={onPress}
-        >
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-            }}
-          >
-            {createIconImage(
-              `patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`,
-              {
-                width: 28,
-                height: 28,
-                marginRight: 8,
-              }
-            )}
-            <Text
-              type='Bold'
-              style={{
-                fontSize: 16,
-                letterSpacing: -0.2,
-              }}
+        <FontLoader>
+            <Pressable
+                disabled={disabled}
+                style={{
+                    flexDirection: 'row',
+                    paddingVertical: verticalPadding,
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderBottomWidth: showDivider ? 1 : 0,
+                    borderColor: '#DBDBDB',
+                    ...style,
+                }}
+                onPress={onPress}
             >
-              {name}
-            </Text>
-          </View>
-          <Text
-            type='Medium'
-            style={{
-              fontSize: 14,
-              color: 'rgba(0,0,0,0.6)',
-            }}
-          >
-            {customerFullName}
-          </Text>
-        </Pressable>
-      </FontLoader>
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                    }}
+                >
+                    {createIconImage(
+                        `patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`,
+                        {
+                            width: 28,
+                            height: 28,
+                            marginRight: 8,
+                        }
+                    )}
+                    <Text
+                        type='Bold'
+                        style={{
+                            fontSize: 16,
+                            letterSpacing: -0.2,
+                        }}
+                    >
+                        {name}
+                    </Text>
+                </View>
+                <Text
+                    type='Medium'
+                    style={{
+                        fontSize: 14,
+                        color: 'rgba(0,0,0,0.6)',
+                    }}
+                >
+                    {customerText}{customerFullName}
+                </Text>
+            </Pressable>
+        </FontLoader>
     );
 }
