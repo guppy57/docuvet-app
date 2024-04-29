@@ -137,7 +137,7 @@ export default function EditPatientModal({
         patientToEdit ? 'Saving...' : 'Creating...'
     ) : (
         patientToEdit ? 'Save changes' : 'Create new patient'
-    )) : 'Select a species';
+    )) : 'Add details first';
 
     useEffect(() => {
         if (isFirstRender.current) {
