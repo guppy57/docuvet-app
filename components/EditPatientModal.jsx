@@ -4,7 +4,14 @@ import {
     useState,
     useEffect
 } from 'react';
-import { Pressable, View, Dimensions, ActivityIndicator } from 'react-native';
+import {
+    Pressable,
+    View,
+    Dimensions,
+    ActivityIndicator,
+    Keyboard,
+    TouchableWithoutFeedback
+} from 'react-native';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
@@ -206,39 +213,41 @@ export default function EditPatientModal({
                         borderTopRightRadius: 28,
                     }}
                 >
-                    <View
-                        style={{
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            marginBottom: 24,
-                            paddingTop: 16,
-                        }}
-                    >
-                        <Pressable
+                    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                        <View
                             style={{
-                                flex: 1,
+                                flexDirection: 'row',
                                 alignItems: 'center',
-                                justifyContent: 'center',
-                            }}
-                            onPress={() => {
-                                handleClosePress();
+                                marginBottom: 24,
+                                paddingTop: 16,
                             }}
                         >
-                            <Text style={{ fontSize: 16 }}>Cancel</Text>
-                        </Pressable>
-                        <Text
-                            type='Medium'
-                            style={{
-                                flex: 4,
-                                letterSpacing: -0.3,
-                                fontSize: 18,
-                                textAlign: 'center',
-                            }}
-                        >
-                            {patientToEdit ? 'Edit Patient' : 'New patient'}
-                        </Text>
-                        <View style={{ flex: 1 }} />
-                    </View>
+                            <Pressable
+                                style={{
+                                    flex: 1,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                                onPress={() => {
+                                    handleClosePress();
+                                }}
+                            >
+                                <Text style={{ fontSize: 16 }}>Cancel</Text>
+                            </Pressable>
+                            <Text
+                                type='Medium'
+                                style={{
+                                    flex: 4,
+                                    letterSpacing: -0.3,
+                                    fontSize: 18,
+                                    textAlign: 'center',
+                                }}
+                            >
+                                {patientToEdit ? 'Edit Patient' : 'New patient'}
+                            </Text>
+                            <View style={{ flex: 1 }} />
+                        </View>
+                    </TouchableWithoutFeedback>
                     <KeyboardAwareScrollView>
                         <FormInput
                             height={48}
