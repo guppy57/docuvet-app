@@ -42,7 +42,7 @@ export default function EditPatientModal({
     const [addingNew, setAddingNew] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [invalidInputs, setInvalidInputs] = useState(new Set());
-    const isFirstRender = useRef(!Boolean(patientToEdit));
+    const isFirstRender = useRef(!patientToEdit);
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -124,7 +124,15 @@ export default function EditPatientModal({
         }
     };
 
-    const handleClosePress = () => modalRef.current?.close();
+    const handleClosePress = () => {
+        setName(null);
+        setSelectedSpeciesId(null);
+        setExistingCustomer(null);
+        setNewCustomerName(null);
+        setAddingNew(false);
+        modalRef.current?.close();
+    };
+
     const handleOpenPress = () => {
         if (parentOnPress) parentOnPress();
         modalRef.current?.snapToIndex(0);
