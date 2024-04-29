@@ -9,6 +9,7 @@ import {
     Alert,
     ActivityIndicator,
     ScrollView,
+    Dimensions,
 } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
@@ -44,6 +45,7 @@ export default function DocuStreamDetails() {
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
+    const windowHeight = Dimensions.get('window').height;
 
     const shadowStyle = {
         shadowColor: 'rgba(255,255,255,1)',
@@ -486,7 +488,7 @@ export default function DocuStreamDetails() {
                             backgroundColor: 'white',
                             color: 'black',
                             position: 'absolute',
-                            bottom: 42,
+                            bottom: windowHeight ? 28 : 42,
                             left: 20,
                             right: 20,
                             borderRadius: 300,
@@ -529,7 +531,7 @@ export default function DocuStreamDetails() {
                             backgroundColor: 'white',
                             color: 'black',
                             position: 'absolute',
-                            bottom: 42,
+                            bottom: windowHeight ? 28 : 42,
                             left: 20,
                             right: 20,
                             borderRadius: 300,
@@ -569,7 +571,7 @@ export default function DocuStreamDetails() {
                             backgroundColor: 'white',
                             color: 'black',
                             position: 'absolute',
-                            bottom: 42,
+                            bottom: windowHeight ? 28 : 42,
                             left: 20,
                             right: 20,
                             borderRadius: 300,
