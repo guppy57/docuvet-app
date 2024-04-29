@@ -319,6 +319,8 @@ export default function Error() {
                                 justifyContent: 'center',
                                 paddingTop: 20,
                                 color: '#413F40',
+                                marginTop: 12,
+                                marginBottom: 32,
                             }}
                         >
                             <Text
