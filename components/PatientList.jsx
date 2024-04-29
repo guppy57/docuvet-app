@@ -9,11 +9,7 @@ import FontLoader from './FontLoader';
 import EditPatientModal from './EditPatientModal';
 
 export default function Patients() {
-    const { data: patients, isLoading, refetch } = useQuery({
-        queryKey: ['patientsQuery'],
-        queryFn: patientsQuery,
-    });
-
+    const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
     const [patientToEdit, setPatientToEdit] = useState({});
     const editPatientModalRef = useRef(null);
 
