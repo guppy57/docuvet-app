@@ -1,21 +1,21 @@
 import FormInput from './form/FormInput';
 import {
     View,
-    Text,
-    Modal,
     Pressable,
     ScrollView,
     TouchableWithoutFeedback,
     Keyboard
 } from 'react-native';
+import Text from './SexyText';
+import FontLoader from './FontLoader';
 import {
     useState,
     useMemo,
 } from 'react';
 import {
     MagnifyingGlass,
-    ArrowsClockwise
 } from 'phosphor-react-native';
+import SearchResultsSkeleton from './SearchResultsSkeleton';
 
 export default function SearchModal(props) {
     const {
@@ -30,86 +30,69 @@ export default function SearchModal(props) {
         isVisible,
         closeModal,
         addNew,
+        addNewComponent,
         triggerRefetch,
-        children
+        children,
+        searchBarRightGap = 0,
+        isLoading,
+        showRightSideWhileLoading = false,
     } = props;
 
     const [searchTerm, setSearchTerm] = useState('');
     const filteredData = useMemo(() => data.filter(datum => filter(datum, searchTerm)), [searchTerm, data]);
 
     return (
-        <Modal
-            transparent={true}
-            animationType='slide'
-            visible={isVisible}
-        >
-            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <FontLoader>
+            <View style={{
+                flexDirection: 'row',
+                marginBottom: 8,
+                paddingTop: 12,
+                paddingBottom: 8,
+                paddingHorizontal: 16,
+            }}>
+                <FormInput
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder={searchPlaceholder}
+                    placeholderColor={searchPlaceholderColor}
+                    textColor={searchTextColor}
+                    iconLeft={MagnifyingGlass}
+                    style={{
+                        flex: 7,
+                        marginRight: searchBarRightGap,
+                    }}
+                />
                 <View style={{
-                    backgroundColor: 'white',
-                    padding: 16,
-                    ...style,
+                    flexDirection: 'row',
                 }}>
-                    <View style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between'
-                    }}>
-                        <Pressable
-                            style={{
-                                padding: 8
-                            }}
-                            onPress={closeModal}
-                        >
-                            <Text style={{
-                                fontSize: 16,
-                                color: '#00000070'
-                            }}>Close</Text>
-                        </Pressable>
-                        {addNew && <Pressable
-                            style={{
-                                padding: 8
-                            }}
-                            onPress={addNew}
-                        >
-                            <Text style={{
-                                fontSize: 16
-                            }}>Add New</Text>
-                        </Pressable>}
-                    </View>
-                    <View style={{
-                        flexDirection: 'row',
-                        marginBottom: 8
-                    }}>
-                        <FormInput
-                            value={searchTerm}
-                            onChange={setSearchTerm}
-                            placeholder={searchPlaceholder}
-                            placeholderColor={searchPlaceholderColor}
-                            textColor={searchTextColor}
-                            iconLeft={MagnifyingGlass}
-                            style={{
-                                flex: 7
-                            }}
-                        />
-                        {triggerRefetch && <Pressable
-                            onPress={triggerRefetch}
-                            style={{
-                                flex: 1,
-                                justifyContent: 'center',
-                                alignItems: 'center'
-                            }}
-                        >
-                            <ArrowsClockwise />
-                        </Pressable>}
-                    </View>
-                    {children}
-                    <ScrollView>
-                        {filteredData.length === 0 ? <Text style={{
+                    {addNewComponent && (addNewComponent)}
+                    <Pressable
+                        style={{
+                            paddingVertical: 8,
+                            paddingLeft: 8,
+                        }}
+                        onPress={closeModal}
+                    >
+                        <Text style={{
+                            fontSize: 16,
+                            color: '#00000090'
+                        }}>Cancel</Text>
+                    </Pressable>
+                </View>
+            </View>
+            <View style={{ paddingHorizontal: 16 }}>{children}</View>
+            <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+                <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 48 }}>
+                    {isLoading ? ( 
+                        <SearchResultsSkeleton showRight={showRightSideWhileLoading} />
+                    ) : (
+                        filteredData.length === 0 ? <Text style={{
                             fontSize: 16,
                             color: '#00000070'
-                        }}>{noDataMessage}</Text> : filteredData.map(renderDatum)}
-                    </ScrollView>
-                </View>
+                        }}>{noDataMessage}</Text> : filteredData.map(renderDatum)
+                    )}
+                </ScrollView>
             </TouchableWithoutFeedback>
-        </Modal>
+        </FontLoader>
     );
 }

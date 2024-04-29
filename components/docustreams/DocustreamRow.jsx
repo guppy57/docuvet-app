@@ -52,7 +52,7 @@ export default function DocustreamRow({
             }
         },
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreams'] });
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
             await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
         },
     });

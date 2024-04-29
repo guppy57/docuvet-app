@@ -46,8 +46,7 @@ export default function Customers() {
 
           return customerFullName.includes(search);
         }}
-        triggerRefetch={refetch}
-        loading={isLoading}
+        refresh={refetch}
       >
         <View
           style={{
