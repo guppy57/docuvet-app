@@ -12,13 +12,12 @@ const routingInstrumentation = new Sentry.ReactNavigationInstrumentation();
 
 Sentry.init({
     dsn: 'https://7669cb6acc4719bedd511592c428c828@o131170.ingest.us.sentry.io/4507149100318720',
-    debug: true, // If `true`, Sentry will try to print out useful debugging information if something goes wrong with sending the event. Set it to `false` in production
+    debug: isRunningInExpoGo(), // If `true`, Sentry will try to print out useful debugging information if something goes wrong with sending the event. Set it to `false` in production
     integrations: [
         new Sentry.ReactNativeTracing({
             // Pass instrumentation to be used as `routingInstrumentation`
             routingInstrumentation,
             enableNativeFramesTracking: !isRunningInExpoGo(),
-            // ...
         }),
     ],
 });
