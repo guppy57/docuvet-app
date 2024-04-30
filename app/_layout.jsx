@@ -1,11 +1,36 @@
-import { Stack } from 'expo-router';
+import { Stack, useNavigationContainerRef } from 'expo-router';
+import { useEffect } from 'react';
 import { QueryClientProvider, QueryClient } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { PortalProvider } from '@gorhom/portal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { isRunningInExpoGo } from 'expo';
+import * as Sentry from '@sentry/react-native';
 
+// Construct a new instrumentation instance. This is needed to communicate between the integration and React
+const routingInstrumentation = new Sentry.ReactNavigationInstrumentation();
+
+Sentry.init({
+    dsn: 'https://7669cb6acc4719bedd511592c428c828@o131170.ingest.us.sentry.io/4507149100318720',
+    debug: true, // If `true`, Sentry will try to print out useful debugging information if something goes wrong with sending the event. Set it to `false` in production
+    integrations: [
+        new Sentry.ReactNativeTracing({
+            // Pass instrumentation to be used as `routingInstrumentation`
+            routingInstrumentation,
+            enableNativeFramesTracking: !isRunningInExpoGo(),
+            // ...
+        }),
+    ],
+});
 
 const RootLayout = () => {
+    const navContainerRef = useNavigationContainerRef();
+    useEffect(() => {
+        if (ref) {
+            routingInstrumentation.registerNavigationContainer(ref);
+        }
+    }, [ref]);
+
     const queryClient = new QueryClient({
         defaultOptions: {
             queries: {
@@ -97,4 +122,4 @@ const RootLayout = () => {
     );
 };
 
-export default RootLayout;
+export default Sentry.wrap(RootLayout);
