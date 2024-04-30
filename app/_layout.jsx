@@ -26,10 +26,10 @@ Sentry.init({
 const RootLayout = () => {
     const navContainerRef = useNavigationContainerRef();
     useEffect(() => {
-        if (ref) {
-            routingInstrumentation.registerNavigationContainer(ref);
+        if (navContainerRef) {
+            routingInstrumentation.registerNavigationContainer(navContainerRef);
         }
-    }, [ref]);
+    }, [navContainerRef]);
 
     const queryClient = new QueryClient({
         defaultOptions: {

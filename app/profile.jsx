@@ -316,11 +316,13 @@ export default function Profile() {
                                     justifyContent: 'space-between',
                                 }}
                                 onPress={async () => {
-                                    await removeKreativeIdToken();
-                                    await removeAccount();
-                                    await removeCurrentUser();
-                                    await removeClinic();
-                                    goToLogin();
+                                    // TODO: remove test code
+                                    throw new Error('Hello, Sentry!');
+                                    // await removeKreativeIdToken();
+                                    // await removeAccount();
+                                    // await removeCurrentUser();
+                                    // await removeClinic();
+                                    // goToLogin();
                                 }}
                             >
                                 <Text
