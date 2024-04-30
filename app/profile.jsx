@@ -316,13 +316,11 @@ export default function Profile() {
                                     justifyContent: 'space-between',
                                 }}
                                 onPress={async () => {
-                                    // TODO: remove test code
-                                    throw new Error('Hello, Sentry!');
-                                    // await removeKreativeIdToken();
-                                    // await removeAccount();
-                                    // await removeCurrentUser();
-                                    // await removeClinic();
-                                    // goToLogin();
+                                    await removeKreativeIdToken();
+                                    await removeAccount();
+                                    await removeCurrentUser();
+                                    await removeClinic();
+                                    goToLogin();
                                 }}
                             >
                                 <Text
@@ -363,7 +361,7 @@ export default function Profile() {
                                                 letterSpacing: -0.3,
                                             }}
                                         >
-                                    Open Forbidden
+                                            Open Forbidden
                                         </Text>
                                     </Pressable>
                                     <Pressable
@@ -378,7 +376,7 @@ export default function Profile() {
                                         }}
                                         onPress={() => {
                                             router.push('/error');
-                                            router.setParams({ errorMessage: 'Test error message', referringPage: '/page/test/2'});
+                                            router.setParams({ errorMessage: 'Test error message', referringPage: '/page/test/2' });
                                         }}
                                     >
                                         <Text
@@ -389,7 +387,7 @@ export default function Profile() {
                                                 letterSpacing: -0.3,
                                             }}
                                         >
-                                    Open Error
+                                            Open Error
                                         </Text>
                                     </Pressable>
                                 </View>
