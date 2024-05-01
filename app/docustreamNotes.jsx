@@ -17,26 +17,6 @@ import * as Haptics from 'expo-haptics';
 
 
 function Field({ field, fieldsLength }) {
-    const getFieldValue = () => {
-        if (field.value.includes('NA') || field.value.includes('N/A')) {
-            return (
-                <Text
-                    style={{
-                        fontStyle: 'italic',
-                        color: '#6d6c6d',
-                    }}
-                >
-                            Not mentioned
-                </Text>
-            );
-        }
-        return (
-            <Text>
-                {field.value.trim().replace(/\*/g, '-')}
-            </Text>
-        );
-    };
-
     return (
         <View style={{ paddingBottom: 6 }}>
             {field.field.format !== 'One Line' && (
@@ -64,7 +44,7 @@ function Field({ field, fieldsLength }) {
                             fontSize: 15,
                         }}
                     >
-                        {getFieldValue()}
+                        {field.value.trim().replace(/\*/g, '-')}
                     </Text>
                 </View>
             )}
@@ -79,7 +59,7 @@ function Field({ field, fieldsLength }) {
                         }}>
                             {`${field.field.title}:`}{' '}
                         </Text>
-                        <Text style={{ color: '#413f40', fontSize: 15 }}>{getFieldValue()}</Text>
+                        <Text style={{ color: '#413f40', fontSize: 15 }}>{field.value.trim().replace(/\*/g, '-')}</Text>
                     </Text>
                 </View>
             )}
