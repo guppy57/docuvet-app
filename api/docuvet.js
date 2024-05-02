@@ -34,21 +34,21 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
-        /* eslint-disable indent */
-        switch (error.response?.status) {
-            case UNAUTHORIZED:
-            case FORBIDDEN:
-                router.push('/forbidden');
-                break;
-            case NOT_FOUND:
-                return {};
-            default:
-                router.push('/error');
-                router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params.toString()}`,
-                });
-        }
-        /* eslint-enable indent */
+    /* eslint-disable indent */
+    switch (error.response?.status) {
+      case UNAUTHORIZED:
+      case FORBIDDEN:
+        router.push('/forbidden');
+        break;
+      case NOT_FOUND:
+        return {};
+      default:
+        router.push('/error');
+        router.setParams({
+          errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params.toString()}`,
+        });
+    }
+    /* eslint-enable indent */
     }
 }
 
@@ -197,6 +197,13 @@ export async function deleteDocustream(docustreamId) {
     });
 }
 
+export async function archiveDocustream(docustreamId) {
+    return tryRequest({
+        path: `/docustreams/${docustreamId}/archive`,
+        method: DELETE,
+    });
+}
+
 export async function updateDocustream(docustream) {
     return tryRequest({
         path: `/docustreams/${docustream.id}`,
@@ -205,10 +212,7 @@ export async function updateDocustream(docustream) {
     });
 }
 
-export async function submitDocustreamAudio(
-    docustreamId,
-    audioUris
-) {
+export async function submitDocustreamAudio(docustreamId, audioUris) {
     const formData = new FormData();
 
     audioUris.forEach((uri, index) => {
@@ -226,5 +230,12 @@ export async function submitDocustreamAudio(
         headers: {
             'Content-Type': 'multipart/form-data',
         },
+    });
+}
+
+export async function deleteDocustreamAudio(docustreamId) {
+    return tryRequest({
+        path: `/docustreams/${docustreamId}/audio`,
+        method: DELETE,
     });
 }

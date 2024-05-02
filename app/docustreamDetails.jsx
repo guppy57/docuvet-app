@@ -30,6 +30,7 @@ import {
     getDocuStreamById,
     deleteDocustream,
     updateDocustream,
+    archiveDocustream,
 } from '../api/docuvet';
 import { getMonth, makeTimeDisplay, getDay } from '../utils/dates';
 import { createIconImage } from '../utils/icons';
@@ -45,6 +46,7 @@ export default function DocuStreamDetails() {
     const [docustream, setDocustream] = useState(null);
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [deletingText, setDeletingText] = useState('Deleting...');
     const queryClient = useQueryClient();
     const windowHeight = Dimensions.get('window').height;
 
@@ -61,6 +63,14 @@ export default function DocuStreamDetails() {
 
     const deleteMutation = useMutation({
         mutationFn: () => deleteDocustream(docustream.id),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
+            router.push('docustreams');
+        },
+    });
+
+    const archiveMutation = useMutation({
+        mutationFn: () => archiveDocustream(docustream.id),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
             router.push('docustreams');
@@ -444,18 +454,27 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     Alert.alert(
-                                        'Are you sure?',
-                                        'By deleting this DocuStream, you will not be able to recover any notes, transcripts, or audio you have.',
+                                        'Archive or delete?',
+                                        'Archiving will remove it from your Pipeline view and allow you to restore it at any point. Deleting will remove all data for this docustream from your clinic and isunrecoverable.',
                                         [
                                             {
                                                 text: 'Nevermind',
                                                 style: 'cancel',
                                             },
                                             {
-                                                text: 'Yes, delete',
+                                                text: 'Delete',
                                                 onPress: () => {
+                                                    setDeletingText('Deleting...');
                                                     setDeleting(true);
                                                     deleteMutation.mutateAsync();
+                                                },
+                                            },
+                                            {
+                                                text: 'Archive',
+                                                onPress: () => {
+                                                    setDeletingText('Archiving...');
+                                                    setDeleting(true);
+                                                    archiveMutation.mutateAsync();
                                                 },
                                             },
                                         ]
@@ -516,7 +535,7 @@ export default function DocuStreamDetails() {
                         </SectionedInfoCard>
                     </ScrollView>
                 )}
-                <LinearGradient colors={["rgba(10, 222, 218, 0)","rgba(10, 222, 218, 1)"]} style={{ backgroundColor: 'transparent', position: 'absolute',
+                <LinearGradient colors={['rgba(10, 222, 218, 0)','rgba(10, 222, 218, 1)']} style={{ backgroundColor: 'transparent', position: 'absolute',
                     bottom: 0,
                     right: 0,
                     left: 0,
@@ -628,7 +647,7 @@ export default function DocuStreamDetails() {
                                     color: '#333333',
                                 }}
                             >
-              Deleting...
+                                {deletingText}
                             </Text>
                         </View>
                     )}
