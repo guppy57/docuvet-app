@@ -394,6 +394,7 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamEmail');
+                                    router.setParams({ docustreamId: docustream.id });
                                 }}
                             >
                                 <Text
