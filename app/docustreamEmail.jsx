@@ -7,7 +7,7 @@ import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSEmail } from '../api/docuvet';
 import { X, Copy, Check } from 'phosphor-react-native';
 import Handlebar from '../components/Handlebar';
-import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
+import EmailSkeleton from '../components/docustreams/EmailSkeleton';
 import PatientTag from '../components/docustreams/PatientTag';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -80,7 +80,7 @@ export default function Email() {
                             />
                         </Pressable>
                     </View>
-                    {isLoading && <TranscriptSkeleton />}
+                    {isLoading && <EmailSkeleton />}
                     {isSuccess && data && (
                         <View>
                             <View
