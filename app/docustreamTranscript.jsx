@@ -51,6 +51,7 @@ export default function Transcript() {
                     flex: 1,
                     flexDirection: 'column',
                     paddingHorizontal: 20,
+                    backgroundColor: 'white',
                 }}
             >
                 <Handlebar rgba={'rgba(0,0,0,0.2)'} />
