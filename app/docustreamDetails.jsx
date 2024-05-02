@@ -21,6 +21,7 @@ import {
     SealCheck,
     ArrowLineLeft,
     SealQuestion,
+    SpeakerSlash,
 } from 'phosphor-react-native';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { SPECIES } from '../constants/species';
@@ -48,7 +49,7 @@ export default function DocuStreamDetails() {
     const windowHeight = Dimensions.get('window').height;
 
     const shadowStyle = {
-        shadowColor: 'rgba(255,255,255,1)',
+        shadowColor: 'white',
         shadowOffset: {
             width: 0,
             height: 3,
@@ -430,7 +431,7 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  Edit this DocuStream
+                  Edit this Docustream
                                 </Text>
                                 <PencilSimpleLine size={20} color="white" />
                             </Pressable>
@@ -469,132 +470,169 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  Delete this DocuStream
+                  Delete this Docustream
                                 </Text>
                                 <TrashSimple size={20} color="white" />
+                            </Pressable>
+                            <Pressable
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'space-between',
+                                    paddingVertical: 1,
+                                }}
+                                onPress={() => {
+                                    Alert.alert(
+                                        'Are you sure?',
+                                        'Deleting this audio will permanently delete this file them for all users across your clinic. This action is irreversible and you will not be able to recover it.',
+                                        [
+                                            {
+                                                text: 'Nevermind',
+                                                style: 'cancel',
+                                            },
+                                            {
+                                                text: 'Yes, delete',
+                                                onPress: () => {
+                                                    // set loading state for audio file deletion
+                                                    // delete audio file
+                                                },
+                                            },
+                                        ]
+                                    );
+                                }}
+                            >
+                                <Text
+                                    type="Bold"
+                                    style={{
+                                        fontSize: 16,
+                                        color: 'white',
+                                        letterSpacing: -0.3,
+                                    }}
+                                >
+                  Delete Docustream audio
+                                </Text>
+                                <SpeakerSlash size={20} color="white" />
                             </Pressable>
                         </SectionedInfoCard>
                     </ScrollView>
                 )}
-                {docustream &&
+                <LinearGradient colors={["rgba(10, 222, 218, 0)","rgba(10, 222, 218, 1)"]} style={{ backgroundColor: 'transparent', position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    left: 0,
+                    paddingBottom: windowHeight ? 28 : 42,
+                    paddingHorizontal: 20,
+                    paddingTop: 48,
+                }}>
+                    {docustream &&
           provider &&
           !deleting &&
           docustream.status === 'Ready' && (
-                    <Pressable
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: 'black',
-                            position: 'absolute',
-                            bottom: windowHeight ? 28 : 42,
-                            left: 20,
-                            right: 20,
-                            borderRadius: 300,
-                            ...shadowStyle,
-                        }}
-                        onPress={async () =>
-                            await updateStatusMutation.mutateAsync(COMPLETED)
-                        }
-                    >
-                        <SealCheck
-                            weight={'bold'}
-                            size={22}
-                            color="rgba(52, 51, 48, 0.79)"
-                        />
-                        <Text
-                            type="Bold"
+                        <Pressable
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: 'black',                                
+                                width: '100%',
+                                borderRadius: 300,
+                                ...shadowStyle,
                             }}
+                            onPress={async () =>
+                                await updateStatusMutation.mutateAsync(COMPLETED)
+                            }
                         >
+                            <SealCheck
+                                weight={'bold'}
+                                size={22}
+                                color="rgba(52, 51, 48, 0.79)"
+                            />
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
                 Mark this DocuStream complete
-                        </Text>
-                    </Pressable>
-                )}
-                {docustream &&
+                            </Text>
+                        </Pressable>
+                    )}
+                    {docustream &&
           provider &&
           !deleting &&
           docustream.status === 'Completed' && (
-                    <Pressable
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: 'black',
-                            position: 'absolute',
-                            bottom: windowHeight ? 28 : 42,
-                            left: 20,
-                            right: 20,
-                            borderRadius: 300,
-                            ...shadowStyle,
-                        }}
-                        onPress={async () =>
-                            await updateStatusMutation.mutateAsync(READY)
-                        }
-                    >
-                        <ArrowLineLeft
-                            weight={'bold'}
-                            size={22}
-                            color="rgba(52, 51, 48, 0.79)"
-                        />
-                        <Text
-                            type="Bold"
+                        <Pressable
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: 'black',
+                                borderRadius: 300,
+                                ...shadowStyle,
                             }}
+                            onPress={async () =>
+                                await updateStatusMutation.mutateAsync(READY)
+                            }
                         >
+                            <ArrowLineLeft
+                                weight={'bold'}
+                                size={22}
+                                color="rgba(52, 51, 48, 0.79)"
+                            />
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
                 Move back to Review
-                        </Text>
-                    </Pressable>
-                )}
-                {docustream && provider && deleting && (
-                    <View
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: 'black',
-                            position: 'absolute',
-                            bottom: windowHeight ? 28 : 42,
-                            left: 20,
-                            right: 20,
-                            borderRadius: 300,
-                            ...shadowStyle,
-                        }}
-                    >
-                        <ActivityIndicator style="small" color={FORREST} />
-                        <Text
-                            type="Bold"
+                            </Text>
+                        </Pressable>
+                    )}
+                    {docustream && provider && deleting && (
+                        <View
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: 'black',
+                                borderRadius: 300,
+                                ...shadowStyle,
                             }}
                         >
+                            <ActivityIndicator style="small" color={FORREST} />
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
               Deleting...
-                        </Text>
-                    </View>
-                )}
+                            </Text>
+                        </View>
+                    )}
+                </LinearGradient>
             </LinearGradient>
         </FontLoader>
     );
