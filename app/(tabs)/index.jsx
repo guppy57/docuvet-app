@@ -117,7 +117,7 @@ export default function YourDocustreams() {
             if (!docustreams) return [];
             return docustreams
                 .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
-                .filter(({ deleted }) => !deleted)
+                .filter(({ deleted }) => !deleted);
         },
         [docustreams]
     );
@@ -130,14 +130,11 @@ export default function YourDocustreams() {
         <FontLoader>
             <View
                 style={{
-                    flex: 1,
-                    paddingTop: 64,
+                    flex: 1,       
                     flexDirection: 'column',
                 }}
-            >
-                <View style={{ paddingHorizontal: 16 }}>
-                    <Helmet title='Your DocuStreams' />
-                </View>
+            >   
+                <Helmet title='Your DocuStreams' />
                 {isLoading ? (
                     <SkeletonList />
                 ) : (

@@ -123,17 +123,9 @@ export default function Docustreams() {
                 style={{
                     flex: 1,
                     flexDirection: 'column',
-                    paddingTop: 64,
                 }}
             >
-                <View
-                    style={{
-                        flexDirection: 'column',
-                        paddingHorizontal: 16
-                    }}
-                >
-                    <Helmet title="Pipeline" />
-                </View>
+                <Helmet title="Pipeline" />
                 {!isConnected ? (
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>
                         <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
