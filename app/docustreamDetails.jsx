@@ -346,6 +346,7 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamTranscript');
+                                    router.setParams({ docustreamId: docustream.id });
                                 }}
                             >
                                 <Text
