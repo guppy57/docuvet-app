@@ -370,6 +370,7 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamNotes');
+                                    router.setParams({ docustreamId: docustream.id });
                                 }}
                             >
                                 <Text
