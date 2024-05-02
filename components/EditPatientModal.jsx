@@ -186,7 +186,7 @@ export default function EditPatientModal({
                 <BottomSheet
                     index={-1}
                     ref={modalRef}
-                    snapPoints={['57%']}
+                    snapPoints={['65%']}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
                     onClose={handleClosePress}
@@ -240,7 +240,7 @@ export default function EditPatientModal({
                             <View style={{ flex: 1 }} />
                         </View>
                     </TouchableWithoutFeedback>
-                    <KeyboardAwareScrollView>
+                    <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 128 }}>
                         <FormInput
                             height={48}
                             placeholder={'Name'}
@@ -371,16 +371,8 @@ export default function EditPatientModal({
                             marginTop: 12,
                             paddingHorizontal: 24,
                             paddingVertical: 21,
-                            backgroundColor: disabled ? `${FORREST}50` : FORREST,
+                            backgroundColor: disabled ? '#54917F' : FORREST,
                             borderRadius: 300,
-                            shadowColor: 'rgba(0,0,0,1)',
-                            shadowOffset: {
-                                width: 0,
-                                height: 3,
-                            },
-                            shadowOpacity: 0.45,
-                            shadowRadius: 4.65,
-                            elevation: 7,
                             position: 'absolute',
                             bottom: windowHeight < 900 ? 24 : 42,
                             left: 0,
