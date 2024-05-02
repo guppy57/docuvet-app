@@ -1,11 +1,11 @@
-import { View, Pressable } from 'react-native';
+import { View, Pressable, ActivityIndicator } from 'react-native';
 import { FORREST, CHERRY } from '../constants/colors';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import InsetShadow from 'react-native-inset-shadow';
 
 export default function ImageButton(props) {
-    const { textStyle, icon, textColor, text, onPress, color = FORREST } = props;
+    const { textStyle, icon, textColor, text, onPress, color = FORREST, loading = false } = props;
 
     const shadowStyle = {
         backgroundColor: color,
@@ -47,17 +47,26 @@ export default function ImageButton(props) {
                             ...shadowStyle,
                         }}
                     >
-                        {icon}
-                        <Text
-                            type='Bold'
-                            style={{
-                                color: textColor,
-                                letterSpacing: -0.02,
-                                ...textStyle,
-                            }}
-                        >
-                            {text}
-                        </Text>
+                        {loading && <ActivityIndicator color='white' />}
+                        {!loading && (
+                            <View style={{
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}>
+                                {icon}
+                                <Text
+                                    type='Bold'
+                                    style={{
+                                        color: textColor,
+                                        letterSpacing: -0.02,
+                                        ...textStyle,
+                                    }}
+                                >
+                                    {text}
+                                </Text>
+                            </View>
+                        )}
                     </Pressable>
                 </InsetShadow>
             </View>
