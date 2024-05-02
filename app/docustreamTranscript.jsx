@@ -41,7 +41,7 @@ export default function Transcript() {
             const docuStream = await getDocustreamDetails();
             const transcript = await getDSTranscript(docuStream.id);
 
-            return { transcript, docuStream };
+            return { transcript: transcript.transcript, docuStream };
         },
     });
 
@@ -106,7 +106,7 @@ export default function Transcript() {
                             />
                             <ScrollView style={{ marginTop: 24 }}>
                                 <View style={{ paddingBottom: 200 }}>
-                                    <FormattedText text={data.transcript.transcript} />
+                                    <FormattedText text={data.transcript} />
                                 </View>
                             </ScrollView>
                         </View>
