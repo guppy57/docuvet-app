@@ -8,7 +8,7 @@ import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSNotes } from '../api/docuvet';
 import { X, Copy, Check } from 'phosphor-react-native';
 import Handlebar from '../components/Handlebar';
-import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
+import NotesSkeleton from '../components/docustreams/NotesSkeleton';
 import { FORREST, DEEPOCEAN } from '../constants/colors';
 import PatientTag from '../components/docustreams/PatientTag';
 import { useQuery } from '@tanstack/react-query';
@@ -144,6 +144,7 @@ export default function Notes() {
                     flex: 1,
                     flexDirection: 'column',
                     paddingHorizontal: 20,
+                    backgroundColor: 'white'
                 }}
             >
                 <Handlebar rgba={'rgba(0,0,0,0.2)'} />
@@ -187,7 +188,7 @@ export default function Notes() {
                             />
                         </Pressable>
                     </View>
-                    {isLoading && <TranscriptSkeleton />}
+                    {isLoading && <NotesSkeleton />}
                     {isSuccess && data && (
                         <View>
                             <PatientTag
