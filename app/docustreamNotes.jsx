@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { View, Pressable, ScrollView } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSNotes } from '../api/docuvet';
 import { X, Copy, Check } from 'phosphor-react-native';
@@ -11,7 +11,6 @@ import Handlebar from '../components/Handlebar';
 import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
 import { FORREST, DEEPOCEAN } from '../constants/colors';
 import PatientTag from '../components/docustreams/PatientTag';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
@@ -140,8 +139,7 @@ export default function Notes() {
 
     return (
         <FontLoader>
-            <LinearGradient
-                colors={['#f0f0f0', '#f0f0f0']}
+            <View
                 style={{
                     flex: 1,
                     flexDirection: 'column',
@@ -253,7 +251,7 @@ export default function Notes() {
                         </View>
                     )}
                 </View>
-            </LinearGradient>
+            </View>
         </FontLoader>
     );
 }

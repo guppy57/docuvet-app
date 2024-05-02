@@ -9,7 +9,6 @@ import Handlebar from '../components/Handlebar';
 import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
 import { FORREST } from '../constants/colors';
 import PatientTag from '../components/docustreams/PatientTag';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useQuery } from '@tanstack/react-query';
 
 function FormattedText({ text }) {
@@ -47,8 +46,7 @@ export default function Transcript() {
 
     return (
         <FontLoader>
-            <LinearGradient
-                colors={['#f0f0f0', '#f0f0f0']}
+            <View
                 style={{
                     flex: 1,
                     flexDirection: 'column',
@@ -112,7 +110,7 @@ export default function Transcript() {
                         </View>
                     )}
                 </View>
-            </LinearGradient>
+            </View>
         </FontLoader>
     );
 }

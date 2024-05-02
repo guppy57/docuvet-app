@@ -1,16 +1,14 @@
-import _ from 'lodash';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View, Pressable, ScrollView } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSEmail } from '../api/docuvet';
 import { X, Copy, Check } from 'phosphor-react-native';
 import Handlebar from '../components/Handlebar';
 import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
 import PatientTag from '../components/docustreams/PatientTag';
-import { LinearGradient } from 'expo-linear-gradient';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
@@ -33,8 +31,7 @@ export default function Email() {
 
     return (
         <FontLoader>
-            <LinearGradient
-                colors={['#f0f0f0', '#f0f0f0']}
+            <View
                 style={{
                     flex: 1,
                     flexDirection: 'column',
@@ -136,7 +133,7 @@ export default function Email() {
                         </View>
                     )}
                 </View>
-            </LinearGradient>
+            </View>
         </FontLoader>
     );
 }
