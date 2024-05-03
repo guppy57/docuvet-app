@@ -47,6 +47,7 @@ export default function DocuStreamDetails() {
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [deletingText, setDeletingText] = useState('Deleting...');
+    const [updating, setUpdating] = useState(false);
     const queryClient = useQueryClient();
     const windowHeight = Dimensions.get('window').height;
 
@@ -62,30 +63,35 @@ export default function DocuStreamDetails() {
     };
 
     const deleteMutation = useMutation({
-        mutationFn: () => deleteDocustream(docustream.id),
+        mutationFn: async () => {
+            return await deleteDocustream(docustream.id);
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
-            router.push('docustreams');
+            router.replace('docustreams');
         },
     });
 
     const archiveMutation = useMutation({
-        mutationFn: () => archiveDocustream(docustream.id),
-        onSuccess: async () => {
+        mutationFn: async () => {
+            return await archiveDocustream(docustream.id);
+        },
+        onSuccess: async (data) => {
             await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
-            router.push('docustreams');
+            router.replace('docustreams');
         },
     });
 
     const updateStatusMutation = useMutation({
-        mutationFn: (status) =>
-            updateDocustream({
+        mutationFn: async (status) => {
+            return await updateDocustream({
                 id: docustream.id,
                 status,
-            }),
+            });
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
-            router.push('docustreams');
+            router.replace('docustreams');
         },
     });
 
@@ -513,7 +519,7 @@ export default function DocuStreamDetails() {
                 }}>
                     {docustream &&
           provider &&
-          !deleting &&
+          !deleting && !updating &&
           docustream.status === 'Ready' && (
                         <Pressable
                             style={{
@@ -529,9 +535,11 @@ export default function DocuStreamDetails() {
                                 borderRadius: 300,
                                 ...shadowStyle,
                             }}
-                            onPress={async () =>
-                                await updateStatusMutation.mutateAsync(COMPLETED)
-                            }
+                            onPress={async () => {
+                                setUpdating(true);
+                                setDeletingText('Updating...');
+                                await updateStatusMutation.mutateAsync(COMPLETED);
+                            }}
                         >
                             <SealCheck
                                 weight={'bold'}
@@ -553,7 +561,7 @@ export default function DocuStreamDetails() {
                     )}
                     {docustream &&
           provider &&
-          !deleting &&
+          !deleting && !updating &&
           docustream.status === 'Completed' && (
                         <Pressable
                             style={{
@@ -568,9 +576,11 @@ export default function DocuStreamDetails() {
                                 borderRadius: 300,
                                 ...shadowStyle,
                             }}
-                            onPress={async () =>
-                                await updateStatusMutation.mutateAsync(READY)
-                            }
+                            onPress={async () => {
+                                setUpdating(true);
+                                setDeletingText('Updating...');
+                                await updateStatusMutation.mutateAsync(READY);
+                            }}
                         >
                             <ArrowLineLeft
                                 weight={'bold'}
@@ -590,7 +600,7 @@ export default function DocuStreamDetails() {
                             </Text>
                         </Pressable>
                     )}
-                    {docustream && provider && deleting && (
+                    {docustream && provider && (deleting || updating) && (
                         <View
                             style={{
                                 flex: 1,
