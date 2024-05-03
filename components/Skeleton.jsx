@@ -8,6 +8,7 @@ export default function Skeleton({
     top = 0,
     bottom = 0,
     styles = {},
+    fullWidth = false,
 }) {
     const opacity = useRef(new Animated.Value(1)).current;
 
@@ -51,7 +52,7 @@ export default function Skeleton({
             style={{
                 ...styles,
                 height: newHeight,
-                width: newWidth,
+                width: fullWidth ? "100%" : newWidth,
                 borderRadius: rounded,
                 backgroundColor: 'rgba(0,0,0,0.2)',
                 marginBottom: bottom,

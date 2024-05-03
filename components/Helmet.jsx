@@ -42,13 +42,14 @@ export default function Helmet({ children, title, style }) {
     return (
         <FontLoader>
             <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-
                 <View
                     style={{
                         flexDirection: 'row',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         paddingBottom: 16,
+                        paddingHorizontal: 16,
+                        paddingTop: 64,
                         ...style,
                     }}
                 >

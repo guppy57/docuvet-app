@@ -10,17 +10,10 @@ export default function Notifications() {
                 style={{
                     flex: 1,
                     flexDirection: 'column',
-                    paddingTop: 64,
                 }}
             >
-                <View
-                    style={{
-                        flexDirection: 'column',
-                        paddingHorizontal: 16,
-                    }}
-                >
-                    <Helmet title="Notifications" />
-                </View>
+
+                <Helmet title="Notifications" />
                 <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
                     <Text type="Medium" style={{ fontSize: 24, textAlign: 'center', paddingHorizontal: 16 }}>Notifications are coming in a release very soon 👀</Text>
                 </View>
