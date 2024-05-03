@@ -346,6 +346,7 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamTranscript');
+                                    router.setParams({ docustreamId: docustream.id });
                                 }}
                             >
                                 <Text
@@ -369,6 +370,7 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamNotes');
+                                    router.setParams({ docustreamId: docustream.id });
                                 }}
                             >
                                 <Text
@@ -392,6 +394,7 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamEmail');
+                                    router.setParams({ docustreamId: docustream.id });
                                 }}
                             >
                                 <Text

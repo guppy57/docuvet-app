@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     Text,
     View,
@@ -29,6 +30,7 @@ import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
 
 export default function DocustreamInboxButtons({ docustream }) {
+    const [discardLoading, setDiscardLoading] = useState(false);
     const queryClient = useQueryClient();
     const deleteDocustreamMutation = useMutation({
         mutationFn: async (docustreamId) => {
@@ -167,6 +169,7 @@ export default function DocustreamInboxButtons({ docustream }) {
                     marginLeft: 8,
                     fontSize: 16,
                 }}
+                loading={discardLoading}
                 color={CHERRY}
                 onPress={async () => {
                     Alert.alert(
@@ -180,6 +183,7 @@ export default function DocustreamInboxButtons({ docustream }) {
                             {
                                 text: 'Yes, delete',
                                 onPress: async () => {
+                                    setDiscardLoading(true);
                                     await removeDocustreamRecordings(
                                         docustream.id
                                     );

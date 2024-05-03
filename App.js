@@ -1,6 +1,8 @@
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet, Text, View } from 'react-native';
 
+
+// NOTE: THIS IS NOT THE ENTRYPOINT OF THE APP. it is app/_layout.jsx
 export default function App() {
     return (
         <View style={styles.container}>
