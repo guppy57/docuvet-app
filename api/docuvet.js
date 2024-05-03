@@ -3,6 +3,7 @@ import { getKreativeIdToken } from '../utils/async-storage';
 import { router } from 'expo-router';
 import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from '../constants/status-codes';
 import { GET, POST, PUT, DELETE } from '../constants/http-methods';
+import * as Sentry from '@sentry/react-native';
 
 // dev
 // const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
@@ -34,6 +35,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
+        Sentry.captureException(error);
         /* eslint-disable indent */
         switch (error.response?.status) {
             case UNAUTHORIZED:
