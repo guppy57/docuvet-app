@@ -229,10 +229,18 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                                     appointment_type_id: appointmentTypeId,
                                                     patient_id: patient?.id || null,
                                                 });
-                                                await submitDocustreamAudio(
+                                                const res = await submitDocustreamAudio(
                                                     docustream.id,
                                                     uris
                                                 );
+                                                if (!res) {
+                                                    router.push('/error');
+                                                    router.setParams({
+                                                        errorMessage: 'submitDocustreamAudio failed, aborting submission',
+                                                        referringPage: 'SubmitDocustream.jsx modal'
+                                                    });
+                                                    return;
+                                                }
                                                 await removeDocustreamRecordings(docustream.id);
 
                                                 Promise.all([
