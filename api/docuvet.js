@@ -117,6 +117,9 @@ export async function getAppointmentTypes() {
     return tryRequest({
         path: '/appointment_types',
         method: GET,
+        params: {
+            appointment_types_only: true,
+        },
     });
 }
 
