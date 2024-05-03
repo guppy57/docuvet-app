@@ -21,7 +21,6 @@ import {
     SealCheck,
     ArrowLineLeft,
     SealQuestion,
-    SpeakerSlash,
 } from 'phosphor-react-native';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { SPECIES } from '../constants/species';
@@ -41,6 +40,7 @@ import Handlebar from '../components/Handlebar';
 import CalendarIcon from '../components/CalendarIcon';
 import SectionedInfoCard from '../components/SectionedCard';
 import SingleDocustreamSkeleton from '../components/docustreams/SingleDocustreamSkeleton';
+import AudioFileManager from '../components/docustreams/AudioFileManager';
 
 export default function DocuStreamDetails() {
     const [docustream, setDocustream] = useState(null);
@@ -186,6 +186,7 @@ export default function DocuStreamDetails() {
                                     flexDirection: 'row',
                                     alignItems: 'center',
                                     justifyContent: 'center',
+                                    marginTop: 6
                                 }}
                             >
                                 <Text
@@ -253,11 +254,7 @@ export default function DocuStreamDetails() {
                                     >
                                         {makeTimeDisplay(new Date(docustream.start_time))}{' '}
                                         <Text style={{ color: '#DDDDDD' }}>→</Text>{' '}
-                                        {makeTimeDisplay(new Date(docustream.time_uploaded))}{' '}
-                                        <Text style={{ color: '#DDDDDD' }}>·</Text>{' '}
-                                        {`${Math.floor(docustream.length / 60)}m ${
-                                            docustream.length % 60
-                                        }s`}
+                                        {makeTimeDisplay(new Date(docustream.time_uploaded))}
                                     </Text>
                                 </View>
                             </View>
@@ -347,6 +344,16 @@ export default function DocuStreamDetails() {
                                 </View>
                             )}
                         </SectionedInfoCard>
+                        <View style={{ marginBottom: 12 }}>
+                            <AudioFileManager
+                                docustreamId={docustream.id}
+                                patientName={
+                                    docustream.patient ? docustream.patient.name : docustream.inferred_patient_name
+                                }
+                                length={docustream.length}
+                                isCurrentlyDeleted={docustream.is_audio_deleted}
+                            />
+                        </View>
                         <SectionedInfoCard style={{ marginBottom: 12 }}>
                             <Pressable
                                 style={{
@@ -443,7 +450,7 @@ export default function DocuStreamDetails() {
                                 >
                   Edit this Docustream
                                 </Text>
-                                <PencilSimpleLine size={20} color="white" />
+                                <PencilSimpleLine weight="bold" size={20} color="white" />
                             </Pressable>
                             <Pressable
                                 style={{
@@ -491,46 +498,7 @@ export default function DocuStreamDetails() {
                                 >
                   Delete this Docustream
                                 </Text>
-                                <TrashSimple size={20} color="white" />
-                            </Pressable>
-                            <Pressable
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    paddingVertical: 1,
-                                }}
-                                onPress={() => {
-                                    Alert.alert(
-                                        'Are you sure?',
-                                        'Deleting this audio will permanently delete this file them for all users across your clinic. This action is irreversible and you will not be able to recover it.',
-                                        [
-                                            {
-                                                text: 'Nevermind',
-                                                style: 'cancel',
-                                            },
-                                            {
-                                                text: 'Yes, delete',
-                                                onPress: () => {
-                                                    // set loading state for audio file deletion
-                                                    // delete audio file
-                                                },
-                                            },
-                                        ]
-                                    );
-                                }}
-                            >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 16,
-                                        color: 'white',
-                                        letterSpacing: -0.3,
-                                    }}
-                                >
-                  Delete Docustream audio
-                                </Text>
-                                <SpeakerSlash size={20} color="white" />
+                                <TrashSimple weight="bold" size={20} color="white" />
                             </Pressable>
                         </SectionedInfoCard>
                     </ScrollView>
