@@ -1,19 +1,19 @@
-import _ from 'lodash';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View, Pressable, ScrollView } from 'react-native';
-import Text from '../components/SexyText';
-import FontLoader from '../components/FontLoader';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState, useMemo } from 'react';
 import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSNotes } from '../api/docuvet';
 import { X, Copy, Check } from 'phosphor-react-native';
+import { FORREST, DEEPOCEAN } from '../constants/colors';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import PatientTag from '../components/docustreams/PatientTag';
 import Handlebar from '../components/Handlebar';
 import NotesSkeleton from '../components/docustreams/NotesSkeleton';
-import { FORREST, DEEPOCEAN } from '../constants/colors';
-import PatientTag from '../components/docustreams/PatientTag';
-import { useQuery } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import _ from 'lodash';
 
 
 function Field({ field, fieldsLength }) {
@@ -67,6 +67,10 @@ function Field({ field, fieldsLength }) {
 }
 
 function Section({ section }) {
+    const alphabeticalFields = useMemo(() => {
+        return _.sortBy(section.fields, ['field.title']);
+    }, [section.fields]);
+
     return (
         <View style={{ marginBottom: 8 }}>
             <View style={{ borderBottomColor: '#c7c7c7', borderBottomWidth: 1.5 }}>
@@ -82,7 +86,7 @@ function Section({ section }) {
                 </Text>
             </View>
             <View style={{ marginBottom: 12 }}>
-                {section.fields.map(
+                {alphabeticalFields.map(
                     (field, index) => {
                         return (
                             <Field key={index} field={field} fieldsLength={section.fields.length} />
