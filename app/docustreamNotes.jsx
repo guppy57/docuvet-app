@@ -1,19 +1,19 @@
-import _ from 'lodash';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View, Pressable, ScrollView } from 'react-native';
-import Text from '../components/SexyText';
-import FontLoader from '../components/FontLoader';
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useState, useMemo } from 'react';
 import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSNotes } from '../api/docuvet';
 import { X, Copy, Check } from 'phosphor-react-native';
+import { FORREST, DEEPOCEAN } from '../constants/colors';
+import Text from '../components/SexyText';
+import FontLoader from '../components/FontLoader';
+import PatientTag from '../components/docustreams/PatientTag';
 import Handlebar from '../components/Handlebar';
 import NotesSkeleton from '../components/docustreams/NotesSkeleton';
-import { FORREST, DEEPOCEAN } from '../constants/colors';
-import PatientTag from '../components/docustreams/PatientTag';
-import { useQuery } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
+import _ from 'lodash';
 
 
 function Field({ field, fieldsLength }) {
@@ -29,10 +29,10 @@ function Field({ field, fieldsLength }) {
                             color: DEEPOCEAN,
                             marginTop: 8,
                             display:
-                        fieldsLength>
-                        1
-                            ? 'flex'
-                            : 'none',
+                                fieldsLength >
+                                    1
+                                    ? 'flex'
+                                    : 'none',
                         }}
                     >
                         {field.field.title}
@@ -51,11 +51,10 @@ function Field({ field, fieldsLength }) {
             {field.field.format === 'One Line' && (
                 <View style={{ marginTop: 8 }}>
                     <Text>
-                        <Text type="Bold" style={{ fontSize: 16, color: DEEPOCEAN, display:
-                        fieldsLength>
-                        1
-                            ? 'flex'
-                            : 'none',
+                        <Text type="Bold" style={{
+                            fontSize: 16,
+                            color: DEEPOCEAN,
+                            display: fieldsLength > 1 ? 'flex' : 'none',
                         }}>
                             {`${field.field.title}:`}{' '}
                         </Text>
@@ -67,7 +66,11 @@ function Field({ field, fieldsLength }) {
     );
 }
 
-function Section({ section, groupedRecords }) {
+function Section({ section }) {
+    const alphabeticalFields = useMemo(() => {
+        return _.sortBy(section.fields, ['field.title']);
+    }, [section.fields]);
+
     return (
         <View style={{ marginBottom: 8 }}>
             <View style={{ borderBottomColor: '#c7c7c7', borderBottomWidth: 1.5 }}>
@@ -77,17 +80,16 @@ function Section({ section, groupedRecords }) {
                         color: FORREST,
                         fontSize: 20,
                         letterSpacing: -0.1,
-                                                        
                     }}
                 >
                     {section.title}
                 </Text>
             </View>
             <View style={{ marginBottom: 12 }}>
-                {groupedRecords !== undefined && groupedRecords.map(
+                {alphabeticalFields.map(
                     (field, index) => {
                         return (
-                            <Field key={index} field={field} fieldsLength={groupedRecords.length} />
+                            <Field key={index} field={field} fieldsLength={section.fields.length} />
                         );
                     }
                 )}
@@ -105,37 +107,13 @@ export default function Notes() {
         queryKey: ['docustreamNotesAndDetails', docustreamId],
         queryFn: async () => {
             const docuStream = await getDocustreamDetails();
-            const dsNotesAndSections = await getDSNotes(docuStream.id);
+            const {
+                note_sections: sections
+            } = await getDSNotes(docuStream.id);
 
-            let textToCopy = '';
-            const sortedSections = _.sortBy(dsNotesAndSections.sections, 'order').reverse();
-
-            sortedSections.forEach((section) => {
-                textToCopy += `\n\n# ${section.title}`;
-
-                dsNotesAndSections.notes.forEach((note) => {
-                    if (note.field.section_id === section.id) {
-                        textToCopy += `\n\n${note.field.title}:\n${
-                            note.value.trim().replace(/\*/g, '-')
-                        }`;
-                    }
-                });
-            });
-
-            setClipboardText(textToCopy);
-            return { dsNotesAndSections, docuStream };
+            return { sections, docuStream };
         },
     });
-
-    function getGroupedRecords(notes) {
-        const groupedRecords = _.groupBy(notes, 'field.section_id');
-        return groupedRecords;
-    }
-
-    function getSortedSections(sections) {
-        const sortedSections = _.sortBy(sections, 'order').reverse();
-        return sortedSections;
-    }
 
     return (
         <FontLoader>
@@ -165,7 +143,7 @@ export default function Notes() {
                                 textAlign: 'center',
                             }}
                         >
-                AI Notes
+                            AI Notes
                         </Text>
                         <Pressable
                             style={{
@@ -237,12 +215,11 @@ export default function Notes() {
                                 </View>
                                 <ScrollView>
                                     <View style={{ flex: 1, paddingBottom: 300 }}>
-                                        {getSortedSections(data.dsNotesAndSections.sections).map((section, index) => {
+                                        {data.sections.map((section, index) => {
                                             return (
-                                                <Section 
+                                                <Section
                                                     key={index}
                                                     section={section}
-                                                    groupedRecords={getGroupedRecords(data.dsNotesAndSections.notes)[section.id]}
                                                 />
                                             );
                                         })}
