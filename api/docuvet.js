@@ -202,6 +202,13 @@ export async function deleteDocustream(docustreamId) {
     });
 }
 
+export async function archiveDocustream(docustreamId) {
+    return tryRequest({
+        path: `/docustreams/${docustreamId}/archive`,
+        method: DELETE,
+    });
+}
+
 export async function updateDocustream(docustream) {
     return tryRequest({
         path: `/docustreams/${docustream.id}`,
@@ -210,10 +217,7 @@ export async function updateDocustream(docustream) {
     });
 }
 
-export async function submitDocustreamAudio(
-    docustreamId,
-    audioUris
-) {
+export async function submitDocustreamAudio(docustreamId, audioUris) {
     const formData = new FormData();
 
     audioUris.forEach((uri, index) => {
@@ -231,5 +235,12 @@ export async function submitDocustreamAudio(
         headers: {
             'Content-Type': 'multipart/form-data',
         },
+    });
+}
+
+export async function deleteDocustreamAudio(docustreamId) {
+    return tryRequest({
+        path: `/docustreams/${docustreamId}/audio`,
+        method: DELETE,
     });
 }

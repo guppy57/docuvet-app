@@ -29,6 +29,7 @@ import {
     getDocuStreamById,
     deleteDocustream,
     updateDocustream,
+    archiveDocustream,
 } from '../api/docuvet';
 import { getMonth, makeTimeDisplay, getDay } from '../utils/dates';
 import { createIconImage } from '../utils/icons';
@@ -39,16 +40,19 @@ import Handlebar from '../components/Handlebar';
 import CalendarIcon from '../components/CalendarIcon';
 import SectionedInfoCard from '../components/SectionedCard';
 import SingleDocustreamSkeleton from '../components/docustreams/SingleDocustreamSkeleton';
+import AudioFileManager from '../components/docustreams/AudioFileManager';
 
 export default function DocuStreamDetails() {
     const [docustream, setDocustream] = useState(null);
     const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
+    const [deletingText, setDeletingText] = useState('Deleting...');
+    const [updating, setUpdating] = useState(false);
     const queryClient = useQueryClient();
     const windowHeight = Dimensions.get('window').height;
 
     const shadowStyle = {
-        shadowColor: 'rgba(255,255,255,1)',
+        shadowColor: 'white',
         shadowOffset: {
             width: 0,
             height: 3,
@@ -59,22 +63,35 @@ export default function DocuStreamDetails() {
     };
 
     const deleteMutation = useMutation({
-        mutationFn: () => deleteDocustream(docustream.id),
+        mutationFn: async () => {
+            return await deleteDocustream(docustream.id);
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
-            router.push('docustreams');
+            router.replace('docustreams');
+        },
+    });
+
+    const archiveMutation = useMutation({
+        mutationFn: async () => {
+            return await archiveDocustream(docustream.id);
+        },
+        onSuccess: async (data) => {
+            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
+            router.replace('docustreams');
         },
     });
 
     const updateStatusMutation = useMutation({
-        mutationFn: (status) =>
-            updateDocustream({
+        mutationFn: async (status) => {
+            return await updateDocustream({
                 id: docustream.id,
                 status,
-            }),
+            });
+        },
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
-            router.push('docustreams');
+            router.replace('docustreams');
         },
     });
 
@@ -175,6 +192,7 @@ export default function DocuStreamDetails() {
                                     flexDirection: 'row',
                                     alignItems: 'center',
                                     justifyContent: 'center',
+                                    marginTop: 6
                                 }}
                             >
                                 <Text
@@ -242,11 +260,7 @@ export default function DocuStreamDetails() {
                                     >
                                         {makeTimeDisplay(new Date(docustream.start_time))}{' '}
                                         <Text style={{ color: '#DDDDDD' }}>→</Text>{' '}
-                                        {makeTimeDisplay(new Date(docustream.time_uploaded))}{' '}
-                                        <Text style={{ color: '#DDDDDD' }}>·</Text>{' '}
-                                        {`${Math.floor(docustream.length / 60)}m ${
-                                            docustream.length % 60
-                                        }s`}
+                                        {makeTimeDisplay(new Date(docustream.time_uploaded))}
                                     </Text>
                                 </View>
                             </View>
@@ -336,6 +350,16 @@ export default function DocuStreamDetails() {
                                 </View>
                             )}
                         </SectionedInfoCard>
+                        <View style={{ marginBottom: 12 }}>
+                            <AudioFileManager
+                                docustreamId={docustream.id}
+                                patientName={
+                                    docustream.patient ? docustream.patient.name : docustream.inferred_patient_name
+                                }
+                                length={docustream.length}
+                                isCurrentlyDeleted={docustream.is_audio_deleted}
+                            />
+                        </View>
                         <SectionedInfoCard style={{ marginBottom: 12 }}>
                             <Pressable
                                 style={{
@@ -430,9 +454,9 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  Edit this DocuStream
+                  Edit this Docustream
                                 </Text>
-                                <PencilSimpleLine size={20} color="white" />
+                                <PencilSimpleLine weight="bold" size={20} color="white" />
                             </Pressable>
                             <Pressable
                                 style={{
@@ -443,18 +467,27 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     Alert.alert(
-                                        'Are you sure?',
-                                        'By deleting this DocuStream, you will not be able to recover any notes, transcripts, or audio you have.',
+                                        'Archive or delete?',
+                                        'Archiving will remove it from your Pipeline view and allow you to restore it at any point. Deleting will remove all data for this docustream from your clinic and isunrecoverable.',
                                         [
                                             {
                                                 text: 'Nevermind',
                                                 style: 'cancel',
                                             },
                                             {
-                                                text: 'Yes, delete',
+                                                text: 'Delete',
                                                 onPress: () => {
+                                                    setDeletingText('Deleting...');
                                                     setDeleting(true);
                                                     deleteMutation.mutateAsync();
+                                                },
+                                            },
+                                            {
+                                                text: 'Archive',
+                                                onPress: () => {
+                                                    setDeletingText('Archiving...');
+                                                    setDeleting(true);
+                                                    archiveMutation.mutateAsync();
                                                 },
                                             },
                                         ]
@@ -469,132 +502,134 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  Delete this DocuStream
+                  Delete this Docustream
                                 </Text>
-                                <TrashSimple size={20} color="white" />
+                                <TrashSimple weight="bold" size={20} color="white" />
                             </Pressable>
                         </SectionedInfoCard>
                     </ScrollView>
                 )}
-                {docustream &&
+                <LinearGradient colors={['rgba(10, 222, 218, 0)','rgba(10, 222, 218, 1)']} style={{ backgroundColor: 'transparent', position: 'absolute',
+                    bottom: 0,
+                    right: 0,
+                    left: 0,
+                    paddingBottom: windowHeight ? 28 : 42,
+                    paddingHorizontal: 20,
+                    paddingTop: 48,
+                }}>
+                    {docustream &&
           provider &&
-          !deleting &&
+          !deleting && !updating &&
           docustream.status === 'Ready' && (
-                    <Pressable
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: 'black',
-                            position: 'absolute',
-                            bottom: windowHeight ? 28 : 42,
-                            left: 20,
-                            right: 20,
-                            borderRadius: 300,
-                            ...shadowStyle,
-                        }}
-                        onPress={async () =>
-                            await updateStatusMutation.mutateAsync(COMPLETED)
-                        }
-                    >
-                        <SealCheck
-                            weight={'bold'}
-                            size={22}
-                            color="rgba(52, 51, 48, 0.79)"
-                        />
-                        <Text
-                            type="Bold"
+                        <Pressable
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: 'black',                                
+                                width: '100%',
+                                borderRadius: 300,
+                                ...shadowStyle,
+                            }}
+                            onPress={async () => {
+                                setUpdating(true);
+                                setDeletingText('Updating...');
+                                await updateStatusMutation.mutateAsync(COMPLETED);
                             }}
                         >
+                            <SealCheck
+                                weight={'bold'}
+                                size={22}
+                                color="rgba(52, 51, 48, 0.79)"
+                            />
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
                 Mark this DocuStream complete
-                        </Text>
-                    </Pressable>
-                )}
-                {docustream &&
+                            </Text>
+                        </Pressable>
+                    )}
+                    {docustream &&
           provider &&
-          !deleting &&
+          !deleting && !updating &&
           docustream.status === 'Completed' && (
-                    <Pressable
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: 'black',
-                            position: 'absolute',
-                            bottom: windowHeight ? 28 : 42,
-                            left: 20,
-                            right: 20,
-                            borderRadius: 300,
-                            ...shadowStyle,
-                        }}
-                        onPress={async () =>
-                            await updateStatusMutation.mutateAsync(READY)
-                        }
-                    >
-                        <ArrowLineLeft
-                            weight={'bold'}
-                            size={22}
-                            color="rgba(52, 51, 48, 0.79)"
-                        />
-                        <Text
-                            type="Bold"
+                        <Pressable
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: 'black',
+                                borderRadius: 300,
+                                ...shadowStyle,
+                            }}
+                            onPress={async () => {
+                                setUpdating(true);
+                                setDeletingText('Updating...');
+                                await updateStatusMutation.mutateAsync(READY);
                             }}
                         >
+                            <ArrowLineLeft
+                                weight={'bold'}
+                                size={22}
+                                color="rgba(52, 51, 48, 0.79)"
+                            />
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
                 Move back to Review
-                        </Text>
-                    </Pressable>
-                )}
-                {docustream && provider && deleting && (
-                    <View
-                        style={{
-                            flex: 1,
-                            flexDirection: 'row',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            paddingHorizontal: 24,
-                            paddingVertical: 21,
-                            backgroundColor: 'white',
-                            color: 'black',
-                            position: 'absolute',
-                            bottom: windowHeight ? 28 : 42,
-                            left: 20,
-                            right: 20,
-                            borderRadius: 300,
-                            ...shadowStyle,
-                        }}
-                    >
-                        <ActivityIndicator style="small" color={FORREST} />
-                        <Text
-                            type="Bold"
+                            </Text>
+                        </Pressable>
+                    )}
+                    {docustream && provider && (deleting || updating) && (
+                        <View
                             style={{
-                                fontSize: 17,
-                                marginLeft: 8,
-                                letterSpacing: -0.4,
-                                color: '#333333',
+                                flex: 1,
+                                flexDirection: 'row',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                paddingHorizontal: 24,
+                                paddingVertical: 21,
+                                backgroundColor: 'white',
+                                color: 'black',
+                                borderRadius: 300,
+                                ...shadowStyle,
                             }}
                         >
-              Deleting...
-                        </Text>
-                    </View>
-                )}
+                            <ActivityIndicator style="small" color={FORREST} />
+                            <Text
+                                type="Bold"
+                                style={{
+                                    fontSize: 17,
+                                    marginLeft: 8,
+                                    letterSpacing: -0.4,
+                                    color: '#333333',
+                                }}
+                            >
+                                {deletingText}
+                            </Text>
+                        </View>
+                    )}
+                </LinearGradient>
             </LinearGradient>
         </FontLoader>
     );
