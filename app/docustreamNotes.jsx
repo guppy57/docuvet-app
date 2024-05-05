@@ -105,24 +105,33 @@ export default function Notes() {
         queryKey: ['docustreamNotesAndDetails', docustreamId],
         queryFn: async () => {
             const docuStream = await getDocustreamDetails();
-            const dsNotesAndSections = await getDSNotes(docuStream.id);
+            const {
+                notes: docustreamFields,
+                section_by_field_id: sectionByFieldId
+            } = await getDSNotes(docuStream.id);
 
-            let textToCopy = '';
-            const sortedSections = _.sortBy(dsNotesAndSections.sections, 'order').reverse();
-
-            sortedSections.forEach((section) => {
-                textToCopy += `\n\n# ${section.title}`;
-
-                dsNotesAndSections.notes.forEach((note) => {
-                    if (note.field.section_id === section.id) {
-                        textToCopy += `\n\n${note.field.title}:\n${
-                            note.value.trim().replace(/\*/g, '-')
-                        }`;
-                    }
-                });
+            const sections = {};
+            docustreamFields.forEach((field) => {
+                field_section = sectionByFieldId[field.id];
             });
 
-            setClipboardText(textToCopy);
+            // let textToCopy = '';
+            // const sortedSections = _.sortBy(dsNotesAndSections.sections, 'order').reverse();
+
+            // sortedSections.forEach((section) => {
+            //     textToCopy += `\n\n# ${section.title}`;
+
+            //     dsNotesAndSections.notes.forEach((note) => {
+            //         if (note.field.section_id === section.id) {
+            //             textToCopy += `\n\n${note.field.title}:\n${
+            //                 note.value.trim().replace(/\*/g, '-')
+            //             }`;
+            //         }
+            //     });
+            // });
+
+            // setClipboardText(textToCopy);
+            setClipboardText('sugma');
             return { dsNotesAndSections, docuStream };
         },
     });
