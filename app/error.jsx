@@ -17,6 +17,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { CHERRY, FORREST } from '../constants/colors';
 import { useState } from 'react';
 import { getAccount } from '../utils/async-storage';
+import * as Sentry from '@sentry/react-native';
+
 
 export default function Error() {
     const [level, setLevel] = useState('low');
@@ -24,7 +26,7 @@ export default function Error() {
     const { referringPage, errorMessage } = useLocalSearchParams();
     const [loading, setLoading] = useState(false);
     const windowHeight = Dimensions.get('window').height;
-  
+
     const handleSubmit = async () => {
         setLoading(true);
         const account = await getAccount();
@@ -40,8 +42,8 @@ export default function Error() {
 
         try {
             await axios.post('https://kreativedocuvet.com/api/report-error', body);
-        } catch (error) {        
-            console.log(error);
+        } catch (error) {
+            Sentry.captureException(error);
         }
 
         setLoading(false);
@@ -105,10 +107,10 @@ export default function Error() {
                 <KeyboardAwareScrollView behavior="padding" style={{ flex: 1 }}>
                     <View style={{ paddingTop: windowHeight < 900 ? 12 : 48 }}>
                         <Text type="Bold" style={{ fontSize: windowHeight < 900 ? 28 : 38, color: CHERRY, letterSpacing: -0.8, lineHeight: windowHeight < 900 ? 32 : 40 }}>
-                    Something went {'\n'}wrong on our end.
+                            Something went {'\n'}wrong on our end.
                         </Text>
                         <Text type="Medium" style={{ fontSize: windowHeight < 900 ? 16 : 18, color: 'rgba(0,0,0,0.7)', letterSpacing: -0.4, marginTop: 12 }}>
-                      We apologize for the hang up. Using the button below, you can report the issue to our team and get back to the app.
+                            We apologize for the hang up. Using the button below, you can report the issue to our team and get back to the app.
                         </Text>
                         <View style={{ paddingVertical: 16, flexDirection: 'row' }}>
                             <Pressable onPress={() => setLevel('low')} style={{
@@ -130,10 +132,10 @@ export default function Error() {
                                 elevation: 7,
                             }}>
                                 <Text type="Bold" style={{ fontSize: 18, color: '#1F9ED4', letterSpacing: -0.4, paddingBottom: 6 }}>
-                                Low
+                                    Low
                                 </Text>
                                 <Text type="Medium" style={{ fontSize: 16, color: '#1F9ED4', letterSpacing: -0.4 }}>
-                                Something is a little off.
+                                    Something is a little off.
                                 </Text>
                             </Pressable>
                             <Pressable onPress={() => setLevel('medium')} style={{
@@ -155,10 +157,10 @@ export default function Error() {
                                 elevation: 7,
                             }}>
                                 <Text type="Bold" style={{ fontSize: 18, color: '#E98610', letterSpacing: -0.4, paddingBottom: 6 }}>
-                                Medium
+                                    Medium
                                 </Text>
                                 <Text type="Medium" style={{ fontSize: 16, color: '#E98610', letterSpacing: -0.4 }}>
-                                I&apos;m annoyed but I&apos;ll live.
+                                    I&apos;m annoyed but I&apos;ll live.
                                 </Text>
                             </Pressable>
                             <Pressable onPress={() => setLevel('high')} style={{
@@ -180,17 +182,17 @@ export default function Error() {
                                 elevation: 7,
                             }}>
                                 <Text type="Bold" style={{ fontSize: 18, color: '#DF1D1D', letterSpacing: -0.4, paddingBottom: 6 }}>
-                                High
+                                    High
                                 </Text>
                                 <Text type="Medium" style={{ fontSize: 16, color: '#DF1D1D', letterSpacing: -0.4 }}>
-                                I can&apos;t use DocuVet.
+                                    I can&apos;t use DocuVet.
                                 </Text>
                             </Pressable>
                         </View>
-                        <TextInput 
-                            multiline={true} 
-                            numberOfLines={5} 
-                            placeholder='I just thought you should know...' 
+                        <TextInput
+                            multiline={true}
+                            numberOfLines={5}
+                            placeholder='I just thought you should know...'
                             value={feedback}
                             onChangeText={setFeedback}
                             style={{
@@ -282,8 +284,8 @@ export default function Error() {
                                         letterSpacing: -0.4,
                                         color: 'white',
                                     }}
-                                >                            
-                            Report error and go back
+                                >
+                                    Report error and go back
                                 </Text>
                             </View>
                         )}
@@ -302,8 +304,8 @@ export default function Error() {
                                         letterSpacing: -0.4,
                                         color: 'white',
                                     }}
-                                >                            
-                            Reporting bug...
+                                >
+                                    Reporting bug...
                                 </Text>
                             </View>
                         )}

@@ -47,7 +47,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params.toString()}`,
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params?.toString()}`,
                 });
         }
         /* eslint-enable indent */
@@ -223,8 +223,8 @@ export async function submitDocustreamAudio(docustreamId, audioUris) {
     audioUris.forEach((uri, index) => {
         formData.append('audio_files', {
             uri,
-            name: `audio-${index}.m4a`,
-            type: 'audio/m4a',
+            name: `audio-${index}.mp4`,
+            type: 'audio/mp4',
         });
     });
 
