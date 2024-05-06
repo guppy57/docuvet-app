@@ -21,6 +21,7 @@ import {
     SealCheck,
     ArrowLineLeft,
     SealQuestion,
+    CaretLeft,
 } from 'phosphor-react-native';
 import { FORREST, MEDICAL_BLUE } from '../constants/colors';
 import { SPECIES } from '../constants/species';
@@ -36,15 +37,15 @@ import { createIconImage } from '../utils/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRefresh } from '../hooks/use-refresh';
 import { READY, COMPLETED } from '../constants/docustream-statuses';
-import Handlebar from '../components/Handlebar';
 import CalendarIcon from '../components/CalendarIcon';
 import SectionedInfoCard from '../components/SectionedCard';
 import SingleDocustreamSkeleton from '../components/docustreams/SingleDocustreamSkeleton';
 import AudioFileManager from '../components/docustreams/AudioFileManager';
+import EditDocuStream from '../components/docustreams/EditDocustream';
 
 export default function DocuStreamDetails() {
     const [docustream, setDocustream] = useState(null);
-    const [provider, setProvider] = useState(null);
+    const [provider, setProvider] = useState(true);
     const [deleting, setDeleting] = useState(false);
     const [deletingText, setDeletingText] = useState('Deleting...');
     const [updating, setUpdating] = useState(false);
@@ -108,8 +109,8 @@ export default function DocuStreamDetails() {
             // this is kinda dumb, I am fetching the docustream AND the provider
             // but we already have the docustream details in the async storage
             // so we technically only really need to fetch the provider, will fix later
-            const data = await getDocuStreamById(docustream.id);
-            setProvider(data.provider);
+            // const data = await getDocuStreamById(docustream.id);
+            // setProvider(data.provider);
         };
 
         fetchDocustream();
@@ -132,20 +133,41 @@ export default function DocuStreamDetails() {
                 style={{
                     flex: 1,
                     flexDirection: 'column',
-                    paddingHorizontal: 20,
                 }}
             >
-                <Handlebar rgba={'rgba(255,255,255,0.3)'} />
-                {(!docustream || !provider) && <SingleDocustreamSkeleton />}
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        alignContent: 'center',
+                        justifyContent: 'start',
+                    }}
+                >
+                    <Pressable
+                        style={{
+                            paddingTop: 32,
+                            paddingHorizontal: 20,
+                            paddingBottom: 12,
+                        }}
+                        onPress={() => router.back()}
+                    >
+                        <CaretLeft weight="bold" size={24} color="rgba(255,255,255,0.5)" />
+                    </Pressable>
+                </View>
+                {(!docustream || !provider) && (
+                    <View style={{ paddingHorizontal: 20 }}>
+                        <SingleDocustreamSkeleton />
+                    </View>
+                )}
                 {docustream && provider && (
                     <ScrollView
                         key={docustream.id}
                         style={{
                             flexDirection: 'column',
-                            paddingTop: 32,
+                            paddingTop: 12,
                         }}
                         contentContainerStyle={{
                             paddingBottom: 170,
+                            paddingHorizontal: 20,
                         }}
                     >
                         <Text
@@ -187,7 +209,7 @@ export default function DocuStreamDetails() {
                             >
                                 {docustream.appointment_type.title}{' '}
                             </Text>
-                            <View
+                            {/* <View
                                 style={{
                                     flexDirection: 'row',
                                     alignItems: 'center',
@@ -224,7 +246,7 @@ export default function DocuStreamDetails() {
                                     {provider.prefix == 'Dr.' ? 'Dr. ' : ''}
                                     {provider.firstName + ' ' + provider.lastName}
                                 </Text>
-                            </View>
+                            </View> */}
                         </View>
                         <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
                             <View
@@ -435,29 +457,28 @@ export default function DocuStreamDetails() {
                             </Pressable>
                         </SectionedInfoCard>
                         <SectionedInfoCard>
-                            <Pressable
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    justifyContent: 'space-between',
-                                    paddingVertical: 1,
-                                }}
-                                onPress={() => {
-                                    router.push('editDocustream');
-                                }}
-                            >
-                                <Text
-                                    type="Bold"
+                            <EditDocuStream>
+                                <View
                                     style={{
-                                        fontSize: 16,
-                                        color: 'white',
-                                        letterSpacing: -0.3,
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'space-between',
+                                        paddingVertical: 1,
                                     }}
                                 >
+                                    <Text
+                                        type="Bold"
+                                        style={{
+                                            fontSize: 16,
+                                            color: 'white',
+                                            letterSpacing: -0.3,
+                                        }}
+                                    >
                   Edit this Docustream
-                                </Text>
-                                <PencilSimpleLine weight="bold" size={20} color="white" />
-                            </Pressable>
+                                    </Text>
+                                    <PencilSimpleLine weight="bold" size={20} color="white" />
+                                </View>
+                            </EditDocuStream>
                             <Pressable
                                 style={{
                                     flexDirection: 'row',
