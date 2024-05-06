@@ -4,7 +4,6 @@ import {
     Spinner,
     AddressBook,
     Tray,
-    CalendarBlank,
     Bell,
 } from 'phosphor-react-native';
 import Recorder from '../../components/Recorder';
