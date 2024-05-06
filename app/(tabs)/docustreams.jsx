@@ -29,6 +29,7 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import NoNetwork from '../../components/NoNetwork';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import DocustreamDetailsSheet from '../../components/docustreams/DocustreamDetailsSheet';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -52,6 +53,8 @@ async function docustreamsPipelineQuery() {
 export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
     const { isConnected } = useNetInfo();
+    const [selectedDs, setSelectedDs] = useState(null);
+    const [isSheetOpen, setIsSheetOpen] = useState(false);
 
     const scrollViewRef = useRef(null);
     const intervalId = useRef(null);
@@ -272,13 +275,11 @@ export default function Docustreams() {
                     {isSuccess && data && (
                         <View>
                             {docustreamsByStatus[READY].map((docuStream) => (
-                                <Pressable
-                                    style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
+                                <Pressable 
                                     key={docuStream.id}
                                     onPress={() => {
-                                        setDocustreamDetails(docuStream).then(() => {
-                                            router.push('../docustreamDetails');
-                                        });
+                                        setSelectedDs(docuStream);
+                                        setIsSheetOpen(true);
                                     }}
                                 >
                                     <DocustreamRow
@@ -379,6 +380,9 @@ export default function Docustreams() {
                     )}
                 </KeyboardAwareScrollView>}
             </View>
+            <DocustreamDetailsSheet docustream={selectedDs} isOpen={isSheetOpen} closeOpen={() => {
+                setIsSheetOpen(false);
+            }} />
         </FontLoader>
     );
 }
