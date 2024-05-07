@@ -68,7 +68,9 @@ export default function DocuStreamDetails() {
             return await deleteDocustream(docustream.id);
         },
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
+            await queryClient.invalidateQueries({
+                queryKey: ['docustreamsPipelineQuery'],
+            });
             router.replace('docustreams');
         },
     });
@@ -78,7 +80,9 @@ export default function DocuStreamDetails() {
             return await archiveDocustream(docustream.id);
         },
         onSuccess: async (data) => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
+            await queryClient.invalidateQueries({
+                queryKey: ['docustreamsPipelineQuery'],
+            });
             router.replace('docustreams');
         },
     });
@@ -91,7 +95,9 @@ export default function DocuStreamDetails() {
             });
         },
         onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
+            await queryClient.invalidateQueries({
+                queryKey: ['docustreamsPipelineQuery'],
+            });
             router.replace('docustreams');
         },
     });
@@ -150,7 +156,11 @@ export default function DocuStreamDetails() {
                         }}
                         onPress={() => router.back()}
                     >
-                        <CaretLeft weight="bold" size={24} color="rgba(255,255,255,0.5)" />
+                        <CaretLeft
+                            weight="bold"
+                            size={24}
+                            color="rgba(255,255,255,0.5)"
+                        />
                     </Pressable>
                 </View>
                 {(!docustream || !provider) && (
@@ -196,7 +206,7 @@ export default function DocuStreamDetails() {
                                     color: '#DDDDDD',
                                 }}
                             >
-                for{' '}
+                                for{' '}
                             </Text>
                             <Text
                                 type="Medium"
@@ -248,7 +258,9 @@ export default function DocuStreamDetails() {
                                 </Text>
                             </View> */}
                         </View>
-                        <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
+                        <SectionedInfoCard
+                            style={{ marginBottom: 12, marginTop: 24 }}
+                        >
                             <View
                                 style={{
                                     flexDirection: 'row',
@@ -267,9 +279,13 @@ export default function DocuStreamDetails() {
                                         }}
                                     >
                                         {`${getDay(
-                                            new Date(docustream.start_time).getDay()
+                                            new Date(
+                                                docustream.start_time,
+                                            ).getDay(),
                                         )}, ${getMonth(
-                                            new Date(docustream.start_time).getMonth()
+                                            new Date(
+                                                docustream.start_time,
+                                            ).getMonth(),
                                         )} ${new Date(docustream.start_time).getDate()} `}
                                     </Text>
                                     <Text
@@ -280,21 +296,32 @@ export default function DocuStreamDetails() {
                                             letterSpacing: -0.5,
                                         }}
                                     >
-                                        {makeTimeDisplay(new Date(docustream.start_time))}{' '}
-                                        <Text style={{ color: '#DDDDDD' }}>→</Text>{' '}
-                                        {makeTimeDisplay(new Date(docustream.time_uploaded))}
+                                        {makeTimeDisplay(
+                                            new Date(docustream.start_time),
+                                        )}{' '}
+                                        <Text style={{ color: '#DDDDDD' }}>
+                                            →
+                                        </Text>{' '}
+                                        {makeTimeDisplay(
+                                            new Date(docustream.time_uploaded),
+                                        )}
                                     </Text>
                                 </View>
                             </View>
                             {docustream.patient ? (
-                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <View
+                                    style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                    }}
+                                >
                                     {createIconImage(
                                         `patients/${docustream.patient.species.name.toLowerCase()}/${docustream.patient.species.name.toLowerCase()}_${docustream.patient.icon_int}.svg`,
                                         {
                                             width: 52,
                                             height: 52,
                                             marginRight: 12,
-                                        }
+                                        },
                                     )}
                                     <View>
                                         <Text
@@ -306,36 +333,54 @@ export default function DocuStreamDetails() {
                                                 letterSpacing: -0.3,
                                             }}
                                         >
-                      Attached patient
+                                            Attached patient
                                         </Text>
-                                        <Text type="Bold" style={{ color: 'white', fontSize: 20 }}>
+                                        <Text
+                                            type="Bold"
+                                            style={{
+                                                color: 'white',
+                                                fontSize: 20,
+                                            }}
+                                        >
                                             {docustream.patient.name}{' '}
-                                            <Text style={{ color: '#DDDDDD' }}>as </Text>
+                                            <Text style={{ color: '#DDDDDD' }}>
+                                                as{' '}
+                                            </Text>
                                             {`${docustream.patient.species.name
                                                 .substring(0, 1)
                                                 .toUpperCase()}${docustream.patient.species.name.substring(
-                                                1
+                                                1,
                                             )}`}
                                         </Text>
                                     </View>
                                 </View>
                             ) : (
-                                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                                <View
+                                    style={{
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                    }}
+                                >
                                     {!SPECIES.includes(
-                                        docustream.inferred_patient_species.toLowerCase()
+                                        docustream.inferred_patient_species.toLowerCase(),
                                     ) ? (
                                             <View
                                                 style={{
                                                     width: 52,
                                                     height: 52,
                                                     marginRight: 12,
-                                                    backgroundColor: 'rgba(255,255,255,0.6)',
+                                                    backgroundColor:
+                                                    'rgba(255,255,255,0.6)',
                                                     borderRadius: 100,
                                                     justifyContent: 'center',
                                                     alignItems: 'center',
                                                 }}
                                             >
-                                                <SealQuestion size={36} weight="bold" color="white" />
+                                                <SealQuestion
+                                                    size={36}
+                                                    weight="bold"
+                                                    color="white"
+                                                />
                                             </View>
                                         ) : (
                                             createIconImage(
@@ -344,7 +389,7 @@ export default function DocuStreamDetails() {
                                                     width: 52,
                                                     height: 52,
                                                     marginRight: 12,
-                                                }
+                                                },
                                             )
                                         )}
                                     <View>
@@ -357,15 +402,23 @@ export default function DocuStreamDetails() {
                                                 letterSpacing: -0.3,
                                             }}
                                         >
-                      Inferred patient
+                                            Inferred patient
                                         </Text>
-                                        <Text type="Bold" style={{ color: 'white', fontSize: 20 }}>
+                                        <Text
+                                            type="Bold"
+                                            style={{
+                                                color: 'white',
+                                                fontSize: 20,
+                                            }}
+                                        >
                                             {docustream.inferred_patient_name}{' '}
-                                            <Text style={{ color: '#DDDDDD' }}>as </Text>
+                                            <Text style={{ color: '#DDDDDD' }}>
+                                                as{' '}
+                                            </Text>
                                             {`${docustream.inferred_patient_species
                                                 .substring(0, 1)
                                                 .toUpperCase()}${docustream.inferred_patient_species.substring(
-                                                1
+                                                1,
                                             )}`}
                                         </Text>
                                     </View>
@@ -376,7 +429,9 @@ export default function DocuStreamDetails() {
                             <AudioFileManager
                                 docustreamId={docustream.id}
                                 patientName={
-                                    docustream.patient ? docustream.patient.name : docustream.inferred_patient_name
+                                    docustream.patient
+                                        ? docustream.patient.name
+                                        : docustream.inferred_patient_name
                                 }
                                 length={docustream.length}
                                 isCurrentlyDeleted={docustream.is_audio_deleted}
@@ -392,7 +447,9 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamTranscript');
-                                    router.setParams({ docustreamId: docustream.id });
+                                    router.setParams({
+                                        docustreamId: docustream.id,
+                                    });
                                 }}
                             >
                                 <Text
@@ -403,7 +460,7 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  View transcript
+                                    View transcript
                                 </Text>
                                 <ArrowRight size={18} color="white" />
                             </Pressable>
@@ -416,7 +473,9 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamNotes');
-                                    router.setParams({ docustreamId: docustream.id });
+                                    router.setParams({
+                                        docustreamId: docustream.id,
+                                    });
                                 }}
                             >
                                 <Text
@@ -427,7 +486,7 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  View AI-powered notes
+                                    View AI-powered notes
                                 </Text>
                                 <ArrowRight size={18} color="white" />
                             </Pressable>
@@ -440,7 +499,9 @@ export default function DocuStreamDetails() {
                                 }}
                                 onPress={() => {
                                     router.push('docustreamEmail');
-                                    router.setParams({ docustreamId: docustream.id });
+                                    router.setParams({
+                                        docustreamId: docustream.id,
+                                    });
                                 }}
                             >
                                 <Text
@@ -451,7 +512,7 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  View client-facing email
+                                    View client-facing email
                                 </Text>
                                 <ArrowRight size={18} color="white" />
                             </Pressable>
@@ -474,9 +535,13 @@ export default function DocuStreamDetails() {
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                  Edit this Docustream
+                                        Edit this Docustream
                                     </Text>
-                                    <PencilSimpleLine weight="bold" size={20} color="white" />
+                                    <PencilSimpleLine
+                                        weight="bold"
+                                        size={20}
+                                        color="white"
+                                    />
                                 </View>
                             </EditDocuStream>
                             <Pressable
@@ -498,7 +563,9 @@ export default function DocuStreamDetails() {
                                             {
                                                 text: 'Delete',
                                                 onPress: () => {
-                                                    setDeletingText('Deleting...');
+                                                    setDeletingText(
+                                                        'Deleting...',
+                                                    );
                                                     setDeleting(true);
                                                     deleteMutation.mutateAsync();
                                                 },
@@ -506,12 +573,14 @@ export default function DocuStreamDetails() {
                                             {
                                                 text: 'Archive',
                                                 onPress: () => {
-                                                    setDeletingText('Archiving...');
+                                                    setDeletingText(
+                                                        'Archiving...',
+                                                    );
                                                     setDeleting(true);
                                                     archiveMutation.mutateAsync();
                                                 },
                                             },
-                                        ]
+                                        ],
                                     );
                                 }}
                             >
@@ -523,25 +592,35 @@ export default function DocuStreamDetails() {
                                         letterSpacing: -0.3,
                                     }}
                                 >
-                  Delete this Docustream
+                                    Delete this Docustream
                                 </Text>
-                                <TrashSimple weight="bold" size={20} color="white" />
+                                <TrashSimple
+                                    weight="bold"
+                                    size={20}
+                                    color="white"
+                                />
                             </Pressable>
                         </SectionedInfoCard>
                     </ScrollView>
                 )}
-                <LinearGradient colors={['rgba(10, 222, 218, 0)','rgba(10, 222, 218, 1)']} style={{ backgroundColor: 'transparent', position: 'absolute',
-                    bottom: 0,
-                    right: 0,
-                    left: 0,
-                    paddingBottom: windowHeight ? 28 : 42,
-                    paddingHorizontal: 20,
-                    paddingTop: 48,
-                }}>
+                <LinearGradient
+                    colors={['rgba(10, 222, 218, 0)', 'rgba(10, 222, 218, 1)']}
+                    style={{
+                        backgroundColor: 'transparent',
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        left: 0,
+                        paddingBottom: windowHeight ? 28 : 42,
+                        paddingHorizontal: 20,
+                        paddingTop: 48,
+                    }}
+                >
                     {docustream &&
-          provider &&
-          !deleting && !updating &&
-          docustream.status === 'Ready' && (
+                        provider &&
+                        !deleting &&
+                        !updating &&
+                        docustream.status === 'Ready' && (
                         <Pressable
                             style={{
                                 flex: 1,
@@ -551,7 +630,7 @@ export default function DocuStreamDetails() {
                                 paddingHorizontal: 24,
                                 paddingVertical: 21,
                                 backgroundColor: 'white',
-                                color: 'black',                                
+                                color: 'black',
                                 width: '100%',
                                 borderRadius: 300,
                                 ...shadowStyle,
@@ -559,7 +638,9 @@ export default function DocuStreamDetails() {
                             onPress={async () => {
                                 setUpdating(true);
                                 setDeletingText('Updating...');
-                                await updateStatusMutation.mutateAsync(COMPLETED);
+                                await updateStatusMutation.mutateAsync(
+                                    COMPLETED,
+                                );
                             }}
                         >
                             <SealCheck
@@ -576,14 +657,15 @@ export default function DocuStreamDetails() {
                                     color: '#333333',
                                 }}
                             >
-                Mark this DocuStream complete
+                                    Mark this DocuStream complete
                             </Text>
                         </Pressable>
                     )}
                     {docustream &&
-          provider &&
-          !deleting && !updating &&
-          docustream.status === 'Completed' && (
+                        provider &&
+                        !deleting &&
+                        !updating &&
+                        docustream.status === 'Completed' && (
                         <Pressable
                             style={{
                                 flex: 1,
@@ -600,7 +682,9 @@ export default function DocuStreamDetails() {
                             onPress={async () => {
                                 setUpdating(true);
                                 setDeletingText('Updating...');
-                                await updateStatusMutation.mutateAsync(READY);
+                                await updateStatusMutation.mutateAsync(
+                                    READY,
+                                );
                             }}
                         >
                             <ArrowLineLeft
@@ -617,7 +701,7 @@ export default function DocuStreamDetails() {
                                     color: '#333333',
                                 }}
                             >
-                Move back to Review
+                                    Move back to Review
                             </Text>
                         </Pressable>
                     )}
