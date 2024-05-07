@@ -1,11 +1,18 @@
-import { View, Pressable, ActivityIndicator, Dimensions, TouchableWithoutFeedback, Keyboard } from 'react-native';
+import {
+    View,
+    Pressable,
+    ActivityIndicator,
+    Dimensions,
+    TouchableWithoutFeedback,
+    Keyboard,
+} from 'react-native';
 import Text from '../SexyText';
 import FontLoader from '../FontLoader';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import FormInput from '../form/FormInput';
 import { UploadSimple } from 'phosphor-react-native';
 import { getDocustreamDetails } from '../../utils/async-storage';
-import { FORREST, FORREST_DISABLED, CHERRY } from '../../constants/colors';
+import { FORREST, CHERRY } from '../../constants/colors';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateDocustream } from '../../api/docuvet';
 import { setDocustreamDetails } from '../../utils/async-storage';
@@ -26,10 +33,11 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
 
     const { mutateAsync, isPending } = useMutation({
         mutationFn: async () =>
-            await  updateDocustream({
+            await updateDocustream({
                 id: docustream.id,
                 title,
                 patient_id: selectedPatient?.id,
+                is_updating_patient: true,
             }),
         onSuccess: async (data) => {
             await setDocustreamDetails(data?.docustream);
@@ -77,7 +85,11 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
     const getDisabled = () => {
         if (!docustream) return true;
 
-        return invalidInputs.size > 0 || isPending || (title === docustream?.title && selectedPatient === docustream?.patient);
+        return (
+            invalidInputs.size > 0 ||
+      isPending ||
+      (title === docustream?.title && selectedPatient === docustream?.patient)
+        );
     };
 
     return (
@@ -134,7 +146,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'rgba(0,0,0,0.6)',
                                             }}
                                         >
-                    Cancel
+                      Cancel
                                         </Text>
                                     </Pressable>
                                     <Text
@@ -147,7 +159,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                  Edit Docustream
+                    Edit Docustream
                                     </Text>
                                     <View style={{ flex: 1 }} />
                                 </View>
@@ -158,7 +170,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                         marginBottom: 12,
                                     }}
                                 >
-                Title
+                  Title
                                 </Text>
                                 <FormInput
                                     value={title}
@@ -220,7 +232,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                         marginLeft: 8,
                                                     }}
                                                 >
-                        Attach a patient
+                          Attach a patient
                                                 </Text>
                                             </View>
                                         )}
@@ -243,7 +255,11 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                         >
                                             <Text
                                                 type="Medium"
-                                                style={{ color: CHERRY, fontSize: 16, letterSpacing: -0.3 }}
+                                                style={{
+                                                    color: CHERRY,
+                                                    fontSize: 16,
+                                                    letterSpacing: -0.3,
+                                                }}
                                             >
                         Unselect {selectedPatient?.name}
                                             </Text>
@@ -289,7 +305,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'white',
                                             }}
                                         >
-                    Update Docustream
+                      Update Docustream
                                         </Text>
                                     </View>
                                 ) : (
@@ -310,7 +326,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'white',
                                             }}
                                         >
-                                            Updating...
+                      Updating...
                                         </Text>
                                     </View>
                                 )}
