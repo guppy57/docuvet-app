@@ -104,6 +104,11 @@ export default function DocuStreamDetails() {
         },
     });
 
+    const refresh = async () => {
+        const docustream = await getDocustreamDetails();
+        setDocustream(docustream);
+    };
+
     useRefresh(async () => {
         const docustream = await getDocustreamDetails();
         setDocustream(docustream);
@@ -536,7 +541,10 @@ export default function DocuStreamDetails() {
                             </Pressable>
                         </SectionedInfoCard>
                         <SectionedInfoCard>
-                            <EditDocuStream>
+                            <EditDocuStream parentOnSuccess={async () => {
+                                await refresh();
+                                console.log('woohoo');
+                            }}>
                                 <View
                                     style={{
                                         flexDirection: 'row',

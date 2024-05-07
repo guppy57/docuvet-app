@@ -71,15 +71,17 @@ export default function PatientRow({
                         {name}
                     </Text>
                 </View>
-                <Text
-                    type='Medium'
-                    style={{
-                        fontSize: 14,
-                        color: 'rgba(0,0,0,0.6)',
-                    }}
-                >
-                    {customerText}{customerFullName}
-                </Text>
+                {customer && (
+                    <Text
+                        type='Medium'
+                        style={{
+                            fontSize: 14,
+                            color: 'rgba(0,0,0,0.6)',
+                        }}
+                    >
+                        {customerText}{customerFullName}
+                    </Text>
+                )}
             </Pressable>
         </FontLoader>
     );
