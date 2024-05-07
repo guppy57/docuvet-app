@@ -43,6 +43,7 @@ import SectionedInfoCard from '../components/SectionedCard';
 import SingleDocustreamSkeleton from '../components/docustreams/SingleDocustreamSkeleton';
 import AudioFileManager from '../components/docustreams/AudioFileManager';
 import EditDocuStream from '../components/docustreams/EditDocustream';
+import ProviderTagSkeleton from '../components/ProviderTagSkeleton.jsx';
 
 export default function DocuStreamDetails() {
     const [docustream, setDocustream] = useState(null);
@@ -222,48 +223,58 @@ export default function DocuStreamDetails() {
                             >
                                 {docustream.appointment_type.title}{' '}
                             </Text>
-                            {provider ? (
-                                <View
+                            <View
+                                style={{
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    marginTop: 6
+                                }}
+                            >
+                                <Text
                                     style={{
-                                        flexDirection: 'row',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        marginTop: 6
+                                        fontSize: 18,
+                                        color: '#DDDDDD',
                                     }}
                                 >
-                                    <Text
+                                by
+                                </Text>
+                                {provider ? (
+                                    <View
                                         style={{
-                                            fontSize: 18,
-                                            color: '#DDDDDD',
+                                            flexDirection: 'row',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
                                         }}
                                     >
-                                    by
-                                    </Text>
-                                    <Image
-                                        source={{ uri: provider.profilePicture }}
-                                        style={{
-                                            width: 24,
-                                            height: 24,
-                                            marginLeft: 5,
-                                            marginRight: 4,
-                                            borderRadius: 100,
-                                        }}
-                                    />
-                                    <Text
-                                        type="Medium"
-                                        style={{
-                                            fontSize: 18,
-                                            color: 'white',
-                                            letterSpacing: -0.3,
-                                        }}
-                                    >
-                                        {provider.prefix == 'Dr.' ? 'Dr. ' : ''}
-                                        {provider.firstName + ' ' + provider.lastName}
-                                    </Text>
-                                </View>
-                            ) : (
-                                <Text>Loading</Text>
-                            )}
+                                        <Image
+                                            source={{ uri: provider.profilePicture }}
+                                            style={{
+                                                width: 24,
+                                                height: 24,
+                                                marginLeft: 5,
+                                                marginRight: 4,
+                                                borderRadius: 100,
+                                            }}
+                                        />
+                                        <Text
+                                            type="Medium"
+                                            style={{
+                                                fontSize: 18,
+                                                color: 'white',
+                                                letterSpacing: -0.3,
+                                            }}
+                                        >
+                                            {provider.prefix == 'Dr.' ? 'Dr. ' : ''}
+                                            {provider.firstName + ' ' + provider.lastName}
+                                        </Text>
+                                    </View>
+                                ) : (
+                                    <View style={{ marginLeft: 5 }}>
+                                        <ProviderTagSkeleton />
+                                    </View>
+                                )}
+                            </View>
                         </View>
                         <SectionedInfoCard
                             style={{ marginBottom: 12, marginTop: 24 }}
@@ -277,10 +288,10 @@ export default function DocuStreamDetails() {
                                 <CalendarIcon month={'Mar'} date={28} />
                                 <View style={{ marginLeft: 12 }}>
                                     <Text
-                                        type="Medium"
+                                        type="Bold"
                                         style={{
                                             color: 'rgba(255, 255, 255, 0.77)',
-                                            fontSize: 16,
+                                            fontSize: 18,
                                             marginBottom: 4,
                                             letterSpacing: -0.3,
                                         }}
@@ -663,7 +674,7 @@ export default function DocuStreamDetails() {
                                     color: '#333333',
                                 }}
                             >
-                                    Mark this DocuStream complete
+                                    Mark this Docustream complete
                             </Text>
                         </Pressable>
                     )}
