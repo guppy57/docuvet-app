@@ -2,11 +2,10 @@ import { View, Pressable, ActivityIndicator, Dimensions, TouchableWithoutFeedbac
 import Text from '../SexyText';
 import FontLoader from '../FontLoader';
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { router } from 'expo-router';
 import FormInput from '../form/FormInput';
 import { UploadSimple } from 'phosphor-react-native';
 import { getDocustreamDetails } from '../../utils/async-storage';
-import { FORREST, CHERRY } from '../../constants/colors';
+import { FORREST, FORREST_DISABLED, CHERRY } from '../../constants/colors';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateDocustream } from '../../api/docuvet';
 import { setDocustreamDetails } from '../../utils/async-storage';
@@ -25,9 +24,9 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
     const windowHeight = Dimensions.get('window').height;
     const bottomSheetRef = useRef(null);
 
-    const { mutateAsync, isLoading } = useMutation({
-        mutationFn: () =>
-            updateDocustream({
+    const { mutateAsync, isPending } = useMutation({
+        mutationFn: async () =>
+            await  updateDocustream({
                 id: docustream.id,
                 title,
                 patient_id: selectedPatient?.id,
@@ -74,6 +73,12 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
         ),
         [],
     );
+
+    const getDisabled = () => {
+        if (!docustream) return true;
+
+        return invalidInputs.size > 0 || isPending || (title === docustream?.title && selectedPatient === docustream?.patient);
+    };
 
     return (
         <FontLoader>
@@ -247,13 +252,14 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                 </View>
                             </View>
                             <Pressable
-                                disabled={invalidInputs.size > 0 || isLoading}
+                                disabled={getDisabled()}
                                 onPress={async () => await mutateAsync()}
                                 style={{
                                     flex: 1,
                                     paddingHorizontal: 24,
                                     paddingVertical: 21,
                                     backgroundColor: FORREST,
+                                    opacity: getDisabled() ? 0.6 : 1,
                                     position: 'absolute',
                                     bottom: windowHeight < 900 ? 28 : 42,
                                     left: 20,
@@ -261,7 +267,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                     borderRadius: 300,
                                 }}
                             >
-                                {!isLoading ? (
+                                {!isPending ? (
                                     <View
                                         style={{
                                             flexDirection: 'row',
@@ -296,15 +302,15 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                     >
                                         <ActivityIndicator style="small" color="white" />
                                         <Text
+                                            type="Bold"
                                             style={{
                                                 fontSize: 17,
                                                 marginLeft: 8,
-                                                fontWeight: '500',
                                                 letterSpacing: -0.4,
                                                 color: 'white',
                                             }}
                                         >
-                    Updating...
+                                            Updating...
                                         </Text>
                                     </View>
                                 )}

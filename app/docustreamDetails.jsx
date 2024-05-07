@@ -100,7 +100,7 @@ export default function DocuStreamDetails() {
             await queryClient.invalidateQueries({
                 queryKey: ['docustreamsPipelineQuery'],
             });
-            router.replace('docustreams');
+            router.back();
         },
     });
 
