@@ -36,6 +36,7 @@ import { getMonth, makeTimeDisplay, getDay } from '../utils/dates';
 import { createIconImage } from '../utils/icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRefresh } from '../hooks/use-refresh';
+import { getAccount as getStoredAccount } from '../utils/async-storage.js';
 import { READY, COMPLETED } from '../constants/docustream-statuses';
 import CalendarIcon from '../components/CalendarIcon';
 import SectionedInfoCard from '../components/SectionedCard';
@@ -45,7 +46,7 @@ import EditDocuStream from '../components/docustreams/EditDocustream';
 
 export default function DocuStreamDetails() {
     const [docustream, setDocustream] = useState(null);
-    const [provider, setProvider] = useState(true);
+    const [provider, setProvider] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [deletingText, setDeletingText] = useState('Deleting...');
     const [updating, setUpdating] = useState(false);
@@ -112,11 +113,14 @@ export default function DocuStreamDetails() {
             const docustream = await getDocustreamDetails();
             setDocustream(docustream);
 
-            // this is kinda dumb, I am fetching the docustream AND the provider
-            // but we already have the docustream details in the async storage
-            // so we technically only really need to fetch the provider, will fix later
-            // const data = await getDocuStreamById(docustream.id);
-            // setProvider(data.provider);
+            const account = await getStoredAccount();
+
+            if (account.ksn === docustream.provider_id) {
+                setProvider(account);
+            } else {
+                const data = await getDocuStreamById(docustream.id);
+                setProvider(data.provider);
+            }
         };
 
         fetchDocustream();
@@ -124,12 +128,12 @@ export default function DocuStreamDetails() {
 
     const calculateFontSize = () => {
         if (!docustream) return 36;
-        if (docustream.title.length < 15) return 36;
-        else if (docustream.title.length > 15 && docustream.title.length < 25)
+        if (docustream.title.length <= 15) return 36;
+        else if (docustream.title.length > 15 && docustream.title.length <= 25)
+            return 32;
+        else if (docustream.title.length > 25 && docustream.title.length <= 35)
             return 28;
-        else if (docustream.title.length > 25 && docustream.title.length < 35)
-            return 24;
-        else return 20;
+        else return 24;
     };
 
     return (
@@ -163,12 +167,11 @@ export default function DocuStreamDetails() {
                         />
                     </Pressable>
                 </View>
-                {(!docustream || !provider) && (
+                {!docustream ? (
                     <View style={{ paddingHorizontal: 20 }}>
                         <SingleDocustreamSkeleton />
                     </View>
-                )}
-                {docustream && provider && (
+                ) : (
                     <ScrollView
                         key={docustream.id}
                         style={{
@@ -219,44 +222,48 @@ export default function DocuStreamDetails() {
                             >
                                 {docustream.appointment_type.title}{' '}
                             </Text>
-                            {/* <View
-                                style={{
-                                    flexDirection: 'row',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    marginTop: 6
-                                }}
-                            >
-                                <Text
+                            {provider ? (
+                                <View
                                     style={{
-                                        fontSize: 18,
-                                        color: '#DDDDDD',
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        marginTop: 6
                                     }}
                                 >
-                  by
-                                </Text>
-                                <Image
-                                    source={{ uri: provider.profilePicture }}
-                                    style={{
-                                        width: 24,
-                                        height: 24,
-                                        marginLeft: 5,
-                                        marginRight: 4,
-                                        borderRadius: 100,
-                                    }}
-                                />
-                                <Text
-                                    type="Medium"
-                                    style={{
-                                        fontSize: 18,
-                                        color: 'white',
-                                        letterSpacing: -0.3,
-                                    }}
-                                >
-                                    {provider.prefix == 'Dr.' ? 'Dr. ' : ''}
-                                    {provider.firstName + ' ' + provider.lastName}
-                                </Text>
-                            </View> */}
+                                    <Text
+                                        style={{
+                                            fontSize: 18,
+                                            color: '#DDDDDD',
+                                        }}
+                                    >
+                                    by
+                                    </Text>
+                                    <Image
+                                        source={{ uri: provider.profilePicture }}
+                                        style={{
+                                            width: 24,
+                                            height: 24,
+                                            marginLeft: 5,
+                                            marginRight: 4,
+                                            borderRadius: 100,
+                                        }}
+                                    />
+                                    <Text
+                                        type="Medium"
+                                        style={{
+                                            fontSize: 18,
+                                            color: 'white',
+                                            letterSpacing: -0.3,
+                                        }}
+                                    >
+                                        {provider.prefix == 'Dr.' ? 'Dr. ' : ''}
+                                        {provider.firstName + ' ' + provider.lastName}
+                                    </Text>
+                                </View>
+                            ) : (
+                                <Text>Loading</Text>
+                            )}
                         </View>
                         <SectionedInfoCard
                             style={{ marginBottom: 12, marginTop: 24 }}
@@ -617,7 +624,6 @@ export default function DocuStreamDetails() {
                     }}
                 >
                     {docustream &&
-                        provider &&
                         !deleting &&
                         !updating &&
                         docustream.status === 'Ready' && (
@@ -662,7 +668,6 @@ export default function DocuStreamDetails() {
                         </Pressable>
                     )}
                     {docustream &&
-                        provider &&
                         !deleting &&
                         !updating &&
                         docustream.status === 'Completed' && (
@@ -705,7 +710,7 @@ export default function DocuStreamDetails() {
                             </Text>
                         </Pressable>
                     )}
-                    {docustream && provider && (deleting || updating) && (
+                    {docustream && (deleting || updating) && (
                         <View
                             style={{
                                 flex: 1,
