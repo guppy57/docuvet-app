@@ -92,9 +92,10 @@ export default function Docustreams() {
     useFocusEffect(
         useCallback(() => {
             if (isConnected) {
-                refetch();
+                // should only throw error for network error. see docuvet.js tryRequest
+                refetch().catch(async () => await refetch());
                 clearInterval(intervalId.current);
-                intervalId.current = setInterval(refetch, 3000);
+                intervalId.current = setInterval(refetch, 5000);
                 return () => {
                     clearInterval(intervalId.current);
                 };
