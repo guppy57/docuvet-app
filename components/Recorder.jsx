@@ -229,9 +229,8 @@ export default function Recorder({ children, givenDocustream }) {
 
         if (!givenDocustream) {
             if (isConnected) {
-                const res = await createDocustream();
-                console.log(res);
-                docustreamToUse = res.docustream;
+                const { docustream } = await createDocustream();
+                docustreamToUse = docustream;
             } else {
                 docustreamToUse = await createOfflineDocustream();
             }
