@@ -6,10 +6,10 @@ import { GET, POST, PUT, DELETE } from '../constants/http-methods';
 import * as Sentry from '@sentry/react-native';
 
 // dev
-// const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
+const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
 
 // prod
-const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
+// const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
@@ -47,7 +47,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params.toString()}`,
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params?.toString()}`,
                 });
         }
         /* eslint-enable indent */
@@ -119,6 +119,9 @@ export async function getAppointmentTypes() {
     return tryRequest({
         path: '/appointment_types',
         method: GET,
+        params: {
+            appointment_types_only: true,
+        },
     });
 }
 
@@ -199,6 +202,13 @@ export async function deleteDocustream(docustreamId) {
     });
 }
 
+export async function archiveDocustream(docustreamId) {
+    return tryRequest({
+        path: `/docustreams/${docustreamId}/archive`,
+        method: DELETE,
+    });
+}
+
 export async function updateDocustream(docustream) {
     return tryRequest({
         path: `/docustreams/${docustream.id}`,
@@ -207,17 +217,14 @@ export async function updateDocustream(docustream) {
     });
 }
 
-export async function submitDocustreamAudio(
-    docustreamId,
-    audioUris
-) {
+export async function submitDocustreamAudio(docustreamId, audioUris) {
     const formData = new FormData();
 
     audioUris.forEach((uri, index) => {
         formData.append('audio_files', {
             uri,
-            name: `audio-${index}.m4a`,
-            type: 'audio/m4a',
+            name: `audio-${index}.mp4`,
+            type: 'audio/mp4',
         });
     });
 
@@ -228,5 +235,12 @@ export async function submitDocustreamAudio(
         headers: {
             'Content-Type': 'multipart/form-data',
         },
+    });
+}
+
+export async function deleteDocustreamAudio(docustreamId) {
+    return tryRequest({
+        path: `/docustreams/${docustreamId}/audio`,
+        method: DELETE,
     });
 }

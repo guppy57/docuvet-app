@@ -75,7 +75,6 @@ const RootLayout = () => {
                                 name='docustreamDetails'
                                 options={{
                                     headerShown: false,
-                                    presentation: 'modal',
                                 }}
                             />
                             <Stack.Screen
@@ -94,13 +93,6 @@ const RootLayout = () => {
                             />
                             <Stack.Screen
                                 name='docustreamEmail'
-                                options={{
-                                    headerShown: false,
-                                    presentation: 'modal',
-                                }}
-                            />
-                            <Stack.Screen
-                                name='editDocustream'
                                 options={{
                                     headerShown: false,
                                     presentation: 'modal',

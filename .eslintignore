@@ -1,2 +1,8 @@
 node_modules/
 .expo/
+metro.config.js
+.eslintignore
+.vscode
+.zed
+.eslintrc.js
+.gitignore
