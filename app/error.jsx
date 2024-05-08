@@ -104,7 +104,7 @@ export default function Error() {
                         </Pressable>
                     </View>
                 </View>
-                <KeyboardAwareScrollView behavior="padding" style={{ flex: 1 }}>
+                <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 64 }} behavior="padding" style={{ flex: 1 }}>
                     <View style={{ paddingTop: windowHeight < 900 ? 12 : 48 }}>
                         <Text type="Bold" style={{ fontSize: windowHeight < 900 ? 28 : 38, color: CHERRY, letterSpacing: -0.8, lineHeight: windowHeight < 900 ? 32 : 40 }}>
                             Something went {'\n'}wrong on our end.
