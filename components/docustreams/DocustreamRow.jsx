@@ -120,16 +120,16 @@ export default function DocustreamRow({
                                 )}
                             </Text>
                             {hasOfflineEdits && (
-                               <CloudWarning
-                                key='icon'
-                                size={16}
-                                color={CHERRY}
-                                weight='bold'
-                                style={{
-                                    marginLeft: 4,
-                                    marginBottom: -1
-                                }}
-                            />
+                                <CloudWarning
+                                    key='icon'
+                                    size={16}
+                                    color={CHERRY}
+                                    weight='bold'
+                                    style={{
+                                        marginLeft: 4,
+                                        marginBottom: -1
+                                    }}
+                                />
                             )}
                         </View>
                         {apptTypeTitle && (
