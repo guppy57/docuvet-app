@@ -36,6 +36,10 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
         return response.data;
     } catch (error) {
+        if (error.message === 'Network Error') {
+            throw error;
+        }
+
         Sentry.captureException(error);
         /* eslint-disable indent */
         switch (error.response?.status) {

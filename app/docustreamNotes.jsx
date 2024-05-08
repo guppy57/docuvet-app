@@ -67,6 +67,8 @@ function Field({ field, fieldsLength }) {
 }
 
 function Section({ section }) {
+    if (section.fields.length === 0) return null;
+
     const alphabeticalFields = useMemo(() => {
         return _.sortBy(section.fields, ['field.title']);
     }, [section.fields]);
@@ -82,7 +84,7 @@ function Section({ section }) {
                         letterSpacing: -0.1,
                     }}
                 >
-                    {section.title}
+                    {section.name}
                 </Text>
             </View>
             <View style={{ marginBottom: 12 }}>
@@ -110,6 +112,19 @@ export default function Notes() {
             const {
                 note_sections: sections
             } = await getDSNotes(docuStream.id);
+
+            const copyableText = sections.reduce((sectionText, section) => {
+                sectionText += `# ${section.name}\n`;
+                sectionText += section.fields.reduce((fieldText, field) => {
+                    fieldText += `${field.field.title}:\n${field.value.trim().replace(/\*/g, '-')}\n`;
+                    return fieldText;
+                }, '');
+                sectionText += '\n';
+
+                return sectionText;
+            }, '');
+
+            setClipboardText(copyableText);
 
             return { sections, docuStream };
         },
