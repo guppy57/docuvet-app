@@ -18,7 +18,8 @@
         },
         "production": {
             "ios": {
-                "image": "latest"
+                "image": "latest",
+                "resourceClass": "large"
             },
             "node": "20.10.0"
         }
