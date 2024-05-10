@@ -6,6 +6,7 @@ import { PortalProvider } from '@gorhom/portal';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { isRunningInExpoGo } from 'expo';
 import * as Sentry from '@sentry/react-native';
+import 'react-native-reanimated'
 
 // Construct a new instrumentation instance. This is needed to communicate between the integration and React
 const routingInstrumentation = new Sentry.ReactNavigationInstrumentation();
