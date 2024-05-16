@@ -17,6 +17,7 @@ import _ from 'lodash';
 
 
 function Field({ field, fieldsLength }) {
+    console.log(field);  
     return (
         <View style={{ paddingBottom: 6 }}>
             {field.field.format !== 'One Line' && (
@@ -116,7 +117,18 @@ export default function Notes() {
             const copyableText = sections.reduce((sectionText, section) => {
                 sectionText += `# ${section.name}\n`;
                 sectionText += section.fields.reduce((fieldText, field) => {
-                    fieldText += `${field.field.title}:\n${field.value.trim().replace(/\*/g, '-')}\n`;
+                    if (section.fields.length !== 1) {
+                        fieldText += `${field.field.title}:`;
+                    }
+
+                    if (field.field.format === 'One Line') {
+                        fieldText += ` ${field.value.trim().replace(/\*/g, '-')}\n`;
+                    } else if (section.fields.length === 1) {
+                        fieldText += `${field.value.trim().replace(/\*/g, '-')}\n`;
+                    } else {
+                        fieldText += `\n${field.value.trim().replace(/\*/g, '-')}\n`;
+                    }
+
                     return fieldText;
                 }, '');
                 sectionText += '\n';

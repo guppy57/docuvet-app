@@ -6,10 +6,10 @@ import Text from './SexyText';
 import FontLoader from './FontLoader';
 
 export default function CustomerRow({
-  customer,
-  onPress,
-  verticalPadding = 8,
-  showDivider = true,
+    customer,
+    onPress,
+    verticalPadding = 8,
+    showDivider = true,
 }) {
     const {
         id,

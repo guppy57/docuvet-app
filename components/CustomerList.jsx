@@ -11,54 +11,54 @@ import Text from './SexyText';
 import FontLoader from './FontLoader';
 
 async function customersQuery() {
-  const { customers } = await getCustomers();
-  return sortBy(customers, ['first_name', 'last_name']);
+    const { customers } = await getCustomers();
+    return sortBy(customers, ['first_name', 'last_name']);
 }
 
 export default function Customers() {
-  const { data: customers, isPending, refetch } = useQuery({
-    queryKey: ['customersQuery'],
-    queryFn: customersQuery,
-  });
+    const { data: customers, isPending, refetch } = useQuery({
+        queryKey: ['customersQuery'],
+        queryFn: customersQuery,
+    });
 
-  if (isPending) {
-    return <Loading />;
-  }
+    if (isPending) {
+        return <Loading />;
+    }
 
-  return (
-    <FontLoader>
-      <SearchList
-        data={customers}
-        renderDatum={(customer) => (
-          <CustomerRow
-            key={customer.id}
-            customer={customer}
-            onPress={async () => {
-              await setCustomerDetail(customer);
-              router.push('/editCustomer');
-            }}
-          />
-        )}
-        filter={(customer, searchTerm) => {
-          const search = searchTerm.toLowerCase();
-          const customerFullName =
+    return (
+        <FontLoader>
+            <SearchList
+                data={customers}
+                renderDatum={(customer) => (
+                    <CustomerRow
+                        key={customer.id}
+                        customer={customer}
+                        onPress={async () => {
+                            await setCustomerDetail(customer);
+                            router.push('/editCustomer');
+                        }}
+                    />
+                )}
+                filter={(customer, searchTerm) => {
+                    const search = searchTerm.toLowerCase();
+                    const customerFullName =
             `${customer.first_name} ${customer.last_name}`.toLowerCase();
 
-          return customerFullName.includes(search);
-        }}
-        refresh={refetch}
-      >
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            paddingVertical: 8,
-          }}
-        >
-          <Text>Name</Text>
-        </View>
-      </SearchList>
-    </FontLoader>
-  );
+                    return customerFullName.includes(search);
+                }}
+                refresh={refetch}
+            >
+                <View
+                    style={{
+                        flexDirection: 'row',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        paddingVertical: 8,
+                    }}
+                >
+                    <Text>Name</Text>
+                </View>
+            </SearchList>
+        </FontLoader>
+    );
 }
