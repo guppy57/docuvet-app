@@ -61,7 +61,7 @@ async function profileQuery() {
 
 export default function Profile() {
     const queryClient = useQueryClient();
-    const { data, isLoading } = useQuery({
+    const { data, isPending } = useQuery({
         queryKey: ['profileQuery'],
         queryFn: profileQuery,
     });
@@ -77,7 +77,7 @@ export default function Profile() {
         account,
         currentUser,
         clinic
-    } = isLoading ? {} : data;
+    } = isPending ? {} : data;
 
     return (
         <FontLoader>
@@ -130,8 +130,8 @@ export default function Profile() {
                             />
                         </Pressable>
                     </View>
-                    {isLoading && <ProfileSkeleton />}
-                    {!isLoading && (
+                    {isPending && <ProfileSkeleton />}
+                    {!isPending && (
                         <ScrollView
                             contentContainerStyle={{
                                 paddingBottom: 96,

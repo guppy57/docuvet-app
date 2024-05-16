@@ -16,12 +16,12 @@ async function customersQuery() {
 }
 
 export default function Customers() {
-  const { data: customers, isLoading, refetch } = useQuery({
+  const { data: customers, isPending, refetch } = useQuery({
     queryKey: ['customersQuery'],
     queryFn: customersQuery,
   });
 
-  if (isLoading) {
+  if (isPending) {
     return <Loading />;
   }
 

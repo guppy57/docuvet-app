@@ -23,7 +23,7 @@ export default function CustomerSelectModal({
 }) {
     const [refetch, setRefetch] = useState(0);
 
-    const { data, isLoading } = useQuery({
+    const { data, isPending } = useQuery({
         queryKey: ['customers'],
         queryFn: getCustomers,
     });
@@ -63,7 +63,7 @@ export default function CustomerSelectModal({
                     }}
                 >
                     <SearchModal
-                        isLoading={isLoading}
+                        isLoading={isPending}
                         data={data?.customers}
                         renderDatum={customer => <CustomerRow
                             key={customer.id}

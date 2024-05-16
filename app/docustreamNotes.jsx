@@ -105,7 +105,7 @@ export default function Notes() {
     const [clipboardText, setClipboardText] = useState('');
     const [showCopy, setShowCopy] = useState(true);
 
-    const { data, isLoading, isSuccess } = useQuery({
+    const { data, isPending, isSuccess } = useQuery({
         queryKey: ['docustreamNotesAndDetails', docustreamId],
         queryFn: async () => {
             const docuStream = await getDocustreamDetails();
@@ -181,7 +181,7 @@ export default function Notes() {
                             />
                         </Pressable>
                     </View>
-                    {isLoading && <NotesSkeleton />}
+                    {isPending && <NotesSkeleton />}
                     {isSuccess && data && (
                         <View>
                             <PatientTag

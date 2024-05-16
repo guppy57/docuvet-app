@@ -21,7 +21,7 @@ export default function PatientSelectModal({
     selectedPatientsIds = new Set(),
     children,
 }) {
-    const { data: patients, isLoading } = useQuery(patientsQuery);
+    const { data: patients, isPending } = useQuery(patientsQuery);
 
     // only display unselected patients and of the same customer
     const filteredPatients = useMemo(() => patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [patients, customer]);
@@ -62,7 +62,7 @@ export default function PatientSelectModal({
                     }}
                 >
                     <SearchModal
-                        isLoading={isLoading}
+                        isLoading={isPending}
                         showRightSideWhileLoading={true}
                         data={filteredPatients}
                         renderDatum={(patient, index) => (

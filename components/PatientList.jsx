@@ -9,7 +9,7 @@ import FontLoader from './FontLoader';
 import EditPatientModal from './EditPatientModal';
 
 export default function Patients() {
-    const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
+    const { data: patients, isPending, refetch } = useQuery(patientsQuery);
     const [patientToEdit, setPatientToEdit] = useState({});
     const editPatientModalRef = useRef(null);
 
@@ -33,7 +33,7 @@ export default function Patients() {
                     return patient.name.toLowerCase().includes(search);
                 }}
                 refresh={refetch}
-                isLoading={isLoading}
+                isLoading={isPending}
             >
                 <View
                     style={{

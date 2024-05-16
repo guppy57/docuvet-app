@@ -69,7 +69,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
         }
     }, [isConnected]);
 
-    const { data: appointmentTypes, isLoading, refetch } = useQuery({
+    const { data: appointmentTypes, isPending, refetch } = useQuery({
         queryKey: ['submitDocustreamQuery'],
         queryFn: submitDocustreamQuery,
     });
@@ -111,8 +111,8 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                         borderTopRightRadius: 28,
                     }}
                 >
-                    {isLoading && <Loading />}
-                    {!isLoading && (
+                    {isPending && <Loading />}
+                    {!isPending && (
                         <View style={{
                             flex: 1,
                             paddingHorizontal: 20,
@@ -202,7 +202,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             </Text>
                                             {` ${makeTimeDisplay(new Date(startDateTime))} `}
                                         </Text>
-                                        {!isLoading && <ButtonSelectList
+                                        {!isPending && <ButtonSelectList
                                             buttons={appointmentTypes.map(
                                                 ({ id, title }) => ({
                                                     datum: id,

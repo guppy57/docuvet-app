@@ -18,7 +18,7 @@ export default function Email() {
     const [clipboardText, setClipboardText] = useState('');
     const [showCopy, setShowCopy] = useState(true);
 
-    const { data, isLoading, isSuccess } = useQuery({
+    const { data, isPending, isSuccess } = useQuery({
         queryKey: ['docustreamEmailAndDetails', docustreamId],
         queryFn: async () => {
             const docuStream = await getDocustreamDetails();
@@ -80,7 +80,7 @@ export default function Email() {
                             />
                         </Pressable>
                     </View>
-                    {isLoading && <EmailSkeleton />}
+                    {isPending && <EmailSkeleton />}
                     {isSuccess && data && (
                         <View>
                             <View
