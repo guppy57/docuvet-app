@@ -110,7 +110,7 @@ export default function PatientSelectModal({
                         }}
                         closeModal={handleClosePress}
                         searchPlaceholder='Search patients'
-                        noDataMessage={`No more patients found${customer ? ` for ${customer.first_name} ${customer.last_name}` : ''}`}
+                        noDataMessage={`No more patients found${customer ? ` for ${customer.name}` : ''}`}
                     >
                         <View style={{
                             flexDirection: 'row',

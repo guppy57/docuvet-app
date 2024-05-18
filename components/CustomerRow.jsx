@@ -13,8 +13,7 @@ export default function CustomerRow({
 }) {
     const {
         id,
-        first_name,
-        last_name,
+        name,
         avatar_bg_int
     } = customer;
     
@@ -42,7 +41,7 @@ export default function CustomerRow({
                         fontSize: 16,
                         letterSpacing: -0.2
                     }}
-                >{`${first_name} ${last_name}`}</Text>
+                >{name}</Text>
             </Pressable>
         </FontLoader>
     );
