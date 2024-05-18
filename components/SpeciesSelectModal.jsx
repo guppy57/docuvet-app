@@ -48,8 +48,9 @@ export default function SpeciesSelectModal({
             }}
             filter={({name}, searchTerm) => {
                 const searchTermLower = searchTerm.toLowerCase();
+                const nameLower = name.toLowerCase();
 
-                return name.includes(searchTermLower);
+                return nameLower.includes(searchTermLower);
             }}
             isVisible={isVisible}
             style={{

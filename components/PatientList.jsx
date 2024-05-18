@@ -28,9 +28,11 @@ export default function Patients() {
                         showDivider={index < patients.length - 1}
                     />
                 )}
-                filter={(patient, searchTerm) => {
-                    const search = searchTerm.toLowerCase();
-                    return patient.name.toLowerCase().includes(search);
+                filter={({name}, searchTerm) => {
+                    const searchTermLower = searchTerm.toLowerCase();
+                    const nameLower = name.toLowerCase();
+
+                    return nameLower.includes(searchTermLower);
                 }}
                 refresh={refetch}
                 isLoading={isPending}

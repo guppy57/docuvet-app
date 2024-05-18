@@ -72,8 +72,9 @@ export default function CustomerSelectModal({
                         }
                         filter={({name}, searchTerm) => {
                             const searchTermLower = searchTerm.toLowerCase();
+                            const nameLower = name.toLowerCase();
 
-                            return name.includes(searchTermLower);
+                            return nameLower.includes(searchTermLower);
                         }}
                         isVisible={true}
                         style={{

@@ -41,8 +41,9 @@ export default function Customers() {
                 )}
                 filter={({name}, searchTerm) => {
                     const searchTermLower = searchTerm.toLowerCase();
+                    const nameLower = name.toLowerCase();
 
-                    return name.toLowerCase().includes(searchTermLower);
+                    return nameLower.includes(searchTermLower);
                 }}
                 refresh={refetch}
             >
