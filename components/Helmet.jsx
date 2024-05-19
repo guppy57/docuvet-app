@@ -7,7 +7,7 @@ import {
 } from 'react-native';
 import { UserCircle } from 'phosphor-react-native';
 import { router } from 'expo-router';
-import { getAccount } from '../api/id';
+import { getAccount as getStoredAccount } from '../utils/async-storage';
 import { useQuery } from '@tanstack/react-query';
 import FontLoader from './FontLoader';
 import Text from './SexyText';
@@ -15,7 +15,7 @@ import Text from './SexyText';
 export default function Helmet({ children, title, style }) {
     const { data, isSuccess, isPending, isError } = useQuery({
         queryKey: ['account'],
-        queryFn: getAccount,
+        queryFn: getStoredAccount,
     });
 
     const getPic = () => {
@@ -27,7 +27,7 @@ export default function Helmet({ children, title, style }) {
             return (
                 <Image
                     source={{
-                        url: data.data.data.profilePicture,
+                        url: data.profilePicture,
                     }}
                     style={{ width: 40, height: 40, borderRadius: 100 }}
                 />
