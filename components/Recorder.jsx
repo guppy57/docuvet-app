@@ -42,36 +42,36 @@ const PAUSE_PLAY_ICON_PROPS = {
 };
 
 const GPT_ADJECTIVES = [
-    'adorable', 'bubbly', 'charming', 'delightful', 'enchanting', 'fluffy', 'giggly', 'happy',
-    'irresistible', 'joyful', 'kooky', 'lively', 'magical', 'nice', 'optimistic', 'playful',
-    'quirky', 'rosy', 'sparkly', 'twinkly', 'upbeat', 'vibrant', 'whimsical', 'zesty',
-    'amusing', 'beaming', 'cuddly', 'dreamy', 'effervescent', 'frolicsome', 'glittery', 'humorous',
-    'inviting', 'jubilant', 'kind', 'lovable', 'merry', 'nifty', 'outgoing', 'precious',
-    'radiant', 'sunny', 'tender', 'unique', 'velvety', 'witty', 'xoxo', 'yummy', 'zippy',
-    'airy', 'breezy', 'cheery', 'dainty', 'energetic', 'fanciful', 'gentle', 'heartwarming',
-    'imaginative', 'jolly', 'knickknack', 'light-hearted', 'mystical', 'nuzzly', 'ornate', 'peppy',
-    'quaint', 'refreshing', 'snuggly', 'ticklish', 'uplifting', 'vivid', 'warm', 'youthful',
-    'zappy', 'angelic', 'blissful', 'cute', 'dazzling', 'elegant', 'fizzy', 'golden',
-    'hilarious', 'incredible', 'jovial', 'keen', 'lush', 'mirthful', 'opulent', 'plush',
-    'restful', 'sugary', 'thrilling', 'ultra', 'exuberant', 'fancy', 'glowing', 'hip',
-    'idyllic', 'jaunty', 'kitschy', 'luxurious'
+    'Adorable', 'Bubbly', 'Charming', 'Delightful', 'Enchanting', 'Fluffy', 'Giggly', 'Happy',
+    'Irresistible', 'Joyful', 'Kooky', 'Lively', 'Magical', 'Nice', 'Optimistic', 'Playful',
+    'Quirky', 'Rosy', 'Sparkly', 'Twinkly', 'Upbeat', 'Vibrant', 'Whimsical', 'Zesty',
+    'Amusing', 'Beaming', 'Cuddly', 'Dreamy', 'Effervescent', 'Frolicsome', 'Glittery', 'Humorous',
+    'Inviting', 'Jubilant', 'Kind', 'Lovable', 'Merry', 'Nifty', 'Outgoing', 'Precious',
+    'Radiant', 'Sunny', 'Tender', 'Unique', 'Velvety', 'Witty', 'Xoxo', 'Yummy', 'Zippy',
+    'Airy', 'Breezy', 'Cheery', 'Dainty', 'Energetic', 'Fanciful', 'Gentle', 'Heartwarming',
+    'Imaginative', 'Jolly', 'Knickknack', 'Light-hearted', 'Mystical', 'Nuzzly', 'Ornate', 'Peppy',
+    'Quaint', 'Refreshing', 'Snuggly', 'Ticklish', 'Uplifting', 'Vivid', 'Warm', 'Youthful',
+    'Zappy', 'Angelic', 'Blissful', 'Cute', 'Dazzling', 'Elegant', 'Fizzy', 'Golden',
+    'Hilarious', 'Incredible', 'Jovial', 'Keen', 'Lush', 'Mirthful', 'Opulent', 'Plush',
+    'Restful', 'Sugary', 'Thrilling', 'Ultra', 'Exuberant', 'Fancy', 'Glowing', 'Hip',
+    'Idyllic', 'Jaunty', 'Kitschy', 'Luxurious'
 ];
 
 const GPT_NOUNS = [
-    'apple', 'book', 'cloud', 'desk', 'flower', 'garden', 'hat',
-    'ice', 'jacket', 'kite', 'leaf', 'moon', 'nest', 'ocean', 'pencil', 'quilt',
-    'river', 'sun', 'tree', 'umbrella', 'vase', 'window', 'xylophone', 'yarn',
-    'bag', 'egg', 'grass', 'hill', 'island', 'juice',
-    'lamp', 'mountain', 'notebook', 'pillow', 'queen', 'rainbow',
-    'star', 'violin', 'water', 'potato', 'yogurt', 'zoo', 'beach',
-    'chair', 'flowerpot', 'grape', 'house', 'iceberg', 'jar', 'key',
-    'lemon', 'mango', 'nut', 'orange', 'pear', 'quill', 'rock', 'sand',
-    'teapot', 'valley', 'zucchini', 'balloon',
-    'coin', 'envelope', 'glove', 'heart', 'ink', 'jungle',
-    'kettle', 'lighthouse', 'mirror', 'napkin', 'paintbrush', 'quest',
-    'rose', 'ship', 'train', 'village', 'wall', 'box', 'candle', 'daisy', 'feather',
-    'basket', 'clock', 'door', 'frame', 'globe', 'keychain', 'letter', 'map',
-    'note', 'paper', 'ribbon', 'spoon', 'tent', 'wheel'
+    'Apple', 'Book', 'Cloud', 'Desk', 'Flower', 'Garden', 'Hat',
+    'Ice', 'Jacket', 'Kite', 'Leaf', 'Moon', 'Nest', 'Ocean', 'Pencil', 'Quilt',
+    'River', 'Sun', 'Tree', 'Umbrella', 'Vase', 'Window', 'Xylophone', 'Yarn',
+    'Bag', 'Egg', 'Grass', 'Hill', 'Island', 'Juice',
+    'Lamp', 'Mountain', 'Notebook', 'Pillow', 'Queen', 'Rainbow',
+    'Star', 'Violin', 'Water', 'Potato', 'Yogurt', 'Zoo', 'Beach',
+    'Chair', 'Flowerpot', 'Grape', 'House', 'Iceberg', 'Jar', 'Key',
+    'Lemon', 'Mango', 'Nut', 'Orange', 'Pear', 'Quill', 'Rock', 'Sand',
+    'Teapot', 'Valley', 'Zucchini', 'Balloon',
+    'Coin', 'Envelope', 'Glove', 'Heart', 'Ink', 'Jungle',
+    'Kettle', 'Lighthouse', 'Mirror', 'Napkin', 'Paintbrush', 'Quest',
+    'Rose', 'Ship', 'Train', 'Village', 'Wall', 'Box', 'Candle', 'Daisy', 'Feather',
+    'Basket', 'Clock', 'Door', 'Frame', 'Globe', 'Keychain', 'Letter', 'Map',
+    'Note', 'Paper', 'Ribbon', 'Spoon', 'Tent', 'Wheel'
 ];
 
 async function createOfflineDocustream() {
