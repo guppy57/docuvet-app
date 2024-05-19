@@ -353,7 +353,7 @@ export default function EditPatientModal({
                                             setExistingCustomer(null);
                                         }}>
                                             <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
-                                                Unselect {existingCustomer?.first_name}
+                                                Unselect {existingCustomer?.name}
                                             </Text>
                                         </Pressable>
                                     </View>

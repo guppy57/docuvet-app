@@ -12,7 +12,7 @@ import FontLoader from './FontLoader';
 
 async function customersQuery() {
     const { customers } = await getCustomers();
-    return sortBy(customers, ['first_name', 'last_name']);
+    return sortBy(customers, ['name']);
 }
 
 export default function Customers() {
@@ -39,12 +39,11 @@ export default function Customers() {
                         }}
                     />
                 )}
-                filter={(customer, searchTerm) => {
-                    const search = searchTerm.toLowerCase();
-                    const customerFullName =
-            `${customer.first_name} ${customer.last_name}`.toLowerCase();
+                filter={({name}, searchTerm) => {
+                    const searchTermLower = searchTerm.toLowerCase();
+                    const nameLower = name.toLowerCase();
 
-                    return customerFullName.includes(search);
+                    return nameLower.includes(searchTermLower);
                 }}
                 refresh={refetch}
             >

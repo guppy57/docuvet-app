@@ -17,20 +17,17 @@ export default function PatientRow({
     disabled = false,
 }) {
     const {
-        name,
-        icon_int,
+        name: patientName,
+        icon_int: iconInt,
         species: {
-            name: species_name
+            name: speciesName
         },
         customer
     } = patient;
     const {
-        name: customer_name,
-        first_name: customer_first_name,
-        last_name: customer_last_name
+        name: customerName,
     } = customer || {};
-    const species_name_lower = species_name.toLowerCase();
-    const customerFullName = customer_name || `${customer_first_name || ''} ${customer_last_name || ''}`;
+    const speciesNameLower = speciesName.toLowerCase();
 
     return (
         <FontLoader>
@@ -54,7 +51,7 @@ export default function PatientRow({
                     }}
                 >
                     {createIconImage(
-                        `patients/${species_name_lower}/${species_name_lower}_${icon_int}.svg`,
+                        `patients/${speciesNameLower}/${speciesNameLower}_${iconInt}.svg`,
                         {
                             width: 28,
                             height: 28,
@@ -68,7 +65,7 @@ export default function PatientRow({
                             letterSpacing: -0.2,
                         }}
                     >
-                        {name}
+                        {patientName}
                     </Text>
                 </View>
                 {customer && (
@@ -79,7 +76,7 @@ export default function PatientRow({
                             color: 'rgba(0,0,0,0.6)',
                         }}
                     >
-                        {customerText}{customerFullName}
+                        {customerText}{customerName}
                     </Text>
                 )}
             </Pressable>

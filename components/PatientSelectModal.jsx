@@ -76,9 +76,11 @@ export default function PatientSelectModal({
                                 showDivider={index < filteredPatients.length - 1}
                             />
                         )}
-                        filter={(patient, searchTerm) => {
+                        filter={({name}, searchTerm) => {
                             const searchTermLower = searchTerm.toLowerCase();
-                            return patient.name.includes(searchTermLower);
+                            const nameLower = name.toLowerCase();
+
+                            return nameLower.includes(searchTermLower);
                         }}
                         isVisible={true}
                         addNewComponent={
@@ -110,7 +112,7 @@ export default function PatientSelectModal({
                         }}
                         closeModal={handleClosePress}
                         searchPlaceholder='Search patients'
-                        noDataMessage={`No more patients found${customer ? ` for ${customer.first_name} ${customer.last_name}` : ''}`}
+                        noDataMessage={`No more patients found${customer ? ` for ${customer.name}` : ''}`}
                     >
                         <View style={{
                             flexDirection: 'row',
