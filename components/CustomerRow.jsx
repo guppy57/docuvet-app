@@ -6,15 +6,14 @@ import Text from './SexyText';
 import FontLoader from './FontLoader';
 
 export default function CustomerRow({
-  customer,
-  onPress,
-  verticalPadding = 8,
-  showDivider = true,
+    customer,
+    onPress,
+    verticalPadding = 8,
+    showDivider = true,
 }) {
     const {
         id,
-        first_name,
-        last_name,
+        name,
         avatar_bg_int
     } = customer;
     
@@ -42,7 +41,7 @@ export default function CustomerRow({
                         fontSize: 16,
                         letterSpacing: -0.2
                     }}
-                >{`${first_name} ${last_name}`}</Text>
+                >{name}</Text>
             </Pressable>
         </FontLoader>
     );

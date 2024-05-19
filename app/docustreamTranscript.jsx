@@ -34,7 +34,7 @@ function FormattedText({ text }) {
 export default function Transcript() {
     const { docustreamId } = useLocalSearchParams();
 
-    const { data, isLoading, isSuccess } = useQuery({
+    const { data, isPending, isSuccess } = useQuery({
         queryKey: ['docustreamTranscriptAndDetails', docustreamId],
         queryFn: async () => {
             const docuStream = await getDocustreamDetails();
@@ -95,7 +95,7 @@ export default function Transcript() {
                             />
                         </Pressable>
                     </View>
-                    {isLoading && <TranscriptSkeleton />}
+                    {isPending && <TranscriptSkeleton />}
                     {isSuccess && data && (
                         <View>
                             <PatientTag

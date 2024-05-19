@@ -21,7 +21,7 @@ export default function PatientSelectModal({
     selectedPatientsIds = new Set(),
     children,
 }) {
-    const { data: patients, isLoading } = useQuery(patientsQuery);
+    const { data: patients, isPending } = useQuery(patientsQuery);
 
     // only display unselected patients and of the same customer
     const filteredPatients = useMemo(() => patients?.filter(patient => !selectedPatientsIds.has(patient.id.toString()) && (!customer?.id || (patient.customer_id === customer?.id))), [patients, customer]);
@@ -62,7 +62,7 @@ export default function PatientSelectModal({
                     }}
                 >
                     <SearchModal
-                        isLoading={isLoading}
+                        isLoading={isPending}
                         showRightSideWhileLoading={true}
                         data={filteredPatients}
                         renderDatum={(patient, index) => (
@@ -76,9 +76,11 @@ export default function PatientSelectModal({
                                 showDivider={index < filteredPatients.length - 1}
                             />
                         )}
-                        filter={(patient, searchTerm) => {
+                        filter={({name}, searchTerm) => {
                             const searchTermLower = searchTerm.toLowerCase();
-                            return patient.name.includes(searchTermLower);
+                            const nameLower = name.toLowerCase();
+
+                            return nameLower.includes(searchTermLower);
                         }}
                         isVisible={true}
                         addNewComponent={
@@ -110,7 +112,7 @@ export default function PatientSelectModal({
                         }}
                         closeModal={handleClosePress}
                         searchPlaceholder='Search patients'
-                        noDataMessage={`No more patients found${customer ? ` for ${customer.first_name} ${customer.last_name}` : ''}`}
+                        noDataMessage={`No more patients found${customer ? ` for ${customer.name}` : ''}`}
                     >
                         <View style={{
                             flexDirection: 'row',

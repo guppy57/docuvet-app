@@ -9,7 +9,7 @@ import FontLoader from './FontLoader';
 import EditPatientModal from './EditPatientModal';
 
 export default function Patients() {
-    const { data: patients, isLoading, refetch } = useQuery(patientsQuery);
+    const { data: patients, isPending, refetch } = useQuery(patientsQuery);
     const [patientToEdit, setPatientToEdit] = useState({});
     const editPatientModalRef = useRef(null);
 
@@ -28,12 +28,14 @@ export default function Patients() {
                         showDivider={index < patients.length - 1}
                     />
                 )}
-                filter={(patient, searchTerm) => {
-                    const search = searchTerm.toLowerCase();
-                    return patient.name.toLowerCase().includes(search);
+                filter={({name}, searchTerm) => {
+                    const searchTermLower = searchTerm.toLowerCase();
+                    const nameLower = name.toLowerCase();
+
+                    return nameLower.includes(searchTermLower);
                 }}
                 refresh={refetch}
-                isLoading={isLoading}
+                isLoading={isPending}
             >
                 <View
                     style={{

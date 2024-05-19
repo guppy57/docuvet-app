@@ -58,7 +58,7 @@ export default function Docustreams() {
 
     const queryClient = useQueryClient();
 
-    const { data, isLoading, isSuccess, refetch } = useQuery({
+    const { data, isPending, isSuccess, refetch } = useQuery({
         queryKey: ['docustreamsPipelineQuery'],
         queryFn: docustreamsPipelineQuery
     });
@@ -188,7 +188,7 @@ export default function Docustreams() {
                             </View>
                         )}
                     </View>
-                    {isLoading && (
+                    {isPending && (
                         <View style={{ paddingHorizontal: 16 }}>
                             <DocustreamSkeleton />
                             <DocustreamSkeleton />
@@ -264,7 +264,7 @@ export default function Docustreams() {
                             </View>
                         )}
                     </View>
-                    {isLoading && (
+                    {isPending && (
                         <View style={{ paddingHorizontal: 16 }}>
                             <DocustreamSkeleton />
                             <DocustreamSkeleton />
@@ -346,7 +346,7 @@ export default function Docustreams() {
                             </View>
                         )}
                     </View>
-                    {isLoading && (
+                    {isPending && (
                         <View style={{ paddingHorizontal: 16 }}>
                             <DocustreamSkeleton />
                             <DocustreamSkeleton />

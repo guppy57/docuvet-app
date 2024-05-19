@@ -62,7 +62,7 @@ export default function EditPatientModal({
         }
     }, [patientToEdit]);
 
-    const { data: species, isLoading } = useQuery(speciesQuery);
+    const { data: species, isPending } = useQuery(speciesQuery);
 
     const customerMutation = useMutation({
         mutationFn: (customer) => {
@@ -105,7 +105,7 @@ export default function EditPatientModal({
         });
     };
 
-    const disabled = invalidInputs.size > 0 || isSaving || isLoading;
+    const disabled = invalidInputs.size > 0 || isSaving || isPending;
     const handleSubmit = () => {
         if (disabled) return;
 
@@ -251,7 +251,7 @@ export default function EditPatientModal({
                             validate={(text) => text?.length}
                             setInvalidInputs={setInvalidInputs}
                         />
-                        {!isLoading && (
+                        {!isPending && (
                             <RNPickerSelect
                                 placeholder={{ label: 'Select a species', value: null }}
                                 style={{
@@ -353,7 +353,7 @@ export default function EditPatientModal({
                                             setExistingCustomer(null);
                                         }}>
                                             <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
-                                                Unselect {existingCustomer?.first_name}
+                                                Unselect {existingCustomer?.name}
                                             </Text>
                                         </Pressable>
                                     </View>

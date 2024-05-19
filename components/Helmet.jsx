@@ -13,7 +13,7 @@ import FontLoader from './FontLoader';
 import Text from './SexyText';
 
 export default function Helmet({ children, title, style }) {
-    const { data, isSuccess, isLoading, isError } = useQuery({
+    const { data, isSuccess, isPending, isError } = useQuery({
         queryKey: ['account'],
         queryFn: getAccount,
     });
@@ -33,7 +33,7 @@ export default function Helmet({ children, title, style }) {
                 />
             );
         }
-        if (isLoading || isError) {
+        if (isPending || isError) {
             return <UserCircle size={40} />;
         }
     };

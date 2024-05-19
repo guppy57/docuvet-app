@@ -25,8 +25,7 @@ export default function EditCustomer() {
     const queryClient = useQueryClient();
 
     // required fields
-    const [firstName, setFirstName] = useState('');
-    const [lastName, setLastName] = useState('');
+    const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [avatarBgInt, setAvatarBgInt] = useState(0);
 
@@ -49,8 +48,7 @@ export default function EditCustomer() {
             setIsEdit(true);
 
             setCustomerId(customer.id);
-            setFirstName(customer.first_name);
-            setLastName(customer.last_name);
+            setName(customer.name);
             setEmail(customer.email);
             setPhone(customer.phone);
             setAvatarBgInt(customer.avatar_bg_int);
@@ -89,7 +87,7 @@ export default function EditCustomer() {
                                     color: 'rgba(0,0,0,0.50)',
                                 }}
                             >
-                Cancel
+                                Cancel
                             </Text>
                         </Pressable>
                         <Text
@@ -124,56 +122,16 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     >
-            Required Fields
+                        Required Fields
                     </Text>
-                    <View
-                        style={{
-                            flexDirection: 'row',
-                            marginBottom: 8,
-                        }}
-                    >
-                        <FormInput
-                            value={firstName}
-                            onChange={(text) => {
-                                setFirstName(text);
-                            }}
-                            validate={(text) => text?.length && text.length <= 48}
-                            setInvalidInputs={setInvalidInputs}
-                            placeholder='First name'
-                            placeholderColor={'rgba(0,0,0,0.50)'}
-                            textColor='black'
-                            style={{
-                                flex: 1,
-                                marginRight: 8,
-                            }}
-                        />
-                        <FormInput
-                            value={lastName}
-                            onChange={(text) => {
-                                setLastName(text);
-                            }}
-                            validate={(text) => text?.length && text.length <= 48}
-                            setInvalidInputs={setInvalidInputs}
-                            placeholder='Last name'
-                            placeholderColor={'rgba(0,0,0,0.50)'}
-                            textColor='black'
-                            style={{
-                                flex: 1,
-                            }}
-                        />
-                    </View>
                     <FormInput
-                        value={email}
+                        value={name}
                         onChange={(text) => {
-                            setEmail(text);
+                            setName(text);
                         }}
-                        validate={(text) =>
-                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text) &&
-              text.length &&
-              text.length <= 64
-                        }
+                        validate={(text) => text?.length && text.length <= 96}
                         setInvalidInputs={setInvalidInputs}
-                        placeholder='Email address'
+                        placeholder='Name'
                         placeholderColor={'rgba(0,0,0,0.50)'}
                         textColor='black'
                     />
@@ -184,8 +142,26 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     >
-            Additional Fields
+                        Additional Fields
                     </Text>
+                    <FormInput
+                        value={email}
+                        onChange={(text) => {
+                            setEmail(text);
+                        }}
+                        validate={(text) =>
+                            !text?.length ||
+                            text.length <= 64 &&
+                            /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)
+                        }
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder='Email address'
+                        placeholderColor={'rgba(0,0,0,0.50)'}
+                        textColor='black'
+                        style={{
+                            marginBottom: 8,
+                        }}
+                    />
                     <FormInput
                         value={phone}
                         onChange={(text) => {
@@ -218,8 +194,7 @@ export default function EditCustomer() {
 
                         const customer = {
                             id: customerId,
-                            first_name: firstName,
-                            last_name: lastName,
+                            name: name,
                             email,
                             phone,
                             avatar_bg_int: avatarBgInt,
@@ -228,13 +203,14 @@ export default function EditCustomer() {
                         let newCustomerId = customerId;
                         if (isEdit) {
                             await updateCustomer(customer);
+                            await queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
                         } else {
                             const { customer: newCustomer } = await createCustomer(customer);
                             setNewCustomer(newCustomer);
                             newCustomerId = newCustomer.id;
                         }
 
-                        await queryClient.invalidateQueries({ queryKey: ['customersQuery']});
+                        await queryClient.invalidateQueries({ queryKey: ['customersQuery'] });
 
                         router.back();
                         router.setParams({

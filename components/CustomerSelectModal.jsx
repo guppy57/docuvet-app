@@ -1,5 +1,4 @@
 import {
-    useEffect,
     useState,
     useRef,
     useCallback,
@@ -7,7 +6,6 @@ import {
 } from 'react';
 import { View } from 'react-native';
 import Text from './SexyText';
-import { removeCustomerDetail } from '../utils/async-storage';
 import { getCustomers } from '../api/docuvet';
 import CustomerRow from './CustomerRow';
 import SearchModal from './SearchModal';
@@ -21,9 +19,7 @@ export default function CustomerSelectModal({
     setCustomer,
     children,
 }) {
-    const [refetch, setRefetch] = useState(0);
-
-    const { data, isLoading } = useQuery({
+    const { data, isPending } = useQuery({
         queryKey: ['customers'],
         queryFn: getCustomers,
     });
@@ -63,7 +59,7 @@ export default function CustomerSelectModal({
                     }}
                 >
                     <SearchModal
-                        isLoading={isLoading}
+                        isLoading={isPending}
                         data={data?.customers}
                         renderDatum={customer => <CustomerRow
                             key={customer.id}
@@ -74,11 +70,11 @@ export default function CustomerSelectModal({
                             }}
                         />
                         }
-                        filter={(customer, searchTerm) => {
+                        filter={({name}, searchTerm) => {
                             const searchTermLower = searchTerm.toLowerCase();
-                            const customerFullName = `${customer.first_name} ${customer.last_name}`.toLowerCase();
+                            const nameLower = name.toLowerCase();
 
-                            return customerFullName.includes(searchTermLower);
+                            return nameLower.includes(searchTermLower);
                         }}
                         isVisible={true}
                         style={{
