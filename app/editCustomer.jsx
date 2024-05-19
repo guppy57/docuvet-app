@@ -203,6 +203,7 @@ export default function EditCustomer() {
                         let newCustomerId = customerId;
                         if (isEdit) {
                             await updateCustomer(customer);
+                            await queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
                         } else {
                             const { customer: newCustomer } = await createCustomer(customer);
                             setNewCustomer(newCustomer);
