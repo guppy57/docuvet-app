@@ -39,6 +39,7 @@ export default function DocustreamRow({
 
     const { mutate } = useMutation({
         mutationFn: async (title) => {
+            console.log('running mutate 2');
             const { isConnected } = await fetchNetInfo();
 
             if (isConnected) {
@@ -87,7 +88,8 @@ export default function DocustreamRow({
                             style={{
                                 fontSize: 18,
                                 fontWeight: '600',
-                                marginBottom: 6
+                                marginBottom: 6,
+                                fontFamily: 'Satoshi-Bold',
                             }}
                             onBlur={async () => {
                                 mutate(title);
