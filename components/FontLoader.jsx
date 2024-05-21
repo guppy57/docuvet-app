@@ -8,11 +8,11 @@ const FontLoader = ({ children }) => {
         async function loadFonts() {
             try {
                 await loadAsync({
-                    'Satoshi-Regular': require('../assets/fonts/Satoshi-Regular.ttf'),
-                    'Satoshi-Medium': require('../assets/fonts/Satoshi-Medium.ttf'),
-                    'Satoshi-MediumItalic': require('../assets/fonts/Satoshi-MediumItalic.ttf'),
-                    'Satoshi-Bold': require('../assets/fonts/Satoshi-Bold.ttf'),
-                    'Satoshi-Black': require('../assets/fonts/Satoshi-Black.ttf'),
+                    SatoshiRegular: require('../assets/fonts/SatoshiRegular.ttf'),
+                    SatoshiMedium: require('../assets/fonts/SatoshiMedium.ttf'),
+                    SatoshiMediumItalic: require('../assets/fonts/SatoshiMediumItalic.ttf'),
+                    SatoshiBold: require('../assets/fonts/SatoshiBold.ttf'),
+                    SatoshiBlack: require('../assets/fonts/SatoshiBlack.ttf'),
                 });
             } catch (error) {
                 // TODO: Handle error better

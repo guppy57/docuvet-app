@@ -75,11 +75,11 @@
         "expo-font",
         {
           "fonts": [
-            "./assets/fonts/Satoshi-Bold.ttf",
-            "./assets/fonts/Satoshi-Black.ttf",
-            "./assets/fonts/Satoshi-Regular.ttf",
-            "./assets/fonts/Satoshi-Medium.ttf",
-            "./assets/fonts/Satoshi-MediumItalic.ttf"
+            "./assets/fonts/SatoshiBold.ttf",
+            "./assets/fonts/SatoshiBlack.ttf",
+            ",/assets/fonts/SatoshiRegular.ttf",
+            "./assets/fonts/SatoshiMedium.ttf",
+            "./assets/fonts/SatoshiMediumItalic.ttf"
           ]
         }
       ]
