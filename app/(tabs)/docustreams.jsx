@@ -29,6 +29,8 @@ import {
 import { useFocusEffect } from '@react-navigation/native';
 import NoNetwork from '../../components/NoNetwork';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import CrossPlatformDatePicker from '../../components/form/CrossPlatformDatePicker';
+import { getStartOfDay } from '../../utils/dates';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -36,11 +38,15 @@ const PIPELINE_STATUSES = [
     COMPLETED,
 ];
 
-async function docustreamsPipelineQuery() {
+async function docustreamsPipelineQuery({ queryKey: [ _, {date} ] }) {
     const { isConnected } = await fetchNetInfo();
 
+    const startTimeISO = getStartOfDay(date).toISOString();
+    console.log('date', date, getStartOfDay(date))
+
     if (isConnected) {
-        const docustreamsResponse = await getDocustreams(null, null, PIPELINE_STATUSES);
+        const docustreamsResponse = await getDocustreams(startTimeISO, null, PIPELINE_STATUSES);
+        console.log(docustreamsResponse.docustreams.length);
 
         if (docustreamsResponse) return docustreamsResponse;
     }
@@ -51,6 +57,7 @@ async function docustreamsPipelineQuery() {
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
+    const [date, setDate] = useState(new Date());
     const { isConnected } = useNetInfo();
 
     const scrollViewRef = useRef(null);
@@ -59,7 +66,7 @@ export default function Docustreams() {
     const queryClient = useQueryClient();
 
     const { data, isPending, isSuccess, refetch } = useQuery({
-        queryKey: ['docustreamsPipelineQuery'],
+        queryKey: ['docustreamsPipelineQuery', {date}],
         queryFn: docustreamsPipelineQuery
     });
 
@@ -89,22 +96,22 @@ export default function Docustreams() {
         setRefreshing(false);
     };
 
-    useFocusEffect(
-        useCallback(() => {
-            if (isConnected) {
-                // should only throw error for network error. see docuvet.js tryRequest
-                refetch().catch(async () => await refetch());
-                clearInterval(intervalId.current);
-                intervalId.current = setInterval(refetch, 5000);
-                return () => {
-                    clearInterval(intervalId.current);
-                };
-            }
-            return () => {
-                clearInterval(intervalId.current);
-            };
-        }, [refetch, isConnected, intervalId.current])
-    );
+    // useFocusEffect(
+    //     useCallback(() => {
+    //         if (isConnected) {
+    //             // should only throw error for network error. see docuvet.js tryRequest
+    //             refetch().catch(async () => await refetch());
+    //             clearInterval(intervalId.current);
+    //             intervalId.current = setInterval(refetch, 5000);
+    //             return () => {
+    //                 clearInterval(intervalId.current);
+    //             };
+    //         }
+    //         return () => {
+    //             clearInterval(intervalId.current);
+    //         };
+    //     }, [refetch, isConnected, intervalId.current])
+    // );
 
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {
@@ -126,7 +133,13 @@ export default function Docustreams() {
                     flexDirection: 'column',
                 }}
             >
-                <Helmet title="Pipeline" />
+                <Helmet title="Pipeline">
+                    <CrossPlatformDatePicker
+                        mode='date'
+                        onChange={(_, selectedDate) => setDate(selectedDate)}
+                        value={date}
+                    />
+                </Helmet>
                 {!isConnected ? (
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>
                         <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
