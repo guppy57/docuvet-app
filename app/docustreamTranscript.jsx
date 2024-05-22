@@ -7,22 +7,27 @@ import { getDSTranscript } from '../api/docuvet';
 import { X } from 'phosphor-react-native';
 import Handlebar from '../components/Handlebar';
 import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
-import { FORREST } from '../constants/colors';
+import { FORREST, DEEPOCEAN } from '../constants/colors';
 import PatientTag from '../components/docustreams/PatientTag';
 import { useQuery } from '@tanstack/react-query';
 
 function FormattedText({ text }) {
-    if (text === '') {
-        return <Text style={{ fontSize: 16 }}>No transcript available.</Text>;
+    if (text === '' || text === 'No audio transcript available') {
+        return <Text style={{ fontSize: 16, color: '#6d6c6d' }}>No audio transcript available.</Text>;
     }
 
     const newText = text.split('\n').map((str, index) => {
         if (str.length === 12) return null;
+        
+        const label = str.slice(0, 13).replace('_', ' ');
+
+        let textColor = FORREST;
+        
+        if (label.includes('1')) textColor = DEEPOCEAN;
+
         return (
-            <Text key={index} style={{ marginBottom: 8, fontSize: 17 }}>
-                <Text type="Bold" style={{ color: FORREST }}>
-                    {str.slice(0, 13).replace('_', ' ')}
-                </Text>
+            <Text key={index} style={{ marginBottom: 16, fontSize: 17, color: textColor }}>
+                <Text type="Bold">{label}</Text>
                 {str.slice(13, str.length)}
             </Text>
         );
