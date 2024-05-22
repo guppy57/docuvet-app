@@ -186,7 +186,7 @@ export default function EditPatientModal({
                 <BottomSheet
                     index={-1}
                     ref={modalRef}
-                    snapPoints={['65%']}
+                    snapPoints={['80%']}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
                     onClose={handleClosePress}
@@ -241,6 +241,9 @@ export default function EditPatientModal({
                         </View>
                     </TouchableWithoutFeedback>
                     <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 128 }}>
+                        <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 6, paddingTop: 8 }}>
+                            Patient name
+                        </Text>
                         <FormInput
                             height={48}
                             placeholder={'Name'}
@@ -251,6 +254,9 @@ export default function EditPatientModal({
                             validate={(text) => text?.length}
                             setInvalidInputs={setInvalidInputs}
                         />
+                        <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 6, paddingTop: 8 }}>
+                            Species
+                        </Text>
                         {!isPending && (
                             <RNPickerSelect
                                 placeholder={{ label: 'Select a species', value: null }}
