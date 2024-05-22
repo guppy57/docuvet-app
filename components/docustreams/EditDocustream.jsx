@@ -168,6 +168,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                         fontSize: 16,
                                         letterSpacing: -0.2,
                                         marginBottom: 12,
+                                        color: 'rgba(0,0,0,0.7)',
                                     }}
                                 >
                   Title
@@ -184,6 +185,17 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                     textColor="black"
                                     height={48}
                                 />
+                                <Text
+                                    style={{
+                                        fontSize: 16,
+                                        letterSpacing: -0.2,
+                                        marginBottom: 12,
+                                        marginTop: 20,
+                                        color: 'rgba(0,0,0,0.7)',
+                                    }}
+                                >
+                  Attached patient (optional)
+                                </Text>
                                 <PatientSelectModal setPatient={setSelectedPatient}>
                                     <View
                                         style={{
@@ -197,7 +209,6 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             borderWidth: 1,
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
-                                            marginTop: 16,
                                         }}
                                     >
                                         {selectedPatient ? (

@@ -16,7 +16,6 @@ import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 import FormInput from '../components/form/FormInput';
 
-
 export default function EditCustomer() {
     const [isEdit, setIsEdit] = useState(false);
     const [customerId, setCustomerId] = useState(null);
@@ -63,6 +62,7 @@ export default function EditCustomer() {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     padding: 20,
+                    backgroundColor: 'white',
                 }}
             >
                 <View>
@@ -122,7 +122,7 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     >
-                        Required Fields
+                        Name
                     </Text>
                     <FormInput
                         value={name}
@@ -142,7 +142,7 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     >
-                        Additional Fields
+                        Email address (optional)
                     </Text>
                     <FormInput
                         value={email}
@@ -162,6 +162,15 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     />
+                    <Text
+                        style={{
+                            color: 'black',
+                            marginTop: 8,
+                            marginBottom: 8,
+                        }}
+                    >
+                        Phone number (optional)
+                    </Text>
                     <FormInput
                         value={phone}
                         onChange={(text) => {
@@ -182,7 +191,7 @@ export default function EditCustomer() {
                     />
                 </View>
                 <FormSubmitButton
-                    text='Done!'
+                    text='Edit Customer'
                     color={FORREST}
                     textColor='white'
                     style={{
