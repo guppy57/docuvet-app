@@ -5,7 +5,8 @@
   "scripts": {
     "start": "doppler run -- expo start --go",
     "no-cache": "doppler run -- npx expo start -c --go",
-    "fixlint": "eslint --fix *.{js,jsx} ."
+    "fixlint": "eslint --fix *.{js,jsx} .",
+    "sim-ios": "eas build --profile development-simulator --platform ios"
   },
   "dependencies": {
     "@gorhom/bottom-sheet": "^4.6.1",
