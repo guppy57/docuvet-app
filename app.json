@@ -71,18 +71,7 @@
           "project": "docuvet-app"
         }
       ],
-      [
-        "expo-font",
-        {
-          "fonts": [
-            "./assets/fonts/SatoshiBold.ttf",
-            "./assets/fonts/SatoshiBlack.ttf",
-            ",/assets/fonts/SatoshiRegular.ttf",
-            "./assets/fonts/SatoshiMedium.ttf",
-            "./assets/fonts/SatoshiMediumItalic.ttf"
-          ]
-        }
-      ]
+      "expo-font"
     ],
     "extra": {
       "router": {

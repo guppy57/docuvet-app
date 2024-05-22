@@ -4,7 +4,7 @@ export default function SexyText({ children, style, type = 'Regular' }) {
     return (
         <Text
             style={{
-                fontFamily: `Satoshi${type}`,
+                fontFamily: `Satoshi-${type}`,
                 ...style,
             }}
         >

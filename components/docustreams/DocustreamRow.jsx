@@ -87,9 +87,8 @@ export default function DocustreamRow({
                         <TextInput
                             style={{
                                 fontSize: 18,
-                                fontWeight: '600',
                                 marginBottom: 6,
-                                fontFamily: 'Satoshi-Bold',
+                                fontFamily: 'Satoshi-Medium',
                             }}
                             onBlur={async () => {
                                 mutate(title);
