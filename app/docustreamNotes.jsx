@@ -17,7 +17,6 @@ import _ from 'lodash';
 
 
 function Field({ field, fieldsLength }) {
-    console.log(field);  
     return (
         <View style={{ paddingBottom: 6 }}>
             {field.field.format !== 'One Line' && (

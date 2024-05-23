@@ -543,7 +543,6 @@ export default function DocuStreamDetails() {
                         <SectionedInfoCard>
                             <EditDocuStream parentOnSuccess={async () => {
                                 await refresh();
-                                console.log('woohoo');
                             }}>
                                 <View
                                     style={{

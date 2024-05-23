@@ -1,21 +1,14 @@
-import _ from 'lodash';
 import { router, useLocalSearchParams } from 'expo-router';
 import { View, Pressable, RefreshControl } from 'react-native';
-import Text from '../../components/SexyText';
-import FontLoader from '../../components/FontLoader';
 import {
     useState,
     useMemo,
     useEffect,
     useRef,
-    useCallback,
 } from 'react';
-import Helmet from '../../components/Helmet';
 import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
 import { getDocustreams } from '../../api/docuvet';
-import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import { setDocustreamDetails } from '../../utils/async-storage';
 import {
     GENERATING,
@@ -26,11 +19,16 @@ import {
     useNetInfo,
     fetch as fetchNetInfo
 } from '@react-native-community/netinfo';
-import { useFocusEffect } from '@react-navigation/native';
-import NoNetwork from '../../components/NoNetwork';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { getStartOfDay, getEOD } from '../../utils/dates';
+import Text from '../../components/SexyText';
+import FontLoader from '../../components/FontLoader';
 import CrossPlatformDatePicker from '../../components/form/CrossPlatformDatePicker';
-import { getStartOfDay } from '../../utils/dates';
+import NoNetwork from '../../components/NoNetwork';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import Helmet from '../../components/Helmet';
+import _ from 'lodash';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -38,15 +36,15 @@ const PIPELINE_STATUSES = [
     COMPLETED,
 ];
 
-async function docustreamsPipelineQuery({ queryKey: [ _, {date} ] }) {
+async function docustreamsPipelineQuery({ queryKey: [_, { date }] }) {
+    console.log('fetching docustreams');
     const { isConnected } = await fetchNetInfo();
 
     const startTimeISO = getStartOfDay(date).toISOString();
-    console.log('date', date, getStartOfDay(date))
+    const endTimeISO = getEOD(date).toISOString();
 
     if (isConnected) {
-        const docustreamsResponse = await getDocustreams(startTimeISO, null, PIPELINE_STATUSES);
-        console.log(docustreamsResponse.docustreams.length);
+        const docustreamsResponse = await getDocustreams(startTimeISO, endTimeISO, PIPELINE_STATUSES);
 
         if (docustreamsResponse) return docustreamsResponse;
     }
@@ -61,13 +59,13 @@ export default function Docustreams() {
     const { isConnected } = useNetInfo();
 
     const scrollViewRef = useRef(null);
-    const intervalId = useRef(null);
 
     const queryClient = useQueryClient();
 
     const { data, isPending, isSuccess, refetch } = useQuery({
-        queryKey: ['docustreamsPipelineQuery', {date}],
-        queryFn: docustreamsPipelineQuery
+        queryKey: ['docustreamsPipelineQuery', { date }],
+        queryFn: docustreamsPipelineQuery,
+        refetchInterval: 5000,
     });
 
     const docustreamsByStatus = useMemo(() => {
@@ -96,23 +94,6 @@ export default function Docustreams() {
         setRefreshing(false);
     };
 
-    // useFocusEffect(
-    //     useCallback(() => {
-    //         if (isConnected) {
-    //             // should only throw error for network error. see docuvet.js tryRequest
-    //             refetch().catch(async () => await refetch());
-    //             clearInterval(intervalId.current);
-    //             intervalId.current = setInterval(refetch, 5000);
-    //             return () => {
-    //                 clearInterval(intervalId.current);
-    //             };
-    //         }
-    //         return () => {
-    //             clearInterval(intervalId.current);
-    //         };
-    //     }, [refetch, isConnected, intervalId.current])
-    // );
-
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {
         if (scrollToTopOfPipeline) {
@@ -136,7 +117,9 @@ export default function Docustreams() {
                 <Helmet title="Pipeline">
                     <CrossPlatformDatePicker
                         mode='date'
-                        onChange={(_, selectedDate) => setDate(selectedDate)}
+                        onChange={(event, selectedDate) => {
+                            setDate(selectedDate);
+                        }}
                         value={date}
                     />
                 </Helmet>

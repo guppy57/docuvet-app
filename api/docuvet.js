@@ -36,7 +36,11 @@ export async function tryRequest({ path, method, data, headers, params }) {
         return response.data;
     } catch (error) {
         if (error.message === 'Network Error') {
-            throw error;
+            try {
+                const response = await axios.request(requestConfig);
+
+                return response.data;
+            } catch {}
         }
 
         Sentry.captureException(error);
@@ -51,7 +55,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params?.toString()}`,
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${JSON.stringify(data)}, params: ${JSON.stringify(params || '')}. Error: ${error.toString()}`,
                 });
         }
         /* eslint-enable indent */
@@ -142,8 +146,6 @@ export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
     if (endTimeISO) {
         params.end_time = endTimeISO;
     }
-
-    console.log('params', params)
 
     return tryRequest({
         path: '/docustreams',

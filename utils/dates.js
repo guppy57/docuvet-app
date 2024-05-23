@@ -73,8 +73,8 @@ export function getDateOneMinuteBefore(prevDate) {
     return date;
 }
 
-export function getStartOfDay() {
-    const date = new Date();
+export function getStartOfDay(prevDate) {
+    const date = new Date(prevDate);
     date.setHours(0, 0, 0, 0);
     return date;
 }

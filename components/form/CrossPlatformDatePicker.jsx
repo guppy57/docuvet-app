@@ -9,7 +9,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 export default function CrossPlatformDatePicker({
     mode,
     onChange,
-    value: selectedDate,
+    value,
     style,
     textColor,
     themeVariant
@@ -24,18 +24,18 @@ export default function CrossPlatformDatePicker({
     // xx:xx ampm if time or mm/dd/yy if date else both
     const displayDate = useMemo(() => {
         if (mode === 'time') {
-            return selectedDate.toLocaleTimeString('en-US', {
+            return value.toLocaleTimeString('en-US', {
                 hour: '2-digit',
                 minute: '2-digit'
             });
         } else if (mode === 'date') {
-            return selectedDate.toLocaleDateString('en-US', {
+            return value.toLocaleDateString('en-US', {
                 year: 'numeric',
                 month: '2-digit',
                 day: '2-digit'
             });
         } else {
-            return selectedDate.toLocaleString('en-US', {
+            return value.toLocaleString('en-US', {
                 year: 'numeric',
                 month: '2-digit',
                 day: '2-digit',
@@ -43,7 +43,7 @@ export default function CrossPlatformDatePicker({
                 minute: '2-digit'
             });
         }
-    }, [selectedDate, mode]);
+    }, [value, mode]);
 
     return (
         <Pressable
@@ -54,7 +54,7 @@ export default function CrossPlatformDatePicker({
         >
             {pickerVisible && (
                 <DateTimePicker
-                    value={selectedDate}
+                    value={value}
                     mode={mode ? mode : 'datetime'}
                     display={'default'}
                     onChange={localChange}
