@@ -1,3 +1,4 @@
+/* eslint-disable no-undef */
 import * as Font from 'expo-font';
 import { useEffect, useState } from 'react';
 
