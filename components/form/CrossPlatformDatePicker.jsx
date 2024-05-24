@@ -17,7 +17,7 @@ export default function CrossPlatformDatePicker({
     const [pickerVisible, setPickerVisible] = useState(Platform.OS === 'ios');
 
     const localChange = (event, selectedDate) => {
-        onChange(event, selectedDate)
+        onChange(event, selectedDate);
         setPickerVisible(Platform.OS === 'ios');
     };
 
@@ -48,7 +48,7 @@ export default function CrossPlatformDatePicker({
     return (
         <Pressable
             onPress={() => {
-                setPickerVisible(true)
+                setPickerVisible(true);
             }}
             style={style}
         >
