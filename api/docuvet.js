@@ -6,10 +6,10 @@ import { GET, POST, PUT, DELETE } from '../constants/http-methods';
 import * as Sentry from '@sentry/react-native';
 
 // dev
-// const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
+const DOCUVET_API_URL = 'https://mm3prw2cp8.us-east-1.awsapprunner.com/api';
 
 // prod
-const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
+// const DOCUVET_API_URL = 'https://smyfcdrvmx.us-east-1.awsapprunner.com/api';
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
@@ -36,7 +36,11 @@ export async function tryRequest({ path, method, data, headers, params }) {
         return response.data;
     } catch (error) {
         if (error.message === 'Network Error') {
-            throw error;
+            try {
+                const response = await axios.request(requestConfig);
+
+                return response.data;
+            } catch {}
         }
 
         Sentry.captureException(error);
@@ -51,7 +55,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params?.toString()}`,
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${JSON.stringify(data)}, params: ${JSON.stringify(params || '')}. Error: ${error.toString()}`,
                 });
         }
         /* eslint-enable indent */

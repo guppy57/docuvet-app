@@ -253,11 +253,9 @@ export default function Recorder({ children, givenDocustream }) {
 
     const { mutate } = useMutation({
         mutationFn: async (title) => {
-            console.log('Running mutate');
             const { isConnected } = await fetchNetInfo();
 
             if (isConnected) {
-                console.log('is connected');
                 await updateDocustream({ id: docustreamId, title });
             } else {
                 const storedDocustreams = await getDocustreams();
@@ -268,7 +266,6 @@ export default function Recorder({ children, givenDocustream }) {
             }
         },
         onSuccess: async () => {
-            console.log('success');
             await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
         },
     });
