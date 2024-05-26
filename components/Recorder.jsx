@@ -128,9 +128,9 @@ export default function Recorder({ children, givenDocustream }) {
 
         setRecording(newRecording);
 
-        let currentLength = docustream.length;
-        intervalId.current = setInterval(() => {
-            setLength(++currentLength);
+        intervalId.current = setInterval(async () => {
+            const { durationMillis } = await recording.getStatusAsync();
+            setLength(docustream.length + durationMillis);
         }, 1000);
     };
 
