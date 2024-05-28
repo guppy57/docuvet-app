@@ -37,7 +37,6 @@ const PIPELINE_STATUSES = [
 ];
 
 async function docustreamsPipelineQuery({ queryKey: [_, { date }] }) {
-    console.log('fetching docustreams');
     const { isConnected } = await fetchNetInfo();
 
     const startTimeISO = getStartOfDay(date).toISOString();
