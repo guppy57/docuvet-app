@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Image, TextInput } from 'react-native';
 import { getMonth, makeTimeDisplay } from '../../utils/dates';
-import { ArrowRight, CloudWarning } from 'phosphor-react-native';
+import { ArrowRight, CloudWarning, CaretUp, CaretDown } from 'phosphor-react-native';
 import { READY, COMPLETED } from '../../constants/docustream-statuses';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateDocustream } from '../../api/docuvet';
@@ -23,6 +23,7 @@ export default function DocustreamRow({
     apptTypeTitle,
     status,
     hasOfflineEdits,
+    isOpen,
     alignRow = 'center',
 }) {
     const [title, setTitle] = useState(initialTitle);
@@ -121,6 +122,10 @@ export default function DocustreamRow({
                                     </Text>
                                 )}
                             </Text>
+                            <Text type="Regular" style={{ color: '#6D6C6D' }}>
+                      for{' '}
+                            </Text>
+                            <Text type="Bold" style={{ fontSize: 14, color: '#413F40' }}>{`${min}m ${sec}s`}</Text>
                             {hasOfflineEdits && (
                                 <CloudWarning
                                     key="icon"
@@ -161,10 +166,15 @@ export default function DocustreamRow({
                     {[READY, COMPLETED].includes(status) ? (
                         <ArrowRight weight="bold" size={24} color="#6D6C6D" />
                     ) : (
-                        <Text
-                            type="Medium"
-                            style={{ fontSize: 16, color: '#6D6C6D' }}
-                        >{`${min}m ${sec}s`}</Text>
+                        // <Text
+                        //     type="Medium"
+                        //     style={{ fontSize: 16, color: '#6D6C6D' }}
+                        // >{`${min}m ${sec}s`}</Text>
+                        isOpen ? (
+                            <CaretUp size={24} color="#6D6C6D" />
+                        ) : (
+                            <CaretDown size={24} color="#6D6C6D" />
+                        )
                     )}
                 </View>
             </View>

@@ -61,8 +61,7 @@ export default function DocustreamInboxButtons({ docustream }) {
         },
     });
 
-    return <Animated.View
-        entering={FadeIn}
+    return <View
         style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -197,5 +196,5 @@ export default function DocustreamInboxButtons({ docustream }) {
                 }}
             />
         </View>
-    </Animated.View>;
+    </View>;
 }
