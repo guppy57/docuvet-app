@@ -144,6 +144,7 @@ export default function YourDocustreams() {
                         }}
                         refresh={refetch}
                         data={sortedDocustreams}
+                        emptyMessage="You currently have no In Progress Docustreams. Click the record button to get started and take back your time!"
                         renderDatum={(docustream, index) => {
                             return (
                                 <View key={docustream.id || -1 * index} style={{
