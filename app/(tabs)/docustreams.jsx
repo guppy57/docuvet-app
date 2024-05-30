@@ -119,13 +119,16 @@ export default function Docustreams() {
                 }}
             >
                 <Helmet title="Pipeline">
-                    <CrossPlatformDatePicker
-                        mode='date'
-                        onChange={(event, selectedDate) => {
-                            setDate(selectedDate);
-                        }}
-                        value={date}
-                    />
+                    <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+                        <Text type="Medium" style={{ fontSize: 16 }}>on</Text>
+                        <CrossPlatformDatePicker
+                            mode='date'
+                            onChange={(event, selectedDate) => {
+                                setDate(selectedDate);
+                            }}
+                            value={date}
+                        />
+                    </View>
                 </Helmet>
                 {!isConnected ? (
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>

@@ -161,8 +161,9 @@ export default function DocuStreamDetails() {
                     <Pressable
                         style={{
                             paddingTop: 32,
-                            paddingHorizontal: 20,
-                            paddingBottom: 12,
+                            paddingLeft: 20,
+                            paddingRight: 48,
+                            paddingBottom: 24,
                         }}
                         onPress={() => router.back()}
                     >
@@ -182,7 +183,6 @@ export default function DocuStreamDetails() {
                         key={docustream.id}
                         style={{
                             flexDirection: 'column',
-                            paddingTop: 12,
                         }}
                         contentContainerStyle={{
                             paddingBottom: 170,
