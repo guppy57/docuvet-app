@@ -99,7 +99,7 @@ export default function YourDocustreams() {
 
     const { isConnected } = useNetInfo();
     const queryClient = useQueryClient();
-q
+
     const { data: docustreams, isPending, refetch } = useQuery({
         queryKey: ['inProgressDocustreamsQuery'],
         queryFn: inProgressDocustreamsQuery,
@@ -134,7 +134,7 @@ q
                     flexDirection: 'column',
                 }}
             >   
-                <Helmet title='Your DocuStreams' />
+                <Helmet title='In Progress' />
                 {isPending ? (
                     <SkeletonList />
                 ) : (

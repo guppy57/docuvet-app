@@ -159,28 +159,15 @@ export default function Docustreams() {
                             </Text>
                         </View>
                         {isSuccess && data && (
-                            <View
+                            <Text
+                                type="Black"
                                 style={{
-                                    marginLeft: 6,
-                                    height: 24,
-                                    width: 24,
-                                    backgroundColor: '#0C6F75',
-                                    flexDirection: 'row',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    borderRadius: 100,
+                                    fontSize: 18,
+                                    color: '#0C6F75',
                                 }}
                             >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 14,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {docustreamsByStatus[GENERATING].length}
-                                </Text>
-                            </View>
+                                {docustreamsByStatus[GENERATING].length}
+                            </Text>
                         )}
                     </View>
                     {isPending && (
@@ -235,28 +222,15 @@ export default function Docustreams() {
                             </Text>
                         </View>
                         {isSuccess && data && (
-                            <View
+                            <Text
+                                type="Black"
                                 style={{
-                                    marginLeft: 6,
-                                    height: 24,
-                                    width: 24,
-                                    backgroundColor: '#0E8F68',
-                                    flexDirection: 'row',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    borderRadius: 100,
+                                    fontSize: 18,
+                                    color: '#0E8F68',
                                 }}
                             >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 14,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {docustreamsByStatus[READY].length}
-                                </Text>
-                            </View>
+                                {docustreamsByStatus[READY].length}
+                            </Text>
                         )}
                     </View>
                     {isPending && (
@@ -317,28 +291,15 @@ export default function Docustreams() {
                             </Text>
                         </View>
                         {isSuccess && data && (
-                            <View
+                            <Text
+                                type="Black"
                                 style={{
-                                    marginLeft: 6,
-                                    height: 24,
-                                    width: 24,
-                                    backgroundColor: '#4DAE2A',
-                                    flexDirection: 'row',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    borderRadius: 100,
+                                    fontSize: 18,
+                                    color: '#4DAE2A',
                                 }}
                             >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 14,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {docustreamsByStatus[COMPLETED].length}
-                                </Text>
-                            </View>
+                                {docustreamsByStatus[COMPLETED].length}
+                            </Text>
                         )}
                     </View>
                     {isPending && (
