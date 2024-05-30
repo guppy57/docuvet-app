@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Image, TextInput } from 'react-native';
 import { getMonth, makeTimeDisplay } from '../../utils/dates';
 import { ArrowRight, CloudWarning, CaretUp, CaretDown } from 'phosphor-react-native';
-import { READY, COMPLETED } from '../../constants/docustream-statuses';
+import { READY, COMPLETED, IN_PROGRESS } from '../../constants/docustream-statuses';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateDocustream } from '../../api/docuvet';
 import {
@@ -110,15 +110,19 @@ export default function DocustreamRow({
                             }}
                         >
                             <Text type="Bold" style={{ fontSize: 14, color: '#413F40' }}>
-                                {`${month.substring(0, 3)} ${date} `}
-                                <Text style={{ color: '#6D6C6D' }}>from</Text>
+                                {status === IN_PROGRESS && (
+                                    <Text type="Bold" style={{ color: '#413F40' }}>
+                                        {`${month.substring(0, 3)} ${date} `}
+                                        <Text style={{ color: '#6D6C6D' }}>from</Text>
+                                    </Text>
+                                )}
                                 {` ${makeTimeDisplay(new Date(startTime))} `}
                                 {timeUploaded && (
                                     <Text type="Bold">
                                         <Text type="Regular" style={{ color: '#6D6C6D' }}>
                       →
                                         </Text>
-                                        {` ${makeTimeDisplay(new Date(timeUploaded))}`}
+                                        {` ${makeTimeDisplay(new Date(timeUploaded))}`}{' '}
                                     </Text>
                                 )}
                             </Text>
@@ -166,10 +170,6 @@ export default function DocustreamRow({
                     {[READY, COMPLETED].includes(status) ? (
                         <ArrowRight weight="bold" size={24} color="#6D6C6D" />
                     ) : (
-                        // <Text
-                        //     type="Medium"
-                        //     style={{ fontSize: 16, color: '#6D6C6D' }}
-                        // >{`${min}m ${sec}s`}</Text>
                         isOpen ? (
                             <CaretUp size={24} color="#6D6C6D" />
                         ) : (
