@@ -1,22 +1,37 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { View, Pressable, ScrollView } from 'react-native';
+import { View, Pressable, ScrollView, Dimensions } from 'react-native';
 import Text from '../components/SexyText';
 import FontLoader from '../components/FontLoader';
 import { useState } from 'react';
 import { getDocustreamDetails } from '../utils/async-storage';
 import { getDSEmail } from '../api/docuvet';
-import { X, Copy, Check } from 'phosphor-react-native';
+import { X, Copy, Check, PaperPlaneTilt } from 'phosphor-react-native';
 import Handlebar from '../components/Handlebar';
 import EmailSkeleton from '../components/docustreams/EmailSkeleton';
 import PatientTag from '../components/docustreams/PatientTag';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
+import { LinearGradient } from 'expo-linear-gradient';
+import { FORREST } from '../constants/colors';
+import { Linking } from 'react-native';
 
 export default function Email() {
     const { docustreamId } = useLocalSearchParams();
     const [clipboardText, setClipboardText] = useState('');
     const [showCopy, setShowCopy] = useState(true);
+    const windowHeight = Dimensions.get('window').height;
+
+    const shadowStyle = {
+        shadowColor: 'black',
+        shadowOffset: {
+            width: 0,
+            height: 3,
+        },
+        shadowOpacity: 0.45,
+        shadowRadius: 4.65,
+        elevation: 7,
+    };
 
     const { data, isPending, isSuccess } = useQuery({
         queryKey: ['docustreamEmailAndDetails', docustreamId],
@@ -124,9 +139,9 @@ export default function Email() {
                                     </View>
                                 )}
                             </View>
-                            <View style={{ marginTop: 24, marginBottom: 100 }}>
-                                <ScrollView>
-                                    <View style={{ flex: 1, paddingBottom: 200 }}>
+                            <View style={{ marginBottom: 200 }}>
+                                <ScrollView contentContainerStyle={{ marginBottom: 100, marginTop: 24 }}>
+                                    <View style={{ paddingBottom: 200 }}>
                                         <Text style={{ fontSize: 16 }}>{data?.email}</Text>
                                     </View>
                                 </ScrollView>
@@ -134,6 +149,61 @@ export default function Email() {
                         </View>
                     )}
                 </View>
+                <LinearGradient
+                    colors={['rgba(255,255,255,0)', 'rgba(255,255,255,1)']}
+                    style={{
+                        backgroundColor: 'transparent',
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        left: 0,
+                        paddingBottom: windowHeight ? 28 : 42,
+                        paddingHorizontal: 20,
+                        paddingTop: 48,
+                    }}
+                >
+                    <Pressable
+                        style={{
+                            flex: 1,
+                            flexDirection: 'row',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            paddingHorizontal: 24,
+                            paddingVertical: 21,
+                            backgroundColor: FORREST,
+                            color: 'black',
+                            borderRadius: 300,
+                            ...shadowStyle,
+                        }}
+                        onPress={async () => {
+                            const body = data?.email
+                                .split('\n')
+                                .map((parts) => encodeURIComponent(parts))
+                                .join('%0D%0A');
+
+                            Linking.openURL(
+                                `mailto:customer@example.com?body=${body}`
+                            );
+                        }}
+                    >
+                        <PaperPlaneTilt
+                            weight={'bold'}
+                            size={22}
+                            color="white"
+                        />
+                        <Text
+                            type="Bold"
+                            style={{
+                                fontSize: 17,
+                                marginLeft: 8,
+                                letterSpacing: -0.4,
+                                color: 'white',
+                            }}
+                        >
+                                    Open in your email app
+                        </Text>
+                    </Pressable>
+                </LinearGradient>
             </View>
         </FontLoader>
     );
