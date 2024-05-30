@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { View, Pressable, RefreshControl } from 'react-native';
+import { View, Pressable, RefreshControl, Dimensions } from 'react-native';
 import {
     useState,
     useMemo,
@@ -56,6 +56,11 @@ export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
     const [date, setDate] = useState(new Date());
     const { isConnected } = useNetInfo();
+    const screenHeight = Dimensions.get('window').height;
+
+    // variables for empty length message
+    const pTop = screenHeight * 0.03;
+    const pBottom = screenHeight * 0.05;
 
     const scrollViewRef = useRef(null);
 
@@ -176,7 +181,7 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && (
+                    {isSuccess && data && docustreamsByStatus[GENERATING] > 0 && (
                         docustreamsByStatus[GENERATING].map((docuStream) => (
                             <View key={docuStream.id} style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
                                 <DocustreamRow
@@ -191,6 +196,20 @@ export default function Docustreams() {
                                 />
                             </View>
                         ))
+                    )}
+                    {isSuccess && data && docustreamsByStatus[GENERATING].length === 0 && (
+                        <View style={{ paddingHorizontal: 16, paddingTop: pTop, paddingBottom: pBottom }}>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 18,
+                                    color: 'rgba(0,0,0,0.7)',
+                                    marginTop: 16,
+                                }}
+                            >
+                          No Docustreams are currently generating in your pipeline for {date.toDateString()}. Start a new recording!
+                            </Text>
+                        </View>
                     )}
                     <View
                         style={{
@@ -239,7 +258,7 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && (
+                    {isSuccess && data && docustreamsByStatus[READY].length > 0 && (
                         <View>
                             {docustreamsByStatus[READY].map((docuStream) => (
                                 <Pressable
@@ -263,6 +282,20 @@ export default function Docustreams() {
                                     />
                                 </Pressable>
                             ))}
+                        </View>
+                    )}
+                    {isSuccess && data && docustreamsByStatus[READY].length === 0 && (
+                        <View style={{ paddingHorizontal: 16, paddingTop: pTop, paddingBottom: pBottom }}>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 18,
+                                    color: 'rgba(0,0,0,0.7)',
+                                    marginTop: 16,
+                                }}
+                            >
+                          No Docustreams are ready for you to review for {date.toDateString()}. Take the day off or start a new recording!
+                            </Text>
                         </View>
                     )}
                     <View
@@ -308,7 +341,7 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && (
+                    {isSuccess && data && docustreamsByStatus[COMPLETED].length > 0 && (
                         <View>
                             {docustreamsByStatus[COMPLETED].map((docuStream) => (
                                 <Pressable
@@ -332,6 +365,20 @@ export default function Docustreams() {
                                     />
                                 </Pressable>
                             ))}
+                        </View>
+                    )}
+                    {isSuccess && data && docustreamsByStatus[COMPLETED].length === 0 && (
+                        <View style={{ paddingHorizontal: 16, paddingTop: pTop, paddingBottom: pBottom }}>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 18,
+                                    color: 'rgba(0,0,0,0.7)',
+                                    marginTop: 16,
+                                }}
+                            >
+                          No Docustreams have been marked complete for {date.toDateString()}. Submit a new recording or take a break!
+                            </Text>
                         </View>
                     )}
                 </KeyboardAwareScrollView>}
