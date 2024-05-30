@@ -87,8 +87,9 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
 
         return (
             invalidInputs.size > 0 ||
-      isPending ||
-      (title === docustream?.title && selectedPatient === docustream?.patient)
+			isPending ||
+			(title === docustream?.title &&
+				selectedPatient === docustream?.patient)
         );
     };
 
@@ -146,7 +147,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'rgba(0,0,0,0.6)',
                                             }}
                                         >
-                      Cancel
+											Cancel
                                         </Text>
                                     </Pressable>
                                     <Text
@@ -159,7 +160,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                    Edit Docustream
+										Edit Docustream
                                     </Text>
                                     <View style={{ flex: 1 }} />
                                 </View>
@@ -171,7 +172,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                         color: 'rgba(0,0,0,0.7)',
                                     }}
                                 >
-                  Title
+									Title
                                 </Text>
                                 <FormInput
                                     value={title}
@@ -194,9 +195,11 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                         color: 'rgba(0,0,0,0.7)',
                                     }}
                                 >
-                  Attached patient (optional)
+									Attached patient (optional)
                                 </Text>
-                                <PatientSelectModal setPatient={setSelectedPatient}>
+                                <PatientSelectModal
+                                    setPatient={setSelectedPatient}
+                                >
                                     <View
                                         style={{
                                             flexDirection: 'row',
@@ -215,7 +218,11 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             <PatientRow
                                                 patient={selectedPatient}
                                                 showDivider={false}
-                                                customerText={selectedPatient > 550 ? 'owned by ' : ''}
+                                                customerText={
+                                                    selectedPatient > 550
+                                                        ? 'owned by '
+                                                        : ''
+                                                }
                                                 verticalPadding={0}
                                                 disabled={true}
                                                 style={{
@@ -243,11 +250,14 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                         marginLeft: 8,
                                                     }}
                                                 >
-                          Attach a patient
+													Attach a patient
                                                 </Text>
                                             </View>
                                         )}
-                                        <ArrowRight size={20} color="rgba(0,0,0,0.6)" />
+                                        <ArrowRight
+                                            size={20}
+                                            color="rgba(0,0,0,0.6)"
+                                        />
                                     </View>
                                 </PatientSelectModal>
                                 <View
@@ -259,7 +269,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                 >
                                     {selectedPatient && (
                                         <Pressable
-                                            style={{ paddingVertical: 24, paddingHorizontal: 16 }}
+                                            style={{
+                                                paddingVertical: 24,
+                                                paddingHorizontal: 16,
+                                            }}
                                             onPress={() => {
                                                 setSelectedPatient(null);
                                             }}
@@ -272,7 +285,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                     letterSpacing: -0.3,
                                                 }}
                                             >
-                        Unselect {selectedPatient?.name}
+												Unselect {selectedPatient?.name}
                                             </Text>
                                         </Pressable>
                                     )}
@@ -316,7 +329,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'white',
                                             }}
                                         >
-                      Update Docustream
+											Update Docustream
                                         </Text>
                                     </View>
                                 ) : (
@@ -327,7 +340,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             justifyContent: 'center',
                                         }}
                                     >
-                                        <ActivityIndicator style="small" color="white" />
+                                        <ActivityIndicator
+                                            style="small"
+                                            color="white"
+                                        />
                                         <Text
                                             type="Bold"
                                             style={{
@@ -337,7 +353,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'white',
                                             }}
                                         >
-                      Updating...
+											Updating...
                                         </Text>
                                     </View>
                                 )}
