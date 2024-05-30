@@ -129,15 +129,14 @@ export default function Recorder({ children, givenDocustream }) {
         setRecording(newRecording);
 
         intervalId.current = setInterval(async () => {
-            const { durationMillis } = await recording.getStatusAsync();
-            setLength(docustream.length + durationMillis);
+            const { durationMillis } = await newRecording.getStatusAsync();
+            setLength(docustream.length + durationMillis / 1000);
         }, 1000);
     };
 
     const stopRecording = async () => {
         clearInterval(intervalId.current);
         intervalId.current = null;
-        const { durationMillis } = await recording.getStatusAsync();
 
         await recording.stopAndUnloadAsync();
         await Audio.setAudioModeAsync({
@@ -146,8 +145,7 @@ export default function Recorder({ children, givenDocustream }) {
 
         const uri = recording.getURI();
         const recordingData = {
-            uri,
-            duration: durationMillis,
+            uri
         };
 
         setRecording(null);
