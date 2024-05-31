@@ -12,7 +12,7 @@ import {
     useRef,
     useState,
 } from 'react';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { Pressable, RefreshControl, View, Dimensions } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getDocustreams } from '../../api/docuvet';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
@@ -30,6 +30,7 @@ import CrossPlatformDatePicker from '../../components/form/CrossPlatformDatePick
 import NoNetwork from '../../components/NoNetwork';
 import Helmet from '../../components/Helmet';
 import * as Haptics from 'expo-haptics';
+import { KEYBOARD_EXTRA_HEIGHT, KEYBOARD_OPEN_TIME } from '../../constants/helper';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -355,7 +356,7 @@ export default function Docustreams() {
                                     style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
                                     key={docuStream.id}
                                     onPress={async () => {
-                                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
+                                        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                         setDocustreamDetails(docuStream).then(() => {
                                             router.push('../docustreamDetails');
                                         });
