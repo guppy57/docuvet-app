@@ -33,6 +33,7 @@ import {
     fetch as fetchNetInfo,
     useNetInfo
 } from '@react-native-community/netinfo';
+import * as Haptics from 'expo-haptics';
 
 function SkeletonList() {
     return (
@@ -155,6 +156,7 @@ export default function YourDocustreams() {
                                     <TouchableOpacity
                                         activeOpacity={0.7}
                                         onPress={() => {
+                                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
                                             const newSelectedDocustream =
                                                 docustream.id === selectedDocustream.id
                                                     ? {}
