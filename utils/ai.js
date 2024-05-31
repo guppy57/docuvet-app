@@ -34,10 +34,9 @@ const context = await initLlama({
 // Do completion
 const { text, timings } = await context.completion(
     {
-        prompt: 'This is a conversation between user and llama, a friendly chatbot. respond in simple markdown.\n\nUser: Hello!\nLlama:',
+        prompt: 'This is a conversation between a veterinarian and a client at an appointment. Create a title for the appointment.',
         n_predict: 10,
         stop: ['</s>', 'Llama:', 'User:'],
-        // n_threads: 4,
     },
     (data) => {
         // This is a partial completion callback
