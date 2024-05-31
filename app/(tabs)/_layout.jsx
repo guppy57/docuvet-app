@@ -1,10 +1,10 @@
 import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import {
-  AddressBook,
-  Bell,
-  Spinner,
-  Tray,
+    AddressBook,
+    Bell,
+    Spinner,
+    Tray,
 } from 'phosphor-react-native';
 import { Image } from 'react-native';
 import Recorder from '../../components/Recorder';
@@ -30,11 +30,11 @@ export default function TabsLayout() {
 
     return (
         <Tabs
-          screenListeners={{
-            tabPress: () => {
-              Haptics.selectionAsync();
-            },
-          }}
+            screenListeners={{
+                tabPress: () => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                },
+            }}
         >
             <Tabs.Screen
                 name='index'
