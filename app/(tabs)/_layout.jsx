@@ -1,13 +1,13 @@
-import { Image, Pressable } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import {
-    Spinner,
     AddressBook,
-    Tray,
     Bell,
+    Spinner,
+    Tray,
 } from 'phosphor-react-native';
+import { Image } from 'react-native';
 import Recorder from '../../components/Recorder';
-import * as Haptics from 'expo-haptics';
 
 const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
@@ -28,8 +28,10 @@ const chooseColor = (focused) => (focused ? ACTIVE_COLOR : INACTIVE_COLOR);
 export default function TabsLayout() {
     return (
         <Tabs
-            tabBarOnPress={async ({ route }) => {
-                await Haptics.selectionAsync(); // this doesn't work
+            screenListeners={{
+                tabPress: () => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                },
             }}
         >
             <Tabs.Screen

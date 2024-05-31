@@ -1,35 +1,36 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { View, Pressable, RefreshControl, Dimensions } from 'react-native';
 import {
-    useState,
-    useMemo,
-    useEffect,
-    useRef,
-} from 'react';
-import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
-import { getDocustreams } from '../../api/docuvet';
+    fetch as fetchNetInfo,
+    useNetInfo
+} from '@react-native-community/netinfo';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import _ from 'lodash';
+import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+import { Pressable, RefreshControl, View, Dimensions } from 'react-native';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { getDocustreams } from '../../api/docuvet';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import { setDocustreamDetails } from '../../utils/async-storage';
 import {
+    COMPLETED,
     GENERATING,
     READY,
-    COMPLETED,
 } from '../../constants/docustream-statuses';
-import {
-    useNetInfo,
-    fetch as fetchNetInfo
-} from '@react-native-community/netinfo';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getStartOfDay, getEOD } from '../../utils/dates';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
 import CrossPlatformDatePicker from '../../components/form/CrossPlatformDatePicker';
 import NoNetwork from '../../components/NoNetwork';
-import DocustreamRow from '../../components/docustreams/DocustreamRow';
-import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
 import Helmet from '../../components/Helmet';
-import _ from 'lodash';
 import * as Haptics from 'expo-haptics';
+import { KEYBOARD_EXTRA_HEIGHT, KEYBOARD_OPEN_TIME } from '../../constants/helper';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -136,13 +137,15 @@ export default function Docustreams() {
                         <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
                     </View>
                 ) : <KeyboardAwareScrollView
+                    keyboardOpeningTime={KEYBOARD_OPEN_TIME}
+                    extraHeight={KEYBOARD_EXTRA_HEIGHT}
+                    scrollForExtraHeightOnAndroid={true} 
+                    enableOnAndroid={true}
                     ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
                     }
-                    contentContainerStyle={{
-                        paddingBottom: 78,
-                    }}
+                    contentContainerStyle={{ paddingBottom: 148 }}
                 >
                     <View
                         style={{
@@ -353,7 +356,7 @@ export default function Docustreams() {
                                     style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
                                     key={docuStream.id}
                                     onPress={async () => {
-                                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
+                                        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                         setDocustreamDetails(docuStream).then(() => {
                                             router.push('../docustreamDetails');
                                         });

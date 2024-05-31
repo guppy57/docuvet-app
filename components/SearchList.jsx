@@ -1,20 +1,21 @@
-import FormInput from './form/FormInput';
+import { MagnifyingGlass } from 'phosphor-react-native';
 import {
-    View,
+    useMemo,
+    useState,
+} from 'react';
+import {
+    Keyboard,
     RefreshControl,
     ScrollView,
     TouchableWithoutFeedback,
-    Keyboard,
+    View,
     Dimensions
 } from 'react-native';
 import FontLoader from './FontLoader';
 import Text from './SexyText';
-import {
-    useState,
-    useMemo,
-} from 'react';
-import { MagnifyingGlass } from 'phosphor-react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { KEYBOARD_EXTRA_HEIGHT, KEYBOARD_OPEN_TIME } from '../constants/helper';
+import FormInput from './form/FormInput';
 import SearchResultsSkeleton from './SearchResultsSkeleton';
 
 export default function SearchList(props) {
@@ -80,6 +81,10 @@ export default function SearchList(props) {
                             </View>
                         ) : (
                             <KeyboardAwareScrollView
+                        keyboardOpeningTime={KEYBOARD_OPEN_TIME}
+                        extraHeight={KEYBOARD_EXTRA_HEIGHT}
+                        scrollForExtraHeightOnAndroid={true} 
+                        enableOnAndroid={true}
                                 refreshControl={
                                     <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
                                 }
