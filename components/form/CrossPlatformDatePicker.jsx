@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { useState, useMemo } from 'react';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import * as Haptics from 'expo-haptics';
 
 export default function CrossPlatformDatePicker({
     mode,
@@ -47,7 +48,8 @@ export default function CrossPlatformDatePicker({
 
     return (
         <Pressable
-            onPress={() => {
+            onPress={async () => {
+                await Haptics.selectionAsync();
                 setPickerVisible(true);
             }}
             style={style}

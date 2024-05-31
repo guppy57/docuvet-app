@@ -33,6 +33,7 @@ import SubmitDocustream from './docustreams/SubmitDocustream';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import Chance from 'chance';
+import * as Haptics from 'expo-haptics';
 
 const chance = new Chance();
 
@@ -115,6 +116,7 @@ export default function Recorder({ children, givenDocustream }) {
     const queryClient = useQueryClient();
 
     const startRecording = async () => {
+        await Haptics.selectionAsync();
         await requestPermission();
 
         await Audio.setAudioModeAsync({
@@ -135,6 +137,7 @@ export default function Recorder({ children, givenDocustream }) {
     };
 
     const stopRecording = async () => {
+        await Haptics.selectionAsync();
         clearInterval(intervalId.current);
         intervalId.current = null;
         const { durationMillis } = await recording.getStatusAsync();
@@ -272,7 +275,10 @@ export default function Recorder({ children, givenDocustream }) {
 
     return (
         <FontLoader>
-            <Pressable onPress={handleOpenPress}>
+            <Pressable onPress={async () => {
+                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                handleOpenPress();
+            }}>
                 {children}
             </Pressable>
             <Portal>
@@ -320,7 +326,10 @@ export default function Recorder({ children, givenDocustream }) {
                                             justifyContent: 'center',
                                             width: '80%',
                                         }}
-                                        onPress={() => editTitleRef.current.focus()}
+                                        onPress={async () => {
+                                            await Haptics.selectionAsync();
+                                            editTitleRef.current.focus();
+                                        }}
                                     >
                                         <TextInput
                                             ref={editTitleRef}
@@ -382,6 +391,8 @@ export default function Recorder({ children, givenDocustream }) {
                                             onPress={async () => {
                                                 if (recording) {
                                                     await stopRecording();
+                                                } else {
+                                                    await Haptics.selectionAsync();
                                                 }
                                                 handleClosePress();
                                             }}
@@ -396,6 +407,7 @@ export default function Recorder({ children, givenDocustream }) {
                                             docustream={docustream}
                                             parentOnPress={async () => {
                                                 if (recording) await stopRecording();
+                                                else await Haptics.selectionAsync();
                                             }}
                                             afterSubmit={() => {
                                                 recorderRef.current?.close();

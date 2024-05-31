@@ -8,6 +8,7 @@ import {
 } from 'react';
 import SearchModal from './SearchModal';
 import { getSpecies } from '../api/docuvet';
+import * as Haptics from 'expo-haptics';
 
 export default function SpeciesSelectModal({
     isVisible,
@@ -38,13 +39,16 @@ export default function SpeciesSelectModal({
                             paddingLeft: 4,
                             alignItems: 'center'
                         }}
-                        onPress={() => setSpeciesState(species)}
+                        onPress={async () => {
+                            await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                            setSpeciesState(species);
+                        }}
                     >
                         <Text style={{
                             fontSize: 20
                         }}>{name}</Text>
                     </Pressable>
-                )
+                );
             }}
             filter={({name}, searchTerm) => {
                 const searchTermLower = searchTerm.toLowerCase();
@@ -63,5 +67,5 @@ export default function SpeciesSelectModal({
             closeModal={closeModal}
             searchPlaceholder='Search species'
         />
-    )
+    );
 }

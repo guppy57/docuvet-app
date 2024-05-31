@@ -177,7 +177,8 @@ export default function Notes() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >

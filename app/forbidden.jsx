@@ -13,6 +13,7 @@ import { removeKreativeIdToken, removeAccount, removeCurrentUser, removeClinic }
 import { router, useNavigation } from 'expo-router';
 import { StackActions } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 
 export default function Forbidden() {
     const queryClient = useQueryClient();
@@ -71,7 +72,8 @@ export default function Forbidden() {
                     right: 20,
                 }}>
                     <Pressable
-                        onPress={() => {
+                        onPress={async () => {
+                            await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                             Linking.openURL('https://support.kreativeusa.com/docuvet/');
                         }}
                         style={{
@@ -121,6 +123,7 @@ export default function Forbidden() {
                             elevation: 7,
                         }}
                         onPress={async () => {
+                            await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                             await removeKreativeIdToken();
                             await removeAccount();
                             await removeCurrentUser();

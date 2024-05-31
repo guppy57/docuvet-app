@@ -10,6 +10,7 @@ import TranscriptSkeleton from '../components/docustreams/TranscriptSkeleton';
 import { FORREST, DEEPOCEAN } from '../constants/colors';
 import PatientTag from '../components/docustreams/PatientTag';
 import { useQuery } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 
 function FormattedText({ text }) {
     if (text === '' || text === 'No audio transcript available') {
@@ -85,7 +86,8 @@ export default function Transcript() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >

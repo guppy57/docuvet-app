@@ -29,6 +29,7 @@ import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
 import Helmet from '../../components/Helmet';
 import _ from 'lodash';
+import * as Haptics from 'expo-haptics';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -267,7 +268,8 @@ export default function Docustreams() {
                                 <Pressable
                                     style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
                                     key={docuStream.id}
-                                    onPress={() => {
+                                    onPress={async () => {
+                                        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                         setDocustreamDetails(docuStream).then(() => {
                                             router.push('../docustreamDetails');
                                         });
@@ -350,7 +352,8 @@ export default function Docustreams() {
                                 <Pressable
                                     style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
                                     key={docuStream.id}
-                                    onPress={() => {
+                                    onPress={async () => {
+                                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                         setDocustreamDetails(docuStream).then(() => {
                                             router.push('../docustreamDetails');
                                         });

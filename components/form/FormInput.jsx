@@ -1,6 +1,7 @@
 import { TextInput, Pressable } from 'react-native';
 import { useMemo, useState, useEffect, useRef } from 'react';
 import FontLoader from '../FontLoader';
+import * as Haptics from 'expo-haptics';
 
 export default function FormInput({
     value,
@@ -65,7 +66,10 @@ export default function FormInput({
                     alignItems: 'center',
                     ...style,
                 }}
-                onPress={() => inputRef.current.focus()}
+                onPress={async () => {
+                    await Haptics.selectionAsync();
+                    inputRef.current.focus();
+                }}
             >
                 {IconLeft && (
                     <IconLeft

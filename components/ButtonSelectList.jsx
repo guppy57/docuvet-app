@@ -1,5 +1,6 @@
 import Button from './Button';
 import { ScrollView } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
 export default function ButtonSelectList(props) {
     const {
@@ -33,10 +34,13 @@ export default function ButtonSelectList(props) {
                             fontSize: 16,
                         }}
                         textColor={disabled ? 'grey' : 'black'}
-                        onPress={() => onSelect(datum)}
+                        onPress={async () => {
+                            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                            onSelect(datum);
+                        }}
                     />
                 );
             })}
         </ScrollView>
-    )
+    );
 }

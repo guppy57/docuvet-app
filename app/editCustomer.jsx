@@ -15,6 +15,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 import FormInput from '../components/form/FormInput';
+import * as Haptics from 'expo-haptics';
 
 export default function EditCustomer() {
     const [isEdit, setIsEdit] = useState(false);
@@ -77,7 +78,8 @@ export default function EditCustomer() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >

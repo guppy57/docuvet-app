@@ -1,4 +1,4 @@
-import { Image } from 'react-native';
+import { Image, Pressable } from 'react-native';
 import { Tabs } from 'expo-router';
 import {
     Spinner,
@@ -7,6 +7,7 @@ import {
     Bell,
 } from 'phosphor-react-native';
 import Recorder from '../../components/Recorder';
+import * as Haptics from 'expo-haptics';
 
 const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
@@ -24,8 +25,15 @@ const ACTIVE_COLOR = '#232221';
 const INACTIVE_COLOR = '#B1ABA7';
 const chooseColor = (focused) => (focused ? ACTIVE_COLOR : INACTIVE_COLOR);
 
-export default function TabsLayout() {
+function HapticIcon({ children }) {
+    return (
+        <Pressable onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}>
+            {children}
+        </Pressable>
+    );
+}
 
+export default function TabsLayout() {
     return (
         <Tabs>
             <Tabs.Screen

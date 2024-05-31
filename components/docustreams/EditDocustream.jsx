@@ -21,6 +21,7 @@ import PatientRow from '../PatientRow';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 import { Stethoscope, ArrowRight } from 'phosphor-react-native';
+import * as Haptics from 'expo-haptics';
 
 export default function EditDocuStream({ children, parentOnSuccess }) {
     const [docustream, setDocustream] = useState(null);
@@ -95,7 +96,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
 
     return (
         <FontLoader>
-            <Pressable onPress={() => handleOpenPress()}>{children}</Pressable>
+            <Pressable onPress={async () => {
+                await Haptics.selectionAsync();
+                handleOpenPress();
+            }}>{children}</Pressable>
             <Portal>
                 <BottomSheet
                     snapPoints={['80%']}
@@ -137,7 +141,8 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                         }}
-                                        onPress={() => {
+                                        onPress={async () => {
+                                            await Haptics.selectionAsync();
                                             bottomSheetRef.current?.close();
                                         }}
                                     >
@@ -273,7 +278,8 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 paddingVertical: 24,
                                                 paddingHorizontal: 16,
                                             }}
-                                            onPress={() => {
+                                            onPress={async () => {
+                                                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                                                 setSelectedPatient(null);
                                             }}
                                         >
@@ -293,7 +299,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                             </View>
                             <Pressable
                                 disabled={getDisabled()}
-                                onPress={async () => await mutateAsync()}
+                                onPress={async () => {
+                                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                    await mutateAsync();
+                                }}
                                 style={{
                                     flex: 1,
                                     paddingHorizontal: 24,

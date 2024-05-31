@@ -35,6 +35,7 @@ import {
 } from '../api/docuvet';
 import { router } from 'expo-router';
 import { speciesQuery } from '../utils/tanstack-queries';
+import * as Haptics from 'expo-haptics';
 
 export default function EditPatientModal({
     parentOnPress,
@@ -179,7 +180,10 @@ export default function EditPatientModal({
 
     return (
         <FontLoader>
-            <Pressable onPress={handleOpenPress}>
+            <Pressable onPress={async () => {
+                await Haptics.selectionAsync();
+                handleOpenPress();
+            }}>
                 {children}
             </Pressable>
             <Portal>
@@ -220,7 +224,8 @@ export default function EditPatientModal({
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                 }}
-                                onPress={() => {
+                                onPress={async () => {
+                                    await Haptics.selectionAsync();
                                     handleClosePress();
                                 }}
                             >
@@ -355,7 +360,8 @@ export default function EditPatientModal({
                                 </CustomerSelectModal>
                                 {existingCustomer && (
                                     <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center' }}>
-                                        <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
+                                        <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={async () => {
+                                            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                                             setExistingCustomer(null);
                                         }}>
                                             <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
@@ -368,7 +374,10 @@ export default function EditPatientModal({
                         )}
                     </KeyboardAwareScrollView>
                     <Pressable
-                        onPress={handleSubmit}
+                        onPress={async () => {
+                            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                            handleSubmit();
+                        }}
                         style={{
                             flex: 1,
                             flexDirection: 'row',

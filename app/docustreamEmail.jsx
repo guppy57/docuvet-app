@@ -80,7 +80,8 @@ export default function Email() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >
@@ -176,6 +177,7 @@ export default function Email() {
                             ...shadowStyle,
                         }}
                         onPress={async () => {
+                            await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
                             const body = data?.email
                                 .split('\n')
                                 .map((parts) => encodeURIComponent(parts))

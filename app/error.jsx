@@ -18,7 +18,7 @@ import { CHERRY, FORREST } from '../constants/colors';
 import { useState } from 'react';
 import { getAccount } from '../utils/async-storage';
 import * as Sentry from '@sentry/react-native';
-
+import * as Haptics from 'expo-haptics';
 
 export default function Error() {
     const [level, setLevel] = useState('low');
@@ -88,7 +88,8 @@ export default function Error() {
                             </Text>
                         </View>
                         <Pressable
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >
@@ -104,7 +105,7 @@ export default function Error() {
                         </Pressable>
                     </View>
                 </View>
-                <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 64 }} behavior="padding" style={{ flex: 1 }}>
+                <KeyboardAwareScrollView behavior="padding" style={{ flex: 1 }}>
                     <View style={{ paddingTop: windowHeight < 900 ? 12 : 48 }}>
                         <Text type="Bold" style={{ fontSize: windowHeight < 900 ? 28 : 38, color: CHERRY, letterSpacing: -0.8, lineHeight: windowHeight < 900 ? 32 : 40 }}>
                             Something went {'\n'}wrong on our end.
@@ -113,7 +114,10 @@ export default function Error() {
                             We apologize for the hang up. Using the button below, you can report the issue to our team and get back to the app.
                         </Text>
                         <View style={{ paddingVertical: 16, flexDirection: 'row' }}>
-                            <Pressable onPress={() => setLevel('low')} style={{
+                            <Pressable onPress={async () => {
+                                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                                setLevel('low');}
+                            } style={{
                                 flex: 1,
                                 padding: windowHeight < 900 ? 14 : 16,
                                 borderColor: '#1F9ED4',
@@ -138,7 +142,10 @@ export default function Error() {
                                     Something is a little off.
                                 </Text>
                             </Pressable>
-                            <Pressable onPress={() => setLevel('medium')} style={{
+                            <Pressable onPress={async () => {
+                                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                                setLevel('medium');
+                            }} style={{
                                 flex: 1,
                                 padding: windowHeight < 900 ? 14 : 16,
                                 borderColor: '#E98610',
@@ -163,7 +170,10 @@ export default function Error() {
                                     I&apos;m annoyed but I&apos;ll live.
                                 </Text>
                             </Pressable>
-                            <Pressable onPress={() => setLevel('high')} style={{
+                            <Pressable onPress={async () => {
+                                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                                setLevel('high');
+                            }} style={{
                                 flex: 1,
                                 padding: windowHeight < 900 ? 14 : 16,
                                 borderColor: '#DF1D1D',
@@ -217,7 +227,8 @@ export default function Error() {
                 }}>
                     {windowHeight >= 900 && (
                         <Pressable
-                            onPress={() => {
+                            onPress={async () => {
+                                await await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                 Linking.openURL('https://support.kreativeusa.com/docuvet/');
                             }}
                             style={{
@@ -248,7 +259,10 @@ export default function Error() {
                         </Pressable>
                     )}
                     <Pressable
-                        onPress={handleSubmit}
+                        onPress={async () => {
+                            await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                            await handleSubmit();
+                        }}
                         style={{
                             flex: 1,
                             flexDirection: 'row',
@@ -312,7 +326,8 @@ export default function Error() {
                     </Pressable>
                     {windowHeight < 900 && (
                         <Pressable
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                 Linking.openURL('https://support.kreativeusa.com/docuvet/');
                             }}
                             style={{
@@ -322,7 +337,7 @@ export default function Error() {
                                 paddingTop: 20,
                                 color: '#413F40',
                                 marginTop: 12,
-                                marginBottom: 32,
+                                marginBottom: 12,
                             }}
                         >
                             <Text

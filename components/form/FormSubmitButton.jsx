@@ -8,6 +8,7 @@ import {
 } from '../../constants/colors';
 import Text from '../SexyText';
 import FontLoader from '../FontLoader';
+import * as Haptics from 'expo-haptics';
 
 export default function FormSubmitButton({
     text,
@@ -35,6 +36,7 @@ export default function FormSubmitButton({
                         ...style,
                     }}
                     onPress={async () => {
+                        await Haptics.selectionAsync();
                         if (!disabled) {
                             setShowConfirmation(false);
                         }
@@ -63,6 +65,7 @@ export default function FormSubmitButton({
                         ...style,
                     }}
                     onPress={async () => {
+                        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                         if (!disabled) {
                             await onPress();
                         }
@@ -94,6 +97,7 @@ export default function FormSubmitButton({
                     ...style,
                 }}
                 onPress={async () => {
+                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                     if (!disabled) {
                         if (askConfirmation) {
                             setShowConfirmation(true);
