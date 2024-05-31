@@ -2,13 +2,11 @@ import {
     fetch as fetchNetInfo,
     useNetInfo
 } from '@react-native-community/netinfo';
-import { useFocusEffect } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { router, useLocalSearchParams } from 'expo-router';
 import _ from 'lodash';
 import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
 import {
-    useCallback,
     useEffect,
     useMemo,
     useRef,
@@ -25,20 +23,12 @@ import {
     GENERATING,
     READY,
 } from '../../constants/docustream-statuses';
-import {
-    useNetInfo,
-    fetch as fetchNetInfo
-} from '@react-native-community/netinfo';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getStartOfDay, getEOD } from '../../utils/dates';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
 import CrossPlatformDatePicker from '../../components/form/CrossPlatformDatePicker';
 import NoNetwork from '../../components/NoNetwork';
-import DocustreamRow from '../../components/docustreams/DocustreamRow';
-import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
 import Helmet from '../../components/Helmet';
-import _ from 'lodash';
 import * as Haptics from 'expo-haptics';
 
 const PIPELINE_STATUSES = [

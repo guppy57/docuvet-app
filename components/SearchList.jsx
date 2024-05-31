@@ -13,11 +13,6 @@ import {
 } from 'react-native';
 import FontLoader from './FontLoader';
 import Text from './SexyText';
-import {
-    useState,
-    useMemo,
-} from 'react';
-import { MagnifyingGlass } from 'phosphor-react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { KEYBOARD_EXTRA_HEIGHT, KEYBOARD_OPEN_TIME } from '../constants/helper';
 import FormInput from './form/FormInput';
