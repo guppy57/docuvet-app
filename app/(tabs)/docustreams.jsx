@@ -1,34 +1,35 @@
-import _ from 'lodash';
-import { router, useLocalSearchParams } from 'expo-router';
-import { View, Pressable, RefreshControl } from 'react-native';
-import Text from '../../components/SexyText';
-import FontLoader from '../../components/FontLoader';
 import {
-    useState,
-    useMemo,
-    useEffect,
-    useRef,
-    useCallback,
-} from 'react';
-import Helmet from '../../components/Helmet';
-import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
-import { getDocustreams } from '../../api/docuvet';
-import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import DocustreamRow from '../../components/docustreams/DocustreamRow';
-import { setDocustreamDetails } from '../../utils/async-storage';
-import {
-    GENERATING,
-    READY,
-    COMPLETED,
-} from '../../constants/docustream-statuses';
-import {
-    useNetInfo,
-    fetch as fetchNetInfo
+    fetch as fetchNetInfo,
+    useNetInfo
 } from '@react-native-community/netinfo';
 import { useFocusEffect } from '@react-navigation/native';
-import NoNetwork from '../../components/NoNetwork';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { router, useLocalSearchParams } from 'expo-router';
+import _ from 'lodash';
+import { Brain, FlagCheckered, SealCheck } from 'phosphor-react-native';
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from 'react';
+import { Pressable, RefreshControl, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { getDocustreams } from '../../api/docuvet';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import FontLoader from '../../components/FontLoader';
+import Helmet from '../../components/Helmet';
+import NoNetwork from '../../components/NoNetwork';
+import Text from '../../components/SexyText';
+import {
+    COMPLETED,
+    GENERATING,
+    READY,
+} from '../../constants/docustream-statuses';
+import { KEYBOARD_EXTRA_HEIGHT, KEYBOARD_OPEN_TIME } from '../../constants/helper';
+import { setDocustreamDetails } from '../../utils/async-storage';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -132,13 +133,15 @@ export default function Docustreams() {
                         <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
                     </View>
                 ) : <KeyboardAwareScrollView
+                    keyboardOpeningTime={KEYBOARD_OPEN_TIME}
+                    extraHeight={KEYBOARD_EXTRA_HEIGHT}
+                    scrollForExtraHeightOnAndroid={true} 
+                    enableOnAndroid={true}
                     ref={scrollViewRef}
                     refreshControl={
                         <RefreshControl refreshing={refreshing} onRefresh={refresh} />
                     }
-                    contentContainerStyle={{
-                        paddingBottom: 78,
-                    }}
+                    contentContainerStyle={{ paddingBottom: 148 }}
                 >
                     <View
                         style={{
