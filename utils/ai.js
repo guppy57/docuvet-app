@@ -11,8 +11,7 @@ function startRealtimeTranscribe() {
             `Process time: ${processTime}ms\n` +
             `Recording time: ${recordingTime}ms` +
             `\n\n` +
-            `${isCapturing ? 'Capturing...' : 'Finished capturing'} \n` +
-            `${data.}`,
+            `${isCapturing ? 'Capturing...' : 'Finished capturing'} \n`,
 
         )
         if (!isCapturing) console.log('Finished realtime transcribing')
