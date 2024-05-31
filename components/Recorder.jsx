@@ -130,9 +130,9 @@ export default function Recorder({ children, givenDocustream }) {
 
         setRecording(newRecording);
 
-        let currentLength = docustream.length;
-        intervalId.current = setInterval(() => {
-            setLength(++currentLength);
+        intervalId.current = setInterval(async () => {
+            const { durationMillis } = await newRecording.getStatusAsync();
+            setLength(docustream.length + durationMillis / 1000);
         }, 1000);
     };
 
@@ -140,7 +140,6 @@ export default function Recorder({ children, givenDocustream }) {
         await Haptics.selectionAsync();
         clearInterval(intervalId.current);
         intervalId.current = null;
-        const { durationMillis } = await recording.getStatusAsync();
 
         await recording.stopAndUnloadAsync();
         await Audio.setAudioModeAsync({
@@ -149,8 +148,7 @@ export default function Recorder({ children, givenDocustream }) {
 
         const uri = recording.getURI();
         const recordingData = {
-            uri,
-            duration: durationMillis,
+            uri
         };
 
         setRecording(null);
