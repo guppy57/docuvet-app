@@ -25,17 +25,13 @@ const ACTIVE_COLOR = '#232221';
 const INACTIVE_COLOR = '#B1ABA7';
 const chooseColor = (focused) => (focused ? ACTIVE_COLOR : INACTIVE_COLOR);
 
-function HapticIcon({ children }) {
-    return (
-        <Pressable onPress={() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)}>
-            {children}
-        </Pressable>
-    );
-}
-
 export default function TabsLayout() {
     return (
-        <Tabs>
+        <Tabs
+            tabBarOnPress={async ({ route }) => {
+                await Haptics.selectionAsync(); // this doesn't work
+            }}
+        >
             <Tabs.Screen
                 name='index'
                 options={{

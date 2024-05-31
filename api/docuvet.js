@@ -86,6 +86,13 @@ export async function updateCustomer(customer) {
     });
 }
 
+export async function deleteCustomer(customerId) {
+    return tryRequest({
+        path: `/customers/${customerId}`,
+        method: DELETE,
+    });
+}
+
 export async function getCustomers() {
     return tryRequest({
         path: '/customers',
@@ -113,6 +120,13 @@ export async function createPatient(patient) {
         path: '/patients',
         method: POST,
         data: patient,
+    });
+}
+
+export async function deletePatient(patientId) {
+    return tryRequest({
+        path: `/patients/${patientId}`,
+        method: DELETE,
     });
 }
 

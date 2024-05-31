@@ -1,6 +1,5 @@
 import {
     useCallback,
-    useRef,
     useState,
     useEffect
 } from 'react';
@@ -10,7 +9,8 @@ import {
     Dimensions,
     ActivityIndicator,
     Keyboard,
-    TouchableWithoutFeedback
+    TouchableWithoutFeedback,
+    Alert
 } from 'react-native';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
@@ -31,7 +31,8 @@ import {
 import {
     createPatient,
     updatePatient,
-    createCustomer
+    createCustomer,
+    deletePatient,
 } from '../api/docuvet';
 import { router } from 'expo-router';
 import { speciesQuery } from '../utils/tanstack-queries';
@@ -51,6 +52,7 @@ export default function EditPatientModal({
     const [addingNew, setAddingNew] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [invalidInputs, setInvalidInputs] = useState(new Set());
+    const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -231,18 +233,74 @@ export default function EditPatientModal({
                             >
                                 <Text style={{ fontSize: 16 }}>Cancel</Text>
                             </Pressable>
-                            <Text
-                                type='Medium'
+                            {deleting && (
+                                <View
+                                    style={{
+                                        flex: 4,
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <ActivityIndicator size='small' color='black' />
+                                    <Text type='Medium' style={{      
+                                        textAlign: 'center',
+                                        fontSize: 18,
+                                        color: 'black',
+                                        letterSpacing: -0.2,
+                                        marginLeft: 8,
+                                    }}>
+                                    Deleting...
+                                    </Text>
+                                </View>
+                            )}
+                            {!deleting && (
+                                <Text
+                                    type='Medium'
+                                    style={{
+                                        flex: 4,
+                                        letterSpacing: -0.3,
+                                        fontSize: 18,
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {patientToEdit ? 'Edit Patient' : 'New patient'}
+                                </Text>
+                            )}
+                            <Pressable
                                 style={{
-                                    flex: 4,
-                                    letterSpacing: -0.3,
-                                    fontSize: 18,
-                                    textAlign: 'center',
+                                    flex: 1,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                                onPress={async () => {
+                                    await Haptics.selectionAsync();
+
+                                    Alert.alert(
+                                        'Delete Patient?',
+                                        `Are you sure you want to permanently delete ${name}?`,
+                                        [
+                                            {
+                                                text: 'Nevermind',
+                                                style: 'cancel',
+                                            },
+                                            {
+                                                text: 'Yes, delete',
+                                                onPress: async () => {
+                                                    setDeleting(true);
+                                                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                                    await deletePatient(patientToEdit.id);
+                                                    queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
+                                                    setDeleting(false);
+                                                    handleClosePress();
+                                                },
+                                            },
+                                        ],
+                                    );
                                 }}
                             >
-                                {patientToEdit ? 'Edit Patient' : 'New patient'}
-                            </Text>
-                            <View style={{ flex: 1 }} />
+                                <Text style={{ fontSize: 16, color: CHERRY }}>Delete</Text>
+                            </Pressable>
                         </View>
                     </TouchableWithoutFeedback>
                     <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 128 }}>
