@@ -1,4 +1,4 @@
-import { View, Pressable, ScrollView, RefreshControl } from 'react-native';
+import { View } from 'react-native';
 import Text from '../../components/SexyText';
 import FontLoader from '../../components/FontLoader';
 import Helmet from '../../components/Helmet';

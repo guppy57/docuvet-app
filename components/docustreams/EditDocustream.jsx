@@ -21,6 +21,7 @@ import PatientRow from '../PatientRow';
 import BottomSheet, { BottomSheetBackdrop } from '@gorhom/bottom-sheet';
 import { Portal, PortalHost } from '@gorhom/portal';
 import { Stethoscope, ArrowRight } from 'phosphor-react-native';
+import * as Haptics from 'expo-haptics';
 
 export default function EditDocuStream({ children, parentOnSuccess }) {
     const [docustream, setDocustream] = useState(null);
@@ -87,14 +88,18 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
 
         return (
             invalidInputs.size > 0 ||
-      isPending ||
-      (title === docustream?.title && selectedPatient === docustream?.patient)
+			isPending ||
+			(title === docustream?.title &&
+				selectedPatient === docustream?.patient)
         );
     };
 
     return (
         <FontLoader>
-            <Pressable onPress={() => handleOpenPress()}>{children}</Pressable>
+            <Pressable onPress={async () => {
+                await Haptics.selectionAsync();
+                handleOpenPress();
+            }}>{children}</Pressable>
             <Portal>
                 <BottomSheet
                     snapPoints={['80%']}
@@ -136,7 +141,8 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             alignItems: 'center',
                                             justifyContent: 'center',
                                         }}
-                                        onPress={() => {
+                                        onPress={async () => {
+                                            await Haptics.selectionAsync();
                                             bottomSheetRef.current?.close();
                                         }}
                                     >
@@ -146,7 +152,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'rgba(0,0,0,0.6)',
                                             }}
                                         >
-                      Cancel
+											Cancel
                                         </Text>
                                     </Pressable>
                                     <Text
@@ -159,7 +165,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             letterSpacing: -0.3,
                                         }}
                                     >
-                    Edit Docustream
+										Edit Docustream
                                     </Text>
                                     <View style={{ flex: 1 }} />
                                 </View>
@@ -168,9 +174,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                         fontSize: 16,
                                         letterSpacing: -0.2,
                                         marginBottom: 12,
+                                        color: 'rgba(0,0,0,0.7)',
                                     }}
                                 >
-                  Title
+									Title
                                 </Text>
                                 <FormInput
                                     value={title}
@@ -184,7 +191,20 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                     textColor="black"
                                     height={48}
                                 />
-                                <PatientSelectModal setPatient={setSelectedPatient}>
+                                <Text
+                                    style={{
+                                        fontSize: 16,
+                                        letterSpacing: -0.2,
+                                        marginBottom: 12,
+                                        marginTop: 20,
+                                        color: 'rgba(0,0,0,0.7)',
+                                    }}
+                                >
+									Attached patient (optional)
+                                </Text>
+                                <PatientSelectModal
+                                    setPatient={setSelectedPatient}
+                                >
                                     <View
                                         style={{
                                             flexDirection: 'row',
@@ -197,14 +217,17 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             borderWidth: 1,
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
-                                            marginTop: 16,
                                         }}
                                     >
                                         {selectedPatient ? (
                                             <PatientRow
                                                 patient={selectedPatient}
                                                 showDivider={false}
-                                                customerText={selectedPatient > 550 ? 'owned by ' : ''}
+                                                customerText={
+                                                    selectedPatient > 550
+                                                        ? 'owned by '
+                                                        : ''
+                                                }
                                                 verticalPadding={0}
                                                 disabled={true}
                                                 style={{
@@ -232,11 +255,14 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                         marginLeft: 8,
                                                     }}
                                                 >
-                          Attach a patient
+													Attach a patient
                                                 </Text>
                                             </View>
                                         )}
-                                        <ArrowRight size={20} color="rgba(0,0,0,0.6)" />
+                                        <ArrowRight
+                                            size={20}
+                                            color="rgba(0,0,0,0.6)"
+                                        />
                                     </View>
                                 </PatientSelectModal>
                                 <View
@@ -248,8 +274,12 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                 >
                                     {selectedPatient && (
                                         <Pressable
-                                            style={{ paddingVertical: 24, paddingHorizontal: 16 }}
-                                            onPress={() => {
+                                            style={{
+                                                paddingVertical: 24,
+                                                paddingHorizontal: 16,
+                                            }}
+                                            onPress={async () => {
+                                                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                                                 setSelectedPatient(null);
                                             }}
                                         >
@@ -261,7 +291,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                     letterSpacing: -0.3,
                                                 }}
                                             >
-                        Unselect {selectedPatient?.name}
+												Unselect {selectedPatient?.name}
                                             </Text>
                                         </Pressable>
                                     )}
@@ -269,7 +299,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                             </View>
                             <Pressable
                                 disabled={getDisabled()}
-                                onPress={async () => await mutateAsync()}
+                                onPress={async () => {
+                                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                    await mutateAsync();
+                                }}
                                 style={{
                                     flex: 1,
                                     paddingHorizontal: 24,
@@ -305,7 +338,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'white',
                                             }}
                                         >
-                      Update Docustream
+											Update Docustream
                                         </Text>
                                     </View>
                                 ) : (
@@ -316,7 +349,10 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                             justifyContent: 'center',
                                         }}
                                     >
-                                        <ActivityIndicator style="small" color="white" />
+                                        <ActivityIndicator
+                                            style="small"
+                                            color="white"
+                                        />
                                         <Text
                                             type="Bold"
                                             style={{
@@ -326,7 +362,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                                                 color: 'white',
                                             }}
                                         >
-                      Updating...
+											Updating...
                                         </Text>
                                     </View>
                                 )}

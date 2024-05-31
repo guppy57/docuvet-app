@@ -17,6 +17,7 @@ import PatientList from '../../components/PatientList';
 import SwitchTabs from '../../components/form/SwitchTabs';
 import NoNetwork from '../../components/NoNetwork';
 import EditPatientModal from '../../components/EditPatientModal';
+import * as Haptics from 'expo-haptics';
 
 const PATIENT_TAB = 'Patients';
 const CUSTOMER_TAB = 'Customers';
@@ -38,6 +39,7 @@ export default function CustomersAndPatients() {
     const modalRef = useRef(null);
     const AddNewModal = activeTab === PATIENT_TAB ? EditPatientModal : ({ children }) => (
         <Pressable onPress={async () => {
+            await Haptics.selectionAsync();
             await removeCustomerDetail();
             router.push('editCustomer');
         }}>

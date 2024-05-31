@@ -14,6 +14,7 @@ import { Portal, PortalHost } from '@gorhom/portal';
 import EditPatientModal from './EditPatientModal';
 import { useQuery } from '@tanstack/react-query';
 import { patientsQuery } from '../utils/tanstack-queries';
+import * as Haptics from 'expo-haptics';
 
 export default function PatientSelectModal({
     setPatient,
@@ -38,7 +39,10 @@ export default function PatientSelectModal({
     
     return (
         <FontLoader>
-            <Pressable onPress={handleOpenPress}>
+            <Pressable onPress={async () => {
+                await Haptics.selectionAsync();
+                handleOpenPress();
+            }}>
                 {children}
             </Pressable>
             <Portal>

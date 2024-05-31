@@ -1,6 +1,5 @@
 import {
     useCallback,
-    useRef,
     useState,
     useEffect
 } from 'react';
@@ -10,7 +9,8 @@ import {
     Dimensions,
     ActivityIndicator,
     Keyboard,
-    TouchableWithoutFeedback
+    TouchableWithoutFeedback,
+    Alert
 } from 'react-native';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
@@ -31,10 +31,12 @@ import {
 import {
     createPatient,
     updatePatient,
-    createCustomer
+    createCustomer,
+    deletePatient,
 } from '../api/docuvet';
 import { router } from 'expo-router';
 import { speciesQuery } from '../utils/tanstack-queries';
+import * as Haptics from 'expo-haptics';
 
 export default function EditPatientModal({
     parentOnPress,
@@ -50,6 +52,7 @@ export default function EditPatientModal({
     const [addingNew, setAddingNew] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [invalidInputs, setInvalidInputs] = useState(new Set());
+    const [deleting, setDeleting] = useState(false);
     const queryClient = useQueryClient();
 
     const windowHeight = Dimensions.get('window').height;
@@ -179,14 +182,17 @@ export default function EditPatientModal({
 
     return (
         <FontLoader>
-            <Pressable onPress={handleOpenPress}>
+            <Pressable onPress={async () => {
+                await Haptics.selectionAsync();
+                handleOpenPress();
+            }}>
                 {children}
             </Pressable>
             <Portal>
                 <BottomSheet
                     index={-1}
                     ref={modalRef}
-                    snapPoints={['65%']}
+                    snapPoints={['80%']}
                     enablePanDownToClose={true}
                     backdropComponent={renderBackdrop}
                     onClose={handleClosePress}
@@ -220,27 +226,87 @@ export default function EditPatientModal({
                                     alignItems: 'center',
                                     justifyContent: 'center',
                                 }}
-                                onPress={() => {
+                                onPress={async () => {
+                                    await Haptics.selectionAsync();
                                     handleClosePress();
                                 }}
                             >
                                 <Text style={{ fontSize: 16 }}>Cancel</Text>
                             </Pressable>
-                            <Text
-                                type='Medium'
+                            {deleting && (
+                                <View
+                                    style={{
+                                        flex: 4,
+                                        flexDirection: 'row',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                    }}
+                                >
+                                    <ActivityIndicator size='small' color='black' />
+                                    <Text type='Medium' style={{      
+                                        textAlign: 'center',
+                                        fontSize: 18,
+                                        color: 'black',
+                                        letterSpacing: -0.2,
+                                        marginLeft: 8,
+                                    }}>
+                                    Deleting...
+                                    </Text>
+                                </View>
+                            )}
+                            {!deleting && (
+                                <Text
+                                    type='Medium'
+                                    style={{
+                                        flex: 4,
+                                        letterSpacing: -0.3,
+                                        fontSize: 18,
+                                        textAlign: 'center',
+                                    }}
+                                >
+                                    {patientToEdit ? 'Edit Patient' : 'New patient'}
+                                </Text>
+                            )}
+                            <Pressable
                                 style={{
-                                    flex: 4,
-                                    letterSpacing: -0.3,
-                                    fontSize: 18,
-                                    textAlign: 'center',
+                                    flex: 1,
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                                onPress={async () => {
+                                    await Haptics.selectionAsync();
+
+                                    Alert.alert(
+                                        'Delete Patient?',
+                                        `Are you sure you want to permanently delete ${name}?`,
+                                        [
+                                            {
+                                                text: 'Nevermind',
+                                                style: 'cancel',
+                                            },
+                                            {
+                                                text: 'Yes, delete',
+                                                onPress: async () => {
+                                                    setDeleting(true);
+                                                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                                    await deletePatient(patientToEdit.id);
+                                                    queryClient.invalidateQueries({ queryKey: ['patientsQuery'] });
+                                                    setDeleting(false);
+                                                    handleClosePress();
+                                                },
+                                            },
+                                        ],
+                                    );
                                 }}
                             >
-                                {patientToEdit ? 'Edit Patient' : 'New patient'}
-                            </Text>
-                            <View style={{ flex: 1 }} />
+                                <Text style={{ fontSize: 16, color: CHERRY }}>Delete</Text>
+                            </Pressable>
                         </View>
                     </TouchableWithoutFeedback>
                     <KeyboardAwareScrollView contentContainerStyle={{ paddingBottom: 128 }}>
+                        <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 6, paddingTop: 8 }}>
+                            Patient name
+                        </Text>
                         <FormInput
                             height={48}
                             placeholder={'Name'}
@@ -251,6 +317,9 @@ export default function EditPatientModal({
                             validate={(text) => text?.length}
                             setInvalidInputs={setInvalidInputs}
                         />
+                        <Text type="Medium" style={{ letterSpacing: -0.1, fontSize: 14, color: 'rgba(0,0,0,0.8)', paddingBottom: 6, paddingTop: 8 }}>
+                            Species
+                        </Text>
                         {!isPending && (
                             <RNPickerSelect
                                 placeholder={{ label: 'Select a species', value: null }}
@@ -349,7 +418,8 @@ export default function EditPatientModal({
                                 </CustomerSelectModal>
                                 {existingCustomer && (
                                     <View style={{ width: '100%', justifyContent: 'center', alignItems: 'center' }}>
-                                        <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
+                                        <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={async () => {
+                                            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                                             setExistingCustomer(null);
                                         }}>
                                             <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
@@ -362,7 +432,10 @@ export default function EditPatientModal({
                         )}
                     </KeyboardAwareScrollView>
                     <Pressable
-                        onPress={handleSubmit}
+                        onPress={async () => {
+                            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                            handleSubmit();
+                        }}
                         style={{
                             flex: 1,
                             flexDirection: 'row',

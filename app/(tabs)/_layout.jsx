@@ -9,7 +9,6 @@ import {
 import { Image } from 'react-native';
 import Recorder from '../../components/Recorder';
 
-
 const SHARED_SCREEN_OPTIONS = {
     headerShown: false,
     tabBarShowLabel: false,
@@ -27,7 +26,6 @@ const INACTIVE_COLOR = '#B1ABA7';
 const chooseColor = (focused) => (focused ? ACTIVE_COLOR : INACTIVE_COLOR);
 
 export default function TabsLayout() {
-
     return (
         <Tabs
             screenListeners={{

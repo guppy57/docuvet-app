@@ -17,19 +17,29 @@ import {
 import { Pressable, RefreshControl, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import { getDocustreams } from '../../api/docuvet';
-import DocustreamRow from '../../components/docustreams/DocustreamRow';
 import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
-import FontLoader from '../../components/FontLoader';
-import Helmet from '../../components/Helmet';
-import NoNetwork from '../../components/NoNetwork';
-import Text from '../../components/SexyText';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import { setDocustreamDetails } from '../../utils/async-storage';
 import {
     COMPLETED,
     GENERATING,
     READY,
 } from '../../constants/docustream-statuses';
-import { KEYBOARD_EXTRA_HEIGHT, KEYBOARD_OPEN_TIME } from '../../constants/helper';
-import { setDocustreamDetails } from '../../utils/async-storage';
+import {
+    useNetInfo,
+    fetch as fetchNetInfo
+} from '@react-native-community/netinfo';
+import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
+import { getStartOfDay, getEOD } from '../../utils/dates';
+import Text from '../../components/SexyText';
+import FontLoader from '../../components/FontLoader';
+import CrossPlatformDatePicker from '../../components/form/CrossPlatformDatePicker';
+import NoNetwork from '../../components/NoNetwork';
+import DocustreamRow from '../../components/docustreams/DocustreamRow';
+import DocustreamSkeleton from '../../components/docustreams/DocustreamSkeleton';
+import Helmet from '../../components/Helmet';
+import _ from 'lodash';
+import * as Haptics from 'expo-haptics';
 
 const PIPELINE_STATUSES = [
     GENERATING,
@@ -37,11 +47,14 @@ const PIPELINE_STATUSES = [
     COMPLETED,
 ];
 
-async function docustreamsPipelineQuery() {
+async function docustreamsPipelineQuery({ queryKey: [_, { date }] }) {
     const { isConnected } = await fetchNetInfo();
 
+    const startTimeISO = getStartOfDay(date).toISOString();
+    const endTimeISO = getEOD(date).toISOString();
+
     if (isConnected) {
-        const docustreamsResponse = await getDocustreams(null, null, PIPELINE_STATUSES);
+        const docustreamsResponse = await getDocustreams(startTimeISO, endTimeISO, PIPELINE_STATUSES);
 
         if (docustreamsResponse) return docustreamsResponse;
     }
@@ -52,16 +65,22 @@ async function docustreamsPipelineQuery() {
 // TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
+    const [date, setDate] = useState(new Date());
     const { isConnected } = useNetInfo();
+    const screenHeight = Dimensions.get('window').height;
+
+    // variables for empty length message
+    const pTop = screenHeight * 0.03;
+    const pBottom = screenHeight * 0.05;
 
     const scrollViewRef = useRef(null);
-    const intervalId = useRef(null);
 
     const queryClient = useQueryClient();
 
     const { data, isPending, isSuccess, refetch } = useQuery({
-        queryKey: ['docustreamsPipelineQuery'],
-        queryFn: docustreamsPipelineQuery
+        queryKey: ['docustreamsPipelineQuery', { date }],
+        queryFn: docustreamsPipelineQuery,
+        refetchInterval: 5000,
     });
 
     const docustreamsByStatus = useMemo(() => {
@@ -90,23 +109,6 @@ export default function Docustreams() {
         setRefreshing(false);
     };
 
-    useFocusEffect(
-        useCallback(() => {
-            if (isConnected) {
-                // should only throw error for network error. see docuvet.js tryRequest
-                refetch().catch(async () => await refetch());
-                clearInterval(intervalId.current);
-                intervalId.current = setInterval(refetch, 5000);
-                return () => {
-                    clearInterval(intervalId.current);
-                };
-            }
-            return () => {
-                clearInterval(intervalId.current);
-            };
-        }, [refetch, isConnected, intervalId.current])
-    );
-
     const { scrollToTopOfPipeline } = useLocalSearchParams();
     useEffect(() => {
         if (scrollToTopOfPipeline) {
@@ -127,7 +129,18 @@ export default function Docustreams() {
                     flexDirection: 'column',
                 }}
             >
-                <Helmet title="Pipeline" />
+                <Helmet title="Pipeline">
+                    <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+                        <Text type="Medium" style={{ fontSize: 16 }}>on</Text>
+                        <CrossPlatformDatePicker
+                            mode='date'
+                            onChange={(event, selectedDate) => {
+                                setDate(selectedDate);
+                            }}
+                            value={date}
+                        />
+                    </View>
+                </Helmet>
                 {!isConnected ? (
                     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingBottom: 52 }}>
                         <NoNetwork message="You’ll be able to load your pipeline once you're connected to a network." onTryAgain={refetch} />
@@ -167,28 +180,15 @@ export default function Docustreams() {
                             </Text>
                         </View>
                         {isSuccess && data && (
-                            <View
+                            <Text
+                                type="Black"
                                 style={{
-                                    marginLeft: 6,
-                                    height: 24,
-                                    width: 24,
-                                    backgroundColor: '#0C6F75',
-                                    flexDirection: 'row',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    borderRadius: 100,
+                                    fontSize: 18,
+                                    color: '#0C6F75',
                                 }}
                             >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 14,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {docustreamsByStatus[GENERATING].length}
-                                </Text>
-                            </View>
+                                {docustreamsByStatus[GENERATING].length}
+                            </Text>
                         )}
                     </View>
                     {isPending && (
@@ -197,7 +197,7 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && (
+                    {isSuccess && data && docustreamsByStatus[GENERATING] > 0 && (
                         docustreamsByStatus[GENERATING].map((docuStream) => (
                             <View key={docuStream.id} style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
                                 <DocustreamRow
@@ -212,6 +212,20 @@ export default function Docustreams() {
                                 />
                             </View>
                         ))
+                    )}
+                    {isSuccess && data && docustreamsByStatus[GENERATING].length === 0 && (
+                        <View style={{ paddingHorizontal: 16, paddingTop: pTop, paddingBottom: pBottom }}>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 18,
+                                    color: 'rgba(0,0,0,0.7)',
+                                    marginTop: 16,
+                                }}
+                            >
+                          No Docustreams are currently generating in your pipeline for {date.toDateString()}. Start a new recording!
+                            </Text>
+                        </View>
                     )}
                     <View
                         style={{
@@ -243,28 +257,15 @@ export default function Docustreams() {
                             </Text>
                         </View>
                         {isSuccess && data && (
-                            <View
+                            <Text
+                                type="Black"
                                 style={{
-                                    marginLeft: 6,
-                                    height: 24,
-                                    width: 24,
-                                    backgroundColor: '#0E8F68',
-                                    flexDirection: 'row',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    borderRadius: 100,
+                                    fontSize: 18,
+                                    color: '#0E8F68',
                                 }}
                             >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 14,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {docustreamsByStatus[READY].length}
-                                </Text>
-                            </View>
+                                {docustreamsByStatus[READY].length}
+                            </Text>
                         )}
                     </View>
                     {isPending && (
@@ -273,13 +274,14 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && (
+                    {isSuccess && data && docustreamsByStatus[READY].length > 0 && (
                         <View>
                             {docustreamsByStatus[READY].map((docuStream) => (
                                 <Pressable
                                     style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
                                     key={docuStream.id}
-                                    onPress={() => {
+                                    onPress={async () => {
+                                        await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                         setDocustreamDetails(docuStream).then(() => {
                                             router.push('../docustreamDetails');
                                         });
@@ -297,6 +299,20 @@ export default function Docustreams() {
                                     />
                                 </Pressable>
                             ))}
+                        </View>
+                    )}
+                    {isSuccess && data && docustreamsByStatus[READY].length === 0 && (
+                        <View style={{ paddingHorizontal: 16, paddingTop: pTop, paddingBottom: pBottom }}>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 18,
+                                    color: 'rgba(0,0,0,0.7)',
+                                    marginTop: 16,
+                                }}
+                            >
+                          No Docustreams are ready for you to review for {date.toDateString()}. Take the day off or start a new recording!
+                            </Text>
                         </View>
                     )}
                     <View
@@ -325,28 +341,15 @@ export default function Docustreams() {
                             </Text>
                         </View>
                         {isSuccess && data && (
-                            <View
+                            <Text
+                                type="Black"
                                 style={{
-                                    marginLeft: 6,
-                                    height: 24,
-                                    width: 24,
-                                    backgroundColor: '#4DAE2A',
-                                    flexDirection: 'row',
-                                    justifyContent: 'center',
-                                    alignItems: 'center',
-                                    borderRadius: 100,
+                                    fontSize: 18,
+                                    color: '#4DAE2A',
                                 }}
                             >
-                                <Text
-                                    type="Bold"
-                                    style={{
-                                        fontSize: 14,
-                                        color: 'white',
-                                    }}
-                                >
-                                    {docustreamsByStatus[COMPLETED].length}
-                                </Text>
-                            </View>
+                                {docustreamsByStatus[COMPLETED].length}
+                            </Text>
                         )}
                     </View>
                     {isPending && (
@@ -355,13 +358,14 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && (
+                    {isSuccess && data && docustreamsByStatus[COMPLETED].length > 0 && (
                         <View>
                             {docustreamsByStatus[COMPLETED].map((docuStream) => (
                                 <Pressable
                                     style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}
                                     key={docuStream.id}
-                                    onPress={() => {
+                                    onPress={async () => {
+                                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
                                         setDocustreamDetails(docuStream).then(() => {
                                             router.push('../docustreamDetails');
                                         });
@@ -379,6 +383,20 @@ export default function Docustreams() {
                                     />
                                 </Pressable>
                             ))}
+                        </View>
+                    )}
+                    {isSuccess && data && docustreamsByStatus[COMPLETED].length === 0 && (
+                        <View style={{ paddingHorizontal: 16, paddingTop: pTop, paddingBottom: pBottom }}>
+                            <Text
+                                type="Medium"
+                                style={{
+                                    fontSize: 18,
+                                    color: 'rgba(0,0,0,0.7)',
+                                    marginTop: 16,
+                                }}
+                            >
+                          No Docustreams have been marked complete for {date.toDateString()}. Submit a new recording or take a break!
+                            </Text>
                         </View>
                     )}
                 </KeyboardAwareScrollView>}
