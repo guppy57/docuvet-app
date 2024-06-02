@@ -246,7 +246,7 @@ export default function DocuStreamDetails() {
                                         color: '#DDDDDD',
                                     }}
                                 >
-                                by
+                                    by
                                 </Text>
                                 {provider ? (
                                     <View
@@ -376,8 +376,8 @@ export default function DocuStreamDetails() {
                                             {`${docustream.patient.species.name
                                                 .substring(0, 1)
                                                 .toUpperCase()}${docustream.patient.species.name.substring(
-                                                1,
-                                            )}`}
+                                                    1,
+                                                )}`}
                                         </Text>
                                     </View>
                                 </View>
@@ -392,34 +392,34 @@ export default function DocuStreamDetails() {
                                         {!SPECIES.includes(
                                             docustream.inferred_patient_species.toLowerCase(),
                                         ) ? (
-                                                <View
-                                                    style={{
-                                                        width: 52,
-                                                        height: 52,
-                                                        marginRight: 12,
-                                                        backgroundColor:
-                                                    'rgba(255,255,255,0.6)',
-                                                        borderRadius: 100,
-                                                        justifyContent: 'center',
-                                                        alignItems: 'center',
-                                                    }}
-                                                >
-                                                    <SealQuestion
-                                                        size={36}
-                                                        weight="bold"
-                                                        color="white"
-                                                    />
-                                                </View>
-                                            ) : (
-                                                createIconImage(
-                                                    `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
-                                                    {
-                                                        width: 52,
-                                                        height: 52,
-                                                        marginRight: 12,
-                                                    },
-                                                )
-                                            )}
+                                            <View
+                                                style={{
+                                                    width: 52,
+                                                    height: 52,
+                                                    marginRight: 12,
+                                                    backgroundColor:
+                                                        'rgba(255,255,255,0.6)',
+                                                    borderRadius: 100,
+                                                    justifyContent: 'center',
+                                                    alignItems: 'center',
+                                                }}
+                                            >
+                                                <SealQuestion
+                                                    size={36}
+                                                    weight="bold"
+                                                    color="white"
+                                                />
+                                            </View>
+                                        ) : (
+                                            createIconImage(
+                                                `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                                                {
+                                                    width: 52,
+                                                    height: 52,
+                                                    marginRight: 12,
+                                                },
+                                            )
+                                        )}
                                         <View>
                                             <Text
                                                 type="Medium"
@@ -430,7 +430,7 @@ export default function DocuStreamDetails() {
                                                     letterSpacing: -0.3,
                                                 }}
                                             >
-                                            Inferred patient
+                                                Inferred patient
                                             </Text>
                                             <Text
                                                 type="Bold"
@@ -441,13 +441,13 @@ export default function DocuStreamDetails() {
                                             >
                                                 {docustream.inferred_patient_name}{' '}
                                                 <Text style={{ color: '#DDDDDD' }}>
-                                                as{' '}
+                                                    as{' '}
                                                 </Text>
                                                 {`${docustream.inferred_patient_species
                                                     .substring(0, 1)
                                                     .toUpperCase()}${docustream.inferred_patient_species.substring(
-                                                    1,
-                                                )}`}
+                                                        1,
+                                                    )}`}
                                             </Text>
                                         </View>
                                     </View>
@@ -487,7 +487,7 @@ export default function DocuStreamDetails() {
                                                     letterSpacing: -0.3,
                                                 }}
                                             >
-                                            Inferred patient
+                                                Inferred patient
                                             </Text>
                                             <Text
                                                 type="Bold"
@@ -501,7 +501,7 @@ export default function DocuStreamDetails() {
                                         </View>
                                     </View>
                                 )
-                                
+
                             )}
                         </SectionedInfoCard>
                         <View style={{ marginBottom: 12 }}>
@@ -639,7 +639,7 @@ export default function DocuStreamDetails() {
                                     await Haptics.selectionAsync();
                                     Alert.alert(
                                         'Archive or delete?',
-                                        'Archiving will remove it from your Pipeline view and allow you to restore it at any point. Deleting will remove all data for this docustream from your clinic and isunrecoverable.',
+                                        'Archiving will remove it from your Pipeline view and allow you to restore it at any point. Deleting will remove all data for this docustream from your clinic and is unrecoverable.',
                                         [
                                             {
                                                 text: 'Nevermind',
@@ -707,91 +707,91 @@ export default function DocuStreamDetails() {
                         !deleting &&
                         !updating &&
                         docustream.status === 'Ready' && (
-                        <Pressable
-                            style={{
-                                flex: 1,
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                paddingHorizontal: 24,
-                                paddingVertical: 21,
-                                backgroundColor: 'white',
-                                color: 'black',
-                                width: '100%',
-                                borderRadius: 300,
-                                ...shadowStyle,
-                            }}
-                            onPress={async () => {
-                                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                                setUpdating(true);
-                                setDeletingText('Updating...');
-                                await updateStatusMutation.mutateAsync(
-                                    COMPLETED,
-                                );
-                            }}
-                        >
-                            <SealCheck
-                                weight={'bold'}
-                                size={22}
-                                color="rgba(52, 51, 48, 0.79)"
-                            />
-                            <Text
-                                type="Bold"
+                            <Pressable
                                 style={{
-                                    fontSize: 17,
-                                    marginLeft: 8,
-                                    letterSpacing: -0.4,
-                                    color: '#333333',
+                                    flex: 1,
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    paddingHorizontal: 24,
+                                    paddingVertical: 21,
+                                    backgroundColor: 'white',
+                                    color: 'black',
+                                    width: '100%',
+                                    borderRadius: 300,
+                                    ...shadowStyle,
+                                }}
+                                onPress={async () => {
+                                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                    setUpdating(true);
+                                    setDeletingText('Updating...');
+                                    await updateStatusMutation.mutateAsync(
+                                        COMPLETED,
+                                    );
                                 }}
                             >
+                                <SealCheck
+                                    weight={'bold'}
+                                    size={22}
+                                    color="rgba(52, 51, 48, 0.79)"
+                                />
+                                <Text
+                                    type="Bold"
+                                    style={{
+                                        fontSize: 17,
+                                        marginLeft: 8,
+                                        letterSpacing: -0.4,
+                                        color: '#333333',
+                                    }}
+                                >
                                     Mark this Docustream complete
-                            </Text>
-                        </Pressable>
-                    )}
+                                </Text>
+                            </Pressable>
+                        )}
                     {docustream &&
                         !deleting &&
                         !updating &&
                         docustream.status === 'Completed' && (
-                        <Pressable
-                            style={{
-                                flex: 1,
-                                flexDirection: 'row',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                paddingHorizontal: 24,
-                                paddingVertical: 21,
-                                backgroundColor: 'white',
-                                color: 'black',
-                                borderRadius: 300,
-                                ...shadowStyle,
-                            }}
-                            onPress={async () => {
-                                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                                setUpdating(true);
-                                setDeletingText('Updating...');
-                                await updateStatusMutation.mutateAsync(
-                                    READY,
-                                );
-                            }}
-                        >
-                            <ArrowLineLeft
-                                weight={'bold'}
-                                size={22}
-                                color="rgba(52, 51, 48, 0.79)"
-                            />
-                            <Text
-                                type="Bold"
+                            <Pressable
                                 style={{
-                                    fontSize: 17,
-                                    marginLeft: 8,
-                                    letterSpacing: -0.4,
-                                    color: '#333333',
+                                    flex: 1,
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    paddingHorizontal: 24,
+                                    paddingVertical: 21,
+                                    backgroundColor: 'white',
+                                    color: 'black',
+                                    borderRadius: 300,
+                                    ...shadowStyle,
+                                }}
+                                onPress={async () => {
+                                    await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                    setUpdating(true);
+                                    setDeletingText('Updating...');
+                                    await updateStatusMutation.mutateAsync(
+                                        READY,
+                                    );
                                 }}
                             >
+                                <ArrowLineLeft
+                                    weight={'bold'}
+                                    size={22}
+                                    color="rgba(52, 51, 48, 0.79)"
+                                />
+                                <Text
+                                    type="Bold"
+                                    style={{
+                                        fontSize: 17,
+                                        marginLeft: 8,
+                                        letterSpacing: -0.4,
+                                        color: '#333333',
+                                    }}
+                                >
                                     Move back to Review
-                            </Text>
-                        </Pressable>
-                    )}
+                                </Text>
+                            </Pressable>
+                        )}
                     {docustream && (deleting || updating) && (
                         <View
                             style={{
