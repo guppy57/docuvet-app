@@ -22,6 +22,7 @@ import { Pause, CloudArrowUp, Play } from 'phosphor-react-native';
 import { FORREST } from '../constants/colors';
 import { Audio } from 'expo-av';
 import { getDurationFormatted } from '../utils/av';
+import { stop, subscribe } from '../utils/ai';
 import { Portal, PortalHost } from '@gorhom/portal';
 import {
     fetch as fetchNetInfo,
@@ -97,6 +98,7 @@ export default function Recorder({ children, givenDocustream }) {
     const [docustream, setDocustream] = useState({});
     const [length, setLength] = useState(0);
     const [title, setTitle] = useState(null);
+    const [transcript, setTranscript] = useState('');
     const [recording, setRecording] = useState(null);
     const [initiateRecording, setInitiateRecording] = useState(false);
     const windowHeight = Dimensions.get('window').height;
