@@ -16,6 +16,7 @@ import {
     MagnifyingGlass,
 } from 'phosphor-react-native';
 import SearchResultsSkeleton from './SearchResultsSkeleton';
+import * as Haptics from 'expo-haptics';
 
 export default function SearchModal(props) {
     const {
@@ -71,7 +72,10 @@ export default function SearchModal(props) {
                             paddingVertical: 8,
                             paddingLeft: 8,
                         }}
-                        onPress={closeModal}
+                        onPress={async () => {
+                            await Haptics.selectionAsync();
+                            closeModal();
+                        }}
                     >
                         <Text style={{
                             fontSize: 16,

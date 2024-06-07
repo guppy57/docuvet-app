@@ -14,6 +14,7 @@ import FontLoader from './FontLoader';
 import { Portal, PortalHost } from '@gorhom/portal';
 import { Pressable } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 
 export default function CustomerSelectModal({
     setCustomer,
@@ -35,7 +36,10 @@ export default function CustomerSelectModal({
     
     return (
         <FontLoader>
-            <Pressable  onPress={handleOpenPress}>
+            <Pressable onPress={async () => {
+                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                handleOpenPress();
+            }}>
                 {children}
             </Pressable>
             <Portal>

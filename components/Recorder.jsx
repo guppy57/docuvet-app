@@ -13,10 +13,10 @@ import {
     addDocustreamRecording,
     setRecordDocustreamProps,
     getDocustreams,
-    setDocustreams
+    setDocustreams,
 } from '../utils/async-storage';
 import { updateDocustream, createDocustream } from '../api/docuvet';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQueryClient, useMutation } from '@tanstack/react-query';
 import { makeDateDisplay, makeTimeDisplay } from '../utils/dates';
 import { Pause, CloudArrowUp, Play } from 'phosphor-react-native';
 import { FORREST } from '../constants/colors';
@@ -34,6 +34,7 @@ import SubmitDocustream from './docustreams/SubmitDocustream';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import Chance from 'chance';
+import * as Haptics from 'expo-haptics';
 
 const chance = new Chance();
 
@@ -117,6 +118,7 @@ export default function Recorder({ children, givenDocustream }) {
     const queryClient = useQueryClient();
 
     const startRecording = async () => {
+        await Haptics.selectionAsync();
         await requestPermission();
 
         await Audio.setAudioModeAsync({
@@ -130,16 +132,16 @@ export default function Recorder({ children, givenDocustream }) {
 
         setRecording(newRecording);
 
-        let currentLength = docustream.length;
-        intervalId.current = setInterval(() => {
-            setLength(++currentLength);
+        intervalId.current = setInterval(async () => {
+            const { durationMillis } = await newRecording.getStatusAsync();
+            setLength(docustream.length + durationMillis / 1000);
         }, 1000);
     };
 
     const stopRecording = async () => {
+        await Haptics.selectionAsync();
         clearInterval(intervalId.current);
         intervalId.current = null;
-        const { durationMillis } = await recording.getStatusAsync();
 
         await recording.stopAndUnloadAsync();
         await Audio.setAudioModeAsync({
@@ -148,8 +150,7 @@ export default function Recorder({ children, givenDocustream }) {
 
         const uri = recording.getURI();
         const recordingData = {
-            uri,
-            duration: durationMillis,
+            uri
         };
 
         setRecording(null);
@@ -252,9 +253,32 @@ export default function Recorder({ children, givenDocustream }) {
     const renderBackdrop = useCallback((props) =>
         <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
 
+
+    const { mutate } = useMutation({
+        mutationFn: async (title) => {
+            const { isConnected } = await fetchNetInfo();
+
+            if (isConnected) {
+                await updateDocustream({ id: docustreamId, title });
+            } else {
+                const storedDocustreams = await getDocustreams();
+                const docustreamIndex = storedDocustreams.findIndex((docustream) => docustream.id === id);
+                storedDocustreams[docustreamIndex].title = title;
+                storedDocustreams[docustreamIndex].hasOfflineEdits = true;
+                await setDocustreams(storedDocustreams);
+            }
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['inProgressDocustreamsQuery'] });
+        },
+    });
+
     return (
         <FontLoader>
-            <Pressable onPress={handleOpenPress}>
+            <Pressable onPress={async () => {
+                await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
+                handleOpenPress();
+            }}>
                 {children}
             </Pressable>
             <Portal>
@@ -302,7 +326,10 @@ export default function Recorder({ children, givenDocustream }) {
                                             justifyContent: 'center',
                                             width: '80%',
                                         }}
-                                        onPress={() => editTitleRef.current.focus()}
+                                        onPress={async () => {
+                                            await Haptics.selectionAsync();
+                                            editTitleRef.current.focus();
+                                        }}
                                     >
                                         <TextInput
                                             ref={editTitleRef}
@@ -312,22 +339,12 @@ export default function Recorder({ children, givenDocustream }) {
                                                 textAlign: 'center',
                                                 paddingBottom: 4,
                                                 letterSpacing: -0.3,
+                                                width: '100%',
                                             }}
                                             value={title}
-                                            onChangeText={setTitle}
+                                            onChangeText={(text) => setTitle(text)}
                                             onBlur={async () => {
-                                                if (title !== docustream.title) {
-                                                    const { docustream: updatedDocustream } =
-                                                        await updateDocustream({
-                                                            id: docustreamId,
-                                                            title,
-                                                        });
-                                                    queryClient.invalidateQueries({
-                                                        queryKey: ['inProgressDocustreams'],
-                                                    });
-
-                                                    setDocustream(updatedDocustream);
-                                                }
+                                                mutate(title);
                                             }}
                                         />
                                     </Pressable>
@@ -374,6 +391,8 @@ export default function Recorder({ children, givenDocustream }) {
                                             onPress={async () => {
                                                 if (recording) {
                                                     await stopRecording();
+                                                } else {
+                                                    await Haptics.selectionAsync();
                                                 }
                                                 handleClosePress();
                                             }}
@@ -388,6 +407,7 @@ export default function Recorder({ children, givenDocustream }) {
                                             docustream={docustream}
                                             parentOnPress={async () => {
                                                 if (recording) await stopRecording();
+                                                else await Haptics.selectionAsync();
                                             }}
                                             afterSubmit={() => {
                                                 recorderRef.current?.close();

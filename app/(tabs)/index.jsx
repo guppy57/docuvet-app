@@ -33,6 +33,7 @@ import {
     fetch as fetchNetInfo,
     useNetInfo
 } from '@react-native-community/netinfo';
+import * as Haptics from 'expo-haptics';
 
 function SkeletonList() {
     return (
@@ -134,16 +135,18 @@ export default function YourDocustreams() {
                     flexDirection: 'column',
                 }}
             >   
-                <Helmet title='Your DocuStreams' />
+                <Helmet title='In Progress' />
                 {isPending ? (
                     <SkeletonList />
                 ) : (
                     <SearchList
                         style={{
                             height: '100%',
+                            paddingTop: 12,
                         }}
                         refresh={refetch}
                         data={sortedDocustreams}
+                        emptyMessage="You currently have no In Progress Docustreams. Click the record button to get started and take back your time!"
                         renderDatum={(docustream, index) => {
                             return (
                                 <View key={docustream.id || -1 * index} style={{
@@ -153,6 +156,7 @@ export default function YourDocustreams() {
                                     <TouchableOpacity
                                         activeOpacity={0.7}
                                         onPress={() => {
+                                            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
                                             const newSelectedDocustream =
                                                 docustream.id === selectedDocustream.id
                                                     ? {}
@@ -168,26 +172,14 @@ export default function YourDocustreams() {
                                             length={docustream.length}
                                             status={docustream.status}
                                             hasOfflineEdits={docustream.hasOfflineEdits}
+                                            isOpen={docustream.id === selectedDocustream.id}
                                         />
                                     </TouchableOpacity>
                                     {docustream.id === selectedDocustream.id && ResumeSubmitDiscardButtons}
                                 </View>
                             );
                         }}
-                    >
-                        <View
-                            style={{
-                                flexDirection: 'row',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                paddingVertical: 8,
-                                paddingHorizontal: 16,
-                            }}
-                        >
-                            <Text>Title</Text>
-                            <Text>Length</Text>
-                        </View>
-                    </SearchList>
+                    />
                 )}
             </View>
         </FontLoader>

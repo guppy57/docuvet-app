@@ -36,7 +36,11 @@ export async function tryRequest({ path, method, data, headers, params }) {
         return response.data;
     } catch (error) {
         if (error.message === 'Network Error') {
-            throw error;
+            try {
+                const response = await axios.request(requestConfig);
+
+                return response.data;
+            } catch {}
         }
 
         Sentry.captureException(error);
@@ -51,7 +55,7 @@ export async function tryRequest({ path, method, data, headers, params }) {
             default:
                 router.push('/error');
                 router.setParams({
-                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data, params: ${params?.toString()}`,
+                    errorMessage: `Error when trying to make a request: ${method} ${path}, with data: ${JSON.stringify(data)}, params: ${JSON.stringify(params || '')}. Error: ${error.toString()}`,
                 });
         }
         /* eslint-enable indent */
@@ -82,6 +86,13 @@ export async function updateCustomer(customer) {
     });
 }
 
+export async function deleteCustomer(customerId) {
+    return tryRequest({
+        path: `/customers/${customerId}`,
+        method: DELETE,
+    });
+}
+
 export async function getCustomers() {
     return tryRequest({
         path: '/customers',
@@ -109,6 +120,13 @@ export async function createPatient(patient) {
         path: '/patients',
         method: POST,
         data: patient,
+    });
+}
+
+export async function deletePatient(patientId) {
+    return tryRequest({
+        path: `/patients/${patientId}`,
+        method: DELETE,
     });
 }
 

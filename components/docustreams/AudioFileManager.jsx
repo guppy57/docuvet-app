@@ -6,11 +6,17 @@ import FontLoader from '../FontLoader';
 import { deleteDocustreamAudio } from '../../api/docuvet';
 import { TrashSimple } from 'phosphor-react-native';
 import { useQueryClient } from '@tanstack/react-query';
+import * as Haptics from 'expo-haptics';
 
 export default function AudioFileManager({ docustreamId, patientName, length, isCurrentlyDeleted }) {
     const [loading, setLoading] = useState(false);
     const [isDeleted, setIsDeleted] = useState(isCurrentlyDeleted);
     const queryClient = useQueryClient();
+    let _patientName = patientName;
+
+    if (patientName === undefined || patientName === null || patientName === '') {
+        _patientName = 'Unknown Patient';
+    }
 
     return (
         <FontLoader>
@@ -23,7 +29,7 @@ export default function AudioFileManager({ docustreamId, patientName, length, is
                         />
                         <View>
                             <Text type="Bold" style={{ fontSize: 18, letterSpacing: -0.5, color: 'white'}}>
-                                {`${patientName.replace(' ', '_').toLowerCase()}.m4a`}
+                                {`${_patientName.replace(' ', '_').toLowerCase()}.m4a`}
                             </Text>
                             {!isDeleted && (
                                 <Text type="Medium" style={{ fontSize: 16, letterSpacing: -0.5, color: 'white', marginTop: 4}}>
@@ -44,7 +50,8 @@ export default function AudioFileManager({ docustreamId, patientName, length, is
                     {!isDeleted && (
                         <Pressable
                             disabled={loading}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 Alert.alert(
                                     'Are you sure?',
                                     'Deleting this audio will permanently delete this file them for all users across your clinic. This action is irreversible and you will not be able to recover it.',
@@ -56,6 +63,7 @@ export default function AudioFileManager({ docustreamId, patientName, length, is
                                         {
                                             text: 'Yes, delete',
                                             onPress: async () => {
+                                                await Haptics.selectionAsync();
                                                 setLoading(true);
                                                 await deleteDocustreamAudio(docustreamId);
                                                 await queryClient.invalidateQueries({

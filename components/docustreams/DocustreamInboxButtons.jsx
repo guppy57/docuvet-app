@@ -28,6 +28,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
 import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';
+import * as Haptics from 'expo-haptics';
 
 export default function DocustreamInboxButtons({ docustream }) {
     const [discardLoading, setDiscardLoading] = useState(false);
@@ -61,8 +62,7 @@ export default function DocustreamInboxButtons({ docustream }) {
         },
     });
 
-    return <Animated.View
-        entering={FadeIn}
+    return <View
         style={{
             flexDirection: 'row',
             justifyContent: 'space-between',
@@ -183,6 +183,7 @@ export default function DocustreamInboxButtons({ docustream }) {
                             {
                                 text: 'Yes, delete',
                                 onPress: async () => {
+                                    await Haptics.selectionAsync();
                                     setDiscardLoading(true);
                                     await removeDocustreamRecordings(
                                         docustream.id
@@ -197,5 +198,5 @@ export default function DocustreamInboxButtons({ docustream }) {
                 }}
             />
         </View>
-    </Animated.View>;
+    </View>;
 }

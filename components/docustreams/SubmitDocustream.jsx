@@ -42,6 +42,7 @@ import {
 } from 'phosphor-react-native';
 import PatientSelectModal from '../../components/PatientSelectModal';
 import PatientRow from '../../components/PatientRow';
+import * as Haptics from 'expo-haptics';
 
 async function submitDocustreamQuery() {
     const { isConnected } = await fetchNetInfo();
@@ -87,6 +88,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
     return (
         <FontLoader>
             <Pressable onPress={async () => {
+                await Haptics.selectionAsync();
                 await parentOnPress();
                 bottomSheetRef.current?.snapToIndex(2);
             }}>
@@ -143,7 +145,10 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                         alignItems: 'center',
                                         justifyContent: 'center',
                                     }}
-                                    onPress={() => bottomSheetRef.current?.close()}
+                                    onPress={async () => {
+                                        await Haptics.selectionAsync();
+                                        bottomSheetRef.current?.close();
+                                    }}
                                 >
                                     <X
                                         weight={'bold'}
@@ -325,7 +330,8 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                                             </View>
                                         </PatientSelectModal>
                                         {patient && (
-                                            <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={() => {
+                                            <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={async () => {
+                                                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                                                 setPatient(null);
                                             }}>
                                                 <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>

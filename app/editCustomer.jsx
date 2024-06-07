@@ -4,23 +4,26 @@ import {
     Pressable,
     Keyboard,
     TouchableWithoutFeedback,
+    Alert,
+    ActivityIndicator,
 } from 'react-native';
 import { useState, useEffect } from 'react';
-import { FORREST } from '../constants/colors';
-import { getCustomerDetail, setNewCustomer } from '../utils/async-storage';
+import { FORREST, CHERRY } from '../constants/colors';
+import { getCustomerDetail, setNewCustomer, setCustomerDetail } from '../utils/async-storage';
 import { createIconImage } from '../utils/icons';
 import { router } from 'expo-router';
-import { createCustomer, updateCustomer } from '../api/docuvet';
+import { createCustomer, deleteCustomer, updateCustomer } from '../api/docuvet';
 import { useQueryClient } from '@tanstack/react-query';
 import FormSubmitButton from '../components/form/FormSubmitButton';
 import Chance from 'chance';
 import FormInput from '../components/form/FormInput';
-
+import * as Haptics from 'expo-haptics';
 
 export default function EditCustomer() {
     const [isEdit, setIsEdit] = useState(false);
     const [customerId, setCustomerId] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [deleting, setDeleting] = useState(false);
 
     const queryClient = useQueryClient();
 
@@ -63,6 +66,7 @@ export default function EditCustomer() {
                     flexDirection: 'column',
                     justifyContent: 'space-between',
                     padding: 20,
+                    backgroundColor: 'white',
                 }}
             >
                 <View>
@@ -77,7 +81,8 @@ export default function EditCustomer() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >
@@ -90,19 +95,75 @@ export default function EditCustomer() {
                                 Cancel
                             </Text>
                         </Pressable>
-                        <Text
-                            type='Medium'
+                        {deleting && (
+                            <View
+                                style={{
+                                    flex: 4,
+                                    flexDirection: 'row',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                }}
+                            >
+                                <ActivityIndicator size='small' color='black' />
+                                <Text type='Medium' style={{      
+                                    textAlign: 'center',
+                                    fontSize: 18,
+                                    color: 'black',
+                                    letterSpacing: -0.2,
+                                    marginLeft: 8,
+                                }}>
+                                    Deleting...
+                                </Text>
+                            </View>
+                        )}
+                        {!deleting && (
+                            <Text
+                                type='Medium'
+                                style={{
+                                    flex: 4,
+                                    textAlign: 'center',
+                                    fontSize: 18,
+                                    color: 'black',
+                                    letterSpacing: -0.2,
+                                }}
+                            >
+                                {isEdit ? 'Edit' : 'New'} Customer
+                            </Text>
+                        )}
+                        <Pressable
                             style={{
-                                flex: 4,
-                                textAlign: 'center',
-                                fontSize: 18,
-                                color: 'black',
-                                letterSpacing: -0.2,
+                                flex: 1,
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                            }}
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
+                                Alert.alert(
+                                    'Delete Customer?',
+                                    `Are you sure you want to permanently delete ${name}?`,
+                                    [
+                                        {
+                                            text: 'Nevermind',
+                                            style: 'cancel',
+                                        },
+                                        {
+                                            text: 'Yes, delete',
+                                            onPress: async () => {
+                                                setDeleting(true);
+                                                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                                                await deleteCustomer(customerId);
+                                                await queryClient.invalidateQueries({ queryKey: ['customersQuery'] });
+                                                await setCustomerDetail(null);
+                                                setDeleting(false);
+                                                router.back();
+                                            },
+                                        },
+                                    ],
+                                );
                             }}
                         >
-                            {isEdit ? 'Edit' : 'New'} Customer
-                        </Text>
-                        <View style={{ flex: 1 }} />
+                            <Text style={{ fontSize: 16, color: CHERRY }}>Delete</Text>
+                        </Pressable>
                     </View>
                     <View
                         style={{
@@ -122,7 +183,7 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     >
-                        Required Fields
+                        Name
                     </Text>
                     <FormInput
                         value={name}
@@ -142,7 +203,7 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     >
-                        Additional Fields
+                        Email address (optional)
                     </Text>
                     <FormInput
                         value={email}
@@ -162,6 +223,15 @@ export default function EditCustomer() {
                             marginBottom: 8,
                         }}
                     />
+                    <Text
+                        style={{
+                            color: 'black',
+                            marginTop: 8,
+                            marginBottom: 8,
+                        }}
+                    >
+                        Phone number (optional)
+                    </Text>
                     <FormInput
                         value={phone}
                         onChange={(text) => {
@@ -182,7 +252,7 @@ export default function EditCustomer() {
                     />
                 </View>
                 <FormSubmitButton
-                    text='Done!'
+                    text='Edit Customer'
                     color={FORREST}
                     textColor='white'
                     style={{

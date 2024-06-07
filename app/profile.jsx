@@ -25,6 +25,7 @@ import {
 } from '../utils/async-storage';
 import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
 import ProfileSkeleton from '../components/ProfileSkeleton';
+import * as Haptics from 'expo-haptics';
 
 async function profileQuery() {
     const { isConnected } = await fetchNetInfo();
@@ -115,7 +116,8 @@ export default function Profile() {
                                 alignItems: 'center',
                                 justifyContent: 'center',
                             }}
-                            onPress={() => {
+                            onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.back();
                             }}
                         >
@@ -264,6 +266,7 @@ export default function Profile() {
                                         paddingVertical: 3,
                                     }}
                                     onPress={async () => {
+                                        await Haptics.selectionAsync();
                                         await Linking.openURL('https://my.kreativeusa.com/account');
                                     }}
                                 >
@@ -287,6 +290,7 @@ export default function Profile() {
                                         paddingVertical: 3,
                                     }}
                                     onPress={async () => {
+                                        await Haptics.selectionAsync();
                                         await Linking.openURL(
                                             'https://docuvet.kreativeusa.com/dash/settings?tab=clinic'
                                         );
@@ -316,6 +320,7 @@ export default function Profile() {
                                     justifyContent: 'space-between',
                                 }}
                                 onPress={async () => {
+                                    await Haptics.selectionAsync();
                                     await removeKreativeIdToken();
                                     await removeAccount();
                                     await removeCurrentUser();
@@ -349,7 +354,8 @@ export default function Profile() {
                                             justifyContent: 'space-between',
                                             marginBottom: 12,
                                         }}
-                                        onPress={() => {
+                                        onPress={async () => {
+                                            await Haptics.selectionAsync();
                                             router.replace('/forbidden');
                                         }}
                                     >
@@ -374,7 +380,8 @@ export default function Profile() {
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
                                         }}
-                                        onPress={() => {
+                                        onPress={async () => {
+                                            await Haptics.selectionAsync();
                                             router.push('/error');
                                             router.setParams({ errorMessage: 'Test error message', referringPage: '/page/test/2' });
                                         }}

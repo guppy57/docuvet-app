@@ -3,6 +3,7 @@ import { FORREST, CHERRY } from '../constants/colors';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
 import InsetShadow from 'react-native-inset-shadow';
+import * as Haptics from 'expo-haptics';
 
 export default function ImageButton(props) {
     const { textStyle, icon, textColor, text, onPress, color = FORREST, loading = false } = props;
@@ -41,7 +42,10 @@ export default function ImageButton(props) {
             <View style={shadowStyle}>
                 <InsetShadow shadowRadius={shadowRadius} shadowColor={shadowColor} containerStyle={insetStyles}>
                     <Pressable
-                        onPress={onPress}
+                        onPress={async () => {
+                            await Haptics.selectionAsync();
+                            onPress();
+                        }}
                         style={{
                             ...buttonStyles,
                             ...shadowStyle,

@@ -4,6 +4,7 @@ import {
 import { createIconImage } from '../utils/icons';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
+import * as Haptics from 'expo-haptics';
 
 export default function CustomerRow({
     customer,
@@ -28,7 +29,10 @@ export default function CustomerRow({
                     borderBottomWidth: showDivider? 1 : 0,
                     borderColor: '#DBDBDB',
                 }}
-                onPress={onPress}
+                onPress={async () => {
+                    await Haptics.selectionAsync();
+                    await onPress();
+                }}
             >
                 {createIconImage(`customers/avatars/${avatar_bg_int}.png`, {
                     width: 28,

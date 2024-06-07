@@ -5,6 +5,7 @@ import {
 import { createIconImage } from '../utils/icons';
 import Text from './SexyText';
 import FontLoader from './FontLoader';
+import * as Haptics from 'expo-haptics';
 
 
 export default function PatientRow({
@@ -42,7 +43,10 @@ export default function PatientRow({
                     borderColor: '#DBDBDB',
                     ...style,
                 }}
-                onPress={onPress}
+                onPress={async () => {
+                    await Haptics.selectionAsync();
+                    onPress();
+                }}
             >
                 <View
                     style={{

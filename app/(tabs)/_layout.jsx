@@ -1,11 +1,12 @@
-import { Image } from 'react-native';
+import * as Haptics from 'expo-haptics';
 import { Tabs } from 'expo-router';
 import {
-    Spinner,
     AddressBook,
-    Tray,
     Bell,
+    Spinner,
+    Tray,
 } from 'phosphor-react-native';
+import { Image } from 'react-native';
 import Recorder from '../../components/Recorder';
 
 const SHARED_SCREEN_OPTIONS = {
@@ -25,9 +26,14 @@ const INACTIVE_COLOR = '#B1ABA7';
 const chooseColor = (focused) => (focused ? ACTIVE_COLOR : INACTIVE_COLOR);
 
 export default function TabsLayout() {
-
     return (
-        <Tabs>
+        <Tabs
+            screenListeners={{
+                tabPress: () => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                },
+            }}
+        >
             <Tabs.Screen
                 name='index'
                 options={{

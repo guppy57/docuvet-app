@@ -11,6 +11,7 @@ import { getAccount as getStoredAccount } from '../utils/async-storage';
 import { useQuery } from '@tanstack/react-query';
 import FontLoader from './FontLoader';
 import Text from './SexyText';
+import * as Haptics from 'expo-haptics';
 
 export default function Helmet({ children, title, style }) {
     const { data, isSuccess, isPending, isError } = useQuery({
@@ -61,6 +62,7 @@ export default function Helmet({ children, title, style }) {
                     >
                         <Pressable
                             onPress={async () => {
+                                await Haptics.selectionAsync();
                                 router.push('profile');
                             }}
                         >
