@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Image, TextInput } from 'react-native';
 import { getMonth, makeTimeDisplay } from '../../utils/dates';
 import { ArrowRight, CloudWarning, CaretUp, CaretDown } from 'phosphor-react-native';
@@ -28,6 +28,10 @@ export default function DocustreamRow({
 }) {
     const [title, setTitle] = useState(initialTitle);
 
+    useEffect(() => {
+        setTitle(initialTitle);
+    }, [initialTitle]);
+
     const month = getMonth(new Date(startTime).getMonth());
     const date = new Date(startTime).getDate();
     const min = Math.floor(length / 60);
@@ -36,7 +40,6 @@ export default function DocustreamRow({
 
     const { mutate } = useMutation({
         mutationFn: async (title) => {
-            console.log('running mutate 2');
             const { isConnected } = await fetchNetInfo();
 
             if (isConnected) {
@@ -120,14 +123,14 @@ export default function DocustreamRow({
                                 {timeUploaded && (
                                     <Text type="Bold">
                                         <Text type="Regular" style={{ color: '#6D6C6D' }}>
-                      →
+                                            →
                                         </Text>
                                         {` ${makeTimeDisplay(new Date(timeUploaded))}`}{' '}
                                     </Text>
                                 )}
                             </Text>
                             <Text type="Regular" style={{ color: '#6D6C6D' }}>
-                      for{' '}
+                                for{' '}
                             </Text>
                             <Text type="Bold" style={{ fontSize: 14, color: '#413F40' }}>{`${min}m ${sec}s`}</Text>
                             {hasOfflineEdits && (
@@ -154,7 +157,7 @@ export default function DocustreamRow({
                                 }}
                             >
                                 <Text type="Regular" style={{ color: '#6D6C6D' }}>
-                  for
+                                    for
                                 </Text>
                                 {` ${apptTypeTitle}`}
                             </Text>

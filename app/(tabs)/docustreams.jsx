@@ -47,15 +47,12 @@ async function docustreamsPipelineQuery({ queryKey: [_, { date }] }) {
     if (isConnected) {
         const docustreamsResponse = await getDocustreams(startTimeISO, endTimeISO, PIPELINE_STATUSES);
 
-        console.log('docustreamsResponse', docustreamsResponse);
-
         if (docustreamsResponse) return docustreamsResponse;
     }
 
     return { docustreams: [] };
 }
 
-// TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
     const [date, setDate] = useState(new Date());
@@ -98,7 +95,6 @@ export default function Docustreams() {
 
     const refresh = async () => {
         setRefreshing(true);
-        console.log('refreshing');
         await queryClient.invalidateQueries({ queryKey: ['docustreamsPipelineQuery'] });
         setRefreshing(false);
     };
