@@ -252,7 +252,7 @@ export default function Recorder({ children, givenDocustream }) {
         <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
 
 
-    const { mutate } = useMutation({
+    const { mutate: updateTitle } = useMutation({
         mutationFn: async (title) => {
             const { isConnected } = await fetchNetInfo();
 
@@ -341,8 +341,8 @@ export default function Recorder({ children, givenDocustream }) {
                                             }}
                                             value={title}
                                             onChangeText={(text) => setTitle(text)}
-                                            onBlur={async () => {
-                                                mutate(title);
+                                            onBlur={() => {
+                                                updateTitle(title);
                                             }}
                                         />
                                     </Pressable>
