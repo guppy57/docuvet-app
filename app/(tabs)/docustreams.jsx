@@ -53,7 +53,6 @@ async function docustreamsPipelineQuery({ queryKey: [_, { date }] }) {
     return { docustreams: [] };
 }
 
-// TODO: implement pagination/infinite scroll/filtering by start_time
 export default function Docustreams() {
     const [refreshing, setRefreshing] = useState(false);
     const [date, setDate] = useState(new Date());
@@ -121,7 +120,7 @@ export default function Docustreams() {
                 }}
             >
                 <Helmet title="Pipeline">
-                    <View style={{ flexDirection: 'row', alignItems: 'center'}}>
+                    <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text type="Medium" style={{ fontSize: 16 }}>on</Text>
                         <CrossPlatformDatePicker
                             mode='date'
@@ -139,7 +138,7 @@ export default function Docustreams() {
                 ) : <KeyboardAwareScrollView
                     keyboardOpeningTime={KEYBOARD_OPEN_TIME}
                     extraHeight={KEYBOARD_EXTRA_HEIGHT}
-                    scrollForExtraHeightOnAndroid={true} 
+                    scrollForExtraHeightOnAndroid={true}
                     enableOnAndroid={true}
                     ref={scrollViewRef}
                     refreshControl={
@@ -188,7 +187,7 @@ export default function Docustreams() {
                             <DocustreamSkeleton />
                         </View>
                     )}
-                    {isSuccess && data && docustreamsByStatus[GENERATING] > 0 && (
+                    {isSuccess && data && docustreamsByStatus[GENERATING].length > 0 && (
                         docustreamsByStatus[GENERATING].map((docuStream) => (
                             <View key={docuStream.id} style={{ borderBottomWidth: 1, borderBottomColor: '#DBDBDB' }}>
                                 <DocustreamRow
@@ -214,7 +213,7 @@ export default function Docustreams() {
                                     marginTop: 16,
                                 }}
                             >
-                          No Docustreams are currently generating in your pipeline for {date.toDateString()}. Start a new recording!
+                                No Docustreams are currently generating in your pipeline for {date.toDateString()}. Start a new recording!
                             </Text>
                         </View>
                     )}
@@ -302,7 +301,7 @@ export default function Docustreams() {
                                     marginTop: 16,
                                 }}
                             >
-                          No Docustreams are ready for you to review for {date.toDateString()}. Take the day off or start a new recording!
+                                No Docustreams are ready for you to review for {date.toDateString()}. Take the day off or start a new recording!
                             </Text>
                         </View>
                     )}
@@ -386,7 +385,7 @@ export default function Docustreams() {
                                     marginTop: 16,
                                 }}
                             >
-                          No Docustreams have been marked complete for {date.toDateString()}. Submit a new recording or take a break!
+                                No Docustreams have been marked complete for {date.toDateString()}. Submit a new recording or take a break!
                             </Text>
                         </View>
                     )}
