@@ -18,9 +18,7 @@ function FormattedText({ text }) {
     }
 
     const newText = text.split('\n').map((str, index) => {
-        if (str.length === 12) return null;
-        
-        const label = str.slice(0, 13).replace('_', ' ');
+        const label = str.split(':')[0].replace('_', ' ');
 
         let textColor = FORREST;
         
@@ -28,8 +26,8 @@ function FormattedText({ text }) {
 
         return (
             <Text key={index} style={{ marginBottom: 16, fontSize: 17, color: textColor }}>
-                <Text type="Bold">{label}</Text>
-                {str.slice(13, str.length)}
+                <Text type="Bold">{`${label}:`}</Text>
+                {str.split(':')[1]}
             </Text>
         );
     });
