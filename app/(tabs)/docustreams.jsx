@@ -287,6 +287,7 @@ export default function Docustreams() {
                                         apptTypeTitle={docuStream.appointment_type.title}
                                         status={docuStream.status}
                                         alignRow={'start'}
+                                        summary={docuStream.summary}
                                     />
                                 </Pressable>
                             ))}
@@ -371,6 +372,7 @@ export default function Docustreams() {
                                         apptTypeTitle={docuStream.appointment_type.title}
                                         status={docuStream.status}
                                         alignRow={'start'}
+                                        summary={docuStream.summary}
                                     />
                                 </Pressable>
                             ))}

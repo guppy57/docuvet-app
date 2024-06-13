@@ -24,7 +24,6 @@ import {
     setDocustreams
 } from '../../utils/async-storage';
 import { fetch as fetchNetInfo } from '@react-native-community/netinfo';
-import Animated, { FadeIn } from 'react-native-reanimated';
 import Recorder from '../../components/Recorder';
 import SubmitDocustream from '../../components/docustreams/SubmitDocustream';
 import InsetShadow from 'react-native-inset-shadow';

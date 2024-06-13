@@ -24,6 +24,7 @@ export default function DocustreamRow({
     status,
     hasOfflineEdits,
     isOpen,
+    summary,
     alignRow = 'center',
 }) {
     const [title, setTitle] = useState(initialTitle);
@@ -160,6 +161,7 @@ export default function DocustreamRow({
                             </Text>
                         )}
                     </View>
+                    <Text>{summary}</Text>
                 </View>
                 <View
                     style={{
