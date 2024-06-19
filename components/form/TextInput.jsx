@@ -1,10 +1,10 @@
-import { TextInput } from 'react-native-paper';
+import { TextInput } from "react-native-paper";
 
 export default function DocuvetTextInput(props) {
-    return (
-        <TextInput
-            {...props}
-            theme={{ roundness: 10 }}
-        />
-    );
+  return (
+    <TextInput
+      {...props}
+      theme={{ roundness: 10 }}
+    />
+  );
 }
