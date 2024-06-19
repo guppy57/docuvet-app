@@ -141,6 +141,12 @@ export default function YourDocustreams() {
         <Helmet title="In Progress" />
         {isPending ? (
           <SkeletonList />
+        ) : (sortedDocustreams.length === 0 ? (
+          <View style={{ flex: 1, flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+            <Text type="Medium" style={{ textAlign: "center", letterSpacing: -0.3, fontSize: 20, color: "rgba(0,0,0,0.7)" }}>
+              You currently have no In Progress Docustreams. Click the record button to get started and take back your time!
+            </Text>
+          </View>
         ) : (
           <SearchList
             style={{
@@ -149,7 +155,6 @@ export default function YourDocustreams() {
             }}
             refresh={refetch}
             data={sortedDocustreams}
-            emptyMessage="You currently have no In Progress Docustreams. Click the record button to get started and take back your time!"
             renderDatum={(docustream, index) => {
               return (
                 <View
@@ -186,7 +191,7 @@ export default function YourDocustreams() {
                 </View>
               );
             }}
-          />
+          />)
         )}
       </View>
     </FontLoader>

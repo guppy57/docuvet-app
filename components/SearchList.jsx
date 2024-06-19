@@ -30,7 +30,6 @@ export default function SearchList(props) {
     refresh,
     isLoading,
     children,
-    emptyMessage,
   } = props;
 
   const [refreshing, setRefreshing] = useState(false);
@@ -75,24 +74,18 @@ export default function SearchList(props) {
               <SearchResultsSkeleton />
             </ScrollView>
           ) : (
-            (filteredData.length === 0) ? (
-              <View style={{ paddingHorizontal: 24, paddingTop: Dimensions.get("window").height * 0.3 }}>
-                <Text type="Medium" style={{ textAlign: "center", letterSpacing: -0.3, fontSize: 20, color: "rgba(0,0,0,0.7)" }}>{emptyMessage}</Text>
-              </View>
-            ) : (
-              <KeyboardAwareScrollView
-                keyboardOpeningTime={KEYBOARD_OPEN_TIME}
-                extraHeight={KEYBOARD_EXTRA_HEIGHT}
-                scrollForExtraHeightOnAndroid={true} 
-                enableOnAndroid={true}
-                refreshControl={
-                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-                }
-                contentContainerStyle={{ paddingBottom: 148 }}
-              >
-                {filteredData.map(renderDatum)}
-              </KeyboardAwareScrollView>
-            )
+            <KeyboardAwareScrollView
+              keyboardOpeningTime={KEYBOARD_OPEN_TIME}
+              extraHeight={KEYBOARD_EXTRA_HEIGHT}
+              scrollForExtraHeightOnAndroid={true} 
+              enableOnAndroid={true}
+              refreshControl={
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+              }
+              contentContainerStyle={{ paddingBottom: 148 }}
+            >
+              {filteredData.map(renderDatum)}
+            </KeyboardAwareScrollView>
           )}
         </TouchableWithoutFeedback>
       </View>
