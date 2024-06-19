@@ -306,7 +306,7 @@ export default function DocuStreamDetails() {
                 <Text
                   type="Medium"
                   style={{
-                    color: "rgba(255,255,255)",
+                    color: "white",
                     fontSize: 16.5,
                     letterSpacing: -0.2,
                     marginBottom: 4,
