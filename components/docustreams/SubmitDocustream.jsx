@@ -1,16 +1,5 @@
-import {
-  View,
-  Pressable,
-  ScrollView,
-  Dimensions,
-} from "react-native";
-import {
-  useState,
-  useRef,
-  useMemo,
-  useCallback,
-  useEffect,
-} from "react";
+import { View, Pressable, ScrollView, Dimensions } from "react-native";
+import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import Text from "../../components/SexyText";
 import FontLoader from "../../components/FontLoader";
 import {
@@ -36,10 +25,7 @@ import {
   useNetInfo,
 } from "@react-native-community/netinfo";
 import NoNetwork from "../NoNetwork";
-import {
-  Stethoscope,
-  ArrowRight
-} from "phosphor-react-native";
+import { Stethoscope, ArrowRight } from "phosphor-react-native";
 import PatientSelectModal from "../../components/PatientSelectModal";
 import PatientRow from "../../components/PatientRow";
 import * as Haptics from "expo-haptics";
@@ -55,7 +41,13 @@ async function submitDocustreamQuery() {
   return [];
 }
 
-export default function SubmitDocustream({ children, docustream, parentOnPress, afterSubmit, backdropOpacity }) {
+export default function SubmitDocustream({
+  children,
+  docustream,
+  parentOnPress,
+  afterSubmit,
+  backdropOpacity,
+}) {
   const [patient, setPatient] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const windowWidth = Dimensions.get("window").width;
@@ -70,7 +62,11 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
     }
   }, [isConnected]);
 
-  const { data: appointmentTypes, isPending, refetch } = useQuery({
+  const {
+    data: appointmentTypes,
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: ["submitDocustreamQuery"],
     queryFn: submitDocustreamQuery,
   });
@@ -82,16 +78,27 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
   const snapPoints = useMemo(() => ["60%", "75%", "93%"], []);
   const bottomSheetRef = useRef(null);
 
-  const renderBackdrop = useCallback((props) =>
-    <BottomSheetBackdrop opacity={backdropOpacity} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
+  const renderBackdrop = useCallback(
+    (props) => (
+      <BottomSheetBackdrop
+        opacity={backdropOpacity}
+        appearsOnIndex={0}
+        disappearsOnIndex={-1}
+        {...props}
+      />
+    ),
+    [],
+  );
 
   return (
     <FontLoader>
-      <Pressable onPress={async () => {
-        await Haptics.selectionAsync();
-        await parentOnPress();
-        bottomSheetRef.current?.snapToIndex(2);
-      }}>
+      <Pressable
+        onPress={async () => {
+          await Haptics.selectionAsync();
+          await parentOnPress();
+          bottomSheetRef.current?.snapToIndex(2);
+        }}
+      >
         {children}
       </Pressable>
       <Portal>
@@ -115,11 +122,13 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
         >
           {isPending && <Loading />}
           {!isPending && (
-            <View style={{
-              flex: 1,
-              paddingHorizontal: 20,
-              alignItems: !isConnected ? "center" : undefined,
-            }}>
+            <View
+              style={{
+                flex: 1,
+                paddingHorizontal: 20,
+                alignItems: !isConnected ? "center" : undefined,
+              }}
+            >
               <View
                 style={{
                   flexDirection: "row",
@@ -129,7 +138,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
               >
                 <View style={{ flex: 1 }} />
                 <Text
-                  type='Medium'
+                  type="Medium"
                   style={{
                     flex: 4,
                     letterSpacing: -0.3,
@@ -137,7 +146,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                     textAlign: "center",
                   }}
                 >
-                                    Submit DocuStream
+                  Submit DocuStream
                 </Text>
                 <Pressable
                   style={{
@@ -161,11 +170,15 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                   />
                 </Pressable>
               </View>
-              {
-                !isConnected ? <NoNetwork
-                  message={"You'll be able to submit your DocuStream once you're back online."}
+              {!isConnected ? (
+                <NoNetwork
+                  message={
+                    "You'll be able to submit your DocuStream once you're back online."
+                  }
                   onTryAgain={refetch}
-                /> : <ScrollView
+                />
+              ) : (
+                <ScrollView
                   contentContainerStyle={{
                     alignItems: "center",
                     justifyContent: "space-between",
@@ -180,7 +193,7 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                     }}
                   >
                     <Text
-                      type='Bold'
+                      type="Bold"
                       style={{
                         color: FORREST,
                         width: "100%",
@@ -189,10 +202,10 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                         letterSpacing: -0.3,
                       }}
                     >
-                                            What type of DocuStream is this?
+                      What type of DocuStream is this?
                     </Text>
                     <Text
-                      type='Medium'
+                      type="Medium"
                       style={{
                         fontSize: 18,
                         fontWeight: "500",
@@ -202,89 +215,109 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                       }}
                     >
                       {`${month.substring(0, 3)} ${day} `}
-                      <Text type='Medium' style={{ color: "#6D6C6D", fontWeight: "400" }}>
-                                                started at
+                      <Text
+                        type="Medium"
+                        style={{ color: "#6D6C6D", fontWeight: "400" }}
+                      >
+                        started at
                       </Text>
                       {` ${makeTimeDisplay(new Date(startDateTime))} `}
                     </Text>
-                    {!isPending && <ButtonSelectList
-                      buttons={appointmentTypes.map(
-                        ({ id, title }) => ({
+                    {!isPending && (
+                      <ButtonSelectList
+                        buttons={appointmentTypes.map(({ id, title }) => ({
                           datum: id,
                           text: title,
-                        })
-                      )}
-                      onSelect={async (appointmentTypeId) => {
-                        setIsSubmitting(true);
+                        }))}
+                        onSelect={async (appointmentTypeId) => {
+                          setIsSubmitting(true);
 
-                        const allRecordingData = await getDocustreamRecordings();
-                        const uris = allRecordingData[docustream.id]?.map(({ uri }) => uri);
+                          const allRecordingData =
+                            await getDocustreamRecordings();
+                          const uris = allRecordingData[docustream.id]?.map(
+                            ({ uri }) => uri,
+                          );
 
-                        if (!uris) {
-                          router.push("/error");
-                          router.setParams({
-                            errorMessage: "No URIs found",
-                            referringPage: "SubmitDocustream.jsx modal"
+                          if (!uris) {
+                            router.push("/error");
+                            router.setParams({
+                              errorMessage: "No URIs found",
+                              referringPage: "SubmitDocustream.jsx modal",
+                            });
+                            return;
+                          }
+
+                          await updateDocustream({
+                            id: docustream.id,
+                            appointment_type_id: appointmentTypeId,
+                            patient_id: patient?.id || null,
                           });
-                          return;
-                        }
+                          const res = await submitDocustreamAudio(
+                            docustream.id,
+                            uris,
+                          );
 
-                        await updateDocustream({
-                          id: docustream.id,
-                          appointment_type_id: appointmentTypeId,
-                          patient_id: patient?.id || null,
-                        });
-                        const res = await submitDocustreamAudio(
-                          docustream.id,
-                          uris
-                        );
-                        if (!res) {
-                          router.push("/error");
+                          console.log("submiDocustreamAudio");
+                          console.log(res);
+
+                          if (!res) {
+                            router.push("/error");
+                            router.setParams({
+                              errorMessage:
+                                "submitDocustreamAudio failed, aborting submission",
+                              referringPage: "SubmitDocustream.jsx modal",
+                            });
+                            return;
+                          }
+                          await removeDocustreamRecordings(docustream.id);
+
+                          Promise.all([
+                            queryClient.invalidateQueries({
+                              queryKey: ["inProgressDocustreams"],
+                            }),
+                            queryClient.invalidateQueries({
+                              queryKey: ["docustreamsPipelineQuery"],
+                            }),
+                          ]);
+
+                          if (afterSubmit) afterSubmit();
+
+                          bottomSheetRef.current?.close();
+                          setPatient(null);
+
+                          router.push("(tabs)/docustreams");
                           router.setParams({
-                            errorMessage: "submitDocustreamAudio failed, aborting submission",
-                            referringPage: "SubmitDocustream.jsx modal"
+                            scrollToTopOfPipeline: true,
                           });
-                          return;
-                        }
-                        await removeDocustreamRecordings(docustream.id);
 
-                        Promise.all([
-                          queryClient.invalidateQueries({ queryKey: ["inProgressDocustreams"] }),
-                          queryClient.invalidateQueries({ queryKey: ["docustreamsPipelineQuery"] }),
-                        ]);
-
-                        if (afterSubmit) afterSubmit();
-
-                        bottomSheetRef.current?.close();
-                        setPatient(null);
-
-                        router.push("(tabs)/docustreams");
-                        router.setParams({
-                          scrollToTopOfPipeline: true
-                        });
-
-                        setIsSubmitting(false);
-                      }}
+                          setIsSubmitting(false);
+                        }}
+                        style={{
+                          width: "100%",
+                        }}
+                        containerStyle={{
+                          alignItems: "center",
+                          justifyContent: "center",
+                          paddingBottom: 24,
+                        }}
+                        buttonStyle={{
+                          marginBottom: 8,
+                          paddingVertical: 16,
+                          borderRadius: 16,
+                        }}
+                        disabled={isSubmitting}
+                      />
+                    )}
+                    <Text
+                      type="Medium"
                       style={{
-                        width: "100%",
+                        fontSize: 16,
+                        color: FORREST,
+                        letterSpacing: -0.1,
                       }}
-                      containerStyle={{
-                        alignItems: "center",
-                        justifyContent: "center",
-                        paddingBottom: 24,
-                      }}
-                      buttonStyle={{
-                        marginBottom: 8,
-                        paddingVertical: 16,
-                        borderRadius: 16,
-                      }}
-                      disabled={isSubmitting}
-                    />}
-                    <Text type="Medium" style={{
-                      fontSize: 16,
-                      color: FORREST,
-                      letterSpacing: -0.1,
-                    }}>Optionally, attach a patient before submitting</Text>
+                    >
+                      Optionally, attach a patient before submitting
+                    </Text>
                     <PatientSelectModal
                       setPatient={(patient) => {
                         setPatient(patient);
@@ -301,47 +334,69 @@ export default function SubmitDocustream({ children, docustream, parentOnPress, 
                           borderWidth: 1,
                           alignItems: "center",
                           justifyContent: "space-between",
-                          marginTop: 16
+                          marginTop: 16,
                         }}
                       >
-                        {patient ? <PatientRow
-                          patient={patient}
-                          showDivider={false}
-                          customerText={windowWidth > 550 ? "owned by " : ""}
-                          verticalPadding={0}
-                          disabled={true}
-                          style={{
-                            flex: 1,
-                            paddingRight: 8
-                          }}
-                        /> : <View style={{
-                          flex: 1,
-                          flexDirection: "row",
-                          alignItems: "center",
-                        }}>
-                          <Stethoscope weight="bold" size={20} color="rgba(0,0,0,0.6)" />
-                          <Text style={{
-                            color: "rgba(0,0,0,0.6)",
-                            fontSize: 16,
-                            marginLeft: 8
-                          }}>Select Patient</Text>
-                        </View>}
-                        <ArrowRight size={20} color='rgba(0,0,0,0.6)' />
+                        {patient ? (
+                          <PatientRow
+                            patient={patient}
+                            showDivider={false}
+                            customerText={windowWidth > 550 ? "owned by " : ""}
+                            verticalPadding={0}
+                            disabled={true}
+                            style={{
+                              flex: 1,
+                              paddingRight: 8,
+                            }}
+                          />
+                        ) : (
+                          <View
+                            style={{
+                              flex: 1,
+                              flexDirection: "row",
+                              alignItems: "center",
+                            }}
+                          >
+                            <Stethoscope
+                              weight="bold"
+                              size={20}
+                              color="rgba(0,0,0,0.6)"
+                            />
+                            <Text
+                              style={{
+                                color: "rgba(0,0,0,0.6)",
+                                fontSize: 16,
+                                marginLeft: 8,
+                              }}
+                            >
+                              Select Patient
+                            </Text>
+                          </View>
+                        )}
+                        <ArrowRight size={20} color="rgba(0,0,0,0.6)" />
                       </View>
                     </PatientSelectModal>
                     {patient && (
-                      <Pressable style={{ paddingVertical: 24, paddingHorizontal: 16 }} onPress={async () => {
-                        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                        setPatient(null);
-                      }}>
-                        <Text type="Medium" style={{ color: CHERRY, fontSize: 16 }}>
-                                                    Unselect {patient?.name}
+                      <Pressable
+                        style={{ paddingVertical: 24, paddingHorizontal: 16 }}
+                        onPress={async () => {
+                          await Haptics.notificationAsync(
+                            Haptics.NotificationFeedbackType.Success,
+                          );
+                          setPatient(null);
+                        }}
+                      >
+                        <Text
+                          type="Medium"
+                          style={{ color: CHERRY, fontSize: 16 }}
+                        >
+                          Unselect {patient?.name}
                         </Text>
                       </Pressable>
                     )}
                   </View>
                 </ScrollView>
-              }
+              )}
             </View>
           )}
         </BottomSheet>

@@ -1,23 +1,13 @@
-import {
-  View,
-  TouchableOpacity,
-} from "react-native";
+import { View, TouchableOpacity } from "react-native";
 import Text from "../../components/SexyText";
-import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
+import { useEffect, useMemo, useState } from "react";
 import { IN_PROGRESS } from "../../constants/docustream-statuses";
 import {
   getDocustreams,
   upsertOfflineDocustreams,
-  deleteDocustream
+  deleteDocustream,
 } from "../../api/docuvet";
-import {
-  useQuery,
-  useQueryClient
-} from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   getDocustreams as getStoredDocustreams,
   setDocustreams as setStoredDocustreams,
@@ -31,7 +21,7 @@ import DocustreamRow from "../../components/docustreams/DocustreamRow";
 import DocustreamSkeleton from "../../components/docustreams/DocustreamSkeleton";
 import {
   fetch as fetchNetInfo,
-  useNetInfo
+  useNetInfo,
 } from "@react-native-community/netinfo";
 import * as Haptics from "expo-haptics";
 
@@ -60,7 +50,9 @@ async function inProgressDocustreamsQuery() {
   const storedDocustreams = await getStoredDocustreams();
 
   if (isConnected) {
-    const offlineDocustreams = storedDocustreams.filter(({ hasOfflineEdits }) => hasOfflineEdits);
+    const offlineDocustreams = storedDocustreams.filter(
+      ({ hasOfflineEdits }) => hasOfflineEdits,
+    );
     const idsToDelete = [];
     if (offlineDocustreams?.length) {
       const toUpsert = offlineDocustreams.reduce((acc, docustream) => {
@@ -76,7 +68,9 @@ async function inProgressDocustreamsQuery() {
 
       if (toUpsert.length) await upsertOfflineDocustreams(toUpsert);
     }
-    await Promise.all(idsToDelete.map((id) => deleteDocustreamAndClearAudio(id)));
+    await Promise.all(
+      idsToDelete.map((id) => deleteDocustreamAndClearAudio(id)),
+    );
 
     // implicitly clears hasOfflineEdits
     const { docustreams } = await getDocustreams(null, null, [IN_PROGRESS]);
@@ -101,41 +95,50 @@ export default function YourDocustreams() {
   const { isConnected } = useNetInfo();
   const queryClient = useQueryClient();
 
-  const { data: docustreams, isPending, refetch } = useQuery({
+  const {
+    data: docustreams,
+    isPending,
+    refetch,
+  } = useQuery({
     queryKey: ["inProgressDocustreamsQuery"],
     queryFn: inProgressDocustreamsQuery,
   });
 
   useEffect(() => {
     if (isConnected) {
-      queryClient.invalidateQueries({ queryKey: ["inProgressDocustreamsQuery"] });
+      queryClient.invalidateQueries({
+        queryKey: ["inProgressDocustreamsQuery"],
+      });
     }
   }, [isConnected]);
 
+  const sortedDocustreams = useMemo(() => {
+    if (!docustreams) return [];
+    return docustreams
+      .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
+      .filter(({ deleted }) => !deleted);
+  }, [docustreams]);
 
-  const sortedDocustreams = useMemo(
-    () => {
-      if (!docustreams) return [];
-      return docustreams
-        .sort((a, b) => new Date(b.start_time) - new Date(a.start_time))
-        .filter(({ deleted }) => !deleted);
-    },
-    [docustreams]
+  const ResumeSubmitDiscardButtons = useMemo(
+    () => (
+      <DocustreamInboxButtons
+        docustream={sortedDocustreams.find(
+          (docustream) => docustream.id === selectedDocustream.id,
+        )}
+      />
+    ),
+    [sortedDocustreams, selectedDocustream],
   );
-
-  const ResumeSubmitDiscardButtons = useMemo(() => <DocustreamInboxButtons
-    docustream={sortedDocustreams.find(docustream => docustream.id === selectedDocustream.id)}
-  />, [sortedDocustreams, selectedDocustream]);
 
   return (
     <FontLoader>
       <View
         style={{
-          flex: 1,       
+          flex: 1,
           flexDirection: "column",
         }}
-      >   
-        <Helmet title='In Progress' />
+      >
+        <Helmet title="In Progress" />
         {isPending ? (
           <SkeletonList />
         ) : (
@@ -149,18 +152,21 @@ export default function YourDocustreams() {
             emptyMessage="You currently have no In Progress Docustreams. Click the record button to get started and take back your time!"
             renderDatum={(docustream, index) => {
               return (
-                <View key={docustream.id || -1 * index} style={{
-                  borderBottomWidth: 1,
-                  borderBottomColor: "#DBDBDB",
-                }}>
+                <View
+                  key={docustream.id || -1 * index}
+                  style={{
+                    borderBottomWidth: 1,
+                    borderBottomColor: "#DBDBDB",
+                  }}
+                >
                   <TouchableOpacity
                     activeOpacity={0.7}
                     onPress={() => {
                       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
                       const newSelectedDocustream =
-                                                docustream.id === selectedDocustream.id
-                                                  ? {}
-                                                  : docustream;
+                        docustream.id === selectedDocustream.id
+                          ? {}
+                          : docustream;
                       setSelectedDocustream(newSelectedDocustream);
                     }}
                   >
@@ -175,7 +181,8 @@ export default function YourDocustreams() {
                       isOpen={docustream.id === selectedDocustream.id}
                     />
                   </TouchableOpacity>
-                  {docustream.id === selectedDocustream.id && ResumeSubmitDiscardButtons}
+                  {docustream.id === selectedDocustream.id &&
+                    ResumeSubmitDiscardButtons}
                 </View>
               );
             }}

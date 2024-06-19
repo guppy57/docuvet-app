@@ -1,5 +1,3 @@
-// TODO: Implement a Skeleton for the loading state
-
 import { router } from "expo-router";
 import { useState, useEffect } from "react";
 import {
@@ -22,6 +20,7 @@ import {
   ArrowLineLeft,
   SealQuestion,
   CaretLeft,
+  Sparkle,
 } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import { SPECIES } from "../constants/species";
@@ -171,11 +170,7 @@ export default function DocuStreamDetails() {
               router.back();
             }}
           >
-            <CaretLeft
-              weight="bold"
-              size={24}
-              color="rgba(255,255,255,0.5)"
-            />
+            <CaretLeft weight="bold" size={24} color="rgba(255,255,255,0.5)" />
           </Pressable>
         </View>
         {!docustream ? (
@@ -219,7 +214,7 @@ export default function DocuStreamDetails() {
                   color: "#DDDDDD",
                 }}
               >
-                                for{" "}
+                for{" "}
               </Text>
               <Text
                 type="Medium"
@@ -237,7 +232,7 @@ export default function DocuStreamDetails() {
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "center",
-                  marginTop: 6
+                  marginTop: 6,
                 }}
               >
                 <Text
@@ -246,7 +241,7 @@ export default function DocuStreamDetails() {
                     color: "#DDDDDD",
                   }}
                 >
-                                    by
+                  by
                 </Text>
                 {provider ? (
                   <View
@@ -285,9 +280,43 @@ export default function DocuStreamDetails() {
                 )}
               </View>
             </View>
-            <SectionedInfoCard
-              style={{ marginBottom: 12, marginTop: 24 }}
-            >
+            <SectionedInfoCard style={{ marginTop: 24 }}>
+              <View>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "start",
+                  }}
+                >
+                  <Sparkle color="rgba(255, 255, 255, 0.77)" weight="bold" size={16} />
+                  <Text
+                    type="Medium"
+                    style={{
+                      color: "rgba(255, 255, 255, 0.77)",
+                      fontSize: 16,
+                      marginBottom: 4,
+                      letterSpacing: -0.3,
+                      marginLeft: 6,
+                    }}
+                  >
+                    Summary
+                  </Text>
+                </View>
+                <Text
+                  type="Medium"
+                  style={{
+                    color: "rgba(255,255,255)",
+                    fontSize: 16.5,
+                    letterSpacing: -0.2,
+                    marginBottom: 4,
+                  }}
+                >
+                  {docustream.summary}
+                </Text>
+              </View>
+            </SectionedInfoCard>
+            <SectionedInfoCard style={{ marginBottom: 12, marginTop: 12 }}>
               <View
                 style={{
                   flexDirection: "row",
@@ -306,13 +335,9 @@ export default function DocuStreamDetails() {
                     }}
                   >
                     {`${getDay(
-                      new Date(
-                        docustream.start_time,
-                      ).getDay(),
+                      new Date(docustream.start_time).getDay(),
                     )}, ${getMonth(
-                      new Date(
-                        docustream.start_time,
-                      ).getMonth(),
+                      new Date(docustream.start_time).getMonth(),
                     )} ${new Date(docustream.start_time).getDate()} `}
                   </Text>
                   <Text
@@ -323,15 +348,9 @@ export default function DocuStreamDetails() {
                       letterSpacing: -0.5,
                     }}
                   >
-                    {makeTimeDisplay(
-                      new Date(docustream.start_time),
-                    )}{" "}
-                    <Text style={{ color: "#DDDDDD" }}>
-                                            →
-                    </Text>{" "}
-                    {makeTimeDisplay(
-                      new Date(docustream.time_uploaded),
-                    )}
+                    {makeTimeDisplay(new Date(docustream.start_time))}{" "}
+                    <Text style={{ color: "#DDDDDD" }}>→</Text>{" "}
+                    {makeTimeDisplay(new Date(docustream.time_uploaded))}
                   </Text>
                 </View>
               </View>
@@ -360,7 +379,7 @@ export default function DocuStreamDetails() {
                         letterSpacing: -0.3,
                       }}
                     >
-                                            Attached patient
+                      Attached patient
                     </Text>
                     <Text
                       type="Bold"
@@ -370,9 +389,7 @@ export default function DocuStreamDetails() {
                       }}
                     >
                       {docustream.patient.name}{" "}
-                      <Text style={{ color: "#DDDDDD" }}>
-                                                as{" "}
-                      </Text>
+                      <Text style={{ color: "#DDDDDD" }}>as </Text>
                       {`${docustream.patient.species.name
                         .substring(0, 1)
                         .toUpperCase()}${docustream.patient.species.name.substring(
@@ -381,8 +398,8 @@ export default function DocuStreamDetails() {
                     </Text>
                   </View>
                 </View>
-              ) : (
-                docustream.inferred_patient_species && docustream.inferred_patient_species ? (
+              ) : docustream.inferred_patient_species &&
+                docustream.inferred_patient_species ? (
                   <View
                     style={{
                       flexDirection: "row",
@@ -397,18 +414,13 @@ export default function DocuStreamDetails() {
                             width: 52,
                             height: 52,
                             marginRight: 12,
-                            backgroundColor:
-                                                        "rgba(255,255,255,0.6)",
+                            backgroundColor: "rgba(255,255,255,0.6)",
                             borderRadius: 100,
                             justifyContent: "center",
                             alignItems: "center",
                           }}
                         >
-                          <SealQuestion
-                            size={36}
-                            weight="bold"
-                            color="white"
-                          />
+                          <SealQuestion size={36} weight="bold" color="white" />
                         </View>
                       ) : (
                         createIconImage(
@@ -430,7 +442,7 @@ export default function DocuStreamDetails() {
                           letterSpacing: -0.3,
                         }}
                       >
-                                                Inferred patient
+                      Inferred patient
                       </Text>
                       <Text
                         type="Bold"
@@ -440,9 +452,7 @@ export default function DocuStreamDetails() {
                         }}
                       >
                         {docustream.inferred_patient_name}{" "}
-                        <Text style={{ color: "#DDDDDD" }}>
-                                                    as{" "}
-                        </Text>
+                        <Text style={{ color: "#DDDDDD" }}>as </Text>
                         {`${docustream.inferred_patient_species
                           .substring(0, 1)
                           .toUpperCase()}${docustream.inferred_patient_species.substring(
@@ -458,24 +468,18 @@ export default function DocuStreamDetails() {
                       alignItems: "center",
                     }}
                   >
-
                     <View
                       style={{
                         width: 52,
                         height: 52,
                         marginRight: 12,
-                        backgroundColor:
-                                                    "rgba(255,255,255,0.6)",
+                        backgroundColor: "rgba(255,255,255,0.6)",
                         borderRadius: 100,
                         justifyContent: "center",
                         alignItems: "center",
                       }}
                     >
-                      <SealQuestion
-                        size={36}
-                        weight="bold"
-                        color="white"
-                      />
+                      <SealQuestion size={36} weight="bold" color="white" />
                     </View>
                     <View>
                       <Text
@@ -487,7 +491,7 @@ export default function DocuStreamDetails() {
                           letterSpacing: -0.3,
                         }}
                       >
-                                                Inferred patient
+                      Inferred patient
                       </Text>
                       <Text
                         type="Bold"
@@ -496,13 +500,11 @@ export default function DocuStreamDetails() {
                           fontSize: 20,
                         }}
                       >
-                                                None found
+                      None found
                       </Text>
                     </View>
                   </View>
-                )
-
-              )}
+                )}
             </SectionedInfoCard>
             <View style={{ marginBottom: 12 }}>
               <AudioFileManager
@@ -540,7 +542,7 @@ export default function DocuStreamDetails() {
                     letterSpacing: -0.3,
                   }}
                 >
-                                    View transcript
+                  View transcript
                 </Text>
                 <ArrowRight size={18} color="white" />
               </Pressable>
@@ -567,7 +569,7 @@ export default function DocuStreamDetails() {
                     letterSpacing: -0.3,
                   }}
                 >
-                                    View AI-powered notes
+                  View AI-powered notes
                 </Text>
                 <ArrowRight size={18} color="white" />
               </Pressable>
@@ -594,15 +596,17 @@ export default function DocuStreamDetails() {
                     letterSpacing: -0.3,
                   }}
                 >
-                                    View client-facing email
+                  View client-facing email
                 </Text>
                 <ArrowRight size={18} color="white" />
               </Pressable>
             </SectionedInfoCard>
             <SectionedInfoCard>
-              <EditDocuStream parentOnSuccess={async () => {
-                await refresh();
-              }}>
+              <EditDocuStream
+                parentOnSuccess={async () => {
+                  await refresh();
+                }}
+              >
                 <View
                   style={{
                     flexDirection: "row",
@@ -619,13 +623,9 @@ export default function DocuStreamDetails() {
                       letterSpacing: -0.3,
                     }}
                   >
-                                        Edit this Docustream
+                    Edit this Docustream
                   </Text>
-                  <PencilSimpleLine
-                    weight="bold"
-                    size={20}
-                    color="white"
-                  />
+                  <PencilSimpleLine weight="bold" size={20} color="white" />
                 </View>
               </EditDocuStream>
               <Pressable
@@ -649,9 +649,7 @@ export default function DocuStreamDetails() {
                         text: "Delete",
                         onPress: async () => {
                           await Haptics.selectionAsync();
-                          setDeletingText(
-                            "Deleting...",
-                          );
+                          setDeletingText("Deleting...");
                           setDeleting(true);
                           deleteMutation.mutateAsync();
                         },
@@ -660,9 +658,7 @@ export default function DocuStreamDetails() {
                         text: "Archive",
                         onPress: async () => {
                           await Haptics.selectionAsync();
-                          setDeletingText(
-                            "Archiving...",
-                          );
+                          setDeletingText("Archiving...");
                           setDeleting(true);
                           archiveMutation.mutateAsync();
                         },
@@ -679,13 +675,9 @@ export default function DocuStreamDetails() {
                     letterSpacing: -0.3,
                   }}
                 >
-                                    Delete this Docustream
+                  Delete this Docustream
                 </Text>
-                <TrashSimple
-                  weight="bold"
-                  size={20}
-                  color="white"
-                />
+                <TrashSimple weight="bold" size={20} color="white" />
               </Pressable>
             </SectionedInfoCard>
           </ScrollView>
@@ -704,9 +696,9 @@ export default function DocuStreamDetails() {
           }}
         >
           {docustream &&
-                        !deleting &&
-                        !updating &&
-                        docustream.status === "Ready" && (
+            !deleting &&
+            !updating &&
+            docustream.status === "Ready" && (
             <Pressable
               style={{
                 flex: 1,
@@ -722,12 +714,12 @@ export default function DocuStreamDetails() {
                 ...shadowStyle,
               }}
               onPress={async () => {
-                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                await Haptics.notificationAsync(
+                  Haptics.NotificationFeedbackType.Success,
+                );
                 setUpdating(true);
                 setDeletingText("Updating...");
-                await updateStatusMutation.mutateAsync(
-                  COMPLETED,
-                );
+                await updateStatusMutation.mutateAsync(COMPLETED);
               }}
             >
               <SealCheck
@@ -744,14 +736,14 @@ export default function DocuStreamDetails() {
                   color: "#333333",
                 }}
               >
-                                    Mark this Docustream complete
+                  Mark this Docustream complete
               </Text>
             </Pressable>
           )}
           {docustream &&
-                        !deleting &&
-                        !updating &&
-                        docustream.status === "Completed" && (
+            !deleting &&
+            !updating &&
+            docustream.status === "Completed" && (
             <Pressable
               style={{
                 flex: 1,
@@ -766,12 +758,12 @@ export default function DocuStreamDetails() {
                 ...shadowStyle,
               }}
               onPress={async () => {
-                await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                await Haptics.notificationAsync(
+                  Haptics.NotificationFeedbackType.Success,
+                );
                 setUpdating(true);
                 setDeletingText("Updating...");
-                await updateStatusMutation.mutateAsync(
-                  READY,
-                );
+                await updateStatusMutation.mutateAsync(READY);
               }}
             >
               <ArrowLineLeft
@@ -788,7 +780,7 @@ export default function DocuStreamDetails() {
                   color: "#333333",
                 }}
               >
-                                    Move back to Review
+                  Move back to Review
               </Text>
             </Pressable>
           )}
