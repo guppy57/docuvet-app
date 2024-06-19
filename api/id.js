@@ -19,6 +19,7 @@ export async function signin(email, password) {
             password,
             aidn: AIDN,
             rememberMe: true,
+            environment: process.env.EXPO_PUBLIC_ENV,
         });
 
         return response.data.data;
