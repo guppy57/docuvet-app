@@ -182,12 +182,15 @@ export default function DocustreamRow({
             alignItems: "flex-end",
           }}
         >
-          {[READY, COMPLETED].includes(status) ? (
+          {[READY, COMPLETED].includes(status) && (
             <ArrowRight weight="bold" size={24} color="#6D6C6D" />
-          ) : isOpen ? (
-            <CaretUp size={24} color="#6D6C6D" />
-          ) : (
-            <CaretDown size={24} color="#6D6C6D" />
+          )}
+          {[IN_PROGRESS].includes(status) && (
+            isOpen ? (
+              <CaretUp size={24} color="#6D6C6D" />
+            ) : (
+              <CaretDown size={24} color="#6D6C6D" />
+            )
           )}
         </View>
       </View>
