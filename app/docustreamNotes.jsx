@@ -1,11 +1,11 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
 import { useQuery } from "@tanstack/react-query";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSNotes } from "../api/docuvet";
+import { getDSFields } from "../api/docuvet";
 import { X, Copy, Check } from "phosphor-react-native";
-import { FORREST, DEEPOCEAN } from "../constants/colors";
+import { DEEPOCEAN } from "../constants/colors";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import PatientTag from "../components/docustreams/PatientTag";
@@ -13,12 +13,11 @@ import Handlebar from "../components/Handlebar";
 import NotesSkeleton from "../components/docustreams/NotesSkeleton";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import _ from "lodash";
 
-function Field({ field, fieldsLength }) {
+function Field({ field }) {
   return (
     <View style={{ paddingBottom: 6 }}>
-      {field.field.format !== "One Line" && (
+      {field.format !== "One Line" && (
         <View>
           <Text
             type="Bold"
@@ -27,10 +26,9 @@ function Field({ field, fieldsLength }) {
               fontSize: 16,
               color: DEEPOCEAN,
               marginTop: 8,
-              display: fieldsLength > 1 ? "flex" : "none",
             }}
           >
-            {field.field.title}
+            {field.title}
           </Text>
           <Text
             style={{
@@ -43,7 +41,7 @@ function Field({ field, fieldsLength }) {
           </Text>
         </View>
       )}
-      {field.field.format === "One Line" && (
+      {field.format === "One Line" && (
         <View style={{ marginTop: 8 }}>
           <Text>
             <Text
@@ -51,10 +49,9 @@ function Field({ field, fieldsLength }) {
               style={{
                 fontSize: 16,
                 color: DEEPOCEAN,
-                display: fieldsLength > 1 ? "flex" : "none",
               }}
             >
-              {`${field.field.title}:`}{" "}
+              {`${field.title}:`}{" "}
             </Text>
             <Text style={{ color: "#413f40", fontSize: 15 }}>
               {field.value.trim().replace(/\*/g, "-")}
@@ -66,78 +63,30 @@ function Field({ field, fieldsLength }) {
   );
 }
 
-function Section({ section }) {
-  if (section.fields.length === 0) return null;
-
-  const alphabeticalFields = useMemo(() => {
-    return _.sortBy(section.fields, ["field.title"]);
-  }, [section.fields]);
-
-  return (
-    <View style={{ marginBottom: 8 }}>
-      <View style={{ borderBottomColor: "#c7c7c7", borderBottomWidth: 1.5 }}>
-        <Text
-          type="Bold"
-          style={{
-            color: FORREST,
-            fontSize: 20,
-            letterSpacing: -0.1,
-          }}
-        >
-          {section.name}
-        </Text>
-      </View>
-      <View style={{ marginBottom: 12 }}>
-        {alphabeticalFields.map((field, index) => {
-          return (
-            <Field
-              key={index}
-              field={field}
-              fieldsLength={section.fields.length}
-            />
-          );
-        })}
-      </View>
-    </View>
-  );
-}
-
 export default function Notes() {
   const { docustreamId } = useLocalSearchParams();
   const [clipboardText, setClipboardText] = useState("");
   const [showCopy, setShowCopy] = useState(true);
 
   const { data, isPending, isSuccess } = useQuery({
-    queryKey: ["docustreamNotesAndDetails", docustreamId],
+    queryKey: ["docustreamFieldsAndDetails", docustreamId],
     queryFn: async () => {
       const docuStream = await getDocustreamDetails();
-      const { note_sections: sections } = await getDSNotes(docuStream.id);
+      const { docustream_fields: docustreamFields } = await getDSFields(docuStream.id);
 
-      const copyableText = sections.reduce((sectionText, section) => {
-        sectionText += `# ${section.name}\n`;
-        sectionText += section.fields.reduce((fieldText, field) => {
-          if (section.fields.length !== 1) {
-            fieldText += `${field.field.title}:`;
-          }
+      const copyableText = docustreamFields.reduce((fieldText, field) => {
+        if (field.format === "One Line") {
+          fieldText += `${field.title}: ${field.value.trim().replace(/\*/g, "-")}\n\n`;
+        } else {
+          fieldText += `${field.title}:\n${field.value.trim().replace(/\*/g, "-")}\n\n`;
+        }
 
-          if (field.field.format === "One Line") {
-            fieldText += ` ${field.value.trim().replace(/\*/g, "-")}\n`;
-          } else if (section.fields.length === 1) {
-            fieldText += `${field.value.trim().replace(/\*/g, "-")}\n`;
-          } else {
-            fieldText += `\n${field.value.trim().replace(/\*/g, "-")}\n`;
-          }
-
-          return fieldText;
-        }, "");
-        sectionText += "\n";
-
-        return sectionText;
+        return fieldText;
       }, "");
 
       setClipboardText(copyableText);
 
-      return { sections, docuStream };
+      return { docustreamFields, docuStream };
     },
   });
 
@@ -254,8 +203,8 @@ export default function Notes() {
                 </View>
                 <ScrollView>
                   <View style={{ flex: 1, paddingBottom: 300 }}>
-                    {data.sections.map((section, index) => {
-                      return <Section key={index} section={section} />;
+                    {data.docustreamFields.map((field, index) => {
+                      return <Field key={index} field={field} />;
                     })}
                   </View>
                 </ScrollView>

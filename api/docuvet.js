@@ -182,9 +182,9 @@ export async function getDSTranscript(id) {
   });
 }
 
-export async function getDSNotes(id) {
+export async function getDSFields(id) {
   return tryRequest({
-    path: `/docustreams/${id}/notes`,
+    path: `/docustreams/${id}/fields`,
     method: GET,
   });
 }
