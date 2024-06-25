@@ -1,14 +1,14 @@
-import { View } from 'react-native';
-import Skeleton from '../SkeletonLight';
-import SectionedInfoCard from '../../components/SectionedCard';
-import { ArrowRight, TrashSimple, PencilSimpleLine } from 'phosphor-react-native';
+import { View } from "react-native";
+import Skeleton from "../SkeletonLight";
+import SectionedInfoCard from "../../components/SectionedCard";
+import { ArrowRight, TrashSimple, PencilSimpleLine } from "phosphor-react-native";
 
 export default function SingleDocustreamSkeleton() {
   return (
     <View>
       <View
         style={{
-          flexDirection: 'column',
+          flexDirection: "column",
           paddingTop: 32,
         }}
       >
@@ -18,8 +18,8 @@ export default function SingleDocustreamSkeleton() {
       <SectionedInfoCard style={{ marginBottom: 12, marginTop: 24 }}>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
+            flexDirection: "row",
+            alignItems: "center",
           }}
         >
           <Skeleton width={14} height={14} rounded={12} />
@@ -30,8 +30,8 @@ export default function SingleDocustreamSkeleton() {
         </View>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
+            flexDirection: "row",
+            alignItems: "center",
           }}
         >
           <Skeleton width={14} height={14} rounded={100} />
@@ -44,9 +44,9 @@ export default function SingleDocustreamSkeleton() {
       <SectionedInfoCard style={{ marginBottom: 12 }}>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
             paddingVertical: 3,
           }}
         >
@@ -55,9 +55,9 @@ export default function SingleDocustreamSkeleton() {
         </View>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
             paddingVertical: 3,
           }}
         >
@@ -66,9 +66,9 @@ export default function SingleDocustreamSkeleton() {
         </View>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
             paddingVertical: 3,
           }}
         >
@@ -79,9 +79,9 @@ export default function SingleDocustreamSkeleton() {
       <SectionedInfoCard>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
             paddingVertical: 3,
           }}
         >
@@ -90,9 +90,9 @@ export default function SingleDocustreamSkeleton() {
         </View>
         <View
           style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            justifyContent: 'space-between',
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
             paddingVertical: 3,
           }}
         >

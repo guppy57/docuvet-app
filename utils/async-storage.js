@@ -1,218 +1,218 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as FileSystem from 'expo-file-system';
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as FileSystem from "expo-file-system";
 
 export async function setItem(key, value) {
-    if (typeof myVar === 'string') {
-        await AsyncStorage.setItem(key, value);
-    } else {
-        const jsonValue = JSON.stringify(value);
+  if (typeof myVar === "string") {
+    await AsyncStorage.setItem(key, value);
+  } else {
+    const jsonValue = JSON.stringify(value);
 
-        await AsyncStorage.setItem(key, jsonValue);
-    }
+    await AsyncStorage.setItem(key, jsonValue);
+  }
 }
 
 export async function getItem(key) {
-    const value = await AsyncStorage.getItem(key);
+  const value = await AsyncStorage.getItem(key);
 
-    try {
-        return JSON.parse(value);
-    } catch (error) {
-        return value;
-    }
+  try {
+    return JSON.parse(value);
+  } catch (error) {
+    return value;
+  }
 }
 
 export async function removeItem(key) {
-    await AsyncStorage.removeItem(key);
+  await AsyncStorage.removeItem(key);
 }
 
 export async function getDocustreams() {
-    const storedDocustreams = await getItem('docustreams');
-    return storedDocustreams || [];
+  const storedDocustreams = await getItem("docustreams");
+  return storedDocustreams || [];
 }
 
 export async function setDocustreams(value) {
-    await setItem('docustreams', value);
+  await setItem("docustreams", value);
 }
 
 export async function removeDocustreams() {
-    await removeItem('docustreams');
+  await removeItem("docustreams");
 }
 
 export async function setCustomerDetail(value) {
-    await setItem('customerDetail', value);
+  await setItem("customerDetail", value);
 }
 
 export async function getCustomerDetail() {
-    return getItem('customerDetail');
+  return getItem("customerDetail");
 }
 
 export async function removeCustomerDetail() {
-    await removeItem('customerDetail');
+  await removeItem("customerDetail");
 }
 
 export async function setNewCustomer(value) {
-    await setItem('newCustomer', value);
+  await setItem("newCustomer", value);
 }
 
 export async function getNewCustomer() {
-    return getItem('newCustomer');
+  return getItem("newCustomer");
 }
 
 export async function removeNewCustomer() {
-    await removeItem('newCustomer');
+  await removeItem("newCustomer");
 }
 
 export async function setPatientDetail(value) {
-    await setItem('patientDetail', value);
+  await setItem("patientDetail", value);
 }
 
 export async function getPatientDetail() {
-    return getItem('patientDetail');
+  return getItem("patientDetail");
 }
 
 export async function removePatientDetail() {
-    await removeItem('patientDetail');
+  await removeItem("patientDetail");
 }
 
 export async function setNewPatient(value) {
-    await setItem('newPatient', value);
+  await setItem("newPatient", value);
 }
 
 export async function getNewPatient() {
-    return getItem('newPatient');
+  return getItem("newPatient");
 }
 
 export async function removeNewPatient() {
-    await removeItem('newPatient');
+  await removeItem("newPatient");
 }
 
 export async function setKreativeIdToken(value) {
-    await setItem('kreativeIdToken', value);
+  await setItem("kreativeIdToken", value);
 }
 
 export async function getKreativeIdToken() {
-    return getItem('kreativeIdToken');
+  return getItem("kreativeIdToken");
 }
 
 export async function removeKreativeIdToken() {
-    await removeItem('kreativeIdToken');
+  await removeItem("kreativeIdToken");
 }
 
 export async function setAccount(value) {
-    await setItem('account', value);
+  await setItem("account", value);
 }
 
 export async function getAccount() {
-    return getItem('account');
+  return getItem("account");
 }
 
 export async function removeAccount() {
-    await removeItem('account');
+  await removeItem("account");
 }
 
 export async function getCurrentUser() {
-    return getItem('currentUser');
+  return getItem("currentUser");
 }
 
 export async function setCurrentUser(value) {
-    await setItem('currentUser', value);
+  await setItem("currentUser", value);
 }
 
 export async function removeCurrentUser() {
-    await removeItem('currentUser');
+  await removeItem("currentUser");
 }
 
 export async function getClinic() {
-    return getItem('clinic');
+  return getItem("clinic");
 }
 
 export async function setClinic(value) {
-    await setItem('clinic', value);
+  await setItem("clinic", value);
 }
 
 export async function removeClinic() {
-    await removeItem('clinic');
+  await removeItem("clinic");
 }
 
 export async function setTranscriptProps(value) {
-    await setItem('transcriptProps', value);
+  await setItem("transcriptProps", value);
 }
 
 export async function getTranscriptProps() {
-    return getItem('transcriptProps');
+  return getItem("transcriptProps");
 }
 
 export async function setDocustreamDetails(value) {
-    await setItem('docustreamDetails', value);
+  await setItem("docustreamDetails", value);
 }
 
 export async function getDocustreamDetails() {
-    return getItem('docustreamDetails');
+  return getItem("docustreamDetails");
 }
 
 export async function setRecordDocustreamProps(value) {
-    await setItem('recordDocustreamProps', value);
+  await setItem("recordDocustreamProps", value);
 }
 
 export async function getRecordDocustreamProps() {
-    return getItem('recordDocustreamProps');
+  return getItem("recordDocustreamProps");
 }
 
 export async function removeRecordDocustreamProps() {
-    await removeItem('recordDocustreamProps');
+  await removeItem("recordDocustreamProps");
 }
 
 export async function getDocustreamRecordings() {
-    return getItem('docustreamRecordings');
+  return getItem("docustreamRecordings");
 }
 
 export async function addDocustreamRecording(docustreamId, recordingData) {
-    const docustreamRecordings = await getDocustreamRecordings();
+  const docustreamRecordings = await getDocustreamRecordings();
 
-    const newDocustreamRecordings = docustreamRecordings ? {
-        ...docustreamRecordings,
-        [docustreamId]: [
-            ...(docustreamRecordings[docustreamId] || []),
-            recordingData
-        ]
-    } : {
-        [docustreamId]: [recordingData]
-    };
+  const newDocustreamRecordings = docustreamRecordings ? {
+    ...docustreamRecordings,
+    [docustreamId]: [
+      ...(docustreamRecordings[docustreamId] || []),
+      recordingData
+    ]
+  } : {
+    [docustreamId]: [recordingData]
+  };
 
-    await setItem('docustreamRecordings', newDocustreamRecordings);
+  await setItem("docustreamRecordings", newDocustreamRecordings);
 }
 
 export async function removeDocustreamRecordings(docustreamId) {
-    const docustreamRecordings = await getDocustreamRecordings();
+  const docustreamRecordings = await getDocustreamRecordings();
 
-    if (docustreamRecordings?.[docustreamId]) {
-        const removedRecordingData = docustreamRecordings[docustreamId];
-        delete docustreamRecordings[docustreamId];
+  if (docustreamRecordings?.[docustreamId]) {
+    const removedRecordingData = docustreamRecordings[docustreamId];
+    delete docustreamRecordings[docustreamId];
 
-        await setItem('docustreamRecordings', docustreamRecordings);
+    await setItem("docustreamRecordings", docustreamRecordings);
 
-        for (const {
-            uri,
-        } of removedRecordingData) {
-            await FileSystem.deleteAsync(uri);
-        }
+    for (const {
+      uri,
+    } of removedRecordingData) {
+      await FileSystem.deleteAsync(uri);
     }
+  }
 }
 
 export async function removeDocustreamRecording(docustreamId, index) {
-    const docustreamRecordings = await getDocustreamRecordings();
+  const docustreamRecordings = await getDocustreamRecordings();
 
-    if (docustreamRecordings?.[docustreamId]) {
-        docustreamRecordings[docustreamId].splice(index, 1);
+  if (docustreamRecordings?.[docustreamId]) {
+    docustreamRecordings[docustreamId].splice(index, 1);
 
-        await setItem('docustreamRecordings', docustreamRecordings);
-    }
+    await setItem("docustreamRecordings", docustreamRecordings);
+  }
 }
 
 export async function setSubmitDocustreamProps(value) {
-    await setItem('submitDocustreamProps', value);
+  await setItem("submitDocustreamProps", value);
 }
 
 export async function getSubmitDocustreamProps() {
-    return getItem('submitDocustreamProps');
+  return getItem("submitDocustreamProps");
 }

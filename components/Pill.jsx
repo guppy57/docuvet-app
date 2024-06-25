@@ -1,6 +1,6 @@
-import { View } from 'react-native';
-import Text from './SexyText';
-import FontLoader from './FontLoader';
+import { View } from "react-native";
+import Text from "./SexyText";
+import FontLoader from "./FontLoader";
 
 // IconType here is an icon from phosphor
 export default function Pill({ text, color, textColor, IconType }) {
@@ -12,9 +12,9 @@ export default function Pill({ text, color, textColor, IconType }) {
           borderRadius: 8,
           paddingHorizontal: 8,
           paddingVertical: 4,
-          flexDirection: 'row',
-          alignItems: 'center',
-          alignSelf: 'flex-start',
+          flexDirection: "row",
+          alignItems: "center",
+          alignSelf: "flex-start",
           marginRight: 4,
         }}
       >

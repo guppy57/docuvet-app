@@ -1,27 +1,27 @@
 import {
-    getPatients,
-    getSpecies
-} from '../api/docuvet';
-import { sortBy } from 'lodash';
+  getPatients,
+  getSpecies
+} from "../api/docuvet";
+import { sortBy } from "lodash";
 
 async function patientsQueryFn() {
-    const { patients } = await getPatients();
+  const { patients } = await getPatients();
 
-    return sortBy(patients, ['name']);
+  return sortBy(patients, ["name"]);
 }
 
 export const patientsQuery = {
-    queryKey: ['patientsQuery'],
-    queryFn: patientsQueryFn,
+  queryKey: ["patientsQuery"],
+  queryFn: patientsQueryFn,
 };
 
 async function speciesQueryFn() {
-    const { species } = await getSpecies();
+  const { species } = await getSpecies();
 
-    return sortBy(species, ['name']);
+  return sortBy(species, ["name"]);
 }
 
 export const speciesQuery = {
-    queryKey: ['speciesQuery'],
-    queryFn: speciesQueryFn,
+  queryKey: ["speciesQuery"],
+  queryFn: speciesQueryFn,
 };
