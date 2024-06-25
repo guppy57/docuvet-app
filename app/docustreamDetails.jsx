@@ -44,6 +44,7 @@ import AudioFileManager from "../components/docustreams/AudioFileManager";
 import EditDocuStream from "../components/docustreams/EditDocustream";
 import ProviderTagSkeleton from "../components/ProviderTagSkeleton.jsx";
 import * as Haptics from "expo-haptics";
+import Summary from "../components/docustreams/Summary.jsx";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -471,46 +472,7 @@ export default function DocuStreamDetails() {
                   </View>
                 )}
             </SectionedInfoCard>
-            <SectionedInfoCard style={{ marginBottom: 12 }}>
-              <View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "start",
-                  }}
-                >
-                  <Sparkle color="rgba(255, 255, 255, 0.77)" weight="bold" size={16} />
-                  <Text
-                    type="Medium"
-                    style={{
-                      color: "rgba(255, 255, 255, 0.77)",
-                      fontSize: 16,
-                      marginBottom: 4,
-                      letterSpacing: -0.3,
-                      marginLeft: 6,
-                    }}
-                  >
-                    Summary
-                  </Text>
-                </View>
-                <Text
-                  type="Medium"
-                  style={{
-                    color: "white",
-                    fontSize: 16.5,
-                    letterSpacing: -0.2,
-                    marginBottom: 4,
-                  }}
-                >
-                  {(docustream.summary && (docustream.summary !== "" || docustream.summary !== "NA")) ? (
-                    docustream.summary
-                  ) : (
-                    "Unavailable for this Docustream"
-                  )}
-                </Text>
-              </View>
-            </SectionedInfoCard>
+            <Summary summary={docustream.summary} style={{ marginBottom: 12 }} />
             <View style={{ marginBottom: 12 }}>
               <AudioFileManager
                 docustreamId={docustream.id}
