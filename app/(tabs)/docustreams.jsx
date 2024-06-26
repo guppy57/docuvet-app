@@ -214,7 +214,6 @@ export default function Docustreams() {
                     startTime={docuStream.start_time}
                     timeUploaded={docuStream.time_uploaded}
                     length={docuStream.length}
-                    apptTypeTitle={docuStream.appointment_type.title}
                     status={docuStream.status}
                     alignRow={"start"}
                   />
@@ -223,26 +222,26 @@ export default function Docustreams() {
             {isSuccess &&
               data &&
               docustreamsByStatus[GENERATING].length === 0 && (
-                <View
+              <View
+                style={{
+                  paddingHorizontal: 16,
+                  paddingTop: pTop,
+                  paddingBottom: pBottom,
+                }}
+              >
+                <Text
+                  type="Medium"
                   style={{
-                    paddingHorizontal: 16,
-                    paddingTop: pTop,
-                    paddingBottom: pBottom,
+                    fontSize: 18,
+                    color: "rgba(0,0,0,0.7)",
+                    marginTop: 16,
                   }}
                 >
-                  <Text
-                    type="Medium"
-                    style={{
-                      fontSize: 18,
-                      color: "rgba(0,0,0,0.7)",
-                      marginTop: 16,
-                    }}
-                  >
                     No Docustreams are currently generating in your pipeline for{" "}
-                    {date.toDateString()}. Start a new recording!
-                  </Text>
-                </View>
-              )}
+                  {date.toDateString()}. Start a new recording!
+                </Text>
+              </View>
+            )}
             <View
               style={{
                 flexDirection: "row",
@@ -314,7 +313,6 @@ export default function Docustreams() {
                       startTime={docuStream.start_time}
                       timeUploaded={docuStream.time_uploaded}
                       length={docuStream.length}
-                      apptTypeTitle={docuStream.appointment_type.title}
                       status={docuStream.status}
                       alignRow={"start"}
                     />
@@ -415,7 +413,6 @@ export default function Docustreams() {
                       startTime={docuStream.start_time}
                       timeUploaded={docuStream.time_uploaded}
                       length={docuStream.length}
-                      apptTypeTitle={docuStream.appointment_type.title}
                       status={docuStream.status}
                       alignRow={"start"}
                     />
@@ -426,27 +423,27 @@ export default function Docustreams() {
             {isSuccess &&
               data &&
               docustreamsByStatus[COMPLETED].length === 0 && (
-                <View
+              <View
+                style={{
+                  paddingHorizontal: 16,
+                  paddingTop: pTop,
+                  paddingBottom: pBottom,
+                }}
+              >
+                <Text
+                  type="Medium"
                   style={{
-                    paddingHorizontal: 16,
-                    paddingTop: pTop,
-                    paddingBottom: pBottom,
+                    fontSize: 18,
+                    color: "rgba(0,0,0,0.7)",
+                    marginTop: 16,
                   }}
                 >
-                  <Text
-                    type="Medium"
-                    style={{
-                      fontSize: 18,
-                      color: "rgba(0,0,0,0.7)",
-                      marginTop: 16,
-                    }}
-                  >
                     No Docustreams have been marked complete for{" "}
-                    {date.toDateString()}. Submit a new recording or take a
+                  {date.toDateString()}. Submit a new recording or take a
                     break!
-                  </Text>
-                </View>
-              )}
+                </Text>
+              </View>
+            )}
           </KeyboardAwareScrollView>
         )}
       </View>

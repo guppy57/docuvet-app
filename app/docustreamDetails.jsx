@@ -20,7 +20,6 @@ import {
   ArrowLineLeft,
   SealQuestion,
   CaretLeft,
-  Sparkle,
 } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import { SPECIES } from "../constants/species";
@@ -201,86 +200,55 @@ export default function DocuStreamDetails() {
             </Text>
             <View
               style={{
-                marginTop: 0,
-                marginBottom: 12,
                 flexDirection: "row",
-                alignItems: "baseline",
-                justifyContent: "start",
-                flexWrap: "wrap",
+                alignItems: "center",
+                marginTop: 16,
+                marginBottom: 12,
               }}
             >
               <Text
                 style={{
-                  letterSpacing: -0.5,
                   fontSize: 18,
                   color: "#DDDDDD",
                 }}
               >
-                for{" "}
+                  by
               </Text>
-              <Text
-                type="Medium"
-                style={{
-                  fontSize: 18,
-                  color: "white",
-                  marginTop: 8,
-                  letterSpacing: -0.3,
-                }}
-              >
-                {docustream.appointment_type.title}{" "}
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginTop: 6,
-                }}
-              >
-                <Text
+              {provider ? (
+                <View
                   style={{
-                    fontSize: 18,
-                    color: "#DDDDDD",
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
                   }}
                 >
-                  by
-                </Text>
-                {provider ? (
-                  <View
+                  <Image
+                    source={{ uri: provider.profilePicture }}
                     style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
+                      width: 24,
+                      height: 24,
+                      marginLeft: 5,
+                      marginRight: 4,
+                      borderRadius: 100,
+                    }}
+                  />
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 18,
+                      color: "white",
+                      letterSpacing: -0.3,
                     }}
                   >
-                    <Image
-                      source={{ uri: provider.profilePicture }}
-                      style={{
-                        width: 24,
-                        height: 24,
-                        marginLeft: 5,
-                        marginRight: 4,
-                        borderRadius: 100,
-                      }}
-                    />
-                    <Text
-                      type="Medium"
-                      style={{
-                        fontSize: 18,
-                        color: "white",
-                        letterSpacing: -0.3,
-                      }}
-                    >
-                      {provider.prefix == "Dr." ? "Dr. " : ""}
-                      {provider.firstName + " " + provider.lastName}
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={{ marginLeft: 5 }}>
-                    <ProviderTagSkeleton />
-                  </View>
-                )}
-              </View>
+                    {provider.prefix == "Dr." ? "Dr. " : ""}
+                    {provider.firstName + " " + provider.lastName}
+                  </Text>
+                </View>
+              ) : (
+                <View style={{ marginLeft: 5 }}>
+                  <ProviderTagSkeleton />
+                </View>
+              )}
             </View>
             <SectionedInfoCard style={{ marginBottom: 12, marginTop: 12 }}>
               <View
