@@ -18,6 +18,8 @@ function FormattedText({ text }) {
   }
 
   const newText = text.split("\n").map((str, index) => {
+    if (!str.includes(":") || str === "") return null;
+
     const label = str.split(":")[0].replace("_", " ");
 
     let textColor = FORREST;
