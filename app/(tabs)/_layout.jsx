@@ -3,8 +3,8 @@ import { Tabs } from "expo-router";
 import {
   AddressBook,
   Bell,
-  Spinner,
-  Tray,
+  SpeakerHigh,
+  FlagCheckered,
 } from "phosphor-react-native";
 import { Image } from "react-native";
 import Recorder from "../../components/Recorder";
@@ -39,7 +39,7 @@ export default function TabsLayout() {
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
-            <Tray
+            <SpeakerHigh
               {...{
                 ...TAB_ICON_PROPS,
                 color: chooseColor(focused),
@@ -53,7 +53,7 @@ export default function TabsLayout() {
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
-            <Spinner
+            <FlagCheckered
               {...{
                 ...TAB_ICON_PROPS,
                 color: chooseColor(focused),
