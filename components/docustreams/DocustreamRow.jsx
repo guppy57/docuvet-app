@@ -29,7 +29,6 @@ export default function DocustreamRow({
   startTime,
   timeUploaded,
   length,
-  apptTypeTitle,
   status,
   hasOfflineEdits,
   isOpen,
@@ -158,22 +157,6 @@ export default function DocustreamRow({
                 />
               )}
             </View>
-            {apptTypeTitle && (
-              <Text
-                type="Bold"
-                style={{
-                  fontSize: 16,
-                  color: FORREST,
-                  fontWeight: "600",
-                  marginTop: 6,
-                }}
-              >
-                <Text type="Regular" style={{ color: "#6D6C6D" }}>
-                  for
-                </Text>
-                {` ${apptTypeTitle}`}
-              </Text>
-            )}
           </View>
         </View>
         <View

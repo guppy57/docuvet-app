@@ -172,7 +172,7 @@ export default function Notes() {
                   }}
                 >
                   <Text type="Bold" style={{ fontSize: 24 }}>
-                    {data.docuStream.appointment_type.title}
+                    Medical Record
                   </Text>
                   {showCopy ? (
                     <Pressable
