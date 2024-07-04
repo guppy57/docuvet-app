@@ -1,10 +1,11 @@
+import _ from "lodash";
 import { router, useLocalSearchParams } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
 import { getDSFields } from "../api/docuvet";
-import { X, Copy, Check } from "phosphor-react-native";
+import { X, Copy, Check, CaretDown } from "phosphor-react-native";
 import { DEEPOCEAN } from "../constants/colors";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
@@ -13,6 +14,9 @@ import Handlebar from "../components/Handlebar";
 import NotesSkeleton from "../components/docustreams/NotesSkeleton";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
+import { getTemplates } from "../api/docuvet";
+import RNPickerSelect from "react-native-picker-select";
+import TemplateRenderer from "../components/docustreams/TemplateRenderer";
 
 function Field({ field }) {
   return (
@@ -67,6 +71,8 @@ export default function Notes() {
   const { docustreamId } = useLocalSearchParams();
   const [clipboardText, setClipboardText] = useState("");
   const [showCopy, setShowCopy] = useState(true);
+  const [selectedTemplateIndex, setSelectedTemplateIndex] = useState(null);
+  const [template, setTemplate] = useState(null);
 
   const { data, isPending, isSuccess } = useQuery({
     queryKey: ["docustreamFieldsAndDetails", docustreamId],
@@ -89,6 +95,26 @@ export default function Notes() {
       return { docustreamFields, docuStream };
     },
   });
+
+  const templatesData = useQuery({
+    queryKey: ["templates"],
+    queryFn: async () =>  await getTemplates(),
+  });
+
+  const sortedTemplates = useMemo(() => {
+    if (templatesData.isSuccess && templatesData.data) {
+      return _.sortBy(templatesData.data.templates, ["title"]);
+    }
+
+    return [];
+  }, [templatesData]); 
+
+  useEffect(() => {
+    if (templatesData.isSuccess && templatesData.data && !template) {
+      setSelectedTemplateIndex(0);
+      setTemplate(sortedTemplates[0].template);
+    }
+  }, [templatesData, sortedTemplates, template]);
 
   return (
     <FontLoader>
@@ -142,73 +168,103 @@ export default function Notes() {
               />
             </Pressable>
           </View>
-          {isPending && <NotesSkeleton />}
-          {isSuccess && data && (
+          {isPending && !template && <NotesSkeleton />}
+          {isSuccess && template && data && (
             <View>
-              <PatientTag
-                name={
-                  data.docuStream.patient
-                    ? data.docuStream.patient.name
-                    : data.docuStream.inferred_patient_name
-                }
-                species={
-                  data.docuStream.patient
-                    ? data.docuStream.patient.species.name
-                    : data.docuStream.inferred_patient_species
-                }
-                icon_int={
-                  data.docuStream.patient
-                    ? data.docuStream.patient.icon_int
-                    : null
-                }
-              />
-              <View style={{ marginTop: 24, marginBottom: 100 }}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    marginBottom: 16,
-                  }}
-                >
-                  <Text type="Bold" style={{ fontSize: 24 }}>
-                    Medical Record
-                  </Text>
-                  {showCopy ? (
-                    <Pressable
-                      onPress={async () => {
-                        await Clipboard.setStringAsync(clipboardText);
-                        await Haptics.notificationAsync(
-                          Haptics.NotificationFeedbackType.Success,
-                        );
-                        setShowCopy(false);
-                      }}
-                      style={{ padding: 4 }}
-                    >
-                      <Copy
-                        size={22}
-                        color={"#5B5A5B"}
-                        style={{ marginRight: 4 }}
-                      />
-                    </Pressable>
-                  ) : (
-                    <View style={{ padding: 4 }}>
-                      <Check
-                        size={22}
-                        color={"#5B5A5B"}
-                        style={{ marginRight: 4 }}
-                      />
-                    </View>
-                  )}
-                </View>
-                <ScrollView>
-                  <View style={{ flex: 1, paddingBottom: 300 }}>
-                    {data.docustreamFields.map((field, index) => {
-                      return <Field key={index} field={field} />;
-                    })}
+              <View 
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                }}>
+                <PatientTag
+                  name={
+                    data.docuStream.patient
+                      ? data.docuStream.patient.name
+                      : data.docuStream.inferred_patient_name
+                  }
+                  species={
+                    data.docuStream.patient
+                      ? data.docuStream.patient.species.name
+                      : data.docuStream.inferred_patient_species
+                  }
+                  icon_int={
+                    data.docuStream.patient
+                      ? data.docuStream.patient.icon_int
+                      : null
+                  }
+                />
+                {showCopy ? (
+                  <Pressable
+                    onPress={async () => {
+                      await Clipboard.setStringAsync(clipboardText);
+                      await Haptics.notificationAsync(
+                        Haptics.NotificationFeedbackType.Success,
+                      );
+                      setShowCopy(false);
+                    }}
+                    style={{ padding: 4 }}
+                  >
+                    <Copy
+                      size={22}
+                      color={"#5B5A5B"}
+                      style={{ marginRight: 4 }}
+                    />
+                  </Pressable>
+                ) : (
+                  <View style={{ padding: 4 }}>
+                    <Check
+                      size={22}
+                      color={"#5B5A5B"}
+                      style={{ marginRight: 4 }}
+                    />
                   </View>
-                </ScrollView>
+                )}
               </View>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "start", marginTop: 18, marginBottom: 16 }}>
+                <RNPickerSelect
+                  placeholder={{ label: "Choose a template", value: null }}
+                  style={{
+                    placeholder: {
+                      color: "rgba(0,0,0,0.5)",
+                    },
+                    inputIOS: {
+                      fontSize: 18,
+                      borderRadius: 8,
+                      color: "black",
+                      fontFamily: "Satoshi-Bold",
+                    },
+                    inputAndroid: {
+                      fontSize: 18,
+                      borderRadius: 8,
+                      color: "black",
+                      placeholderColor: "rgba(0,0,0,0.5)",
+                      fontFamily: "Satoshi-Bold",
+                    }
+                  }}
+                  onValueChange={(value) => {
+                    setTemplate(sortedTemplates[value].template);
+                    setSelectedTemplateIndex(value);
+                  }}
+                  items={sortedTemplates?.map(({ title }, index) => ({ label: title, value: index }))}
+                  value={selectedTemplateIndex}
+                  useNativeAndroidPickerStyle={false}
+                  
+                />
+                <CaretDown size={22} color={"#5B5A5B"} style={{ marginLeft: 4 }} />
+              </View>
+              <ScrollView>
+                <View style={{ flex: 1, paddingBottom: 300 }}>
+                  {/* {data.docustreamFields.map((field, index) => {
+                    return <Field key={index} field={field} />;
+                  })} */}
+                  <TemplateRenderer 
+                    renderingMode="inDocustream" 
+                    templateContent={template} 
+                    docustreamFields={data?.docustreamFields}
+                  />
+                </View>
+              </ScrollView>
             </View>
           )}
         </View>
