@@ -137,13 +137,17 @@ export async function getPatients() {
   });
 }
 
-export async function getAppointmentTypes() {
+export async function getFields() {
   return tryRequest({
-    path: "/appointment_types",
+    path: "/fields",
     method: GET,
-    params: {
-      appointment_types_only: true,
-    },
+  });
+}
+
+export async function getTemplates() {
+  return tryRequest({
+    path: "/templates?with_content=true",
+    method: GET,
   });
 }
 
