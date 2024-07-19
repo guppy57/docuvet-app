@@ -33,7 +33,7 @@ export default function Email() {
     elevation: 7,
   };
 
-  const { data, isPending, isSuccess } = useQuery({
+  const { data, isSuccess, isPending } = useQuery({
     queryKey: ["docustreamEmailAndDetails", docustreamId],
     queryFn: async () => {
       const docuStream = await getDocustreamDetails();
