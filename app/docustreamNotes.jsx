@@ -4,9 +4,8 @@ import { View, Pressable, ScrollView } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSFields } from "../api/docuvet";
+import { getDSFields, getScoreForDocustream } from "../api/docuvet";
 import { X, Copy, Check, CaretDown } from "phosphor-react-native";
-import { DEEPOCEAN } from "../constants/colors";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import PatientTag from "../components/docustreams/PatientTag";
@@ -17,55 +16,7 @@ import * as Haptics from "expo-haptics";
 import { getTemplates } from "../api/docuvet";
 import RNPickerSelect from "react-native-picker-select";
 import TemplateRenderer from "../components/docustreams/TemplateRenderer";
-
-function Field({ field }) {
-  return (
-    <View style={{ paddingBottom: 6 }}>
-      {field.format !== "One Line" && (
-        <View>
-          <Text
-            type="Bold"
-            style={{
-              letterSpacing: -0.05,
-              fontSize: 16,
-              color: DEEPOCEAN,
-              marginTop: 8,
-            }}
-          >
-            {field.title}
-          </Text>
-          <Text
-            style={{
-              marginTop: 6,
-              color: "#413f40",
-              fontSize: 15,
-            }}
-          >
-            {field.value.trim().replace(/\*/g, "-")}
-          </Text>
-        </View>
-      )}
-      {field.format === "One Line" && (
-        <View style={{ marginTop: 8 }}>
-          <Text>
-            <Text
-              type="Bold"
-              style={{
-                fontSize: 16,
-                color: DEEPOCEAN,
-              }}
-            >
-              {`${field.title}:`}{" "}
-            </Text>
-            <Text style={{ color: "#413f40", fontSize: 15 }}>
-              {field.value.trim().replace(/\*/g, "-")}
-            </Text>
-          </Text>
-        </View>
-      )}
-    </View>
-  );
-}
+import ScoringPanel from "../components/docustreams/ScoringPanel";
 
 export default function Notes() {
   const { docustreamId } = useLocalSearchParams();
@@ -99,6 +50,15 @@ export default function Notes() {
   const templatesData = useQuery({
     queryKey: ["templates"],
     queryFn: async () =>  await getTemplates(),
+  });
+
+  const scoreQuery = useQuery({
+    queryKey: ["score", docustreamId],
+    queryFn: async () => {
+      const data = await getScoreForDocustream(docustreamId);
+      console.log(data);
+      return data;
+    }
   });
 
   const sortedTemplates = useMemo(() => {
@@ -144,7 +104,7 @@ export default function Notes() {
                 textAlign: "center",
               }}
             >
-              AI Notes
+              Notes
             </Text>
             <Pressable
               style={{
@@ -194,32 +154,39 @@ export default function Notes() {
                       : null
                   }
                 />
-                {showCopy ? (
-                  <Pressable
-                    onPress={async () => {
-                      await Clipboard.setStringAsync(clipboardText);
-                      await Haptics.notificationAsync(
-                        Haptics.NotificationFeedbackType.Success,
-                      );
-                      setShowCopy(false);
-                    }}
-                    style={{ padding: 4 }}
-                  >
-                    <Copy
-                      size={22}
-                      color={"#5B5A5B"}
-                      style={{ marginRight: 4 }}
-                    />
-                  </Pressable>
-                ) : (
-                  <View style={{ padding: 4 }}>
-                    <Check
-                      size={22}
-                      color={"#5B5A5B"}
-                      style={{ marginRight: 4 }}
-                    />
-                  </View>
-                )}
+                <View style={{ flexDirection: "row", alignItems: "center" }}>
+                  {scoreQuery.isSuccess && scoreQuery.data && (
+                    <View style={{ paddingRight: 8 }}>
+                      <ScoringPanel docustreamId={docustreamId} score={scoreQuery.data?.score} />
+                    </View>
+                  )}
+                  {showCopy ? (
+                    <Pressable
+                      onPress={async () => {
+                        await Clipboard.setStringAsync(clipboardText);
+                        await Haptics.notificationAsync(
+                          Haptics.NotificationFeedbackType.Success,
+                        );
+                        setShowCopy(false);
+                      }}
+                      style={{ padding: 4 }}
+                    >
+                      <Copy
+                        size={22}
+                        color={"#5B5A5B"}
+                        style={{ marginRight: 4 }}
+                      />
+                    </Pressable>
+                  ) : (
+                    <View style={{ padding: 4 }}>
+                      <Check
+                        size={22}
+                        color={"#5B5A5B"}
+                        style={{ marginRight: 4 }}
+                      />
+                    </View>
+                  )}
+                </View>
               </View>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "start", marginTop: 18, marginBottom: 16 }}>
                 <RNPickerSelect

@@ -9,7 +9,6 @@ export default function TemplateRenderer({
   templateContent,
   docustreamFields,
 }) {
-  console.log(templateContent);
   const fieldsData = useQuery({
     queryKey: ["fields"],
     queryFn: async () => await getFields(),

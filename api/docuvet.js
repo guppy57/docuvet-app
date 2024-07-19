@@ -270,3 +270,18 @@ export async function deleteDocustreamAudio(docustreamId) {
     method: DELETE,
   });
 }
+
+export async function getScoreForDocustream(docustreamId) {
+  return tryRequest({
+    path: `/docustreams/${docustreamId}/score`,
+    method: GET,
+  });
+}
+
+export async function setScoreForDocustream(docustreamId, score) {
+  return tryRequest({
+    path: `/docustreams/${docustreamId}/score`,
+    method: POST,
+    data: { score },
+  });
+}
