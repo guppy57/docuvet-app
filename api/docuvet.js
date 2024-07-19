@@ -9,7 +9,7 @@ import * as Sentry from "@sentry/react-native";
 //const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com";
 
 // prod
-const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com";
+const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
