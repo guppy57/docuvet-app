@@ -6,10 +6,9 @@ import { GET, POST, PUT, DELETE } from "../constants/http-methods";
 import * as Sentry from "@sentry/react-native";
 
 // dev
-//const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com";
+//const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com/api";
 
-// prod
-const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com";
+const DOCUVET_API_URL = 'https://docuvet-api-us.kreativeusa.com/api';
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
@@ -137,13 +136,17 @@ export async function getPatients() {
   });
 }
 
-export async function getAppointmentTypes() {
+export async function getFields() {
   return tryRequest({
-    path: "/appointment_types",
+    path: "/fields",
     method: GET,
-    params: {
-      appointment_types_only: true,
-    },
+  });
+}
+
+export async function getTemplates() {
+  return tryRequest({
+    path: "/templates?with_content=true",
+    method: GET,
   });
 }
 
@@ -264,5 +267,20 @@ export async function deleteDocustreamAudio(docustreamId) {
   return tryRequest({
     path: `/docustreams/${docustreamId}/audio`,
     method: DELETE,
+  });
+}
+
+export async function getScoreForDocustream(docustreamId) {
+  return tryRequest({
+    path: `/docustreams/${docustreamId}/score`,
+    method: GET,
+  });
+}
+
+export async function setScoreForDocustream(docustreamId, score) {
+  return tryRequest({
+    path: `/docustreams/${docustreamId}/score`,
+    method: POST,
+    data: { score },
   });
 }

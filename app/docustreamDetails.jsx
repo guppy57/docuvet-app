@@ -504,7 +504,7 @@ export default function DocuStreamDetails() {
                     letterSpacing: -0.3,
                   }}
                 >
-                  View AI-powered notes
+                  View medical record notes
                 </Text>
                 <ArrowRight size={18} color="white" />
               </Pressable>

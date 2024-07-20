@@ -5,7 +5,7 @@ import ReadMore from "@fawazahmed/react-native-read-more";
 
 
 export default function Summary({ summary, style }) {
-  const trueSummary = summary && (summary !== "" || summary !== "NA") ? summary : "Unavailable for this Docustream";
+  const trueSummary = (summary !== "NA") ? summary : "Unavailable for this Docustream";
 
   return (
     <SectionedInfoCard style={style}>
