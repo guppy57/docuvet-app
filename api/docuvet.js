@@ -6,10 +6,10 @@ import { GET, POST, PUT, DELETE } from "../constants/http-methods";
 import * as Sentry from "@sentry/react-native";
 
 // dev
-const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com/api";
+//const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com/api";
 
 // prod
-//const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
+const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
