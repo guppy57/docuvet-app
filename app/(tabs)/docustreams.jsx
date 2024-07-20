@@ -302,6 +302,7 @@ export default function Docustreams() {
                       await Haptics.impactAsync(
                         Haptics.ImpactFeedbackStyle.Rigid,
                       );
+                      console.log(docuStream)
                       setDocustreamDetails(docuStream).then(() => {
                         router.push("../docustreamDetails");
                       });

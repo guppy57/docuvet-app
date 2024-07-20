@@ -7,48 +7,28 @@ import { getDSTranscript } from "../api/docuvet";
 import { X } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
-import { FORREST, DEEPOCEAN } from "../constants/colors";
 import PatientTag from "../components/docustreams/PatientTag";
 import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-
-function FormattedText({ text }) {
-  if (text === "" || text === "No audio transcript available") {
-    return <Text style={{ fontSize: 16, color: "#6d6c6d" }}>No audio transcript available.</Text>;
-  }
-
-  const newText = text.split("\n").map((str, index) => {
-    if (!str.includes(":") || str === "") return null;
-
-    const label = str.split(":")[0].replace("_", " ");
-
-    let textColor = FORREST;
-        
-    if (label.includes("1")) textColor = DEEPOCEAN;
-
-    return (
-      <Text key={index} style={{ marginBottom: 16, fontSize: 17, color: textColor }}>
-        <Text type="Bold">{`${label}:`}</Text>
-        {str.split(":")[1]}
-      </Text>
-    );
-  });
-
-  return newText;
-}
+import RenderTranscript from "../components/docustreams/RenderTranscript";
+import { getAccount } from "../api/id";
 
 export default function Transcript() {
   const { docustreamId } = useLocalSearchParams();
 
-  const { data, isPending, isSuccess } = useQuery({
+  const { data, isSuccess, isLoading } = useQuery({
     queryKey: ["docustreamTranscriptAndDetails", docustreamId],
     queryFn: async () => {
       const docuStream = await getDocustreamDetails();
       const transcript = await getDSTranscript(docuStream.id);
+      const accountData = await getAccount();
+      const account = accountData.data.data;
 
-      return { transcript: transcript.transcript, docuStream };
+      return { transcript: transcript.transcript, docuStream, account };
     },
   });
+
+
 
   return (
     <FontLoader>
@@ -102,7 +82,7 @@ export default function Transcript() {
               />
             </Pressable>
           </View>
-          {isPending && <TranscriptSkeleton />}
+          {isLoading && <TranscriptSkeleton />}
           {isSuccess && data && (
             <View>
               <PatientTag
@@ -112,7 +92,13 @@ export default function Transcript() {
               />
               <ScrollView style={{ marginTop: 24 }}>
                 <View style={{ paddingBottom: 200 }}>
-                  <FormattedText text={data.transcript} />
+                  <RenderTranscript 
+                    docustreamId={data.docuStream.id}
+                    transcript={data.transcript}
+                    doctorSpeakerLabel={data.docuStream.doctor_speaker_label}
+                    doctorAvatar={data.account.profilePicture}
+                    doctorFullName={`${data.account.firstName} ${data.account.lastName}`}
+                  />
                 </View>
               </ScrollView>
             </View>

@@ -39,6 +39,7 @@ export default function Login() {
     }
 
     const signinData = await signin(email.toLowerCase(), password);
+    console.log(signinData);
     const { error } = signinData;
 
     if (error) {
