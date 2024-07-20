@@ -6,10 +6,10 @@ import { GET, POST, PUT, DELETE } from "../constants/http-methods";
 import * as Sentry from "@sentry/react-native";
 
 // dev
-//const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com/api";
+const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com/api";
 
 // prod
-const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
+//const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
 
 // TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
@@ -66,73 +66,6 @@ export async function tryRequest({ path, method, data, headers, params }) {
 export async function getCurrentUser() {
   return tryRequest({
     path: "/veterinarians/me",
-    method: GET,
-  });
-}
-
-export async function createCustomer(customer) {
-  return tryRequest({
-    path: "/customers",
-    method: POST,
-    data: customer,
-  });
-}
-
-export async function updateCustomer(customer) {
-  return tryRequest({
-    path: `/customers/${customer.id}`,
-    method: PUT,
-    data: customer,
-  });
-}
-
-export async function deleteCustomer(customerId) {
-  return tryRequest({
-    path: `/customers/${customerId}`,
-    method: DELETE,
-  });
-}
-
-export async function getCustomers() {
-  return tryRequest({
-    path: "/customers",
-    method: GET,
-  });
-}
-
-export async function getSpecies() {
-  return tryRequest({
-    path: "/species",
-    method: GET,
-  });
-}
-
-export async function updatePatient(patient) {
-  return tryRequest({
-    path: `/patients/${patient.id}`,
-    method: PUT,
-    data: patient,
-  });
-}
-
-export async function createPatient(patient) {
-  return tryRequest({
-    path: "/patients",
-    method: POST,
-    data: patient,
-  });
-}
-
-export async function deletePatient(patientId) {
-  return tryRequest({
-    path: `/patients/${patientId}`,
-    method: DELETE,
-  });
-}
-
-export async function getPatients() {
-  return tryRequest({
-    path: "/patients",
     method: GET,
   });
 }
