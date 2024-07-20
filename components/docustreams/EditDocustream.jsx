@@ -12,21 +12,17 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import FormInput from "../form/FormInput";
 import { UploadSimple } from "phosphor-react-native";
 import { getDocustreamDetails } from "../../utils/async-storage";
-import { FORREST, CHERRY } from "../../constants/colors";
+import { FORREST } from "../../constants/colors";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateDocustream } from "../../api/docuvet";
 import { setDocustreamDetails } from "../../utils/async-storage";
-import PatientSelectModal from "../PatientSelectModal";
-import PatientRow from "../PatientRow";
 import BottomSheet, { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import { Portal, PortalHost } from "@gorhom/portal";
-import { Stethoscope, ArrowRight } from "phosphor-react-native";
 import * as Haptics from "expo-haptics";
 
 export default function EditDocuStream({ children, parentOnSuccess }) {
   const [docustream, setDocustream] = useState(null);
   const [title, setTitle] = useState("");
-  const [selectedPatient, setSelectedPatient] = useState(null);
   const [invalidInputs, setInvalidInputs] = useState(new Set());
   const queryClient = useQueryClient();
   const windowHeight = Dimensions.get("window").height;
@@ -37,8 +33,6 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
       await updateDocustream({
         id: docustream.id,
         title,
-        patient_id: selectedPatient?.id,
-        is_updating_patient: true,
       }),
     onSuccess: async (data) => {
       await setDocustreamDetails(data?.docustream);
@@ -56,10 +50,6 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
     getDocustreamDetails().then((docustream) => {
       if (!docustream) {
         return;
-      }
-
-      if (docustream.patient_id !== null) {
-        setSelectedPatient(docustream.patient);
       }
 
       setDocustream(docustream);
@@ -89,8 +79,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
     return (
       invalidInputs.size > 0 ||
 			isPending ||
-			(title === docustream?.title &&
-				selectedPatient === docustream?.patient)
+			title === docustream?.title
     );
   };
 
@@ -191,111 +180,6 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                   textColor="black"
                   height={48}
                 />
-                <Text
-                  style={{
-                    fontSize: 16,
-                    letterSpacing: -0.2,
-                    marginBottom: 12,
-                    marginTop: 20,
-                    color: "rgba(0,0,0,0.7)",
-                  }}
-                >
-									Attached patient (optional)
-                </Text>
-                <PatientSelectModal
-                  setPatient={setSelectedPatient}
-                >
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      width: "100%",
-                      paddingHorizontal: 12,
-                      paddingVertical: 13,
-                      borderRadius: 8,
-                      backgroundColor: "rgba(0,0,0,0.04)",
-                      borderColor: "rgba(0,0,0,0.08)",
-                      borderWidth: 1,
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                    }}
-                  >
-                    {selectedPatient ? (
-                      <PatientRow
-                        patient={selectedPatient}
-                        showDivider={false}
-                        customerText={
-                          selectedPatient > 550
-                            ? "owned by "
-                            : ""
-                        }
-                        verticalPadding={0}
-                        disabled={true}
-                        style={{
-                          flex: 1,
-                          paddingRight: 8,
-                        }}
-                      />
-                    ) : (
-                      <View
-                        style={{
-                          flex: 1,
-                          flexDirection: "row",
-                          alignItems: "center",
-                        }}
-                      >
-                        <Stethoscope
-                          weight="bold"
-                          size={20}
-                          color="rgba(0,0,0,0.6)"
-                        />
-                        <Text
-                          style={{
-                            color: "rgba(0,0,0,0.6)",
-                            fontSize: 16,
-                            marginLeft: 8,
-                          }}
-                        >
-													Attach a patient
-                        </Text>
-                      </View>
-                    )}
-                    <ArrowRight
-                      size={20}
-                      color="rgba(0,0,0,0.6)"
-                    />
-                  </View>
-                </PatientSelectModal>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  {selectedPatient && (
-                    <Pressable
-                      style={{
-                        paddingVertical: 24,
-                        paddingHorizontal: 16,
-                      }}
-                      onPress={async () => {
-                        await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                        setSelectedPatient(null);
-                      }}
-                    >
-                      <Text
-                        type="Medium"
-                        style={{
-                          color: CHERRY,
-                          fontSize: 16,
-                          letterSpacing: -0.3,
-                        }}
-                      >
-												Unselect {selectedPatient?.name}
-                      </Text>
-                    </Pressable>
-                  )}
-                </View>
               </View>
               <Pressable
                 disabled={getDisabled()}
