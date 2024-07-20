@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Image,
   Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useNavigation } from "expo-router";
@@ -14,6 +15,8 @@ import {
   setRecordDocustreamProps,
   getDocustreams,
   setDocustreams,
+  removeDocustreamRecordings,
+  getDocustreamRecordings,
 } from "../utils/async-storage";
 import { updateDocustream, createDocustream } from "../api/docuvet";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
@@ -29,11 +32,12 @@ import {
 } from "@react-native-community/netinfo";
 import Loading from "./Loading";
 import BottomSheet, { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
-import SubmitDocustream from "./docustreams/SubmitDocustream";
 import Text from "./SexyText";
 import FontLoader from "./FontLoader";
 import Chance from "chance";
 import * as Haptics from "expo-haptics";
+import { submitDocustreamAudio } from "../api/docuvet";
+import { router } from "expo-router";
 
 const chance = new Chance();
 
@@ -101,6 +105,7 @@ export default function Recorder({ children, givenDocustream }) {
   const [recording, setRecording] = useState(null);
   const [initiateRecording, setInitiateRecording] = useState(false);
   const windowHeight = Dimensions.get("window").height;
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
@@ -400,19 +405,70 @@ export default function Recorder({ children, givenDocustream }) {
                         style={{ width: 100, height: 100 }}
                       />
                     </TouchableOpacity>
-                    <SubmitDocustream
-                      backdropOpacity={0.5}
-                      docustream={docustream}
-                      parentOnPress={async () => {
+                    <Pressable
+                      onPress={async () => {
                         if (recording) await stopRecording();
                         else await Haptics.selectionAsync();
-                      }}
-                      afterSubmit={() => {
+
+                        setIsSubmitting(true);
+
+                        const allRecordingData = await getDocustreamRecordings();
+                        const uris = allRecordingData[docustream.id]?.map(
+                          ({ uri }) => uri,
+                        );
+
+                        if (!uris) {
+                          router.push("/error");
+                          router.setParams({
+                            errorMessage: "No URIs found",
+                            referringPage: "SubmitDocustream.jsx modal",
+                          });
+                          return;
+                        }
+
+                        await updateDocustream({
+                          id: docustream.id,
+                        });
+                        const res = await submitDocustreamAudio(
+                          docustream.id,
+                          uris,
+                        );
+
+                        if (!res) {
+                          router.push("/error");
+                          router.setParams({
+                            errorMessage: "submitDocustreamAudio failed, aborting submission",
+                            referringPage: "SubmitDocustream.jsx modal",
+                          });
+                          return;
+                        }
+                        await removeDocustreamRecordings(docustream.id);
+
+                        Promise.all([
+                          queryClient.invalidateQueries({
+                            queryKey: ["inProgressDocustreamsQuery"],
+                          }),
+                          queryClient.invalidateQueries({
+                            queryKey: ["docustreamsPipelineQuery"],
+                          }),
+                        ]);
+
+                        router.push("(tabs)/docustreams");
+                        router.setParams({
+                          scrollToTopOfPipeline: true,
+                        });
+
                         recorderRef.current?.close();
+                        setIsSubmitting(false);
                       }}
                     >
-                      <CloudArrowUp weight='bold' size={28} color={FORREST} style={{ padding: 4 }} />
-                    </SubmitDocustream>
+                      {isSubmitting && (
+                        <ActivityIndicator size="small" color={FORREST} />
+                      )}
+                      {!isSubmitting && (
+                        <CloudArrowUp weight='bold' size={28} color={FORREST} style={{ padding: 4 }} />
+                      )}
+                    </Pressable>
                   </View>
                   <Text
                     type='Medium'
@@ -423,7 +479,7 @@ export default function Recorder({ children, givenDocustream }) {
                       textAlign: "center",
                     }}
                   >
-                                        Please state the Patient name and species before starting.
+                      Please state the Patient name and species before starting.
                   </Text>
                 </View>
               </View>
