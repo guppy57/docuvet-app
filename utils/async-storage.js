@@ -38,54 +38,6 @@ export async function removeDocustreams() {
   await removeItem("docustreams");
 }
 
-export async function setCustomerDetail(value) {
-  await setItem("customerDetail", value);
-}
-
-export async function getCustomerDetail() {
-  return getItem("customerDetail");
-}
-
-export async function removeCustomerDetail() {
-  await removeItem("customerDetail");
-}
-
-export async function setNewCustomer(value) {
-  await setItem("newCustomer", value);
-}
-
-export async function getNewCustomer() {
-  return getItem("newCustomer");
-}
-
-export async function removeNewCustomer() {
-  await removeItem("newCustomer");
-}
-
-export async function setPatientDetail(value) {
-  await setItem("patientDetail", value);
-}
-
-export async function getPatientDetail() {
-  return getItem("patientDetail");
-}
-
-export async function removePatientDetail() {
-  await removeItem("patientDetail");
-}
-
-export async function setNewPatient(value) {
-  await setItem("newPatient", value);
-}
-
-export async function getNewPatient() {
-  return getItem("newPatient");
-}
-
-export async function removeNewPatient() {
-  await removeItem("newPatient");
-}
-
 export async function setKreativeIdToken(value) {
   await setItem("kreativeIdToken", value);
 }

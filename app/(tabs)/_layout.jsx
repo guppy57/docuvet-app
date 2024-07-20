@@ -1,10 +1,10 @@
 import * as Haptics from "expo-haptics";
 import { Tabs } from "expo-router";
 import {
-  AddressBook,
   Bell,
   SpeakerHigh,
   FlagCheckered,
+  Heart,
 } from "phosphor-react-native";
 import { Image } from "react-native";
 import Recorder from "../../components/Recorder";
@@ -80,11 +80,11 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name='customersAndPatients'
+        name='support'
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
-            <AddressBook
+            <Heart
               {...{
                 ...TAB_ICON_PROPS,
                 color: chooseColor(focused),

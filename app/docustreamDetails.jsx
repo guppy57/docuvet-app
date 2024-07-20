@@ -288,51 +288,7 @@ export default function DocuStreamDetails() {
                   </Text>
                 </View>
               </View>
-              {docustream.patient ? (
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                  }}
-                >
-                  {createIconImage(
-                    `patients/${docustream.patient.species.name.toLowerCase()}/${docustream.patient.species.name.toLowerCase()}_${docustream.patient.icon_int}.svg`,
-                    {
-                      width: 52,
-                      height: 52,
-                      marginRight: 12,
-                    },
-                  )}
-                  <View>
-                    <Text
-                      type="Medium"
-                      style={{
-                        color: "rgba(255, 255, 255, 0.77)",
-                        fontSize: 16,
-                        marginBottom: 4,
-                        letterSpacing: -0.3,
-                      }}
-                    >
-                      Attached patient
-                    </Text>
-                    <Text
-                      type="Bold"
-                      style={{
-                        color: "white",
-                        fontSize: 20,
-                      }}
-                    >
-                      {docustream.patient.name}{" "}
-                      <Text style={{ color: "#DDDDDD" }}>as </Text>
-                      {`${docustream.patient.species.name
-                        .substring(0, 1)
-                        .toUpperCase()}${docustream.patient.species.name.substring(
-                        1,
-                      )}`}
-                    </Text>
-                  </View>
-                </View>
-              ) : docustream.inferred_patient_species &&
+              {docustream.inferred_patient_species &&
                 docustream.inferred_patient_species ? (
                   <View
                     style={{
@@ -444,11 +400,7 @@ export default function DocuStreamDetails() {
             <View style={{ marginBottom: 12 }}>
               <AudioFileManager
                 docustreamId={docustream.id}
-                patientName={
-                  docustream.patient
-                    ? docustream.patient.name
-                    : docustream.inferred_patient_name
-                }
+                patientName={docustream.inferred_patient_name}
                 length={docustream.length}
                 isCurrentlyDeleted={docustream.is_audio_deleted}
               />

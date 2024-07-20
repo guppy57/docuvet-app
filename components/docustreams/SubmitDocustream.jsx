@@ -1,4 +1,4 @@
-import { View, Pressable, ScrollView, Dimensions } from "react-native";
+import { View, Pressable, ScrollView } from "react-native";
 import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import Text from "../../components/SexyText";
 import FontLoader from "../../components/FontLoader";
@@ -13,16 +13,13 @@ import {
   submitDocustreamAudio,
   updateDocustream,
 } from "../../api/docuvet";
-import { CHERRY, FORREST } from "../../constants/colors";
+import { FORREST } from "../../constants/colors";
 import { useQueryClient } from "@tanstack/react-query";
 import ButtonSelectList from "../../components/ButtonSelectList";
 import BottomSheet, { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import { Portal, PortalHost } from "@gorhom/portal";
 import { useNetInfo } from "@react-native-community/netinfo";
 import NoNetwork from "../NoNetwork";
-import { Stethoscope, ArrowRight } from "phosphor-react-native";
-import PatientSelectModal from "../../components/PatientSelectModal";
-import PatientRow from "../../components/PatientRow";
 import * as Haptics from "expo-haptics";
 
 export default function SubmitDocustream({
@@ -32,12 +29,8 @@ export default function SubmitDocustream({
   afterSubmit,
   backdropOpacity,
 }) {
-  const [patient, setPatient] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const windowWidth = Dimensions.get("window").width;
-
   const queryClient = useQueryClient();
-
   const { isConnected } = useNetInfo();
 
   useEffect(() => {
@@ -221,15 +214,11 @@ export default function SubmitDocustream({
 
                       await updateDocustream({
                         id: docustream.id,
-                        patient_id: patient?.id || null,
                       });
                       const res = await submitDocustreamAudio(
                         docustream.id,
                         uris,
                       );
-
-                      console.log("submiDocustreamAudio");
-                      console.log(res);
 
                       if (!res) {
                         router.push("/error");
@@ -254,7 +243,6 @@ export default function SubmitDocustream({
                       if (afterSubmit) afterSubmit();
 
                       bottomSheetRef.current?.close();
-                      setPatient(null);
 
                       router.push("(tabs)/docustreams");
                       router.setParams({
@@ -278,92 +266,6 @@ export default function SubmitDocustream({
                     }}
                     disabled={isSubmitting}
                   />
-                  <Text
-                    type="Medium"
-                    style={{
-                      fontSize: 16,
-                      color: FORREST,
-                      letterSpacing: -0.1,
-                    }}
-                  >
-                      Optionally, attach a patient before submitting
-                  </Text>
-                  <PatientSelectModal
-                    setPatient={(patient) => {
-                      setPatient(patient);
-                    }}
-                  >
-                    <View
-                      style={{
-                        flexDirection: "row",
-                        width: "100%",
-                        padding: 16,
-                        borderRadius: 12,
-                        backgroundColor: "rgba(0,0,0,0.04)",
-                        borderColor: "rgba(0,0,0,0.08)",
-                        borderWidth: 1,
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        marginTop: 16,
-                      }}
-                    >
-                      {patient ? (
-                        <PatientRow
-                          patient={patient}
-                          showDivider={false}
-                          customerText={windowWidth > 550 ? "owned by " : ""}
-                          verticalPadding={0}
-                          disabled={true}
-                          style={{
-                            flex: 1,
-                            paddingRight: 8,
-                          }}
-                        />
-                      ) : (
-                        <View
-                          style={{
-                            flex: 1,
-                            flexDirection: "row",
-                            alignItems: "center",
-                          }}
-                        >
-                          <Stethoscope
-                            weight="bold"
-                            size={20}
-                            color="rgba(0,0,0,0.6)"
-                          />
-                          <Text
-                            style={{
-                              color: "rgba(0,0,0,0.6)",
-                              fontSize: 16,
-                              marginLeft: 8,
-                            }}
-                          >
-                              Select Patient
-                          </Text>
-                        </View>
-                      )}
-                      <ArrowRight size={20} color="rgba(0,0,0,0.6)" />
-                    </View>
-                  </PatientSelectModal>
-                  {patient && (
-                    <Pressable
-                      style={{ paddingVertical: 24, paddingHorizontal: 16 }}
-                      onPress={async () => {
-                        await Haptics.notificationAsync(
-                          Haptics.NotificationFeedbackType.Success,
-                        );
-                        setPatient(null);
-                      }}
-                    >
-                      <Text
-                        type="Medium"
-                        style={{ color: CHERRY, fontSize: 16 }}
-                      >
-                          Unselect {patient?.name}
-                      </Text>
-                    </Pressable>
-                  )}
                 </View>
               </ScrollView>
             )}
