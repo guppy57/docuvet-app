@@ -138,21 +138,9 @@ export default function Notes() {
                   justifyContent: "space-between",
                 }}>
                 <PatientTag
-                  name={
-                    data.docuStream.patient
-                      ? data.docuStream.patient.name
-                      : data.docuStream.inferred_patient_name
-                  }
-                  species={
-                    data.docuStream.patient
-                      ? data.docuStream.patient.species.name
-                      : data.docuStream.inferred_patient_species
-                  }
-                  icon_int={
-                    data.docuStream.patient
-                      ? data.docuStream.patient.icon_int
-                      : null
-                  }
+                  name={data.docuStream.inferred_patient_name}
+                  species={data.docuStream.inferred_patient_species}
+                  icon_int={null}
                 />
                 <View style={{ flexDirection: "row", alignItems: "center" }}>
                   {scoreQuery.isSuccess && scoreQuery.data && (

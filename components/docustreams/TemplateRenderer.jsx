@@ -20,7 +20,19 @@ export default function TemplateRenderer({
     let fieldsDict = {};
 
     for (const field of docustreamFields) {
-      fieldsDict[field.title] = field.value;
+      let valueForField = "";
+
+      const lines = field.value.split("\n");
+
+      if (lines.length > 1) {
+        lines.map((line) => {
+          valueForField += line + "<br>";
+        });
+      } else {
+        valueForField = field.value;
+      }
+
+      fieldsDict[field.title] = valueForField;
     }
 
     return fieldsDict;
@@ -32,6 +44,7 @@ export default function TemplateRenderer({
     let parsedTemplate = templateContent;
 
     parsedTemplate = parsedTemplate.replaceAll("<p></p>", "<br>");
+    parsedTemplate = parsedTemplate.replaceAll("\n", "<br>");
 
     if (fieldsData.data && docustreamFieldsDict) {
       for (const field of fieldsData.data.fields) {
@@ -65,7 +78,7 @@ export default function TemplateRenderer({
 
   const { width } = useWindowDimensions();
 
-  const systemFonts = [...defaultSystemFonts, 'Satoshi-Regular', 'Satoshi-Bold'];
+  const systemFonts = [...defaultSystemFonts, "Satoshi-Regular", "Satoshi-Bold"];
 
   return (
     <RenderHtml
@@ -77,28 +90,29 @@ export default function TemplateRenderer({
         p: {
           marginBottom: -2,
           fontFamily: "Satoshi-Regular",
+          fontSize: 16,
         },
         strong: {
           fontFamily: "Satoshi-Bold",
         },
         h1: {
-          fontSize: 36,
-          marginTop: 32,
+          fontSize: 32,
+          marginTop: 28,
           marginBottom: 0,
           fontFamily: "Satoshi-Bold",
         },
         h2: {
           fontSize: 28,
-          marginTop: 32,
+          marginTop: 24,
           marginBottom: 0,
           fontFamily: "Satoshi-Bold",
         },
         h3: {
           fontSize: 22,
-          marginTop: 32,
+          marginTop: 20,
           marginBottom: 0,
           fontFamily: "Satoshi-Bold",
-        }
+        },
       }}
     />
   );
