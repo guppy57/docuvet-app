@@ -17,6 +17,56 @@ import { getTemplates } from "../api/docuvet";
 import RNPickerSelect from "react-native-picker-select";
 import TemplateRenderer from "../components/docustreams/TemplateRenderer";
 import ScoringPanel from "../components/docustreams/ScoringPanel";
+import { FORREST } from "../constants/colors";
+
+function Field({ field }) {
+  return (
+    <View style={{ paddingBottom: 6 }}>
+      {field.format !== "One Line" && (
+        <View>
+          <Text
+            type="Bold"
+            style={{
+              letterSpacing: -0.05,
+              fontSize: 16,
+              color: FORREST,
+              marginTop: 8,
+            }}
+          >
+            {field.title}
+          </Text>
+          <Text
+            style={{
+              marginTop: 6,
+              color: "#413f40",
+              fontSize: 15,
+            }}
+          >
+            {field.value.trim().replace(/\*/g, "-")}
+          </Text>
+        </View>
+      )}
+      {field.format === "One Line" && (
+        <View style={{ marginTop: 8 }}>
+          <Text>
+            <Text
+              type="Bold"
+              style={{
+                fontSize: 16,
+                color: FORREST,
+              }}
+            >
+              {`${field.title}:`}{" "}
+            </Text>
+            <Text style={{ color: "#413f40", fontSize: 15 }}>
+              {field.value.trim().replace(/\*/g, "-")}
+            </Text>
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
 
 export default function Notes() {
   const { docustreamId } = useLocalSearchParams();
@@ -67,7 +117,20 @@ export default function Notes() {
     }
 
     return [];
-  }, [templatesData]); 
+  }, [templatesData]);
+
+  const selectableTemplates = useMemo(() => {
+    let templates = [];
+
+    if (templatesData.isSuccess && templatesData.data) {
+      sortedTemplates.forEach((template, index) => {
+        templates.push({ label: template.title, value: index });
+      });
+    }
+
+    templates.push({ label: "No Template", value: "no-template" });
+    return templates;
+  }, [sortedTemplates, templatesData]);
 
   useEffect(() => {
     if (templatesData.isSuccess && templatesData.data && !template) {
@@ -198,10 +261,21 @@ export default function Notes() {
                     }
                   }}
                   onValueChange={(value) => {
-                    setTemplate(sortedTemplates[value].template);
-                    setSelectedTemplateIndex(value);
+                    console.log(value);
+                    if (sortedTemplates[value] === undefined) {
+                      setTemplate(null);
+                    }
+                    
+                    if (value === "no-template") {
+                      setTemplate("no-template");
+                      setSelectedTemplateIndex(value);
+                    } else {
+                      setTemplate(sortedTemplates[value].template);
+                      setSelectedTemplateIndex(value);
+                    }
+                    console.log(selectedTemplateIndex);
                   }}
-                  items={sortedTemplates?.map(({ title }, index) => ({ label: title, value: index }))}
+                  items={selectableTemplates}
                   value={selectedTemplateIndex}
                   useNativeAndroidPickerStyle={false}
                   
@@ -210,14 +284,20 @@ export default function Notes() {
               </View>
               <ScrollView>
                 <View style={{ flex: 1, paddingBottom: 300 }}>
-                  {/* {data.docustreamFields.map((field, index) => {
+                  {template === "no-template" && _.sortBy(data.docustreamFields, [
+                    function (o) {
+                      return o.title;
+                    },
+                  ]).map((field, index) => {
                     return <Field key={index} field={field} />;
-                  })} */}
-                  <TemplateRenderer 
-                    renderingMode="inDocustream" 
-                    templateContent={template} 
-                    docustreamFields={data?.docustreamFields}
-                  />
+                  })}
+                  {selectedTemplateIndex !== "no-template" && (
+                    <TemplateRenderer 
+                      renderingMode="inDocustream" 
+                      templateContent={template} 
+                      docustreamFields={data?.docustreamFields}
+                    />
+                  )}
                 </View>
               </ScrollView>
             </View>
