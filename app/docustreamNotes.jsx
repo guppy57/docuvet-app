@@ -81,7 +81,11 @@ export default function Notes() {
       const docuStream = await getDocustreamDetails();
       const { docustream_fields: docustreamFields } = await getDSFields(docuStream.id);
 
-      const copyableText = docustreamFields.reduce((fieldText, field) => {
+      const copyableText = _.sortBy(docustreamFields, [
+        function (o) {
+          return o.title;
+        },
+      ]).reduce((fieldText, field) => {
         if (field.format === "One Line") {
           fieldText += `${field.title}: ${field.value.trim().replace(/\*/g, "-")}\n\n`;
         } else {
@@ -283,7 +287,7 @@ export default function Notes() {
                 <CaretDown size={22} color={"#5B5A5B"} style={{ marginLeft: 4 }} />
               </View>
               <ScrollView>
-                <View style={{ flex: 1, paddingBottom: 300 }}>
+                <View style={{ flex: 1, paddingBottom: 300 }} id="">
                   {template === "no-template" && _.sortBy(data.docustreamFields, [
                     function (o) {
                       return o.title;
