@@ -38,6 +38,7 @@ import Chance from "chance";
 import * as Haptics from "expo-haptics";
 import { submitDocustreamAudio } from "../api/docuvet";
 import { router } from "expo-router";
+import LottieView from "lottie-react-native";
 
 const chance = new Chance();
 
@@ -111,6 +112,7 @@ export default function Recorder({ children, givenDocustream }) {
   const unsubscribeListener = useRef(null);
 
   const editTitleRef = useRef(null);
+  const animation = useRef(null);
 
   const [recordingPermission, requestPermission] = Audio.usePermissions(
     Audio.RECORD_AUDIO,
@@ -121,6 +123,7 @@ export default function Recorder({ children, givenDocustream }) {
   const queryClient = useQueryClient();
 
   const startRecording = async () => {
+    animation.current?.play();
     await Haptics.selectionAsync();
     await requestPermission();
 
@@ -145,6 +148,8 @@ export default function Recorder({ children, givenDocustream }) {
     await Haptics.selectionAsync();
     clearInterval(intervalId.current);
     intervalId.current = null;
+
+    animation.current?.pause();
 
     await recording.stopAndUnloadAsync();
     await Audio.setAudioModeAsync({
@@ -223,7 +228,7 @@ export default function Recorder({ children, givenDocustream }) {
     };
   }, [docustream]);
 
-  const snapPoints = useMemo(() => ["45%", "60%"], []);
+  const snapPoints = useMemo(() => ["60%", "75%"], []);
   const recorderRef = useRef(null);
 
   const handleClosePress = () => recorderRef.current?.close();
@@ -250,7 +255,7 @@ export default function Recorder({ children, givenDocustream }) {
     setTitle(docustreamToUse.title);
     setLoading(false);
     setInitiateRecording(true);
-    recorderRef.current?.snapToIndex(windowHeight < 900 ? 1 : 0);
+    recorderRef.current?.snapToIndex(windowHeight < 800 ? 1 : 0);
   };
 
   const renderBackdrop = useCallback((props) =>
@@ -371,6 +376,20 @@ export default function Recorder({ children, givenDocustream }) {
                   >
                     {getDurationFormatted(length * 1000)}
                   </Text>
+                  <View>
+                    <LottieView
+                      autoPlay
+                      ref={animation}
+                      style={{
+                        width: 800,
+                        height: 165,
+                        marginTop: -25,
+                        marginBottom: -15,
+                        backgroundColor: "transparent",
+                      }}
+                      source={require("../assets/waveform2.json")}
+                    />
+                  </View>
                   <View
                     style={{
                       flexDirection: "row",
