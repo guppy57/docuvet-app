@@ -387,7 +387,8 @@ export default function Recorder({ children, givenDocustream }) {
                         marginBottom: -15,
                         backgroundColor: "transparent",
                       }}
-                      source={require("../assets/waveform2.json")}
+                      speed={0.9}
+                      source={require("../assets/waveform3.json")}
                     />
                   </View>
                   <View
@@ -505,7 +506,6 @@ export default function Recorder({ children, givenDocustream }) {
             </TouchableWithoutFeedback>
           )}
         </BottomSheet>
-
       </Portal>
       <PortalHost name='recorder' />
     </FontLoader>
