@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSTranscript } from "../api/docuvet";
+import { getDSTranscript, getCurrentUser } from "../api/docuvet";
 import { X, Copy, Check } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";

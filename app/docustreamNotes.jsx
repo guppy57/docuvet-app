@@ -4,7 +4,7 @@ import { View, Pressable, ScrollView } from "react-native";
 import { useQuery } from "@tanstack/react-query";
 import { useState, useMemo, useEffect } from "react";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSFields, getScoreForDocustream } from "../api/docuvet";
+import { getDSFields, getScoreForDocustream, getCurrentUser } from "../api/docuvet";
 import { X, Copy, Check, CaretDown } from "phosphor-react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
@@ -80,6 +80,7 @@ export default function Notes() {
     queryFn: async () => {
       const docuStream = await getDocustreamDetails();
       const { docustream_fields: docustreamFields } = await getDSFields(docuStream.id);
+      const currentUser = await getCurrentUser();
 
       const copyableText = _.sortBy(docustreamFields, [
         function (o) {
@@ -96,6 +97,10 @@ export default function Notes() {
       }, "");
 
       setClipboardText(copyableText);
+
+      if (currentUser.veterinarian.show_kdv_notice_on_copy) {
+        setClipboardText(copyableText + "\n\nMedical Notes generated with Kreative DocuVet AI.");
+      }
 
       return { docustreamFields, docuStream };
     },
