@@ -29,6 +29,7 @@ import {
   KEYBOARD_EXTRA_HEIGHT,
   KEYBOARD_OPEN_TIME,
 } from "../../constants/helper";
+import { LinearGradient } from "expo-linear-gradient";
 
 const PIPELINE_STATUSES = [GENERATING, READY, COMPLETED];
 
@@ -113,6 +114,14 @@ export default function Docustreams() {
 
   return (
     <FontLoader>
+      <LinearGradient
+        colors={["rgba(19, 202, 147, 0.57)", "rgba(23, 202, 214, 0.14)", "rgba(248, 243, 215, 0)"]}
+        locations={[0, 0.2, 1]}
+        style={{
+          flex: 1,
+          flexDirection: "column",
+        }}
+      >
       <View
         style={{
           flex: 1,
@@ -448,6 +457,7 @@ export default function Docustreams() {
           </KeyboardAwareScrollView>
         )}
       </View>
+      </LinearGradient>
     </FontLoader>
   );
 }

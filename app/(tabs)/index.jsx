@@ -1,6 +1,7 @@
 import { View, TouchableOpacity } from "react-native";
 import Text from "../../components/SexyText";
 import { useEffect, useMemo, useState } from "react";
+import { FORREST, MEDICAL_BLUE } from "../../constants/colors";
 import { IN_PROGRESS } from "../../constants/docustream-statuses";
 import {
   getDocustreams,
@@ -24,6 +25,7 @@ import {
   useNetInfo,
 } from "@react-native-community/netinfo";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 
 function SkeletonList() {
   return (
@@ -132,68 +134,77 @@ export default function YourDocustreams() {
 
   return (
     <FontLoader>
-      <View
+      <LinearGradient
+        colors={["rgba(19, 202, 147, 0.57)", "rgba(23, 202, 214, 0.14)", "rgba(248, 243, 215, 0)"]}
+        locations={[0, 0.2, 1]}
         style={{
           flex: 1,
           flexDirection: "column",
         }}
       >
-        <Helmet title="In Progress" />
-        {isPending ? (
-          <SkeletonList />
-        ) : (sortedDocustreams.length === 0 ? (
-          <View style={{ flex: 1, flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
-            <Text type="Medium" style={{ textAlign: "center", letterSpacing: -0.3, fontSize: 20, color: "rgba(0,0,0,0.7)" }}>
+        <View
+          style={{
+            flex: 1,
+            flexDirection: "column",
+          }}
+        >
+          <Helmet title="In Progress" />
+          {isPending ? (
+            <SkeletonList />
+          ) : (sortedDocustreams.length === 0 ? (
+            <View style={{ flex: 1, flexDirection: "column", justifyContent: "center", alignItems: "center" }}>
+              <Text type="Medium" style={{ textAlign: "center", letterSpacing: -0.3, fontSize: 20, color: "rgba(0,0,0,0.7)" }}>
               You currently have no In Progress Docustreams. Click the record button to get started and take back your time!
-            </Text>
-          </View>
-        ) : (
-          <SearchList
-            style={{
-              height: "100%",
-              paddingTop: 12,
-            }}
-            refresh={refetch}
-            data={sortedDocustreams}
-            renderDatum={(docustream, index) => {
-              return (
-                <View
-                  key={docustream.id || -1 * index}
-                  style={{
-                    borderBottomWidth: 1,
-                    borderBottomColor: "#DBDBDB",
-                  }}
-                >
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
-                      const newSelectedDocustream =
+              </Text>
+            </View>
+          ) : (
+            <SearchList
+              style={{
+                height: "100%",
+                paddingTop: 12,
+              }}
+              refresh={refetch}
+              data={sortedDocustreams}
+              renderDatum={(docustream, index) => {
+                return (
+                  <View
+                    key={docustream.id || -1 * index}
+                    style={{
+                      borderBottomWidth: 1,
+                      borderBottomColor: "#DBDBDB",
+                    }}
+                  >
+                    <TouchableOpacity
+                      activeOpacity={0.7}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
+                        const newSelectedDocustream =
                         docustream.id === selectedDocustream.id
                           ? {}
                           : docustream;
-                      setSelectedDocustream(newSelectedDocustream);
-                    }}
-                  >
-                    <DocustreamRow
-                      id={docustream.id}
-                      title={docustream.title}
-                      startTime={docustream.start_time}
-                      timeUploaded={docustream.time_uploaded}
-                      length={docustream.length}
-                      status={docustream.status}
-                      hasOfflineEdits={docustream.hasOfflineEdits}
-                      isOpen={docustream.id === selectedDocustream.id}
-                    />
-                  </TouchableOpacity>
-                  {docustream.id === selectedDocustream.id &&
+                        setSelectedDocustream(newSelectedDocustream);
+                      }}
+                    >
+                      <DocustreamRow
+                        id={docustream.id}
+                        title={docustream.title}
+                        startTime={docustream.start_time}
+                        timeUploaded={docustream.time_uploaded}
+                        length={docustream.length}
+                        status={docustream.status}
+                        hasOfflineEdits={docustream.hasOfflineEdits}
+                        isOpen={docustream.id === selectedDocustream.id}
+                      />
+                    </TouchableOpacity>
+                    {docustream.id === selectedDocustream.id &&
                     ResumeSubmitDiscardButtons}
-                </View>
-              );
-            }}
-          />)
-        )}
-      </View>
+                  </View>
+                );
+              }}
+            />)
+          )}
+        </View>
+      </LinearGradient>
     </FontLoader>
   );
 }
