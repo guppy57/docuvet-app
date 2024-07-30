@@ -36,6 +36,7 @@
     "expo-status-bar": "~1.12.1",
     "fonts": "^0.0.2",
     "lodash": "^4.17.21",
+    "lottie-react-native": "6.7.0",
     "phosphor-react-native": "^2.0.0",
     "promise": "^8.3.0",
     "react": "18.2.0",
@@ -52,7 +53,7 @@
     "react-native-screens": "3.31.1",
     "react-native-sticky-parallax-header": "^1.0.0-rc.9",
     "react-native-svg": "15.2.0",
-    "lottie-react-native": "6.7.0"
+    "react-native-websocket": "^1.0.2"
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
