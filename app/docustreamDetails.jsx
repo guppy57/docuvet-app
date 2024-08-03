@@ -421,16 +421,25 @@ export default function DocuStreamDetails() {
                   });
                 }}
               >
-                <Text
-                  type="Medium"
+                <View
                   style={{
-                    fontSize: 16,
-                    color: "white",
-                    letterSpacing: -0.3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "start",
                   }}
                 >
+                  <Text style={{ fontSize: 16, marginBottom: -1, paddingRight: 4 }}>🎙️</Text>
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
                   View transcript
-                </Text>
+                  </Text>
+                </View>
                 <ArrowRight size={18} color="white" />
               </Pressable>
               <Pressable

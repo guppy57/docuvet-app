@@ -66,7 +66,7 @@ export default function Transcript() {
                 textAlign: "center",
               }}
             >
-                Transcript
+                🎙️ Transcript
             </Text>
             <Pressable
               style={{
