@@ -119,6 +119,13 @@ export async function getDSTranscript(id) {
   });
 }
 
+export async function getDocumentsForDocustream(id) {
+  return tryRequest({
+    path: `/docustreams/${id}/documents?include_content=true`,
+    method: GET,
+  });
+}
+
 export async function getDSFields(id) {
   return tryRequest({
     path: `/docustreams/${id}/fields`,
