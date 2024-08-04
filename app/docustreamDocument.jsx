@@ -15,7 +15,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { FORREST } from "../constants/colors";
 import { Linking } from "react-native";
-import { getDocustreamDocuments, setDocustreamDocuments } from "../utils/async-storage";
+import { getDocustreamDocuments } from "../utils/async-storage";
 import he from "he";
 
 export default function Document() {

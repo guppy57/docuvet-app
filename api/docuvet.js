@@ -77,13 +77,6 @@ export async function getFields() {
   });
 }
 
-export async function getTemplates() {
-  return tryRequest({
-    path: "/templates?with_content=true",
-    method: GET,
-  });
-}
-
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
   const params = {};
   if (statuses) {
