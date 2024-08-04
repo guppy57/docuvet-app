@@ -126,6 +126,13 @@ export async function getDocumentsForDocustream(id) {
   });
 }
 
+export async function deleteDocument(documentId) {
+  return tryRequest({
+    path: `/documents/${documentId}`,
+    method: DELETE,
+  });w
+}
+
 export async function getDSFields(id) {
   return tryRequest({
     path: `/docustreams/${id}/fields`,

@@ -1,21 +1,21 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { View, Pressable, ScrollView, Dimensions } from "react-native";
+import { View, Pressable, ScrollView, Dimensions, Alert } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import { useEffect, useState } from "react";
 import { getDocustreamDetails  } from "../utils/async-storage";
-import { getCurrentUser } from "../api/docuvet";
-import { X, Copy, Check, PaperPlaneTilt } from "phosphor-react-native";
+import { getCurrentUser, deleteDocument } from "../api/docuvet";
+import { X, Copy, Check, PaperPlaneTilt, Trash } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import EmailSkeleton from "../components/docustreams/EmailSkeleton";
 import PatientTag from "../components/docustreams/PatientTag";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { LinearGradient } from "expo-linear-gradient";
 import { FORREST } from "../constants/colors";
 import { Linking } from "react-native";
-import { getDocustreamDocuments } from "../utils/async-storage";
+import { getDocustreamDocuments, setDocustreamDocuments } from "../utils/async-storage";
 import he from "he";
 
 export default function Document() {
@@ -24,6 +24,7 @@ export default function Document() {
   const [content, setContent] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
   const windowHeight = Dimensions.get("window").height;
+  const queryClient = useQueryClient();
 
   const shadowStyle = {
     shadowColor: "black",
@@ -140,38 +141,71 @@ export default function Document() {
                     icon_int={data.docuStream.patient ? data.docuStream.patient.icon_int : null}
                   />
                 )}
-                {showCopy ? (
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "end"}}>
+                  {showCopy ? (
+                    <Pressable
+                      onPress={async () => {
+                        let copyableText = content;
+
+                        if (currentUser.veterinarian.show_kdv_notice_on_copy) {
+                          copyableText += "\n\nMedical Notes generated with Kreative DocuVet AI.";
+                        }
+
+                        await Clipboard.setStringAsync(copyableText);
+                        await Haptics.notificationAsync(
+                          Haptics.NotificationFeedbackType.Success
+                        );
+                        setShowCopy(false);
+                      }}
+                      style={{ padding: 4 }}
+                    >
+                      <Copy
+                        size={22}
+                        color={"#5B5A5B"}
+                        style={{ marginRight: 4 }}
+                      />
+                    </Pressable>
+                  ) : (
+                    <View style={{ padding: 4 }}>
+                      <Check
+                        size={22}
+                        color={"#5B5A5B"}
+                        style={{ marginRight: 4 }}
+                      />
+                    </View>
+                  )}
                   <Pressable
                     onPress={async () => {
-                      let copyableText = content;
-
-                      if (currentUser.veterinarian.show_kdv_notice_on_copy) {
-                        copyableText += "\n\nMedical Notes generated with Kreative DocuVet AI.";
-                      }
-
-                      await Clipboard.setStringAsync(copyableText);
-                      await Haptics.notificationAsync(
-                        Haptics.NotificationFeedbackType.Success
+                      await Haptics.selectionAsync();
+                      Alert.alert(
+                        "Delete this Document?",
+                        "Deleting this Document will permanently remove it from your account. This action is irreversible.",
+                        [
+                          {
+                            text: "Nevermind",
+                            style: "cancel",
+                          },
+                          {
+                            text: "Yes, delete",
+                            onPress: async () => {
+                              await Haptics.selectionAsync();
+                              await deleteDocument(documentId);
+                              queryClient.invalidateQueries("docustreamDetails");
+                              router.replace("./docustreamDetails");
+                            },
+                          },
+                        ],
                       );
-                      setShowCopy(false);
                     }}
                     style={{ padding: 4 }}
                   >
-                    <Copy
+                    <Trash
                       size={22}
                       color={"#5B5A5B"}
                       style={{ marginRight: 4 }}
                     />
                   </Pressable>
-                ) : (
-                  <View style={{ padding: 4 }}>
-                    <Check
-                      size={22}
-                      color={"#5B5A5B"}
-                      style={{ marginRight: 4 }}
-                    />
-                  </View>
-                )}
+                </View>
               </View>
               <View style={{ marginBottom: 200 }}>
                 <ScrollView contentContainerStyle={{ marginBottom: 100, marginTop: 24 }}>

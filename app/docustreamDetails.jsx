@@ -141,14 +141,13 @@ export default function DocuStreamDetails() {
     if (docustream) {
       const fetchDocuments = async () => {
         const data = await getDocumentsForDocustream(docustream.id);
-        console.log(data);
         setDocuments(data.documents);
         await setDocustreamDocuments(docustream.id, data.documents);
       };
 
       fetchDocuments();
     }
-  }, [docustream]);
+  }, [docustream, getDocumentsForDocustream]);
 
   const calculateFontSize = () => {
     if (!docustream) return 36;
@@ -517,60 +516,6 @@ export default function DocuStreamDetails() {
                 </SectionedInfoCard>
               );
             })}
-            {/* <Pressable
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  paddingVertical: 3,
-                }}
-                onPress={async () => {
-                  await Haptics.selectionAsync();
-                  router.push("docustreamNotes");
-                  router.setParams({
-                    docustreamId: docustream.id,
-                  });
-                }}
-              >
-                <Text
-                  type="Medium"
-                  style={{
-                    fontSize: 16,
-                    color: "white",
-                    letterSpacing: -0.3,
-                  }}
-                >
-                  View medical record notes
-                </Text>
-                <ArrowRight size={18} color="white" />
-              </Pressable>
-              <Pressable
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  paddingVertical: 3,
-                }}
-                onPress={async () => {
-                  await Haptics.selectionAsync();
-                  router.push("docustreamEmail");
-                  router.setParams({
-                    docustreamId: docustream.id,
-                  });
-                }}
-              >
-                <Text
-                  type="Medium"
-                  style={{
-                    fontSize: 16,
-                    color: "white",
-                    letterSpacing: -0.3,
-                  }}
-                >
-                  View client-facing email
-                </Text>
-                <ArrowRight size={18} color="white" />
-              </Pressable> */}
             <SectionedInfoCard>
               <EditDocuStream
                 parentOnSuccess={async () => {
