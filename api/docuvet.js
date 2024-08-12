@@ -77,13 +77,6 @@ export async function getFields() {
   });
 }
 
-export async function getTemplates() {
-  return tryRequest({
-    path: "/templates?with_content=true",
-    method: GET,
-  });
-}
-
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
   const params = {};
   if (statuses) {
@@ -117,6 +110,20 @@ export async function getDSTranscript(id) {
     path: `/transcripts/docustreams/${id}`,
     method: GET,
   });
+}
+
+export async function getDocumentsForDocustream(id) {
+  return tryRequest({
+    path: `/docustreams/${id}/documents?include_content=true`,
+    method: GET,
+  });
+}
+
+export async function deleteDocument(documentId) {
+  return tryRequest({
+    path: `/documents/${documentId}`,
+    method: DELETE,
+  });w
 }
 
 export async function getDSFields(id) {

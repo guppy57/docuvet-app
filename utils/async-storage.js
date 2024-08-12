@@ -38,6 +38,14 @@ export async function removeDocustreams() {
   await removeItem("docustreams");
 }
 
+export async function setDocustreamDocuments(docustreamId, value) {
+  await setItem(`docustreamDocuments-${docustreamId}`, value);
+}
+
+export async function getDocustreamDocuments(docustreamId) {
+  return getItem(`docustreamDocuments-${docustreamId}`);
+}
+
 export async function setKreativeIdToken(value) {
   await setItem("kreativeIdToken", value);
 }

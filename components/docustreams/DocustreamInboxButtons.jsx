@@ -3,12 +3,13 @@ import {
   Text,
   View,
   Alert,
+  Pressable,
+  ActivityIndicator
 } from "react-native";
 import { SEAFOAM, FORREST, CHERRY } from "../../constants/colors";
 import {
   removeDocustreamRecordings,
 } from "../../utils/async-storage";
-import { deleteDocustream } from "../../api/docuvet";
 import {
   Play,
   CloudArrowUp,
@@ -24,15 +25,23 @@ import {
   setDocustreams
 } from "../../utils/async-storage";
 import { fetch as fetchNetInfo } from "@react-native-community/netinfo";
-import Animated, { FadeIn } from "react-native-reanimated";
 import Recorder from "../../components/Recorder";
-import SubmitDocustream from "../../components/docustreams/SubmitDocustream";
 import InsetShadow from "react-native-inset-shadow";
 import * as Haptics from "expo-haptics";
+import {
+  getDocustreamRecordings,
+} from "../../utils/async-storage";
+import {
+  submitDocustreamAudio,
+  updateDocustream,
+} from "../../api/docuvet";
+import { router } from "expo-router";
 
 export default function DocustreamInboxButtons({ docustream }) {
   const [discardLoading, setDiscardLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const queryClient = useQueryClient();
+
   const deleteDocustreamMutation = useMutation({
     mutationFn: async (docustreamId) => {
       const { isConnected } = await fetchNetInfo();
@@ -117,8 +126,8 @@ export default function DocustreamInboxButtons({ docustream }) {
       </Recorder>
     </View>
     <View style={{ flex: 1, marginHorizontal: 3 }}>
-      <SubmitDocustream backdropOpacity={0.75} docustream={docustream} parentOnPress={() => { }}>
-        <View style={{
+      <Pressable 
+        style={{
           backgroundColor: FORREST,
           borderRadius: 8,
           shadowColor: "#000",
@@ -129,36 +138,94 @@ export default function DocustreamInboxButtons({ docustream }) {
           shadowOpacity: 0.29,
           shadowRadius: 4.65,
           elevation: 7,
+        }}
+        onPress={async () => {
+          setIsSubmitting(true);
+
+          const allRecordingData = await getDocustreamRecordings();
+          const uris = allRecordingData[docustream.id]?.map(
+            ({ uri }) => uri,
+          );
+
+          if (!uris) {
+            router.push("/error");
+            router.setParams({
+              errorMessage: "No URIs found",
+              referringPage: "SubmitDocustream.jsx modal",
+            });
+            return;
+          }
+
+          await updateDocustream({
+            id: docustream.id,
+          });
+          const res = await submitDocustreamAudio(
+            docustream.id,
+            uris,
+          );
+
+          if (!res) {
+            router.push("/error");
+            router.setParams({
+              errorMessage: "submitDocustreamAudio failed, aborting submission",
+              referringPage: "SubmitDocustream.jsx modal",
+            });
+            return;
+          }
+          await removeDocustreamRecordings(docustream.id);
+
+          Promise.all([
+            queryClient.invalidateQueries({
+              queryKey: ["inProgressDocustreamsQuery"],
+            }),
+            queryClient.invalidateQueries({
+              queryKey: ["docustreamsPipelineQuery"],
+            }),
+          ]);
+
+          router.push("(tabs)/docustreams");
+          router.setParams({
+            scrollToTopOfPipeline: true,
+          });
+
+          setIsSubmitting(false);
+        }}
+      >
+        <InsetShadow shadowRadius={5} shadowColor={"rgba(255,255,255,0.6)"} containerStyle={{
+          flex: 1,
+          borderRadius: 8,
         }}>
-          <InsetShadow shadowRadius={5} shadowColor={"rgba(255,255,255,0.6)"} containerStyle={{
-            flex: 1,
-            borderRadius: 8,
-          }}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingVertical: 15,
-                paddingHorizontal: 16,
-              }}
-            >
-              <CloudArrowUp size={24} color='white' weight="bold" />
-              <Text
-                type='Bold'
-                style={{
-                  color: "white",
-                  letterSpacing: -0.02,
-                  marginLeft: 8,
-                  fontSize: 16,
-                }}
-              >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingVertical: 15,
+              paddingHorizontal: 16,
+            }}
+          >
+            {isSubmitting && (
+              <ActivityIndicator style="large" color="white" style={{ paddingVertical: 2 }} />
+            )}
+            {!isSubmitting && (
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center"}}>
+                <CloudArrowUp size={24} color='white' weight="bold" />
+                <Text
+                  type='Bold'
+                  style={{
+                    color: "white",
+                    letterSpacing: -0.02,
+                    marginLeft: 8,
+                    fontSize: 16,
+                  }}
+                >
                                 Submit
-              </Text>
-            </View>
-          </InsetShadow>
-        </View>
-      </SubmitDocustream>
+                </Text>
+              </View>
+            )}
+          </View>
+        </InsetShadow>
+      </Pressable>
     </View>
     <View style={{ flex: 1, marginLeft: 3 }}>
       <ImageButton

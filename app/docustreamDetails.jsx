@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { useState, useEffect } from "react";
+import he from "he";
 import {
   View,
   Image,
@@ -44,6 +45,9 @@ import EditDocuStream from "../components/docustreams/EditDocustream";
 import ProviderTagSkeleton from "../components/ProviderTagSkeleton.jsx";
 import * as Haptics from "expo-haptics";
 import Summary from "../components/docustreams/Summary.jsx";
+import { getDocumentsForDocustream } from "../api/docuvet";
+import { setDocustreamDocuments } from "../utils/async-storage";
+import Skeleton from "../components/SkeletonLight.jsx";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -51,6 +55,7 @@ export default function DocuStreamDetails() {
   const [deleting, setDeleting] = useState(false);
   const [deletingText, setDeletingText] = useState("Deleting...");
   const [updating, setUpdating] = useState(false);
+  const [documents, setDocuments] = useState(null);
   const queryClient = useQueryClient();
   const windowHeight = Dimensions.get("window").height;
 
@@ -131,6 +136,18 @@ export default function DocuStreamDetails() {
 
     fetchDocustream();
   }, [getDocustreamDetails]);
+
+  useEffect(() => {
+    if (docustream) {
+      const fetchDocuments = async () => {
+        const data = await getDocumentsForDocustream(docustream.id);
+        setDocuments(data.documents);
+        await setDocustreamDocuments(docustream.id, data.documents);
+      };
+
+      fetchDocuments();
+    }
+  }, [docustream, getDocumentsForDocustream]);
 
   const calculateFontSize = () => {
     if (!docustream) return 36;
@@ -421,73 +438,84 @@ export default function DocuStreamDetails() {
                   });
                 }}
               >
-                <Text
-                  type="Medium"
+                <View
                   style={{
-                    fontSize: 16,
-                    color: "white",
-                    letterSpacing: -0.3,
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "start",
                   }}
                 >
+                  <Text style={{ fontSize: 16, marginBottom: -1, paddingRight: 4 }}>🎙️</Text>
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
                   View transcript
-                </Text>
-                <ArrowRight size={18} color="white" />
-              </Pressable>
-              <Pressable
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  paddingVertical: 3,
-                }}
-                onPress={async () => {
-                  await Haptics.selectionAsync();
-                  router.push("docustreamNotes");
-                  router.setParams({
-                    docustreamId: docustream.id,
-                  });
-                }}
-              >
-                <Text
-                  type="Medium"
-                  style={{
-                    fontSize: 16,
-                    color: "white",
-                    letterSpacing: -0.3,
-                  }}
-                >
-                  View medical record notes
-                </Text>
-                <ArrowRight size={18} color="white" />
-              </Pressable>
-              <Pressable
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  paddingVertical: 3,
-                }}
-                onPress={async () => {
-                  await Haptics.selectionAsync();
-                  router.push("docustreamEmail");
-                  router.setParams({
-                    docustreamId: docustream.id,
-                  });
-                }}
-              >
-                <Text
-                  type="Medium"
-                  style={{
-                    fontSize: 16,
-                    color: "white",
-                    letterSpacing: -0.3,
-                  }}
-                >
-                  View client-facing email
-                </Text>
+                  </Text>
+                </View>
                 <ArrowRight size={18} color="white" />
               </Pressable>
             </SectionedInfoCard>
+            {!documents && (
+              <SectionedInfoCard style={{ marginBottom: 12 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                  <Skeleton height={6} width={30} />
+                  <ArrowRight size={18} color="white" />
+                </View>
+              </SectionedInfoCard>
+            )}
+            {documents && documents.map((doc) => {
+              return (
+                <SectionedInfoCard key={doc.id} style={{ marginBottom: 12 }}>
+                  <Pressable
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      paddingVertical: 3,
+                    }}
+                    onPress={async () => {
+                      await Haptics.selectionAsync();
+                      router.push("docustreamDocument");
+                      router.setParams({
+                        docustreamId: docustream.id,
+                        documentId: doc.id,
+                        documentTypeName: doc.document_type_name,
+                        documentTypeEmoji: doc.document_type_emoji_icon
+                      });
+                    }}
+                  >
+                    <View
+                      type="Medium"
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "start",
+                      }}
+                    >
+                      <Text style={{ fontSize: 16, marginBottom: -1, paddingRight: 4 }}>
+                        {he.decode(doc.document_type_emoji_icon)}
+                      </Text>
+                      <Text
+                        type="Medium"
+                        style={{
+                          fontSize: 16,
+                          color: "white",
+                          letterSpacing: -0.3,
+                        }}
+                      >
+                        View {doc.document_type_name}
+                      </Text>
+                    </View>
+                    <ArrowRight size={18} color="white" />
+                  </Pressable>
+                </SectionedInfoCard>
+              );
+            })}
             <SectionedInfoCard>
               <EditDocuStream
                 parentOnSuccess={async () => {
