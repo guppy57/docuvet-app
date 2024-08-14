@@ -542,7 +542,7 @@ export default function DocuStreamDetails() {
                       router.setParams({
                         docustreamId: docustream.id,
                         documentId: doc.id,
-                        documentTypeName: doc.document_type_name,
+                        documentName: doc.title,
                         documentTypeEmoji: doc.document_type_emoji_icon
                       });
                     }}
@@ -567,7 +567,7 @@ export default function DocuStreamDetails() {
                         }}
                       >
                         {doc.status === "Generating" ? "Generating " : "View "}
-                        {doc.document_type_name}
+                        {doc.title}
                       </Text>
                     </View>
                     {doc.status === "Generating" ? (

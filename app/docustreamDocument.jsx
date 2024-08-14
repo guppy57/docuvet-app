@@ -19,7 +19,7 @@ import { getDocustreamDocuments } from "../utils/async-storage";
 import he from "he";
 
 export default function Document() {
-  const { docustreamId, documentId, documentTypeName, documentTypeEmoji } = useLocalSearchParams();
+  const { docustreamId, documentId, documentName, documentTypeEmoji } = useLocalSearchParams();
   const [showCopy, setShowCopy] = useState(true);
   const [content, setContent] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -98,7 +98,7 @@ export default function Document() {
                 textAlign: "center",
               }}
             >
-              {documentTypeEmoji && he.decode(documentTypeEmoji)} {documentTypeName}
+              {documentTypeEmoji && he.decode(documentTypeEmoji)} {documentName}
             </Text>
             <Pressable
               style={{
