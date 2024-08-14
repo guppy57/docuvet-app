@@ -1,5 +1,6 @@
+import _ from "lodash";
 import { router } from "expo-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import he from "he";
 import {
   View,
@@ -21,6 +22,7 @@ import {
   ArrowLineLeft,
   SealQuestion,
   CaretLeft,
+  Plus,
 } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import { SPECIES } from "../constants/species";
@@ -33,7 +35,7 @@ import {
 } from "../api/docuvet";
 import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
 import { createIconImage } from "../utils/icons";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useRefresh } from "../hooks/use-refresh";
 import { getAccount as getStoredAccount } from "../utils/async-storage.js";
 import { READY, COMPLETED } from "../constants/docustream-statuses";
@@ -45,9 +47,10 @@ import EditDocuStream from "../components/docustreams/EditDocustream";
 import ProviderTagSkeleton from "../components/ProviderTagSkeleton.jsx";
 import * as Haptics from "expo-haptics";
 import Summary from "../components/docustreams/Summary.jsx";
-import { getDocumentsForDocustream } from "../api/docuvet";
+import { getDocumentsForDocustream, getDocumentTypes } from "../api/docuvet";
 import { setDocustreamDocuments } from "../utils/async-storage";
 import Skeleton from "../components/SkeletonLight.jsx";
+import NewDocumentSheet from "../components/NewDocumentSheet";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -86,7 +89,7 @@ export default function DocuStreamDetails() {
     mutationFn: async () => {
       return await archiveDocustream(docustream.id);
     },
-    onSuccess: async (data) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["docustreamsPipelineQuery"],
       });
@@ -137,17 +140,59 @@ export default function DocuStreamDetails() {
     fetchDocustream();
   }, [getDocustreamDetails]);
 
-  useEffect(() => {
-    if (docustream) {
-      const fetchDocuments = async () => {
-        const data = await getDocumentsForDocustream(docustream.id);
-        setDocuments(data.documents);
-        await setDocustreamDocuments(docustream.id, data.documents);
-      };
+  const fetchTimeoutIdRef = useRef(null);
 
-      fetchDocuments();
+  const fetchDocuments = useCallback(async () => {
+    if (fetchTimeoutIdRef.current) {
+      clearTimeout(fetchTimeoutIdRef.current);
     }
+
+    const data = await getDocumentsForDocustream(docustream.id);
+    setDocuments(data.documents);
+    await setDocustreamDocuments(docustream.id, data.documents);
+
+    let docsReady = true;
+
+    for (const doc of data.documents) {
+      console.log(`Document ${doc.id} is ${doc.status}`);
+      if (doc.status === "Generating") {
+        console.log("Documents are still generating");
+        docsReady = false;
+      }
+    }
+
+    if (docsReady) {
+      console.log("Documents are ready");
+      return;
+    }
+
+    fetchTimeoutIdRef.current = setTimeout(async () => {
+      await fetchDocuments();
+    }, 3000);
+
+    
+  }, [docustream]);
+      
+  useEffect(() => {
+    if (!docustream) {
+      return;
+    }
+
+    fetchDocuments();
+
+    return () => {
+      if (fetchTimeoutIdRef.current) {
+        clearTimeout(fetchTimeoutIdRef.current);
+      }
+    };
   }, [docustream, getDocumentsForDocustream]);
+
+  const documentTypes = useQuery({
+    queryKey: ["documentTypes"],
+    queryFn: async () => {
+      return await getDocumentTypes();
+    }
+  });
 
   const calculateFontSize = () => {
     if (!docustream) return 36;
@@ -422,7 +467,7 @@ export default function DocuStreamDetails() {
                 isCurrentlyDeleted={docustream.is_audio_deleted}
               />
             </View>
-            <SectionedInfoCard style={{ marginBottom: 12 }}>
+            <SectionedInfoCard style={{ marginBottom: 12 }} verticalPadding={12}>
               <Pressable
                 style={{
                   flexDirection: "row",
@@ -463,14 +508,27 @@ export default function DocuStreamDetails() {
             {!documents && (
               <SectionedInfoCard style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Skeleton height={6} width={30} />
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                  Loading Documents
+                  </Text>
                   <ArrowRight size={18} color="white" />
                 </View>
               </SectionedInfoCard>
             )}
-            {documents && documents.map((doc) => {
+            {documents && _.sortBy(documents, [
+              function (o) {
+                return new Date(o.created_at);
+              },
+            ]).map((doc) => {
               return (
-                <SectionedInfoCard key={doc.id} style={{ marginBottom: 12 }}>
+                <SectionedInfoCard key={doc.id} style={{ marginBottom: 12 }} verticalPadding={12}>
                   <Pressable
                     style={{
                       flexDirection: "row",
@@ -508,15 +566,39 @@ export default function DocuStreamDetails() {
                           letterSpacing: -0.3,
                         }}
                       >
-                        View {doc.document_type_name}
+                        {doc.status === "Generating" ? "Generating " : "View "}
+                        {doc.document_type_name}
                       </Text>
                     </View>
-                    <ArrowRight size={18} color="white" />
+                    {doc.status === "Generating" ? (
+                      <ActivityIndicator size="small" color="white" />
+                    ) : (
+                      <ArrowRight size={18} color="white" />
+                    )}
                   </Pressable>
                 </SectionedInfoCard>
               );
             })}
             <SectionedInfoCard>
+              <NewDocumentSheet
+                isPending={documentTypes.isLoading}
+                documentTypes={documentTypes?.data?.document_types}
+                docustreamId={docustream.id}
+                parentOnPress={async () => {
+                  await fetchDocuments();
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between"
+                  }}
+                >
+                  <Text type="Bold" style={{ fontSize: 16, color: "white", letterSpacing: -0.3}}>Create new Documents</Text>
+                  <Plus weight="bold" size={20} color="white" />
+                </View>
+              </NewDocumentSheet> 
               <EditDocuStream
                 parentOnSuccess={async () => {
                   await refresh();

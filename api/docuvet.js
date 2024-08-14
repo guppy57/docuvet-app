@@ -70,13 +70,6 @@ export async function getCurrentUser() {
   });
 }
 
-export async function getFields() {
-  return tryRequest({
-    path: "/fields",
-    method: GET,
-  });
-}
-
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
   const params = {};
   if (statuses) {
@@ -119,24 +112,25 @@ export async function getDocumentsForDocustream(id) {
   });
 }
 
-export async function deleteDocument(documentId) {
+export async function getDocumentTypes() {
   return tryRequest({
-    path: `/documents/${documentId}`,
-    method: DELETE,
-  });w
-}
-
-export async function getDSFields(id) {
-  return tryRequest({
-    path: `/docustreams/${id}/fields`,
+    path: "/document_types",
     method: GET,
   });
 }
 
-export async function getDSEmail(id) {
+export async function createDocuments(docustreamId, documentTypes) {
   return tryRequest({
-    path: `/docustreams/${id}/email`,
-    method: GET,
+    path: `/docustreams/${docustreamId}/documents`,
+    method: POST,
+    data: { document_types: documentTypes },
+  });
+}
+
+export async function deleteDocument(documentId) {
+  return tryRequest({
+    path: `/documents/${documentId}`,
+    method: DELETE,
   });
 }
 
