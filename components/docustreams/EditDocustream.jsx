@@ -5,6 +5,7 @@ import {
   Dimensions,
   TouchableWithoutFeedback,
   Keyboard,
+  ScrollView,
 } from "react-native";
 import Text from "../SexyText";
 import FontLoader from "../FontLoader";
@@ -13,7 +14,7 @@ import FormInput from "../form/FormInput";
 import { UploadSimple } from "phosphor-react-native";
 import { getDocustreamDetails } from "../../utils/async-storage";
 import { FORREST } from "../../constants/colors";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { updateDocustream } from "../../api/docuvet";
 import { setDocustreamDetails } from "../../utils/async-storage";
 import BottomSheet, { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
@@ -21,39 +22,57 @@ import { Portal, PortalHost } from "@gorhom/portal";
 import * as Haptics from "expo-haptics";
 
 export default function EditDocuStream({ children, parentOnSuccess }) {
+  const [loading, setLoading] = useState(false);
   const [docustream, setDocustream] = useState(null);
   const [title, setTitle] = useState("");
+  const [patient, setPatient] = useState({
+    name: "",
+    species: "",
+    breed: "",
+    sex: "",
+    age: "",
+    color: "",
+  });
   const [invalidInputs, setInvalidInputs] = useState(new Set());
   const queryClient = useQueryClient();
   const windowHeight = Dimensions.get("window").height;
   const bottomSheetRef = useRef(null);
 
-  const { mutateAsync, isPending } = useMutation({
-    mutationFn: async () =>
-      await updateDocustream({
-        id: docustream.id,
-        title,
-      }),
-    onSuccess: async (data) => {
-      await setDocustreamDetails(data?.docustream);
+  const handleUpdate = async () => {
+    setLoading(true);
 
-      queryClient.invalidateQueries({
-        queryKey: ["docustreamsPipelineQuery"],
-      });
+    const response = await updateDocustream({
+      id: docustream.id,
+      title,
+      patient_name: patient?.name,
+      patient_species: patient?.species,
+      patient_breed: patient?.breed,
+      patient_sex: patient?.sex,
+      patient_age: patient?.age,
+      patient_color: patient?.color,
+    });
 
-      if (parentOnSuccess) await parentOnSuccess();
-      bottomSheetRef.current?.close();
-    },
-  });
+    console.log(response);
+
+    await setDocustreamDetails(response?.docustream);
+
+    await queryClient.invalidateQueries({
+      queryKey: ["docustreamsPipelineQuery"],
+    });
+
+    if (parentOnSuccess) await parentOnSuccess();
+
+    setLoading(false);
+    bottomSheetRef.current?.close();
+  };
 
   useEffect(() => {
     getDocustreamDetails().then((docustream) => {
-      if (!docustream) {
-        return;
-      }
+      if (!docustream) return;
 
       setDocustream(docustream);
       setTitle(docustream.title);
+      setPatient(docustream.patient);
     });
   }, []);
 
@@ -78,8 +97,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
 
     return (
       invalidInputs.size > 0 ||
-			isPending ||
-			title === docustream?.title
+			loading
     );
   };
 
@@ -91,7 +109,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
       }}>{children}</Pressable>
       <Portal>
         <BottomSheet
-          snapPoints={["80%"]}
+          snapPoints={["95%"]}
           ref={bottomSheetRef}
           enablePanDownToClose={true}
           index={-1}
@@ -158,34 +176,205 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                   </Text>
                   <View style={{ flex: 1 }} />
                 </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    letterSpacing: -0.2,
-                    marginBottom: 12,
-                    color: "rgba(0,0,0,0.7)",
+                <ScrollView
+                  contentContainerStyle={{
+                    paddingBottom: windowHeight < 900 ? 100 : 200,
                   }}
                 >
+                  <Text
+                    style={{
+                      fontSize: 16,
+                      letterSpacing: -0.2,
+                      marginBottom: 12,
+                      color: "rgba(0,0,0,0.7)",
+                    }}
+                  >
 									Title
-                </Text>
-                <FormInput
-                  value={title}
-                  onChange={(text) => {
-                    setTitle(text);
-                  }}
-                  validate={(text) => text?.length > 0}
-                  setInvalidInputs={setInvalidInputs}
-                  placeholder="Title"
-                  placeholderColor="#838388"
-                  textColor="black"
-                  height={48}
-                />
+                  </Text>
+                  <FormInput
+                    value={title}
+                    onChange={(text) => {
+                      setTitle(text);
+                    }}
+                    validate={(text) => text?.length > 0}
+                    setInvalidInputs={setInvalidInputs}
+                    placeholder="Title"
+                    placeholderColor="#838388"
+                    textColor="black"
+                    height={48}
+                  />
+                  <View style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginTop: 12,
+                  }}>
+                    <View style={{ width: "48%"}}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                          marginBottom: 12,
+                          color: "rgba(0,0,0,0.7)",
+                        }}
+                      >
+									Patient Name
+                      </Text>
+                      <FormInput
+                        value={patient?.name}
+                        onChange={(text) => {
+                          setPatient({ ...patient, name: text });
+                        }}
+                        validate={(text) => text?.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder="Title"
+                        placeholderColor="#838388"
+                        textColor="black"
+                        height={48}
+                      />
+                    </View>
+                    <View style={{ width: "48%" }}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                          marginBottom: 12,
+                          color: "rgba(0,0,0,0.7)",
+                        }}
+                      >
+									Patient Species
+                      </Text>
+                      <FormInput
+                        value={patient?.species}
+                        onChange={(text) => {
+                          setPatient({ ...patient, species: text });
+                        }}
+                        validate={(text) => text?.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder="Title"
+                        placeholderColor="#838388"
+                        textColor="black"
+                        height={48}
+                      />
+                    </View>
+                  </View>
+                  <View style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginTop: 12,
+                  }}>
+                    <View style={{ width: "48%"}}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                          marginBottom: 12,
+                          color: "rgba(0,0,0,0.7)",
+                        }}
+                      >
+									Patient Breed
+                      </Text>
+                      <FormInput
+                        value={patient?.breed}
+                        onChange={(text) => {
+                          setPatient({ ...patient, breed: text });
+                        }}
+                        validate={(text) => text?.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder="Title"
+                        placeholderColor="#838388"
+                        textColor="black"
+                        height={48}
+                      />
+                    </View>
+                    <View style={{ width: "48%" }}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                          marginBottom: 12,
+                          color: "rgba(0,0,0,0.7)",
+                        }}
+                      >
+									Patient Sex
+                      </Text>
+                      <FormInput
+                        value={patient?.sex}
+                        onChange={(text) => {
+                          setPatient({ ...patient, sex: text });
+                        }}
+                        validate={(text) => text?.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder="Title"
+                        placeholderColor="#838388"
+                        textColor="black"
+                        height={48}
+                      />
+                    </View>
+                  </View>
+                  <View style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    marginTop: 12,
+                  }}>
+                    <View style={{ width: "48%"}}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                          marginBottom: 12,
+                          color: "rgba(0,0,0,0.7)",
+                        }}
+                      >
+									Patient Age
+                      </Text>
+                      <FormInput
+                        value={patient?.age}
+                        onChange={(text) => {
+                          setPatient({ ...patient, age: text });
+                        }}
+                        validate={(text) => text?.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder="Title"
+                        placeholderColor="#838388"
+                        textColor="black"
+                        height={48}
+                      />
+                    </View>
+                    <View style={{ width: "48%" }}>
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          letterSpacing: -0.2,
+                          marginBottom: 12,
+                          color: "rgba(0,0,0,0.7)",
+                        }}
+                      >
+									Patient Color
+                      </Text>
+                      <FormInput
+                        value={patient?.color}
+                        onChange={(text) => {
+                          setPatient({ ...patient, color: text });
+                        }}
+                        validate={(text) => text?.length > 0}
+                        setInvalidInputs={setInvalidInputs}
+                        placeholder="Title"
+                        placeholderColor="#838388"
+                        textColor="black"
+                        height={48}
+                      />
+                    </View>
+                  </View>
+                </ScrollView>
               </View>
               <Pressable
-                disabled={getDisabled()}
                 onPress={async () => {
+                  console.log("pressed");
                   await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-                  await mutateAsync();
+                  await handleUpdate();
                 }}
                 style={{
                   flex: 1,
@@ -200,7 +389,7 @@ export default function EditDocuStream({ children, parentOnSuccess }) {
                   borderRadius: 300,
                 }}
               >
-                {!isPending ? (
+                {!loading ? (
                   <View
                     style={{
                       flexDirection: "row",
