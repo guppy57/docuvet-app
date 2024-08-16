@@ -49,7 +49,6 @@ import * as Haptics from "expo-haptics";
 import Summary from "../components/docustreams/Summary.jsx";
 import { getDocumentsForDocustream, getDocumentTypes } from "../api/docuvet";
 import { setDocustreamDocuments } from "../utils/async-storage";
-import Skeleton from "../components/SkeletonLight.jsx";
 import NewDocumentSheet from "../components/NewDocumentSheet";
 
 export default function DocuStreamDetails() {
@@ -350,8 +349,8 @@ export default function DocuStreamDetails() {
                   </Text>
                 </View>
               </View>
-              {docustream.inferred_patient_species &&
-                docustream.inferred_patient_species ? (
+              {docustream.patient?.species &&
+                docustream.patient?.species ? (
                   <View
                     style={{
                       flexDirection: "row",
@@ -359,7 +358,7 @@ export default function DocuStreamDetails() {
                     }}
                   >
                     {!SPECIES.includes(
-                      docustream.inferred_patient_species.toLowerCase(),
+                      docustream.patient?.species.toLowerCase(),
                     ) ? (
                         <View
                           style={{
@@ -376,7 +375,7 @@ export default function DocuStreamDetails() {
                         </View>
                       ) : (
                         createIconImage(
-                          `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                          `patients/${docustream.patient?.species.toLowerCase()}/${docustream.patient?.species.toLowerCase()}_2.svg`,
                           {
                             width: 52,
                             height: 52,
@@ -403,11 +402,11 @@ export default function DocuStreamDetails() {
                           fontSize: 20,
                         }}
                       >
-                        {docustream.inferred_patient_name}{" "}
+                        {docustream.patient?.name}{" "}
                         <Text style={{ color: "#DDDDDD" }}>as </Text>
-                        {`${docustream.inferred_patient_species
+                        {`${docustream.patient?.species
                           .substring(0, 1)
-                          .toUpperCase()}${docustream.inferred_patient_species.substring(
+                          .toUpperCase()}${docustream.patient?.species.substring(
                           1,
                         )}`}
                       </Text>
@@ -462,7 +461,8 @@ export default function DocuStreamDetails() {
             <View style={{ marginBottom: 12 }}>
               <AudioFileManager
                 docustreamId={docustream.id}
-                patientName={docustream.inferred_patient_name}
+                patientName={docustream.patient?.name}
+                patientSpecies={docustream.patient?.species}
                 length={docustream.length}
                 isCurrentlyDeleted={docustream.is_audio_deleted}
               />
