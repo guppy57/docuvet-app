@@ -59,7 +59,6 @@ const RootLayout = () => {
                   headerShown: false,
                 }}
               />
-
               <Stack.Screen name='forbidden' options={{ headerShown: false }} />
               <Stack.Screen
                 name='error'

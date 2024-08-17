@@ -2,7 +2,6 @@ import * as Haptics from "expo-haptics";
 import { Tabs } from "expo-router";
 import {
   Bell,
-  SpeakerHigh,
   FlagCheckered,
   Heart,
 } from "phosphor-react-native";
@@ -39,26 +38,12 @@ export default function TabsLayout() {
         options={{
           ...SHARED_SCREEN_OPTIONS,
           tabBarIcon: ({ focused }) => (
-            <SpeakerHigh
-              {...{
-                ...TAB_ICON_PROPS,
-                color: chooseColor(focused),
-              }}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name='docustreams'
-        options={{
-          ...SHARED_SCREEN_OPTIONS,
-          tabBarIcon: ({ focused }) => (
             <FlagCheckered
               {...{
                 ...TAB_ICON_PROPS,
                 color: chooseColor(focused),
                 style: {
-                  marginLeft: -20,
+                  // marginLeft: -20,
                 },
               }}
             />
@@ -77,23 +62,6 @@ export default function TabsLayout() {
               />
             </Recorder>
           )
-        }}
-      />
-      <Tabs.Screen
-        name='support'
-        options={{
-          ...SHARED_SCREEN_OPTIONS,
-          tabBarIcon: ({ focused }) => (
-            <Heart
-              {...{
-                ...TAB_ICON_PROPS,
-                color: chooseColor(focused),
-                style: {
-                  marginRight: -20,
-                },
-              }}
-            />
-          ),
         }}
       />
       <Tabs.Screen
