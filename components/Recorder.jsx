@@ -1,7 +1,6 @@
 import {
   View,
   Pressable,
-  TextInput,
   TouchableWithoutFeedback,
   TouchableOpacity,
   Image,
@@ -18,11 +17,11 @@ import {
   removeDocustreamRecordings,
   getDocustreamRecordings,
 } from "../utils/async-storage";
-import { updateDocustream, createDocustream } from "../api/docuvet";
+import { updateDocustream, createDocustream, deleteDocustream } from "../api/docuvet";
 import { useQueryClient, useMutation } from "@tanstack/react-query";
 import { makeDateDisplay, makeTimeDisplay } from "../utils/dates";
-import { Pause, CloudArrowUp, Play } from "phosphor-react-native";
-import { FORREST } from "../constants/colors";
+import { Pause, CloudArrowUp, Play, Trash } from "phosphor-react-native";
+import { FORREST, CHERRY } from "../constants/colors";
 import { Audio } from "expo-av";
 import { getDurationFormatted } from "../utils/av";
 import { Portal, PortalHost } from "@gorhom/portal";
@@ -69,6 +68,7 @@ export default function Recorder({ children, givenDocustream }) {
   const [initiateRecording, setInitiateRecording] = useState(false);
   const windowHeight = Dimensions.get("window").height;
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
@@ -125,7 +125,6 @@ export default function Recorder({ children, givenDocustream }) {
     setRecording(null);
     await addDocustreamRecording(docustreamId, recordingData);
 
-
     if (!uri) {
       router.push("/error");
       router.setParams({
@@ -135,31 +134,27 @@ export default function Recorder({ children, givenDocustream }) {
       return;
     }
 
-    const res = await submitDocustreamAudio(docustream.id, [uri], length);
-
-    if (!res) {
-      // this is where we are going to handle failed uploads
-      router.push("/error");
-      router.setParams({
-        errorMessage: "submitDocustreamAudio failed, aborting submission",
-        referringPage: "SubmitDocustream.jsx modal",
-      });
-      return;
-    }
-
-    // since the upload passed, we can safely delete the audio
-    await removeDocustreamRecordings(docustream.id);
-
-    // ?? is there a way to not await this so it can update 'in the background'?
     let updatedDocustream;
 
     if (isConnected) {
-      const { docustream: updatedDocustreamApi } = await updateDocustream({
-        id: docustreamId,
-        length,
-      });
-      updatedDocustream = updatedDocustreamApi;
+      const duration = Math.round(length);
+      const res = await submitDocustreamAudio(docustream.id, [uri], duration);
+
+      if (!res || res.error || !res.docustream) {
+      // this is where we are going to handle failed uploads
+        router.push("/error");
+        router.setParams({
+          errorMessage: "submitDocustreamAudio failed, aborting submission",
+          referringPage: "SubmitDocustream.jsx modal",
+        });
+        return;
+      }
+
+      updatedDocustream = res.docustream;
+      // since the upload passed, we can safely delete the audio
+      await removeDocustreamRecordings(docustream.id);
     } else {
+      // TODO fix this as it may not make much sense with our current setup
       const storedDocustreams = await getDocustreams();
       const updatedDocustreamIndex = storedDocustreams.findIndex(
         ({ id }) => id === docustreamId
@@ -175,14 +170,9 @@ export default function Recorder({ children, givenDocustream }) {
     setDocustream(updatedDocustream);
     setInitiateRecording(false);
 
-    Promise.all([
-      queryClient.invalidateQueries({
-        queryKey: ["inProgressDocustreamsQuery"],
-      }),
-      queryClient.invalidateQueries({
-        queryKey: ["docustreamsPipelineQuery"],
-      }),
-    ]);
+    await queryClient.invalidateQueries({
+      queryKey: ["docustreamsPipelineQuery"],
+    });
   };
 
   const pauseRecording = async () => {
@@ -224,6 +214,44 @@ export default function Recorder({ children, givenDocustream }) {
         return;
       }
     }
+  };
+
+  const deleteRecordingAndDocustream = async () => {
+    setIsDeleting(true);
+
+    clearInterval(intervalId.current);
+    intervalId.current = null;
+
+    animation.current?.pause();
+
+    await recording.stopAndUnloadAsync();
+    await Audio.setAudioModeAsync({
+      allowsRecordingIOS: false,
+    });
+
+    setRecording(null);
+
+    await removeDocustreamRecordings(docustream.id);
+
+    if (isConnected) {
+      await deleteDocustream(docustream.id);
+    } else {
+      const storedDocustreams = await getDocustreams();
+      const docustreamIndex = storedDocustreams.findIndex(
+        (docustream) => docustream.id === id,
+      );
+      storedDocustreams[docustreamIndex].status = "deleted";
+      storedDocustreams[docustreamIndex].hasOfflineEdits = true;
+      await setDocustreams(storedDocustreams);
+    }
+
+    await queryClient.invalidateQueries({
+      queryKey: ["docustreamsPipelineQuery"],
+    }),
+
+    setIsDeleting(false);
+    setInitiateRecording(false);
+    handleClosePress();
   };
 
   useEffect(() => {
@@ -294,26 +322,6 @@ export default function Recorder({ children, givenDocustream }) {
 
   const renderBackdrop = useCallback((props) =>
     <BottomSheetBackdrop opacity={0.75} appearsOnIndex={0} disappearsOnIndex={-1} {...props} />, []);
-
-
-  const { mutate: updateTitle } = useMutation({
-    mutationFn: async (title) => {
-      const { isConnected } = await fetchNetInfo();
-
-      if (isConnected) {
-        await updateDocustream({ id: docustreamId, title });
-      } else {
-        const storedDocustreams = await getDocustreams();
-        const docustreamIndex = storedDocustreams.findIndex((docustream) => docustream.id === id);
-        storedDocustreams[docustreamIndex].title = title;
-        storedDocustreams[docustreamIndex].hasOfflineEdits = true;
-        await setDocustreams(storedDocustreams);
-      }
-    },
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["inProgressDocustreamsQuery"] });
-    },
-  });
 
   return (
     <FontLoader>
@@ -440,66 +448,15 @@ export default function Recorder({ children, givenDocustream }) {
                     </TouchableOpacity>
                     <Pressable
                       onPress={async () => {
-                        if (recording) await stopRecording();
-                        else await Haptics.selectionAsync();
-
-                        setIsSubmitting(true);
-
-                        const allRecordingData = await getDocustreamRecordings();
-                        const uris = allRecordingData[docustream.id]?.map(
-                          ({ uri }) => uri,
-                        );
-
-                        if (!uris) {
-                          router.push("/error");
-                          router.setParams({
-                            errorMessage: "No URIs found",
-                            referringPage: "SubmitDocustream.jsx modal",
-                          });
-                          return;
-                        }
-
-                        await updateDocustream({
-                          id: docustream.id,
-                        });
-                        const res = await submitDocustreamAudio(
-                          docustream.id,
-                          uris,
-                        );
-
-                        if (!res) {
-                          router.push("/error");
-                          router.setParams({
-                            errorMessage: "submitDocustreamAudio failed, aborting submission",
-                            referringPage: "SubmitDocustream.jsx modal",
-                          });
-                          return;
-                        }
-                        await removeDocustreamRecordings(docustream.id);
-
-                        Promise.all([
-                          queryClient.invalidateQueries({
-                            queryKey: ["inProgressDocustreamsQuery"],
-                          }),
-                          queryClient.invalidateQueries({
-                            queryKey: ["docustreamsPipelineQuery"],
-                          }),
-                        ]);
-
-                        router.push("(tabs)/docustreams");
-                        router.setParams({
-                          scrollToTopOfPipeline: true,
-                        });
-
-                        recorderRef.current?.close();
-                        setIsSubmitting(false);
+                        await Haptics.selectionAsync();
+                        await deleteRecordingAndDocustream();
                       }}
                     >
-                      {isSubmitting && (
-                        <ActivityIndicator size="small" color={FORREST} />
+                      {isDeleting && (
+                        <ActivityIndicator size="small" color={"#6D6C6D"} />
                       )}
-                      {!isSubmitting && (
-                        <CloudArrowUp weight='bold' size={28} color={FORREST} style={{ padding: 4 }} />
+                      {!isDeleting && (
+                        <Trash weight='bold' size={28} color={CHERRY} style={{ padding: 4 }} />
                       )}
                     </Pressable>
                   </View>

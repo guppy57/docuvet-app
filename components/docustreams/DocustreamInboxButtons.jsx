@@ -34,6 +34,7 @@ import {
 import {
   submitDocustreamAudio,
   updateDocustream,
+  deleteDocustream,
 } from "../../api/docuvet";
 import { router } from "expo-router";
 
