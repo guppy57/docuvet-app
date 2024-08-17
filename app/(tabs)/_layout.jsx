@@ -3,7 +3,6 @@ import { Tabs } from "expo-router";
 import {
   Bell,
   FlagCheckered,
-  Heart,
 } from "phosphor-react-native";
 import { Image } from "react-native";
 import Recorder from "../../components/Recorder";

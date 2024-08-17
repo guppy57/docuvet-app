@@ -4,8 +4,6 @@ import { getMonth, makeTimeDisplay } from "../../utils/dates";
 import {
   ArrowRight,
   CloudWarning,
-  CaretUp,
-  CaretDown,
 } from "phosphor-react-native";
 import {
   READY,
@@ -32,7 +30,6 @@ export default function DocustreamRow({
   length,
   status,
   hasOfflineEdits,
-  isOpen,
   alignRow = "center",
 }) {
   const [title, setTitle] = useState(initialTitle);
@@ -66,9 +63,6 @@ export default function DocustreamRow({
     onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["docustreamsPipelineQuery"],
-      });
-      await queryClient.invalidateQueries({
-        queryKey: ["inProgressDocustreamsQuery"],
       });
     },
   });
@@ -171,13 +165,6 @@ export default function DocustreamRow({
           )}
           {[GENERATING].includes(status) && (
             <ActivityIndicator size="small" color="#6D6C6D" style={{ marginLeft: 6 }} />
-          )}
-          {[IN_PROGRESS].includes(status) && (
-            isOpen ? (
-              <CaretUp size={24} color="#6D6C6D" />
-            ) : (
-              <CaretDown size={24} color="#6D6C6D" />
-            )
           )}
         </View>
       </View>
