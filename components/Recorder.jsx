@@ -164,6 +164,31 @@ export default function Recorder({ children, givenDocustream }) {
     setRecording(null);
     await addDocustreamRecording(docustreamId, recordingData);
 
+
+    if (!uri) {
+      router.push("/error");
+      router.setParams({
+        errorMessage: "No URIs found",
+        referringPage: "SubmitDocustream.jsx modal",
+      });
+      return;
+    }
+
+    const res = await submitDocustreamAudio(docustream.id, uri);
+
+    if (!res) {
+      // this is where we are going to handle failed uploads
+      router.push("/error");
+      router.setParams({
+        errorMessage: "submitDocustreamAudio failed, aborting submission",
+        referringPage: "SubmitDocustream.jsx modal",
+      });
+      return;
+    }
+
+    // since the upload passed, we can safely delete the audio
+    await removeDocustreamRecordings(docustream.id);
+
     // ?? is there a way to not await this so it can update 'in the background'?
     let updatedDocustream;
 
@@ -189,7 +214,14 @@ export default function Recorder({ children, givenDocustream }) {
     setDocustream(updatedDocustream);
     setInitiateRecording(false);
 
-    queryClient.invalidateQueries({ queryKey: ["inProgressDocustreamsQuery"] });
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ["inProgressDocustreamsQuery"],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: ["docustreamsPipelineQuery"],
+      }),
+    ]);
   };
 
   useEffect(() => {
