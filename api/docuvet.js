@@ -177,7 +177,7 @@ export async function updateDocustream(docustream) {
   });
 }
 
-export async function submitDocustreamAudio(docustreamId, audioUris) {
+export async function submitDocustreamAudio(docustreamId, audioUris, length) {
   const formData = new FormData();
 
   audioUris.forEach((uri, index) => {
@@ -189,7 +189,7 @@ export async function submitDocustreamAudio(docustreamId, audioUris) {
   });
 
   return tryRequest({
-    path: `/docustreams/${docustreamId}/audio`,
+    path: `/docustreams/${docustreamId}/audio?length=${length}`,
     method: PUT,
     data: formData,
     headers: {

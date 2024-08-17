@@ -135,7 +135,7 @@ export default function Recorder({ children, givenDocustream }) {
       return;
     }
 
-    const res = await submitDocustreamAudio(docustream.id, [uri]);
+    const res = await submitDocustreamAudio(docustream.id, [uri], length);
 
     if (!res) {
       // this is where we are going to handle failed uploads
