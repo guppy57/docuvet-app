@@ -20,7 +20,7 @@
     "@tanstack/react-query": "^5.28.14",
     "axios": "^1.6.5",
     "chance": "^1.1.11",
-    "expo": "~51.0.26",
+    "expo": "~51.0.28",
     "expo-av": "~14.0.6",
     "expo-clipboard": "~6.0.3",
     "expo-constants": "~16.0.2",
