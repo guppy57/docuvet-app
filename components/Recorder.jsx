@@ -34,59 +34,20 @@ import Loading from "./Loading";
 import BottomSheet, { BottomSheetBackdrop } from "@gorhom/bottom-sheet";
 import Text from "./SexyText";
 import FontLoader from "./FontLoader";
-import Chance from "chance";
 import * as Haptics from "expo-haptics";
 import { submitDocustreamAudio } from "../api/docuvet";
 import { router } from "expo-router";
 import LottieView from "lottie-react-native";
-
-const chance = new Chance();
 
 const PAUSE_PLAY_ICON_PROPS = {
   size: 28,
   color: FORREST,
 };
 
-const GPT_ADJECTIVES = [
-  "Adorable", "Bubbly", "Charming", "Delightful", "Enchanting", "Fluffy", "Giggly", "Happy",
-  "Irresistible", "Joyful", "Kooky", "Lively", "Magical", "Nice", "Optimistic", "Playful",
-  "Quirky", "Rosy", "Sparkly", "Twinkly", "Upbeat", "Vibrant", "Whimsical", "Zesty",
-  "Amusing", "Beaming", "Cuddly", "Dreamy", "Effervescent", "Frolicsome", "Glittery", "Humorous",
-  "Inviting", "Jubilant", "Kind", "Lovable", "Merry", "Nifty", "Outgoing", "Precious",
-  "Radiant", "Sunny", "Tender", "Unique", "Velvety", "Witty", "Xoxo", "Yummy", "Zippy",
-  "Airy", "Breezy", "Cheery", "Dainty", "Energetic", "Fanciful", "Gentle", "Heartwarming",
-  "Imaginative", "Jolly", "Knickknack", "Light-hearted", "Mystical", "Nuzzly", "Ornate", "Peppy",
-  "Quaint", "Refreshing", "Snuggly", "Ticklish", "Uplifting", "Vivid", "Warm", "Youthful",
-  "Zappy", "Angelic", "Blissful", "Cute", "Dazzling", "Elegant", "Fizzy", "Golden",
-  "Hilarious", "Incredible", "Jovial", "Keen", "Lush", "Mirthful", "Opulent", "Plush",
-  "Restful", "Sugary", "Thrilling", "Ultra", "Exuberant", "Fancy", "Glowing", "Hip",
-  "Idyllic", "Jaunty", "Kitschy", "Luxurious"
-];
-
-const GPT_NOUNS = [
-  "Apple", "Book", "Cloud", "Desk", "Flower", "Garden", "Hat",
-  "Ice", "Jacket", "Kite", "Leaf", "Moon", "Nest", "Ocean", "Pencil", "Quilt",
-  "River", "Sun", "Tree", "Umbrella", "Vase", "Window", "Xylophone", "Yarn",
-  "Bag", "Egg", "Grass", "Hill", "Island", "Juice",
-  "Lamp", "Mountain", "Notebook", "Pillow", "Queen", "Rainbow",
-  "Star", "Violin", "Water", "Potato", "Yogurt", "Zoo", "Beach",
-  "Chair", "Flowerpot", "Grape", "House", "Iceberg", "Jar", "Key",
-  "Lemon", "Mango", "Nut", "Orange", "Pear", "Quill", "Rock", "Sand",
-  "Teapot", "Valley", "Zucchini", "Balloon",
-  "Coin", "Envelope", "Glove", "Heart", "Ink", "Jungle",
-  "Kettle", "Lighthouse", "Mirror", "Napkin", "Paintbrush", "Quest",
-  "Rose", "Ship", "Train", "Village", "Wall", "Box", "Candle", "Daisy", "Feather",
-  "Basket", "Clock", "Door", "Frame", "Globe", "Keychain", "Letter", "Map",
-  "Note", "Paper", "Ribbon", "Spoon", "Tent", "Wheel"
-];
-
 async function createOfflineDocustream() {
-  const randomTitle = `${chance.pickone(GPT_ADJECTIVES)} ${chance.pickone(GPT_NOUNS)}`;
-  const nowISO = new Date().toISOString();
-
   const offlineDocustream = {
-    title: randomTitle,
-    start_time: nowISO,
+    title: "New Docustream",
+    start_time: new Date().toISOString(),
     length: 0,
     hasOfflineEdits: true,
     createdOffline: true,
