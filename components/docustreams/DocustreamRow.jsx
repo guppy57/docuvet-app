@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { View, Image, TextInput } from "react-native";
+import { View, Image, TextInput, ActivityIndicator } from "react-native";
 import { getMonth, makeTimeDisplay } from "../../utils/dates";
 import {
   ArrowRight,
@@ -11,6 +11,7 @@ import {
   READY,
   COMPLETED,
   IN_PROGRESS,
+  GENERATING,
 } from "../../constants/docustream-statuses";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateDocustream } from "../../api/docuvet";
@@ -18,7 +19,7 @@ import {
   getDocustreams as getStoredDocustreams,
   setDocustreams as setStoredDocustreams,
 } from "../../utils/async-storage";
-import { CHERRY, FORREST } from "../../constants/colors";
+import { CHERRY } from "../../constants/colors";
 import { fetch as fetchNetInfo } from "@react-native-community/netinfo";
 import Text from "../SexyText";
 import FontLoader from "../FontLoader";
@@ -112,7 +113,7 @@ export default function DocustreamRow({
               }}
               onChangeText={(text) => setTitle(text)}
               value={title}
-            ></TextInput>
+            />
             <View
               style={{
                 flexDirection: "row",
@@ -167,6 +168,9 @@ export default function DocustreamRow({
         >
           {[READY, COMPLETED].includes(status) && (
             <ArrowRight weight="bold" size={24} color="#6D6C6D" />
+          )}
+          {[GENERATING].includes(status) && (
+            <ActivityIndicator size="small" color="#6D6C6D" style={{ marginLeft: 6 }} />
           )}
           {[IN_PROGRESS].includes(status) && (
             isOpen ? (
