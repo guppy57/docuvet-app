@@ -100,6 +100,7 @@ async function createOfflineDocustream() {
 
 export default function Recorder({ children, givenDocustream }) {
   const [loading, setLoading] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const [docustream, setDocustream] = useState({});
   const [length, setLength] = useState(0);
   const [title, setTitle] = useState(null);
@@ -137,6 +138,7 @@ export default function Recorder({ children, givenDocustream }) {
     );
 
     setRecording(newRecording);
+    setIsPaused(false);
 
     intervalId.current = setInterval(async () => {
       const { durationMillis } = await newRecording.getStatusAsync();
@@ -157,9 +159,7 @@ export default function Recorder({ children, givenDocustream }) {
     });
 
     const uri = recording.getURI();
-    const recordingData = {
-      uri
-    };
+    const recordingData = { uri };
 
     setRecording(null);
     await addDocustreamRecording(docustreamId, recordingData);
@@ -174,7 +174,7 @@ export default function Recorder({ children, givenDocustream }) {
       return;
     }
 
-    const res = await submitDocustreamAudio(docustream.id, uri);
+    const res = await submitDocustreamAudio(docustream.id, [uri]);
 
     if (!res) {
       // this is where we are going to handle failed uploads
@@ -222,6 +222,47 @@ export default function Recorder({ children, givenDocustream }) {
         queryKey: ["docustreamsPipelineQuery"],
       }),
     ]);
+  };
+
+  const pauseRecording = async () => {
+    if (recording) {
+      try {
+        await recording.pauseAsync();
+        animation.current?.pause();
+        intervalId.current && clearInterval(intervalId.current);
+        setIsPaused(true);
+      } catch (error) {
+        console.error("pauseRecording error", error);
+        router.push("/error");
+        router.setParams({
+          errorMessage: "pauseRecording failed",
+          referringPage: "Recorder.jsx bottom sheet",
+        });
+        return;
+      }
+    }
+  };
+
+  const resumeRecording = async () => {
+    if (recording) {
+      try {
+        await recording.startAsync();
+        animation.current?.play();
+        intervalId.current = setInterval(async () => {
+          const { durationMillis } = await recording.getStatusAsync();
+          setLength(docustream.length + durationMillis / 1000);
+        }, 1000);
+        setIsPaused(false);
+      } catch (error) {
+        console.error("resumeRecord error", error);
+        router.push("/error");
+        router.setParams({
+          errorMessage: "resumeRecord failed",
+          referringPage: "Recorder.jsx bottom sheet",
+        });
+        return;
+      }
+    }
   };
 
   useEffect(() => {
@@ -359,35 +400,14 @@ export default function Recorder({ children, givenDocustream }) {
                     paddingTop: 16,
                   }}
                 >
-                  <Pressable
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      width: "80%",
-                    }}
-                    onPress={async () => {
-                      await Haptics.selectionAsync();
-                      editTitleRef.current.focus();
-                    }}
-                  >
-                    <TextInput
-                      ref={editTitleRef}
-                      style={{
-                        fontSize: 28,
-                        fontFamily: "Satoshi-Bold",
-                        textAlign: "center",
-                        paddingBottom: 4,
-                        letterSpacing: -0.3,
-                        width: "100%",
-                      }}
-                      value={title}
-                      onChangeText={(text) => setTitle(text)}
-                      onBlur={() => {
-                        updateTitle(title);
-                      }}
-                    />
-                  </Pressable>
+                  <Text type="Bold" style={{
+                    fontSize: 28,
+                    textAlign: "center",
+                    paddingBottom: 4,
+                    letterSpacing: -0.3,
+                  }}>
+                    {title}
+                  </Text>
                   <Text
                     type='Medium'
                     style={{
@@ -433,9 +453,9 @@ export default function Recorder({ children, givenDocustream }) {
                   >
                     <Pressable
                       style={{ padding: 4 }}
-                      onPress={recording ? stopRecording : startRecording}
+                      onPress={isPaused ? resumeRecording : pauseRecording}
                     >
-                      {recording ? (
+                      {!isPaused ? (
                         <Pause weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
                       ) : (
                         <Play weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
