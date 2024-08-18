@@ -108,50 +108,60 @@ export default function DocustreamRow({
               onChangeText={(text) => setTitle(text)}
               value={title}
             />
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "start",
-              }}
-            >
-              <Text type="Bold" style={{ fontSize: 14, color: "#413F40" }}>
-                {status === IN_PROGRESS && (
-                  <Text type="Bold" style={{ color: "#413F40" }}>
-                    {`${month.substring(0, 3)} ${date} `}
-                    <Text style={{ color: "#6D6C6D" }}>from</Text>
+            {!timeUploaded && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "start",
+                }}
+              >
+                <Text type="Bold" style={{ fontSize: 14, color: "#413F40", paddingRight: 2 }}>
+                  <Text type="Regular" style={{ color: "#6D6C6D" }}>
+                    started from
                   </Text>
-                )}
-                {` ${makeTimeDisplay(new Date(startTime))} `}
-                {timeUploaded && (
+                  {` ${makeTimeDisplay(new Date(startTime))} `}
+                </Text>
+              </View>
+            )}
+            {timeUploaded && (
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "start",
+                }}
+              >
+                <Text type="Bold" style={{ fontSize: 14, color: "#413F40" }}>
+                  {` ${makeTimeDisplay(new Date(startTime))} `}
                   <Text type="Bold">
                     <Text type="Regular" style={{ color: "#6D6C6D" }}>
                       →
                     </Text>
                     {` ${makeTimeDisplay(new Date(timeUploaded))}`}{" "}
                   </Text>
-                )}
-              </Text>
-              <Text type="Regular" style={{ color: "#6D6C6D" }}>
+                </Text>
+                <Text type="Regular" style={{ color: "#6D6C6D" }}>
                 for{" "}
-              </Text>
-              <Text
-                type="Bold"
-                style={{ fontSize: 14, color: "#413F40" }}
-              >{`${min}m ${sec}s`}</Text>
-              {hasOfflineEdits && (
-                <CloudWarning
-                  key="icon"
-                  size={16}
-                  color={CHERRY}
-                  weight="bold"
-                  style={{
-                    marginLeft: 4,
-                    marginBottom: -1,
-                  }}
-                />
-              )}
-            </View>
+                </Text>
+                <Text
+                  type="Bold"
+                  style={{ fontSize: 14, color: "#413F40" }}
+                >{`${min}m ${sec}s`}</Text>
+                {hasOfflineEdits && (
+                  <CloudWarning
+                    key="icon"
+                    size={16}
+                    color={CHERRY}
+                    weight="bold"
+                    style={{
+                      marginLeft: 4,
+                      marginBottom: -1,
+                    }}
+                  />
+                )}
+              </View>
+            )}
           </View>
         </View>
         <View

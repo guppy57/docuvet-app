@@ -134,9 +134,9 @@ export async function deleteDocument(documentId) {
   });
 }
 
-export async function createDocustream() {
+export async function createDocustream(status) {
   return tryRequest({
-    path: "/docustreams",
+    path: `/docustreams?status=${status}`,
     method: POST,
   });
 }

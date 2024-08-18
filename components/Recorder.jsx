@@ -21,6 +21,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { makeDateDisplay, makeTimeDisplay } from "../utils/dates";
 import { Pause, Play, Trash } from "phosphor-react-native";
 import { FORREST, CHERRY } from "../constants/colors";
+import { GENERATING } from "../constants/docustream-statuses";
 import { Audio } from "expo-av";
 import { getDurationFormatted } from "../utils/av";
 import { Portal, PortalHost } from "@gorhom/portal";
@@ -68,6 +69,7 @@ export default function Recorder({ children, givenDocustream }) {
   const windowHeight = Dimensions.get("window").height;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isFirstRecording, setIsFirstRecording] = useState(false);
 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
@@ -235,16 +237,18 @@ export default function Recorder({ children, givenDocustream }) {
 
     await removeDocustreamRecordings(docustream.id);
 
-    if (isConnected) {
-      await deleteDocustream(docustream.id);
-    } else {
-      const storedDocustreams = await getDocustreams();
-      const docustreamIndex = storedDocustreams.findIndex(
-        (docustream) => docustream.id === id,
-      );
-      storedDocustreams[docustreamIndex].status = "deleted";
-      storedDocustreams[docustreamIndex].hasOfflineEdits = true;
-      await setDocustreams(storedDocustreams);
+    if (isFirstRecording) {
+      if (isConnected) {
+        await deleteDocustream(docustream.id);
+      } else {
+        const storedDocustreams = await getDocustreams();
+        const docustreamIndex = storedDocustreams.findIndex(
+          (docustream) => docustream.id === id,
+        );
+        storedDocustreams[docustreamIndex].status = "deleted";
+        storedDocustreams[docustreamIndex].hasOfflineEdits = true;
+        await setDocustreams(storedDocustreams);
+      }
     }
 
     await queryClient.invalidateQueries({
@@ -303,8 +307,10 @@ export default function Recorder({ children, givenDocustream }) {
     const { isConnected } = await fetchNetInfo();
 
     if (!givenDocustream) {
+      setIsFirstRecording(true);
       if (isConnected) {
-        const { docustream } = await createDocustream();
+        const { docustream } = await createDocustream(GENERATING);
+        console.log(docustream)
         docustreamToUse = docustream;
       } else {
         docustreamToUse = await createOfflineDocustream();
@@ -313,6 +319,9 @@ export default function Recorder({ children, givenDocustream }) {
       docustreamToUse = givenDocustream;
     }
 
+    queryClient.invalidateQueries({
+      queryKey: ["docustreamsPipelineQuery"],
+    });
     await setRecordDocustreamProps(docustreamToUse);
     setDocustream(docustreamToUse);
     setLength(docustreamToUse.length);
@@ -451,12 +460,12 @@ export default function Recorder({ children, givenDocustream }) {
                       activeOpacity={0.7}
                       disabled={isSubmitting}
                       onPress={async () => {
+                        handleClosePress();
                         if (recording) {
                           await stopRecording();
                         } else {
                           await Haptics.selectionAsync();
-                        }
-                        handleClosePress();
+                        }                        
                       }}
                     >
                       <Image
