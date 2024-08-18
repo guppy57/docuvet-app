@@ -1,7 +1,6 @@
 import {
   View,
   Pressable,
-  TouchableWithoutFeedback,
   TouchableOpacity,
   Image,
   Dimensions,
@@ -71,8 +70,6 @@ export default function Recorder({ children, givenDocustream }) {
 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
-
-  const editTitleRef = useRef(null);
   const animation = useRef(null);
 
   const [recordingPermission, requestPermission] = Audio.usePermissions(
@@ -357,142 +354,140 @@ export default function Recorder({ children, givenDocustream }) {
             borderTopRightRadius: 28,
           }}
         >
-          <TouchableWithoutFeedback onPress={() => editTitleRef.current.blur()}>
+          <View
+            style={{
+              flex: 1,
+            }}
+          >
             <View
               style={{
                 flex: 1,
+                alignItems: "center",
+                justifyContent: "start",
+                paddingTop: 16,
               }}
             >
-              <View
-                style={{
-                  flex: 1,
+              {isSubmitting ? (
+                <View type="Bold" style={{
+                  flexDirection: "row",
                   alignItems: "center",
-                  justifyContent: "start",
-                  paddingTop: 16,
-                }}
-              >
-                {isSubmitting ? (
-                  <View type="Bold" style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}>
-                    <Text type="Bold" style={{
-                      fontSize: 28,
-                      letterSpacing: -0.3
-                    }}>Uploading audio</Text>
-                    <ActivityIndicator color={"#6D6C6D"} style={{ marginLeft: 6, marginBottom: -4 }} />
-                  </View>
-                ) : (
+                  justifyContent: "center",
+                }}>
                   <Text type="Bold" style={{
                     fontSize: 28,
-                    textAlign: "center",
                     letterSpacing: -0.3
-                  }}>
-                    {title || "New Docustream"}
-                  </Text>
-                )}
-                <Text
-                  type='Medium'
-                  style={{
-                    paddingTop: 4,
-                    fontSize: 20,
-                    color: "rgba(0,0,0,0.6)",
-                  }}
-                >
+                  }}>Uploading audio</Text>
+                  <ActivityIndicator color={"#6D6C6D"} style={{ marginLeft: 6, marginBottom: -4 }} />
+                </View>
+              ) : (
+                <Text type="Bold" style={{
+                  fontSize: 28,
+                  textAlign: "center",
+                  letterSpacing: -0.3
+                }}>
+                  {title || "New Docustream"}
+                </Text>
+              )}
+              <Text
+                type='Medium'
+                style={{
+                  paddingTop: 4,
+                  fontSize: 20,
+                  color: "rgba(0,0,0,0.6)",
+                }}
+              >
                   Today at {makeTimeDisplay(new Date())}
-                </Text>
-                <Text
-                  type='Black'
+              </Text>
+              <Text
+                type='Black'
+                style={{
+                  marginBottom: 24,
+                  marginTop: 18,
+                  fontSize: 18,
+                  color: "#13CA93",
+                }}
+              >
+                {getDurationFormatted(length * 1000)}
+              </Text>
+              <View>
+                <LottieView
+                  autoPlay
+                  ref={animation}
                   style={{
-                    marginBottom: 24,
-                    marginTop: 18,
-                    fontSize: 18,
-                    color: "#13CA93",
+                    width: 800,
+                    height: 165,
+                    marginTop: -25,
+                    marginBottom: -15,
+                    backgroundColor: "transparent",
                   }}
-                >
-                  {getDurationFormatted(length * 1000)}
-                </Text>
-                <View>
-                  <LottieView
-                    autoPlay
-                    ref={animation}
-                    style={{
-                      width: 800,
-                      height: 165,
-                      marginTop: -25,
-                      marginBottom: -15,
-                      backgroundColor: "transparent",
-                    }}
-                    speed={0.9}
-                    source={require("../assets/waveform3.json")}
-                  />
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    width: "64%",
-                  }}
-                >
-                  <Pressable
-                    style={{ padding: 4 }}
-                    onPress={isPaused ? resumeRecording : pauseRecording}
-                    disabled={isSubmitting}
-                  >
-                    {!isPaused ? (
-                      <Pause weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
-                    ) : (
-                      <Play weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
-                    )}
-                  </Pressable>
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    disabled={isSubmitting}
-                    onPress={async () => {
-                      handleClosePress();
-                      if (recording) {
-                        await stopRecording();
-                      } else {
-                        await Haptics.selectionAsync();
-                      }                        
-                    }}
-                  >
-                    <Image
-                      source={require("../assets/stop-button.png")}
-                      style={{ width: 100, height: 100 }}
-                    />
-                  </TouchableOpacity>
-                  <Pressable
-                    disabled={isSubmitting}
-                    onPress={async () => {
-                      await Haptics.selectionAsync();
-                      await deleteRecordingAndDocustream();
-                    }}
-                  >
-                    {isDeleting && (
-                      <ActivityIndicator size="small" color={"#6D6C6D"} />
-                    )}
-                    {!isDeleting && (
-                      <Trash weight='bold' size={28} color={CHERRY} style={{ padding: 4 }} />
-                    )}
-                  </Pressable>
-                </View>
-                <Text
-                  type='Medium'
-                  style={{
-                    marginTop: 32,
-                    fontSize: 18,
-                    width: "70%",
-                    textAlign: "center",
-                  }}
-                >
-                      Please state the Patient name and species before starting.
-                </Text>
+                  speed={0.9}
+                  source={require("../assets/waveform3.json")}
+                />
               </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  width: "64%",
+                }}
+              >
+                <Pressable
+                  style={{ padding: 4 }}
+                  onPress={isPaused ? resumeRecording : pauseRecording}
+                  disabled={isSubmitting}
+                >
+                  {!isPaused ? (
+                    <Pause weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
+                  ) : (
+                    <Play weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
+                  )}
+                </Pressable>
+                <TouchableOpacity
+                  activeOpacity={0.7}
+                  disabled={isSubmitting}
+                  onPress={async () => {
+                    handleClosePress();
+                    if (recording) {
+                      await stopRecording();
+                    } else {
+                      await Haptics.selectionAsync();
+                    }                        
+                  }}
+                >
+                  <Image
+                    source={require("../assets/stop-button.png")}
+                    style={{ width: 100, height: 100 }}
+                  />
+                </TouchableOpacity>
+                <Pressable
+                  disabled={isSubmitting}
+                  onPress={async () => {
+                    await Haptics.selectionAsync();
+                    await deleteRecordingAndDocustream();
+                  }}
+                >
+                  {isDeleting && (
+                    <ActivityIndicator size="small" color={"#6D6C6D"} />
+                  )}
+                  {!isDeleting && (
+                    <Trash weight='bold' size={28} color={CHERRY} style={{ padding: 4 }} />
+                  )}
+                </Pressable>
+              </View>
+              <Text
+                type='Medium'
+                style={{
+                  marginTop: 32,
+                  fontSize: 18,
+                  width: "70%",
+                  textAlign: "center",
+                }}
+              >
+                      Please state the Patient name and species before starting.
+              </Text>
             </View>
-          </TouchableWithoutFeedback>
+          </View>
         </BottomSheet>
       </Portal>
       <PortalHost name='recorder' />

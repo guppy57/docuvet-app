@@ -157,6 +157,7 @@ export default function Document() {
                           Haptics.NotificationFeedbackType.Success
                         );
                         setShowCopy(false);
+                        setTimeout(() => setShowCopy(true), 2000);
                       }}
                       style={{ padding: 4 }}
                     >
