@@ -15,12 +15,11 @@ import {
   getDocustreams,
   setDocustreams,
   removeDocustreamRecordings,
-  getDocustreamRecordings,
 } from "../utils/async-storage";
-import { updateDocustream, createDocustream, deleteDocustream } from "../api/docuvet";
-import { useQueryClient, useMutation } from "@tanstack/react-query";
+import { createDocustream, deleteDocustream } from "../api/docuvet";
+import { useQueryClient } from "@tanstack/react-query";
 import { makeDateDisplay, makeTimeDisplay } from "../utils/dates";
-import { Pause, CloudArrowUp, Play, Trash } from "phosphor-react-native";
+import { Pause, Play, Trash } from "phosphor-react-native";
 import { FORREST, CHERRY } from "../constants/colors";
 import { Audio } from "expo-av";
 import { getDurationFormatted } from "../utils/av";
@@ -109,6 +108,7 @@ export default function Recorder({ children, givenDocustream }) {
 
   const stopRecording = async () => {
     await Haptics.selectionAsync();
+    setIsSubmitting(true);
     clearInterval(intervalId.current);
     intervalId.current = null;
 
@@ -173,6 +173,8 @@ export default function Recorder({ children, givenDocustream }) {
     await queryClient.invalidateQueries({
       queryKey: ["docustreamsPipelineQuery"],
     });
+
+    setIsSubmitting(false);
   };
 
   const pauseRecording = async () => {
@@ -369,17 +371,31 @@ export default function Recorder({ children, givenDocustream }) {
                     paddingTop: 16,
                   }}
                 >
-                  <Text type="Bold" style={{
-                    fontSize: 28,
-                    textAlign: "center",
-                    paddingBottom: 4,
-                    letterSpacing: -0.3,
-                  }}>
-                    {title}
-                  </Text>
+                  {isSubmitting ? (
+                    <View type="Bold" style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}>
+                      <Text type="Bold" style={{
+                        fontSize: 28,
+                        letterSpacing: -0.3
+                      }}>Uploading audio</Text>
+                      <ActivityIndicator color={"#6D6C6D"} style={{ marginLeft: 6, marginBottom: -4 }} />
+                    </View>
+                  ) : (
+                    <Text type="Bold" style={{
+                      fontSize: 28,
+                      textAlign: "center",
+                      letterSpacing: -0.3
+                    }}>
+                      {title}
+                    </Text>
+                  )}
                   <Text
                     type='Medium'
                     style={{
+                      paddingTop: 4,
                       fontSize: 20,
                       color: "rgba(0,0,0,0.6)",
                     }}
@@ -423,6 +439,7 @@ export default function Recorder({ children, givenDocustream }) {
                     <Pressable
                       style={{ padding: 4 }}
                       onPress={isPaused ? resumeRecording : pauseRecording}
+                      disabled={isSubmitting}
                     >
                       {!isPaused ? (
                         <Pause weight={"bold"} {...PAUSE_PLAY_ICON_PROPS} />
@@ -432,6 +449,7 @@ export default function Recorder({ children, givenDocustream }) {
                     </Pressable>
                     <TouchableOpacity
                       activeOpacity={0.7}
+                      disabled={isSubmitting}
                       onPress={async () => {
                         if (recording) {
                           await stopRecording();
@@ -447,6 +465,7 @@ export default function Recorder({ children, givenDocustream }) {
                       />
                     </TouchableOpacity>
                     <Pressable
+                      disabled={isSubmitting}
                       onPress={async () => {
                         await Haptics.selectionAsync();
                         await deleteRecordingAndDocustream();
