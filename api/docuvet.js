@@ -70,13 +70,6 @@ export async function getCurrentUser() {
   });
 }
 
-export async function getFields() {
-  return tryRequest({
-    path: "/fields",
-    method: GET,
-  });
-}
-
 export async function getDocustreams(startTimeISO, endTimeISO, statuses) {
   const params = {};
   if (statuses) {
@@ -119,30 +112,31 @@ export async function getDocumentsForDocustream(id) {
   });
 }
 
+export async function getDocumentTypes() {
+  return tryRequest({
+    path: "/document_types",
+    method: GET,
+  });
+}
+
+export async function createDocuments(docustreamId, documentTypes) {
+  return tryRequest({
+    path: `/docustreams/${docustreamId}/documents`,
+    method: POST,
+    data: { document_types: documentTypes },
+  });
+}
+
 export async function deleteDocument(documentId) {
   return tryRequest({
     path: `/documents/${documentId}`,
     method: DELETE,
-  });w
-}
-
-export async function getDSFields(id) {
-  return tryRequest({
-    path: `/docustreams/${id}/fields`,
-    method: GET,
   });
 }
 
-export async function getDSEmail(id) {
+export async function createDocustream(status) {
   return tryRequest({
-    path: `/docustreams/${id}/email`,
-    method: GET,
-  });
-}
-
-export async function createDocustream() {
-  return tryRequest({
-    path: "/docustreams",
+    path: `/docustreams?status=${status}`,
     method: POST,
   });
 }
@@ -183,7 +177,7 @@ export async function updateDocustream(docustream) {
   });
 }
 
-export async function submitDocustreamAudio(docustreamId, audioUris) {
+export async function submitDocustreamAudio(docustreamId, audioUris, length) {
   const formData = new FormData();
 
   audioUris.forEach((uri, index) => {
@@ -195,7 +189,7 @@ export async function submitDocustreamAudio(docustreamId, audioUris) {
   });
 
   return tryRequest({
-    path: `/docustreams/${docustreamId}/audio`,
+    path: `/docustreams/${docustreamId}/audio?length=${length}`,
     method: PUT,
     data: formData,
     headers: {

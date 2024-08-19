@@ -8,14 +8,19 @@ import { TrashSimple } from "phosphor-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 
-export default function AudioFileManager({ docustreamId, patientName, length, isCurrentlyDeleted }) {
+export default function AudioFileManager({ docustreamId, patientName, patientSpecies, length, isCurrentlyDeleted }) {
   const [loading, setLoading] = useState(false);
   const [isDeleted, setIsDeleted] = useState(isCurrentlyDeleted);
   const queryClient = useQueryClient();
   let _patientName = patientName;
+  let _patientSpeices = patientSpecies;
 
   if (patientName === undefined || patientName === null || patientName === "") {
-    _patientName = "Unknown Patient";
+    _patientName = "unknown";
+  }
+
+  if (patientSpecies === undefined || patientSpecies === null || patientSpecies === "") {
+    _patientSpeices = "unknown";
   }
 
   return (
@@ -29,7 +34,7 @@ export default function AudioFileManager({ docustreamId, patientName, length, is
             />
             <View>
               <Text type="Bold" style={{ fontSize: 18, letterSpacing: -0.5, color: "white"}}>
-                {`${_patientName.replace(" ", "_").toLowerCase()}.m4a`}
+                {`${_patientName.replace(" ", "_").toLowerCase()}_${_patientSpeices.replace(" ", "_").toLowerCase()}.m4a`}
               </Text>
               {!isDeleted && (
                 <Text type="Medium" style={{ fontSize: 16, letterSpacing: -0.5, color: "white", marginTop: 4}}>

@@ -17,9 +17,10 @@ import { FORREST } from "../constants/colors";
 import { Linking } from "react-native";
 import { getDocustreamDocuments } from "../utils/async-storage";
 import he from "he";
+import PatientSignalment from "../components/docustreams/PatientSignalment";
 
 export default function Document() {
-  const { docustreamId, documentId, documentTypeName, documentTypeEmoji } = useLocalSearchParams();
+  const { docustreamId, documentId, documentName, documentTypeEmoji } = useLocalSearchParams();
   const [showCopy, setShowCopy] = useState(true);
   const [content, setContent] = useState(null);
   const [currentUser, setCurrentUser] = useState(null);
@@ -98,7 +99,7 @@ export default function Document() {
                 textAlign: "center",
               }}
             >
-              {documentTypeEmoji && he.decode(documentTypeEmoji)} {documentTypeName}
+              {documentTypeEmoji && he.decode(documentTypeEmoji)} {documentName}
             </Text>
             <Pressable
               style={{
@@ -136,9 +137,9 @@ export default function Document() {
               >
                 {isSuccess && (
                   <PatientTag
-                    name={data.docuStream.patient ? data.docuStream.patient.name : data.docuStream.inferred_patient_name}
-                    species={data.docuStream.patient ? data.docuStream.patient.species.name : data.docuStream.inferred_patient_species}
-                    icon_int={data.docuStream.patient ? data.docuStream.patient.icon_int : null}
+                    name={data.docuStream.patient ? data.docuStream.patient?.name : ""}
+                    species={data.docuStream.patient ? data.docuStream.patient?.species : ""}
+                    icon_int={null}
                   />
                 )}
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "end"}}>
@@ -156,6 +157,7 @@ export default function Document() {
                           Haptics.NotificationFeedbackType.Success
                         );
                         setShowCopy(false);
+                        setTimeout(() => setShowCopy(true), 2000);
                       }}
                       style={{ padding: 4 }}
                     >
@@ -208,8 +210,9 @@ export default function Document() {
                 </View>
               </View>
               <View style={{ marginBottom: 200 }}>
-                <ScrollView contentContainerStyle={{ marginBottom: 100, marginTop: 24 }}>
+                <ScrollView contentContainerStyle={{ marginBottom: 100, marginTop: 12 }}>
                   <View style={{ paddingBottom: 200 }}>
+                    <PatientSignalment patient={data.docuStream?.patient} />
                     <Text style={{ fontSize: 16 }}>{content}</Text>
                   </View>
                 </ScrollView>

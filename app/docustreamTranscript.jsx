@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { View, Pressable, ScrollView } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import { getDocustreamDetails } from "../utils/async-storage";
-import { getDSTranscript, getCurrentUser } from "../api/docuvet";
+import { getDSTranscript } from "../api/docuvet";
 import { X, Copy, Check } from "phosphor-react-native";
 import Handlebar from "../components/Handlebar";
 import TranscriptSkeleton from "../components/docustreams/TranscriptSkeleton";
@@ -95,8 +95,8 @@ export default function Transcript() {
             <View>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <PatientTag
-                  name={data.docuStream.patient ? data.docuStream.patient.name : data.docuStream.inferred_patient_name}
-                  species={data.docuStream.patient ? data.docuStream.patient.species.name : data.docuStream.inferred_patient_species}
+                  name={data.docuStream.patient ? data.docuStream.patient.name : data.docuStream.patient?.name}
+                  species={data.docuStream.patient ? data.docuStream.patient.species.name : data.docuStream.patient?.species}
                   icon_int={data.docuStream.patient ? data.docuStream.patient.icon_int : null}
                 />
                 {showCopy ? (
@@ -131,9 +131,6 @@ export default function Transcript() {
                   <RenderTranscript 
                     docustreamId={data.docuStream.id}
                     transcript={data.transcript}
-                    doctorSpeakerLabel={data.docuStream.doctor_speaker_label}
-                    doctorAvatar={data.account.profilePicture}
-                    doctorFullName={`${data.account.firstName} ${data.account.lastName}`}
                   />
                 </View>
               </ScrollView>

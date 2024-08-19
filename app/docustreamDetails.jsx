@@ -1,5 +1,6 @@
+import _ from "lodash";
 import { router } from "expo-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import he from "he";
 import {
   View,
@@ -21,6 +22,8 @@ import {
   ArrowLineLeft,
   SealQuestion,
   CaretLeft,
+  Plus,
+  Microphone,
 } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import { SPECIES } from "../constants/species";
@@ -33,7 +36,7 @@ import {
 } from "../api/docuvet";
 import { getMonth, makeTimeDisplay, getDay } from "../utils/dates";
 import { createIconImage } from "../utils/icons";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { useRefresh } from "../hooks/use-refresh";
 import { getAccount as getStoredAccount } from "../utils/async-storage.js";
 import { READY, COMPLETED } from "../constants/docustream-statuses";
@@ -45,9 +48,10 @@ import EditDocuStream from "../components/docustreams/EditDocustream";
 import ProviderTagSkeleton from "../components/ProviderTagSkeleton.jsx";
 import * as Haptics from "expo-haptics";
 import Summary from "../components/docustreams/Summary.jsx";
-import { getDocumentsForDocustream } from "../api/docuvet";
+import { getDocumentsForDocustream, getDocumentTypes } from "../api/docuvet";
 import { setDocustreamDocuments } from "../utils/async-storage";
-import Skeleton from "../components/SkeletonLight.jsx";
+import NewDocumentSheet from "../components/NewDocumentSheet";
+import Recorder from "../components/Recorder";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -56,6 +60,7 @@ export default function DocuStreamDetails() {
   const [deletingText, setDeletingText] = useState("Deleting...");
   const [updating, setUpdating] = useState(false);
   const [documents, setDocuments] = useState(null);
+  const [audioUploading, setAudioUploading] = useState(false);
   const queryClient = useQueryClient();
   const windowHeight = Dimensions.get("window").height;
 
@@ -86,7 +91,7 @@ export default function DocuStreamDetails() {
     mutationFn: async () => {
       return await archiveDocustream(docustream.id);
     },
-    onSuccess: async (data) => {
+    onSuccess: async () => {
       await queryClient.invalidateQueries({
         queryKey: ["docustreamsPipelineQuery"],
       });
@@ -137,17 +142,59 @@ export default function DocuStreamDetails() {
     fetchDocustream();
   }, [getDocustreamDetails]);
 
-  useEffect(() => {
-    if (docustream) {
-      const fetchDocuments = async () => {
-        const data = await getDocumentsForDocustream(docustream.id);
-        setDocuments(data.documents);
-        await setDocustreamDocuments(docustream.id, data.documents);
-      };
+  const fetchTimeoutIdRef = useRef(null);
 
-      fetchDocuments();
+  const fetchDocuments = useCallback(async () => {
+    if (fetchTimeoutIdRef.current) {
+      clearTimeout(fetchTimeoutIdRef.current);
     }
+
+    const data = await getDocumentsForDocustream(docustream.id);
+    setDocuments(data.documents);
+    await setDocustreamDocuments(docustream.id, data.documents);
+
+    let docsReady = true;
+
+    for (const doc of data.documents) {
+      console.log(`Document ${doc.id} is ${doc.status}`);
+      if (doc.status === "Generating") {
+        console.log("Documents are still generating");
+        docsReady = false;
+      }
+    }
+
+    if (docsReady) {
+      console.log("Documents are ready");
+      return;
+    }
+
+    fetchTimeoutIdRef.current = setTimeout(async () => {
+      await fetchDocuments();
+    }, 3000);
+
+    
+  }, [docustream]);
+      
+  useEffect(() => {
+    if (!docustream) {
+      return;
+    }
+
+    fetchDocuments();
+
+    return () => {
+      if (fetchTimeoutIdRef.current) {
+        clearTimeout(fetchTimeoutIdRef.current);
+      }
+    };
   }, [docustream, getDocumentsForDocustream]);
+
+  const documentTypes = useQuery({
+    queryKey: ["documentTypes"],
+    queryFn: async () => {
+      return await getDocumentTypes();
+    }
+  });
 
   const calculateFontSize = () => {
     if (!docustream) return 36;
@@ -305,8 +352,8 @@ export default function DocuStreamDetails() {
                   </Text>
                 </View>
               </View>
-              {docustream.inferred_patient_species &&
-                docustream.inferred_patient_species ? (
+              {docustream.patient?.species &&
+                docustream.patient?.species ? (
                   <View
                     style={{
                       flexDirection: "row",
@@ -314,7 +361,7 @@ export default function DocuStreamDetails() {
                     }}
                   >
                     {!SPECIES.includes(
-                      docustream.inferred_patient_species.toLowerCase(),
+                      docustream.patient?.species.toLowerCase(),
                     ) ? (
                         <View
                           style={{
@@ -331,7 +378,7 @@ export default function DocuStreamDetails() {
                         </View>
                       ) : (
                         createIconImage(
-                          `patients/${docustream.inferred_patient_species.toLowerCase()}/${docustream.inferred_patient_species.toLowerCase()}_2.svg`,
+                          `patients/${docustream.patient?.species.toLowerCase()}/${docustream.patient?.species.toLowerCase()}_2.svg`,
                           {
                             width: 52,
                             height: 52,
@@ -358,11 +405,11 @@ export default function DocuStreamDetails() {
                           fontSize: 20,
                         }}
                       >
-                        {docustream.inferred_patient_name}{" "}
+                        {docustream.patient?.name}{" "}
                         <Text style={{ color: "#DDDDDD" }}>as </Text>
-                        {`${docustream.inferred_patient_species
+                        {`${docustream.patient?.species
                           .substring(0, 1)
-                          .toUpperCase()}${docustream.inferred_patient_species.substring(
+                          .toUpperCase()}${docustream.patient?.species.substring(
                           1,
                         )}`}
                       </Text>
@@ -417,12 +464,13 @@ export default function DocuStreamDetails() {
             <View style={{ marginBottom: 12 }}>
               <AudioFileManager
                 docustreamId={docustream.id}
-                patientName={docustream.inferred_patient_name}
+                patientName={docustream.patient?.name}
+                patientSpecies={docustream.patient?.species}
                 length={docustream.length}
                 isCurrentlyDeleted={docustream.is_audio_deleted}
               />
             </View>
-            <SectionedInfoCard style={{ marginBottom: 12 }}>
+            <SectionedInfoCard style={{ marginBottom: 12 }} verticalPadding={12}>
               <Pressable
                 style={{
                   flexDirection: "row",
@@ -463,14 +511,27 @@ export default function DocuStreamDetails() {
             {!documents && (
               <SectionedInfoCard style={{ marginBottom: 12 }}>
                 <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                  <Skeleton height={6} width={30} />
+                  <Text
+                    type="Medium"
+                    style={{
+                      fontSize: 16,
+                      color: "white",
+                      letterSpacing: -0.3,
+                    }}
+                  >
+                  Loading Documents
+                  </Text>
                   <ArrowRight size={18} color="white" />
                 </View>
               </SectionedInfoCard>
             )}
-            {documents && documents.map((doc) => {
+            {documents && _.sortBy(documents, [
+              function (o) {
+                return new Date(o.created_at);
+              },
+            ]).map((doc) => {
               return (
-                <SectionedInfoCard key={doc.id} style={{ marginBottom: 12 }}>
+                <SectionedInfoCard key={doc.id} style={{ marginBottom: 12 }} verticalPadding={12}>
                   <Pressable
                     style={{
                       flexDirection: "row",
@@ -484,7 +545,7 @@ export default function DocuStreamDetails() {
                       router.setParams({
                         docustreamId: docustream.id,
                         documentId: doc.id,
-                        documentTypeName: doc.document_type_name,
+                        documentName: doc.title,
                         documentTypeEmoji: doc.document_type_emoji_icon
                       });
                     }}
@@ -508,15 +569,39 @@ export default function DocuStreamDetails() {
                           letterSpacing: -0.3,
                         }}
                       >
-                        View {doc.document_type_name}
+                        {doc.status === "Generating" ? "Generating " : "View "}
+                        {doc.title}
                       </Text>
                     </View>
-                    <ArrowRight size={18} color="white" />
+                    {doc.status === "Generating" ? (
+                      <ActivityIndicator size="small" color="white" />
+                    ) : (
+                      <ArrowRight size={18} color="white" />
+                    )}
                   </Pressable>
                 </SectionedInfoCard>
               );
             })}
             <SectionedInfoCard>
+              <NewDocumentSheet
+                isPending={documentTypes.isLoading}
+                documentTypes={documentTypes?.data?.document_types}
+                docustreamId={docustream.id}
+                parentOnPress={async () => {
+                  await fetchDocuments();
+                }}
+              >
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between"
+                  }}
+                >
+                  <Text type="Bold" style={{ fontSize: 16, color: "white", letterSpacing: -0.3}}>Create new Documents</Text>
+                  <Plus weight="bold" size={20} color="white" />
+                </View>
+              </NewDocumentSheet> 
               <EditDocuStream
                 parentOnSuccess={async () => {
                   await refresh();
@@ -608,8 +693,51 @@ export default function DocuStreamDetails() {
             paddingBottom: windowHeight ? 28 : 42,
             paddingHorizontal: 20,
             paddingTop: 48,
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
+          {docustream &&
+            !deleting &&
+            !updating && (
+            <Recorder
+              givenDocustream={docustream} 
+              onStop={() => {
+                setAudioUploading(true);
+              }}
+              afterStop={() => {
+                setAudioUploading(false);
+                router.back();
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginRight: 6,
+                  backgroundColor: "white",
+                  color: "black",
+                  width: 68,
+                  height: 68,
+                  borderRadius: 300,
+                  ...shadowStyle,
+                }}
+              >
+                {!audioUploading && (
+                  <Microphone
+                    weight={"bold"}
+                    size={24}
+                    color="rgba(52, 51, 48, 0.79)"
+                  />
+                )}
+                {audioUploading && (
+                  <ActivityIndicator style="small" />
+                )}
+              </View>
+            </Recorder>
+          )}
           {docustream &&
             !deleting &&
             !updating &&
@@ -625,6 +753,7 @@ export default function DocuStreamDetails() {
                 backgroundColor: "white",
                 color: "black",
                 width: "100%",
+                height: 68,
                 borderRadius: 300,
                 ...shadowStyle,
               }}
@@ -651,7 +780,7 @@ export default function DocuStreamDetails() {
                   color: "#333333",
                 }}
               >
-                  Mark this Docustream complete
+                  Mark complete
               </Text>
             </Pressable>
           )}
@@ -669,6 +798,8 @@ export default function DocuStreamDetails() {
                 paddingVertical: 21,
                 backgroundColor: "white",
                 color: "black",
+                width: "100%",
+                height: 68,
                 borderRadius: 300,
                 ...shadowStyle,
               }}
@@ -710,6 +841,8 @@ export default function DocuStreamDetails() {
                 paddingVertical: 21,
                 backgroundColor: "white",
                 color: "black",
+                width: "100%",
+                height: 68,
                 borderRadius: 300,
                 ...shadowStyle,
               }}
