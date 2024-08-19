@@ -56,7 +56,7 @@ async function createOfflineDocustream() {
   return offlineDocustream;
 }
 
-export default function Recorder({ children, givenDocustream }) {
+export default function Recorder({ children, givenDocustream, onStop, afterStop }) {
   const [isPaused, setIsPaused] = useState(false);
   const [docustream, setDocustream] = useState({});
   const [length, setLength] = useState(0);
@@ -106,6 +106,7 @@ export default function Recorder({ children, givenDocustream }) {
 
   const stopRecording = async () => {
     await Haptics.selectionAsync();
+    if (onStop) onStop();
     setIsSubmitting(true);
     clearInterval(intervalId.current);
     intervalId.current = null;
@@ -174,6 +175,7 @@ export default function Recorder({ children, givenDocustream }) {
 
     setIsSubmitting(false);
     setLength(0);
+    if (afterStop) afterStop();
   };
 
   const pauseRecording = async () => {
@@ -326,7 +328,7 @@ export default function Recorder({ children, givenDocustream }) {
 
   return (
     <FontLoader>
-      <Pressable onPress={async () => {
+      <Pressable disabled={isSubmitting} onPress={async () => {
         await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
         handleOpenPress();
       }}>

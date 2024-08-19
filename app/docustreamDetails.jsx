@@ -23,6 +23,7 @@ import {
   SealQuestion,
   CaretLeft,
   Plus,
+  Microphone,
 } from "phosphor-react-native";
 import { FORREST, MEDICAL_BLUE } from "../constants/colors";
 import { SPECIES } from "../constants/species";
@@ -50,6 +51,7 @@ import Summary from "../components/docustreams/Summary.jsx";
 import { getDocumentsForDocustream, getDocumentTypes } from "../api/docuvet";
 import { setDocustreamDocuments } from "../utils/async-storage";
 import NewDocumentSheet from "../components/NewDocumentSheet";
+import Recorder from "../components/Recorder";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -58,6 +60,7 @@ export default function DocuStreamDetails() {
   const [deletingText, setDeletingText] = useState("Deleting...");
   const [updating, setUpdating] = useState(false);
   const [documents, setDocuments] = useState(null);
+  const [audioUploading, setAudioUploading] = useState(false);
   const queryClient = useQueryClient();
   const windowHeight = Dimensions.get("window").height;
 
@@ -690,8 +693,51 @@ export default function DocuStreamDetails() {
             paddingBottom: windowHeight ? 28 : 42,
             paddingHorizontal: 20,
             paddingTop: 48,
+            flexDirection: "row",
+            justifyContent: "space-between",
+            alignItems: "center",
           }}
         >
+          {docustream &&
+            !deleting &&
+            !updating && (
+            <Recorder
+              givenDocustream={docustream} 
+              onStop={() => {
+                setAudioUploading(true);
+              }}
+              afterStop={() => {
+                setAudioUploading(false);
+                router.back();
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginRight: 6,
+                  backgroundColor: "white",
+                  color: "black",
+                  width: 68,
+                  height: 68,
+                  borderRadius: 300,
+                  ...shadowStyle,
+                }}
+              >
+                {!audioUploading && (
+                  <Microphone
+                    weight={"bold"}
+                    size={24}
+                    color="rgba(52, 51, 48, 0.79)"
+                  />
+                )}
+                {audioUploading && (
+                  <ActivityIndicator style="small" />
+                )}
+              </View>
+            </Recorder>
+          )}
           {docustream &&
             !deleting &&
             !updating &&
@@ -707,6 +753,7 @@ export default function DocuStreamDetails() {
                 backgroundColor: "white",
                 color: "black",
                 width: "100%",
+                height: 68,
                 borderRadius: 300,
                 ...shadowStyle,
               }}
@@ -733,7 +780,7 @@ export default function DocuStreamDetails() {
                   color: "#333333",
                 }}
               >
-                  Mark this Docustream complete
+                  Mark complete
               </Text>
             </Pressable>
           )}
@@ -751,6 +798,8 @@ export default function DocuStreamDetails() {
                 paddingVertical: 21,
                 backgroundColor: "white",
                 color: "black",
+                width: "100%",
+                height: 68,
                 borderRadius: 300,
                 ...shadowStyle,
               }}
@@ -792,6 +841,8 @@ export default function DocuStreamDetails() {
                 paddingVertical: 21,
                 backgroundColor: "white",
                 color: "black",
+                width: "100%",
+                height: 68,
                 borderRadius: 300,
                 ...shadowStyle,
               }}
