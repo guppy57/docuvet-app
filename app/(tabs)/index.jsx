@@ -55,6 +55,7 @@ async function docustreamsPipelineQuery({ queryKey: [_, { date }] }) {
 export default function Docustreams() {
   const [refreshing, setRefreshing] = useState(false);
   const [date, setDate] = useState(new Date());
+  const [isGenerating, setIsGenerating] = useState(false);
   const { isConnected } = useNetInfo();
   const screenHeight = Dimensions.get("window").height;
 
@@ -69,7 +70,7 @@ export default function Docustreams() {
   const { data, isPending, isSuccess, refetch } = useQuery({
     queryKey: ["docustreamsPipelineQuery", { date }],
     queryFn: docustreamsPipelineQuery,
-    refetchInterval: 5000,
+    refetchInterval: isGenerating ? 4000 : 18000,
   });
 
   const docustreamsByStatus = useMemo(() => {
@@ -90,6 +91,30 @@ export default function Docustreams() {
     });
 
     return grouped;
+  }, [data, refreshing]);
+
+  useEffect(() => {
+    if (!data?.docustreams) return;
+
+    const numOfGenerating = docustreamsByStatus[GENERATING].length;
+
+    if (numOfGenerating === 0) setIsGenerating(false);
+    else setIsGenerating(true);
+
+  }, [data?.docustreams, docustreamsByStatus]);
+
+  const readyDocustreams = useMemo(() => {
+    const sorted = data?.docustreams || [];
+
+    sorted.sort((a, b) => {
+      const dateA = new Date(a.start_time);
+      const dateB = new Date(b.start_time);
+      return dateB - dateA;
+    });
+
+    return _.filter(sorted, (o) => {
+      return o.status !== COMPLETED;
+    });
   }, [data, refreshing]);
 
   const refresh = async () => {
@@ -173,66 +198,6 @@ export default function Docustreams() {
                   flexDirection: "row",
                   alignItems: "center",
                   justifyContent: "space-between",
-                  marginVertical: 16,
-                  paddingHorizontal: 16,
-                }}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center" }}>
-                  <Brain weight="bold" size={26} style={{ color: "#0C6F75" }} />
-                  <Text
-                    type="Black"
-                    style={{
-                      fontSize: 22,
-                      letterSpacing: -0.3,
-                      marginLeft: 6,
-                      color: "#0C6F75",
-                    }}
-                  >
-                  GENERATING
-                  </Text>
-                </View>
-                {isSuccess && data && (
-                  <Text
-                    type="Black"
-                    style={{
-                      fontSize: 18,
-                      color: "#0C6F75",
-                    }}
-                  >
-                    {docustreamsByStatus[GENERATING].length}
-                  </Text>
-                )}
-              </View>
-              {isPending && (
-                <View style={{ paddingHorizontal: 16 }}>
-                  <DocustreamSkeleton />
-                  <DocustreamSkeleton />
-                </View>
-              )}
-              {isSuccess &&
-              data &&
-              docustreamsByStatus[GENERATING].length > 0 &&
-              docustreamsByStatus[GENERATING].map((docuStream) => (
-                <View
-                  key={docuStream.id}
-                  style={{ borderBottomWidth: 1, borderBottomColor: "#DBDBDB" }}
-                >
-                  <DocustreamRow
-                    id={docuStream.id}
-                    title={docuStream.title}
-                    startTime={docuStream.start_time}
-                    timeUploaded={docuStream.time_uploaded}
-                    length={docuStream.length}
-                    status={docuStream.status}
-                    alignRow={"start"}
-                  />
-                </View>
-              ))}
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "space-between",
                   paddingTop: 24,
                   paddingBottom: 16,
                   paddingHorizontal: 16,
@@ -265,7 +230,7 @@ export default function Docustreams() {
                       color: "#0E8F68",
                     }}
                   >
-                    {docustreamsByStatus[READY].length}
+                    {readyDocustreams.length}
                   </Text>
                 )}
               </View>
@@ -275,9 +240,29 @@ export default function Docustreams() {
                   <DocustreamSkeleton />
                 </View>
               )}
-              {isSuccess && data && docustreamsByStatus[READY].length > 0 && (
-                <View>
-                  {docustreamsByStatus[READY].map((docuStream) => (
+              {isSuccess &&
+              data &&
+              readyDocustreams.length > 0 &&
+              readyDocustreams.map((docuStream) => {
+                if (docuStream.status === GENERATING) {
+                  return (
+                    <View
+                      key={docuStream.id}
+                      style={{ borderBottomWidth: 1, borderBottomColor: "#DBDBDB" }}
+                    >
+                      <DocustreamRow
+                        id={docuStream.id}
+                        title={docuStream.title}
+                        startTime={docuStream.start_time}
+                        timeUploaded={docuStream.time_uploaded}
+                        length={docuStream.length}
+                        status={docuStream.status}
+                        alignRow={"start"}
+                      />
+                    </View>
+                  );
+                } else if (docuStream.status === READY) {
+                  return (
                     <Pressable
                       style={{
                         borderBottomWidth: 1,
@@ -304,10 +289,10 @@ export default function Docustreams() {
                         alignRow={"start"}
                       />
                     </Pressable>
-                  ))}
-                </View>
-              )}
-              {isSuccess && data && docustreamsByStatus[READY].length === 0 && (
+                  );
+                }
+              })}
+              {isSuccess && data && readyDocustreams.length === 0 && (
                 <View
                   style={{
                     paddingHorizontal: 16,
