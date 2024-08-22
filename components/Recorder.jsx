@@ -71,11 +71,6 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
   const animation = useRef(null);
-
-  const [recordingPermission, requestPermission] = Audio.usePermissions(
-    Audio.RECORD_AUDIO,
-    { ask: true }
-  );
   const navigation = useNavigation();
   const { isConnected } = useNetInfo();
   const queryClient = useQueryClient();
@@ -111,7 +106,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
       setRecording(newRecording);
       setIsPaused(false);
     } catch (error) {
-      console.error("startRecording error", error);
+      handleClosePress();
       router.push("/error");
       router.setParams({
         errorMessage: "startRecording failed",
