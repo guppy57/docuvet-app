@@ -80,22 +80,47 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const { isConnected } = useNetInfo();
   const queryClient = useQueryClient();
 
-  const startRecording = async () => {
-    animation.current?.play();
-    await Haptics.selectionAsync();
-    await requestPermission();
-
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: true,
-      playsInSilentModeIOS: true,
+  const sleep = async (ms) => {
+    return new Promise(function(resolve, reject) {
+      setTimeout(function() {
+        resolve();
+      }, ms);
     });
+  };
 
-    const { recording: newRecording } = await Audio.Recording.createAsync(
-      Audio.RecordingOptionsPresets.HIGH_QUALITY
-    );
+  const startRecording = async () => {
+    await Haptics.selectionAsync();
 
-    setRecording(newRecording);
-    setIsPaused(false);
+    let newRecording;
+
+    try {
+      await Audio.requestPermissionsAsync();
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      await sleep(500);
+    
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
+
+      newRecording = recording;
+
+      setRecording(newRecording);
+      setIsPaused(false);
+    } catch (error) {
+      console.error("startRecording error", error);
+      router.push("/error");
+      router.setParams({
+        errorMessage: "startRecording failed",
+        referringPage: "Recorder.jsx bottom sheet",
+      });
+      return;
+    }
+
+    animation.current?.play();
 
     intervalId.current = setInterval(async () => {
       const { durationMillis } = await newRecording.getStatusAsync();
@@ -297,7 +322,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const handleOpenPress = async () => {
     recorderRef.current?.snapToIndex(windowHeight < 800 ? 1 : 0);
     setLength(0);
-    setInitiateRecording(true);    
+    setInitiateRecording(true);
 
     let docustreamToUse = null;
 
