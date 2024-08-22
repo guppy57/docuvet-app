@@ -124,6 +124,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
 
     intervalId.current = setInterval(async () => {
       const { durationMillis } = await newRecording.getStatusAsync();
+      console.log("durationMillis", durationMillis);
       const duration = length + (durationMillis / 1000);
       setLength(duration);
     }, 1000);
@@ -225,12 +226,15 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const resumeRecording = async () => {
     if (recording) {
       try {
-        await recording.startAsync();
-        animation.current?.play();
         intervalId.current = setInterval(async () => {
           const { durationMillis } = await recording.getStatusAsync();
-          setLength(length + (durationMillis / 1000));
+          console.log("durationMillis", durationMillis);
+          setLength(durationMillis / 1000);
         }, 1000);
+
+        await recording.startAsync();
+        animation.current?.play();
+        
         setIsPaused(false);
       } catch (error) {
         console.error("resumeRecord error", error);
@@ -438,7 +442,6 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
               </Text>
               <View>
                 <LottieView
-                  autoPlay
                   ref={animation}
                   style={{
                     width: 800,
