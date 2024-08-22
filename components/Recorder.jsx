@@ -131,7 +131,6 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   };
 
   const stopRecording = async () => {
-    await Haptics.selectionAsync();
     if (onStop) onStop();
     setIsSubmitting(true);
     clearInterval(intervalId.current);
@@ -205,6 +204,8 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   };
 
   const pauseRecording = async () => {
+    await Haptics.selectionAsync();
+
     if (recording) {
       try {
         await recording.pauseAsync();
@@ -224,6 +225,8 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   };
 
   const resumeRecording = async () => {
+    await Haptics.selectionAsync();
+
     if (recording) {
       try {
         intervalId.current = setInterval(async () => {
@@ -479,9 +482,10 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
                   onPress={async () => {
                     handleClosePress();
                     if (recording) {
+                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       await stopRecording();
                     } else {
-                      await Haptics.selectionAsync();
+                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     }                        
                   }}
                 >
