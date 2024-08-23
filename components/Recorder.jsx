@@ -71,41 +71,61 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
   const animation = useRef(null);
-
-  const [recordingPermission, requestPermission] = Audio.usePermissions(
-    Audio.RECORD_AUDIO,
-    { ask: true }
-  );
   const navigation = useNavigation();
   const { isConnected } = useNetInfo();
   const queryClient = useQueryClient();
 
-  const startRecording = async () => {
-    animation.current?.play();
-    await Haptics.selectionAsync();
-    await requestPermission();
-
-    await Audio.setAudioModeAsync({
-      allowsRecordingIOS: true,
-      playsInSilentModeIOS: true,
+  const sleep = async (ms) => {
+    return new Promise(function(resolve, reject) {
+      setTimeout(function() {
+        resolve();
+      }, ms);
     });
+  };
 
-    const { recording: newRecording } = await Audio.Recording.createAsync(
-      Audio.RecordingOptionsPresets.HIGH_QUALITY
-    );
+  const startRecording = async () => {
+    await Haptics.selectionAsync();
 
-    setRecording(newRecording);
-    setIsPaused(false);
+    let newRecording;
+
+    try {
+      await Audio.requestPermissionsAsync();
+      await Audio.setAudioModeAsync({
+        allowsRecordingIOS: true,
+        playsInSilentModeIOS: true,
+      });
+
+      await sleep(500);
+    
+      const { recording } = await Audio.Recording.createAsync(
+        Audio.RecordingOptionsPresets.HIGH_QUALITY
+      );
+
+      newRecording = recording;
+
+      setRecording(newRecording);
+      setIsPaused(false);
+    } catch (error) {
+      handleClosePress();
+      router.push("/error");
+      router.setParams({
+        errorMessage: "startRecording failed",
+        referringPage: "Recorder.jsx bottom sheet",
+      });
+      return;
+    }
+
+    animation.current?.play();
 
     intervalId.current = setInterval(async () => {
       const { durationMillis } = await newRecording.getStatusAsync();
+      console.log("durationMillis", durationMillis);
       const duration = length + (durationMillis / 1000);
       setLength(duration);
     }, 1000);
   };
 
   const stopRecording = async () => {
-    await Haptics.selectionAsync();
     if (onStop) onStop();
     setIsSubmitting(true);
     clearInterval(intervalId.current);
@@ -179,6 +199,8 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   };
 
   const pauseRecording = async () => {
+    await Haptics.selectionAsync();
+
     if (recording) {
       try {
         await recording.pauseAsync();
@@ -198,14 +220,19 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   };
 
   const resumeRecording = async () => {
+    await Haptics.selectionAsync();
+
     if (recording) {
       try {
-        await recording.startAsync();
-        animation.current?.play();
         intervalId.current = setInterval(async () => {
           const { durationMillis } = await recording.getStatusAsync();
-          setLength(length + (durationMillis / 1000));
+          console.log("durationMillis", durationMillis);
+          setLength(durationMillis / 1000);
         }, 1000);
+
+        await recording.startAsync();
+        animation.current?.play();
+        
         setIsPaused(false);
       } catch (error) {
         console.error("resumeRecord error", error);
@@ -297,7 +324,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const handleOpenPress = async () => {
     recorderRef.current?.snapToIndex(windowHeight < 800 ? 1 : 0);
     setLength(0);
-    setInitiateRecording(true);    
+    setInitiateRecording(true);
 
     let docustreamToUse = null;
 
@@ -413,7 +440,6 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
               </Text>
               <View>
                 <LottieView
-                  autoPlay
                   ref={animation}
                   style={{
                     width: 800,
@@ -451,9 +477,10 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
                   onPress={async () => {
                     handleClosePress();
                     if (recording) {
+                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       await stopRecording();
                     } else {
-                      await Haptics.selectionAsync();
+                      await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                     }                        
                   }}
                 >

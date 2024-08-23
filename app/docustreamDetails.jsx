@@ -224,7 +224,7 @@ export default function DocuStreamDetails() {
         >
           <Pressable
             style={{
-              paddingTop: 32,
+              paddingTop: 48,
               paddingLeft: 20,
               paddingRight: 48,
               paddingBottom: 24,

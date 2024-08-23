@@ -95,9 +95,9 @@ export default function Transcript() {
             <View>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <PatientTag
-                  name={data.docuStream.patient ? data.docuStream.patient.name : data.docuStream.patient?.name}
-                  species={data.docuStream.patient ? data.docuStream.patient.species.name : data.docuStream.patient?.species}
-                  icon_int={data.docuStream.patient ? data.docuStream.patient.icon_int : null}
+                  name={data.docuStream?.patient.name || ""}
+                  species={data.docuStream?.patient.species.name || ""}
+                  icon_int={data.docuStream?.patient.icon_int || null}
                 />
                 {showCopy ? (
                   <Pressable
