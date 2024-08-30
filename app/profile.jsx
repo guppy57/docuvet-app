@@ -8,7 +8,7 @@ import Handlebar from "../components/Handlebar";
 import { X, ArrowUpRight, SignOut } from "phosphor-react-native";
 import { getAccount } from "../api/id";
 import { getCurrentUser } from "../api/docuvet";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import SectionedInfoCard from "../components/SectionedCard";
 import { Linking } from "react-native";
 import {
@@ -26,39 +26,13 @@ import {
 import { fetch as fetchNetInfo } from "@react-native-community/netinfo";
 import ProfileSkeleton from "../components/ProfileSkeleton";
 import * as Haptics from "expo-haptics";
-
-async function profileQuery() {
-  const { isConnected } = await fetchNetInfo();
-
-  if (isConnected) {
-    const currentUser = await getCurrentUser();
-    const accountData = await getAccount();
-
-    await setStoredAccount(accountData.data.data);
-    await setStoredCurrentUser(currentUser.veterinarian);
-    await setStoredClinic(currentUser.clinic);
-
-    return {
-      account: accountData.data.data,
-      currentUser: currentUser.veterinarian,
-      clinic: currentUser.clinic,
-    };
-  }
-
-  return {
-    account: await getStoredAccount(),
-    currentUser: await getStoredCurrentUser(),
-    clinic: await getStoredClinic(),
-  };
-}
+import { useState, useEffect } from "react";
 
 export default function Profile() {
   const queryClient = useQueryClient();
-
-  const { data, isPending, isSuccess } = useQuery({
-    queryKey: ["profileQuery"],
-    queryFn: profileQuery,
-  });
+  const [account, setAccount] = useState(null);
+  const [currentUser, setCurrentUser] = useState(null);
+  const [clinic, setClinic] = useState(null);
 
   const rootNavigation = useNavigation();
 
@@ -67,6 +41,51 @@ export default function Profile() {
     router.replace("/");
     queryClient.invalidateQueries({ queryKey: ["profileQuery"] });
   };
+
+  useEffect(() => {
+    async function handleSettingAccount() {
+      const acc = await getAccount();
+      if (acc) {
+        setAccount(acc.data.data);
+      }
+      const user = await getCurrentUser();
+      if (user) {
+        setCurrentUser(user.veterinarian);
+        setClinic(user.clinic);
+      }
+    }
+
+    handleSettingAccount();
+  }, []);
+
+  useEffect(() => {
+    async function profileQuery() {
+      const { isConnected } = await fetchNetInfo();
+
+      if (isConnected) {
+        const currentUser = await getCurrentUser();
+        const accountData = await getAccount();
+
+        await setStoredAccount(accountData.data.data);
+        await setStoredCurrentUser(currentUser.veterinarian);
+        await setStoredClinic(currentUser.clinic);
+
+        return {
+          account: accountData.data.data,
+          currentUser: currentUser.veterinarian,
+          clinic: currentUser.clinic,
+        };
+      }
+
+      return {
+        account: await getStoredAccount(),
+        currentUser: await getStoredCurrentUser(),
+        clinic: await getStoredClinic(),
+      };
+    }
+
+    profileQuery();
+  }, []);
 
   return (
     <FontLoader>
@@ -96,7 +115,7 @@ export default function Profile() {
                 textAlign: "center",
               }}
             >
-                            Your profile
+              Your profile
             </Text>
             <Pressable
               style={{
@@ -120,13 +139,13 @@ export default function Profile() {
               />
             </Pressable>
           </View>
-          {isPending && <ProfileSkeleton />}
+          {(!account || !currentUser || !clinic) && <ProfileSkeleton />}
           <ScrollView
             contentContainerStyle={{
               paddingBottom: 96,
             }}
           >
-            {isSuccess && data && (
+            {account && currentUser && clinic && (
               <View>
                 <View
                   style={{
@@ -138,7 +157,7 @@ export default function Profile() {
                 >
                   <Image
                     source={{
-                      url: data.account.profilePicture,
+                      url: account.profilePicture,
                     }}
                     style={{
                       width: 78,
@@ -155,7 +174,7 @@ export default function Profile() {
                       marginBottom: 6,
                     }}
                   >
-                    {data.account.firstName} {data.account.lastName}
+                    {account.firstName} {account.lastName}
                   </Text>
                   <Text
                     type="Medium"
@@ -164,7 +183,7 @@ export default function Profile() {
                       color: "#6D6C6D",
                     }}
                   >
-                    {data.currentUser.title}
+                    {currentUser.title}
                   </Text>
                 </View>
                 <SectionedInfoCard
@@ -181,7 +200,7 @@ export default function Profile() {
                   >
                     <Text style={{ fontSize: 16 }}>Email</Text>
                     <Text style={{ fontSize: 17 }} type='Medium'>
-                      {data.account.email}
+                      {account.email}
                     </Text>
                   </View>
                 </SectionedInfoCard>
@@ -201,7 +220,7 @@ export default function Profile() {
                                         Clinic name
                     </Text>
                     <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
-                      {data.clinic.name}
+                      {clinic.name}
                     </Text>
                   </View>
                   <View style={{ paddingVertical: 3 }}>
@@ -213,12 +232,39 @@ export default function Profile() {
                         letterSpacing: -0.4,
                       }}
                     >
-                                        Clinic address
+                      Clinic address
                     </Text>
-                    <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
-                      {data.clinic.address_1}
-                    </Text>
-                    {data.clinic.address_2 && (
+                    {clinic.address_1 && (
+                      <View>
+                        <Text type="Medium" style={{ color: "black", fontSize: 18 }}>
+                          {clinic.address_1}
+                        </Text>
+                        {clinic.address_2 && (
+                          <Text
+                            type="Medium"
+                            style={{
+                              color: "black",
+                              fontSize: 18,
+                              marginTop: 3,
+                            }}
+                          >
+                            {clinic.address_2}
+                          </Text>
+                        )}
+                        <Text
+                          type="Medium"
+                          style={{
+                            color: "black",
+                            fontSize: 18,
+                            marginTop: 3,
+                          }}
+                        >
+                          {clinic.city}, {clinic.state}{" "}
+                          {clinic.zip}
+                        </Text>
+                      </View>
+                    )}
+                    {!clinic.address_1 && (
                       <Text
                         type="Medium"
                         style={{
@@ -227,20 +273,9 @@ export default function Profile() {
                           marginTop: 3,
                         }}
                       >
-                        {data.clinic.address_2}
+                        No address added
                       </Text>
                     )}
-                    <Text
-                      type="Medium"
-                      style={{
-                        color: "black",
-                        fontSize: 18,
-                        marginTop: 3,
-                      }}
-                    >
-                      {data.clinic.city}, {data.clinic.state}{" "}
-                      {data.clinic.zip}
-                    </Text>
                   </View>
                 </SectionedInfoCard>
                 <SectionedInfoCard
@@ -387,7 +422,7 @@ export default function Profile() {
                   letterSpacing: -0.3,
                 }}
               >
-                                    Logout
+                Logout
               </Text>
               <SignOut size={22} color={FORREST} />
             </Pressable>
