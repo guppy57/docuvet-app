@@ -7,6 +7,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { isRunningInExpoGo } from "expo";
 import * as Sentry from "@sentry/react-native";
 import "react-native-reanimated";
+import { verifyKreativeIdToken } from "../api/id";
 
 // Construct a new instrumentation instance. This is needed to communicate between the integration and React
 const routingInstrumentation = new Sentry.ReactNavigationInstrumentation();
@@ -49,6 +50,12 @@ const RootLayout = () => {
             <Stack>
               <Stack.Screen
                 name='index'
+                options={{
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name='login'
                 options={{
                   headerShown: false,
                 }}

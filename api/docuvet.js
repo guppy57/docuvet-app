@@ -47,8 +47,10 @@ export async function tryRequest({ path, method, data, headers, params }) {
     /* eslint-disable indent */
     switch (error.response?.status) {
       case UNAUTHORIZED:
+        router.replace("/login");
+        break;
       case FORBIDDEN:
-        router.push("/forbidden");
+        router.replace("/forbidden");
         break;
       case NOT_FOUND:
         return {};
