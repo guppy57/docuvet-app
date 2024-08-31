@@ -1,32 +1,34 @@
 import { useState } from "react";
 import {
-  StyleSheet,
   View,
-  Keyboard,
-  TouchableWithoutFeedback,
   Image,
+  Pressable,
+  Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import Text from "./SexyText";
 import FontLoader from "./FontLoader";
-import Button from "./form/Button";
+import { FORREST } from "../constants/colors";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 import { setKreativeIdToken } from "../utils/async-storage";
 import { useRouter } from "expo-router";
 import * as Sentry from "@sentry/react-native";
+import* as Haptics from "expo-haptics";
+import { get } from "lodash";
 
 export default function Login() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const windowHeight = Dimensions.get("window").height;
 
   const openAuthWebsite = async () => {
     try {
       const authUrl = "https://id.kreativeusa.com/signin?aidn=289473&platform=mobile&restrict=registration";
       const redirectUrl = Linking.createURL("/");
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
 
       setLoading(true);
-      
-      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
       
       // Check result to handle the authentication response
       if (result.type === "success") {
@@ -43,84 +45,153 @@ export default function Login() {
       console.error("Error opening auth session:", error);
       Sentry.captureException(error);
     }
+
+    setLoading(false);
+  };
+
+  const getHorseshoeSize = () => {
+    if (windowHeight < 900) {
+      return 200;
+    } else if (windowHeight < 1200) {
+      return 300;
+    } else {
+      return 400;
+    }
   };
 
   return (
     <FontLoader>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.container}>
-          <View style={{ height: 100, width: 250 }}>
-            <Image
-              source={require("../assets/kdv-hybrid.png")}
+      <View style={{
+        flex: 1,
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        paddingBottom: 36,
+        paddingHorizontal: 20,
+      }}>
+        <Image
+          source={require("../assets/0-gradient-horseshoe.png")}
+          style={{
+            width: "100%",
+            height: getHorseshoeSize(),
+            resizeMode: "contain",
+          }}
+        />
+        <Image
+          source={require("../assets/kdv-hybrid.png")}
+          style={{
+            width: 200,
+            height: 100,
+            resizeMode: "contain",
+            marginBottom: -20
+          }}
+        />
+        <Text
+          type="Bold" 
+          style={{ 
+            fontSize: windowHeight < 900 ? 28 : 34,
+            letterSpacing: -1.3,
+            textAlign: "center",
+            lineHeight: windowHeight < 900 ? 32 : 38
+          }}
+        >
+          You&apos;re two clicks away from saving hours a day
+        </Text>
+        <Pressable
+          onPress={async () => {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            openAuthWebsite();
+          }}
+          style={{
+            marginTop: 24,
+            paddingHorizontal: 24,
+            paddingVertical: 21,
+            height: 72,
+            backgroundColor: FORREST,
+            width: "100%",
+            borderRadius: 300,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {!loading ? (
+            <View
               style={{
-                flex: 1,
-                width: null,
-                height: null,
-                resizeMode: "contain",
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
               }}
-            />
-          </View>
-          <Text type="Bold" style={{ fontSize: 32, letterSpacing: -0.5 }}>
-            {loading ? "Loading..." : "Sign in to your account"}
+            >
+              <Text
+                type="Bold"
+                style={{
+                  fontSize: 17,
+                  letterSpacing: -0.4,
+                  color: "white",
+                }}
+              >
+											Log in with
+              </Text>
+              <Image
+                source={require("../assets/kreative-id-white.png")}
+                style={{
+                  width: 140,
+                  height: 32,
+                  marginRight: -8,
+                  resizeMode: "contain",
+                }}
+              />
+            </View>
+          ) : (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ActivityIndicator
+                style="small"
+                color="white"
+              />
+              <Text
+                type="Bold"
+                style={{
+                  fontSize: 20,
+                  marginLeft: 8,
+                  letterSpacing: -0.4,
+                  color: "white",
+                }}
+              >
+											Signing in...
+              </Text>
+            </View>
+          )}
+        </Pressable>
+        <Text type="Regular" style={{
+          fontSize: 18,
+          marginTop: 20,
+          color: "#6D6C6D",
+        }}>
+          Need an account?
+        </Text>
+        <Pressable style={{ padding: 8 }} onPress={() => {
+          Linking.openURL("https://kreativedocuvet.com");
+        }}>
+          <Text type="Bold" style={{
+            fontSize: 18,
+            color: FORREST,
+            letterSpacing: -0.4,
+            textDecorationLine: "underline",
+          }}>
+            Sign up on kreativedocuvet.com
           </Text>
-          <Text
-            type="Medium"
-            style={{
-              fontSize: 18,
-              color: "rgba(0,0,0,0.6)",
-              letterSpacing: -0.2,
-              marginTop: 8,
-              marginBottom: 12,
-            }}
-          >
-                        and continue to Kreative DocuVet
-          </Text>
-          <Button
-            mode="contained"
-            buttonColor="black"
-            textColor="white"
-            onPress={openAuthWebsite}
-            contentStyle={{
-              width: 350,
-              height: 60,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            style={{ marginVertical: 8, borderRadius: 200, paddingVertical: 4 }}
-          >
-            <Text type="Medium" style={{ fontSize: 20, letterSpacing: -0.3 }}>
-                            Sign in and continue
-            </Text>
-          </Button>
-
-        </View>
-      </TouchableWithoutFeedback>
+        </Pressable>
+        <Text type="Regular" style={{ color: "#9A999A", textAlign: "center", padding: 12, lineHeight: 20 }}>
+          By logging in you acknowledge and accept our Terms of Service and Privacy Policy.
+        </Text>
+      </View>
     </FontLoader>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    height: "66%",
-  },
-  signInField: {
-    width: 350,
-    height: 48,
-  },
-  signInButtonText: {
-    fontSize: 20,
-  },
-  verticalMargin: {
-    marginVertical: "2%",
-  },
-  bigAndBold: {
-    fontSize: 30,
-    fontWeight: "bold",
-  },
-  greyText: {
-    color: "#5B5A5B",
-  },
-});
