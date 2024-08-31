@@ -1,73 +1,48 @@
+import { useState } from "react";
 import {
   StyleSheet,
   View,
   Keyboard,
   TouchableWithoutFeedback,
-  Linking,
   Image,
 } from "react-native";
 import Text from "./SexyText";
 import FontLoader from "./FontLoader";
-import TextInput from "./form/TextInput";
-// TODO: remove and replace uses with native react-native components
 import Button from "./form/Button";
-import { useState } from "react";
-import { signin } from "../api/id";
-import { getCurrentUser as getCurrentUser } from "../api/docuvet";
-import {
-  setKreativeIdToken,
-  setAccount,
-  setCurrentUser,
-  setClinic
-} from "../utils/async-storage";
-import { router } from "expo-router";
-import { ArrowLineUpRight } from "phosphor-react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import * as WebBrowser from "expo-web-browser";
+import * as Linking from "expo-linking";
+import { setKreativeIdToken } from "../utils/async-storage";
+import { useRouter } from "expo-router";
+import * as Sentry from "@sentry/react-native";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
 
-  const queryClient = useQueryClient();
+  const openAuthWebsite = async () => {
+    try {
+      const authUrl = "https://id.kreativeusa.com/signin?aidn=289473&platform=mobile&restrict=registration";
+      const redirectUrl = Linking.createURL("/");
 
-  const handleSignin = async () => {
-    if (!email || !password) {
-      setLoading(false);
-      return setErrorMessage("Please enter a valid email and password");
+      setLoading(true);
+      
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
+      
+      // Check result to handle the authentication response
+      if (result.type === "success") {
+        const data = Linking.parse(result.url);
+        if (data.queryParams && data.queryParams.key) {
+          await setKreativeIdToken(data.queryParams.key);
+          router.replace("/(tabs)");
+        }
+      } else if (result.type !== "cancel") {
+        console.log("Auth session failed:", result);
+        Sentry.captureException(result);
+      }
+    } catch (error) {
+      console.error("Error opening auth session:", error);
+      Sentry.captureException(error);
     }
-
-    const signinData = await signin(email.toLowerCase(), password);
-    const { error } = signinData;
-
-    if (error) {
-      return setErrorMessage(
-        "We weren't able to sign you in. Please check your email and password and try again."
-      );
-    }
-
-    await queryClient.resetQueries();
-
-    const {
-      account,
-      keychain: { key },
-    } = signinData;
-
-    // FAQ: why not just use Promise.all? React Native is single threaded
-    await setAccount(account);
-    await setKreativeIdToken(key);
-
-    const {
-      veterinarian: currentuser,
-      clinic
-    } = await getCurrentUser();
-
-    await setCurrentUser(currentuser);
-    await setClinic(clinic);
-    setLoading(false);
-
-    router.replace("(tabs)");
   };
 
   return (
@@ -86,7 +61,7 @@ export default function Login() {
             />
           </View>
           <Text type="Bold" style={{ fontSize: 32, letterSpacing: -0.5 }}>
-                        Sign in to your account
+            {loading ? "Loading..." : "Sign in to your account"}
           </Text>
           <Text
             type="Medium"
@@ -100,30 +75,11 @@ export default function Login() {
           >
                         and continue to Kreative DocuVet
           </Text>
-          <TextInput
-            label="Email"
-            value={email}
-            onChangeText={(text) => setEmail(text)}
-            style={styles.signInField}
-            mode="outlined"
-          />
-          <TextInput
-            label="Password"
-            value={password}
-            secureTextEntry={true}
-            onChangeText={(text) => setPassword(text)}
-            style={[styles.signInField, styles.verticalMargin]}
-            mode="outlined"
-          />
           <Button
             mode="contained"
             buttonColor="black"
             textColor="white"
-            onPress={async () => {
-              setLoading(true);
-              await handleSignin();
-              setLoading(false);
-            }}
+            onPress={openAuthWebsite}
             contentStyle={{
               width: 350,
               height: 60,
@@ -131,43 +87,12 @@ export default function Login() {
               justifyContent: "center",
             }}
             style={{ marginVertical: 8, borderRadius: 200, paddingVertical: 4 }}
-            disabled={loading}
           >
             <Text type="Medium" style={{ fontSize: 20, letterSpacing: -0.3 }}>
                             Sign in and continue
             </Text>
           </Button>
-          <Text
-            style={{
-              color: "red",
-              textAlign: "center",
-              paddingHorizontal: 20,
-            }}
-          >
-            {errorMessage}
-          </Text>
-          <Text
-            type="Medium"
-            style={{
-              fontSize: 18,
-              color: "rgba(0,0,0,0.6)",
-              letterSpacing: -0.2,
-              marginTop: 8,
-              marginBottom: 12,
-            }}
-          >
-                        Forgot your password?&nbsp;
-            <Text
-              type="Bold"
-              onPress={() => {
-                Linking.openURL(
-                  "https://id.kreativeusa.com/forgot_password?aidn=289473"
-                );
-              }}
-            >
-                            Reset it here <ArrowLineUpRight size={16} />
-            </Text>
-          </Text>
+
         </View>
       </TouchableWithoutFeedback>
     </FontLoader>
