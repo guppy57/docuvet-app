@@ -8,6 +8,7 @@ import {
 import { UserCircle } from "phosphor-react-native";
 import { router } from "expo-router";
 import { getAccount as getStoredAccount } from "../utils/async-storage";
+import { getAccount } from "../api/id";
 import { useEffect, useState } from "react";
 import FontLoader from "./FontLoader";
 import Text from "./SexyText";
@@ -17,15 +18,18 @@ export default function Helmet({ children, title, style }) {
   const [account, setAccount] = useState(null);
 
   useEffect(() => {
-    async function getAccount() {
+    async function handleAccount() {
       const account = await getStoredAccount();
 
-      if (account) {
+      if (account.profilePicture !== null) {
+        setAccount(account);
+      } else {
+        const account = await getAccount();
         setAccount(account);
       }
     }
 
-    getAccount();
+    handleAccount();
   }, []);
 
 

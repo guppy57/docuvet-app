@@ -45,10 +45,13 @@ export default function Profile() {
   useEffect(() => {
     async function handleSettingAccount() {
       const acc = await getAccount();
+
       if (acc) {
         setAccount(acc.data.data);
       }
+
       const user = await getCurrentUser();
+
       if (user) {
         setCurrentUser(user.veterinarian);
         setClinic(user.clinic);
@@ -139,7 +142,11 @@ export default function Profile() {
               />
             </Pressable>
           </View>
-          {(!account || !currentUser || !clinic) && <ProfileSkeleton />}
+          {(!account || !currentUser || !clinic) && (
+            <View style={{ marginBottom: 24 }}>
+              <ProfileSkeleton />
+            </View>
+          )}
           <ScrollView
             contentContainerStyle={{
               paddingBottom: 96,
