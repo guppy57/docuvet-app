@@ -8,36 +8,29 @@ import {
 import { UserCircle } from "phosphor-react-native";
 import { router } from "expo-router";
 import { getAccount as getStoredAccount } from "../utils/async-storage";
-import { useQuery } from "@tanstack/react-query";
+import { getAccount } from "../api/id";
+import { useEffect, useState } from "react";
 import FontLoader from "./FontLoader";
 import Text from "./SexyText";
 import * as Haptics from "expo-haptics";
 
 export default function Helmet({ children, title, style }) {
-  const { data, isSuccess, isPending, isError } = useQuery({
-    queryKey: ["account"],
-    queryFn: getStoredAccount,
-  });
+  const [account, setAccount] = useState(null);
 
-  const getPic = () => {
-    if (isSuccess && data) {
-      if (data.error) {
-        return <UserCircle size={40} />;
+  useEffect(() => {
+    async function handleAccount() {
+      const account = await getStoredAccount();
+
+      if (account.profilePicture !== null) {
+        setAccount(account);
+      } else {
+        const account = await getAccount();
+        setAccount(account);
       }
+    }
 
-      return (
-        <Image
-          source={{
-            url: data.profilePicture,
-          }}
-          style={{ width: 40, height: 40, borderRadius: 100 }}
-        />
-      );
-    }
-    if (isPending || isError) {
-      return <UserCircle size={40} />;
-    }
-  };
+    handleAccount();
+  }, []);
 
 
   return (
@@ -65,8 +58,17 @@ export default function Helmet({ children, title, style }) {
                 await Haptics.selectionAsync();
                 router.push("profile");
               }}
-            >
-              {getPic()}
+            >         
+              {account && account?.profilePicture ? (
+                <Image
+                  source={{
+                    url: account.profilePicture,
+                  }}
+                  style={{ width: 40, height: 40, borderRadius: 100 }}
+                />
+              ) : (
+                <UserCircle size={40} />
+              )}
             </Pressable>
             <Text
               type='Medium'

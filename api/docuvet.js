@@ -32,23 +32,28 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
   try {
     const response = await axios.request(requestConfig);
-
     return response.data;
   } catch (error) {
     if (error.message === "Network Error") {
       try {
         const response = await axios.request(requestConfig);
-
         return response.data;
       } catch {}
+    }
+
+    if (error.response.data === "Keychain not found") {
+      console.log("keychain not found");
+      router.replace("/login");
     }
 
     Sentry.captureException(error);
     /* eslint-disable indent */
     switch (error.response?.status) {
       case UNAUTHORIZED:
+        router.replace("/login");
+        break;
       case FORBIDDEN:
-        router.push("/forbidden");
+        router.replace("/forbidden");
         break;
       case NOT_FOUND:
         return {};

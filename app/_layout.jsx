@@ -1,4 +1,4 @@
-import { Stack, useNavigationContainerRef } from "expo-router";
+import { Stack, useNavigationContainerRef, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -7,6 +7,8 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { isRunningInExpoGo } from "expo";
 import * as Sentry from "@sentry/react-native";
 import "react-native-reanimated";
+import * as Linking from "expo-linking";
+import { setKreativeIdToken } from "../utils/async-storage";
 
 // Construct a new instrumentation instance. This is needed to communicate between the integration and React
 const routingInstrumentation = new Sentry.ReactNavigationInstrumentation();
@@ -24,12 +26,32 @@ Sentry.init({
 });
 
 const RootLayout = () => {
+  const router = useRouter();
   const navContainerRef = useNavigationContainerRef();
 
   useEffect(() => {
     if (navContainerRef) {
       routingInstrumentation.registerNavigationContainer(navContainerRef);
     }
+
+    const handleDeepLink = async (event) => {
+      let data = Linking.parse(event.url);
+
+      if (data.queryParams && data.queryParams.key) {
+        await setKreativeIdToken(data.queryParams.key);
+        router.replace("/(tabs)");
+      }
+    };
+
+    const deepLinkListener = Linking.addEventListener("url", handleDeepLink);
+
+    Linking.getInitialURL().then((url) => {
+      if (url) handleDeepLink({ url });
+    });
+
+    return () => {
+      deepLinkListener.remove();
+    };
   }, [navContainerRef]);
 
   const queryClient = new QueryClient({
@@ -49,6 +71,12 @@ const RootLayout = () => {
             <Stack>
               <Stack.Screen
                 name='index'
+                options={{
+                  headerShown: false,
+                }}
+              />
+              <Stack.Screen
+                name='login'
                 options={{
                   headerShown: false,
                 }}

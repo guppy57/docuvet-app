@@ -1,202 +1,197 @@
+import { useState } from "react";
 import {
-  StyleSheet,
   View,
-  Keyboard,
-  TouchableWithoutFeedback,
-  Linking,
   Image,
+  Pressable,
+  Dimensions,
+  ActivityIndicator,
 } from "react-native";
 import Text from "./SexyText";
 import FontLoader from "./FontLoader";
-import TextInput from "./form/TextInput";
-// TODO: remove and replace uses with native react-native components
-import Button from "./form/Button";
-import { useState } from "react";
-import { signin } from "../api/id";
-import { getCurrentUser as getCurrentUser } from "../api/docuvet";
-import {
-  setKreativeIdToken,
-  setAccount,
-  setCurrentUser,
-  setClinic
-} from "../utils/async-storage";
-import { router } from "expo-router";
-import { ArrowLineUpRight } from "phosphor-react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import { FORREST } from "../constants/colors";
+import * as WebBrowser from "expo-web-browser";
+import * as Linking from "expo-linking";
+import { setKreativeIdToken } from "../utils/async-storage";
+import { useRouter } from "expo-router";
+import * as Sentry from "@sentry/react-native";
+import* as Haptics from "expo-haptics";
+import { get } from "lodash";
 
 export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const windowHeight = Dimensions.get("window").height;
 
-  const queryClient = useQueryClient();
+  const openAuthWebsite = async () => {
+    try {
+      const authUrl = "https://id.kreativeusa.com/signin?aidn=289473&platform=mobile&restrict=registration";
+      const redirectUrl = Linking.createURL("/");
+      const result = await WebBrowser.openAuthSessionAsync(authUrl, redirectUrl);
 
-  const handleSignin = async () => {
-    if (!email || !password) {
-      setLoading(false);
-      return setErrorMessage("Please enter a valid email and password");
+      setLoading(true);
+      
+      // Check result to handle the authentication response
+      if (result.type === "success") {
+        const data = Linking.parse(result.url);
+        if (data.queryParams && data.queryParams.key) {
+          await setKreativeIdToken(data.queryParams.key);
+          router.replace("/(tabs)");
+        }
+      } else if (result.type !== "cancel") {
+        console.log("Auth session failed:", result);
+        Sentry.captureException(result);
+      }
+    } catch (error) {
+      console.error("Error opening auth session:", error);
+      Sentry.captureException(error);
     }
 
-    const signinData = await signin(email.toLowerCase(), password);
-    console.log(signinData);
-    const { error } = signinData;
-
-    if (error) {
-      return setErrorMessage(
-        "We weren't able to sign you in. Please check your email and password and try again."
-      );
-    }
-
-    await queryClient.resetQueries();
-
-    const {
-      account,
-      keychain: { key },
-    } = signinData;
-
-    // FAQ: why not just use Promise.all? React Native is single threaded
-    await setAccount(account);
-    await setKreativeIdToken(key);
-
-    const {
-      veterinarian: currentuser,
-      clinic
-    } = await getCurrentUser();
-
-    await setCurrentUser(currentuser);
-    await setClinic(clinic);
     setLoading(false);
+  };
 
-    router.replace("(tabs)");
+  const getHorseshoeSize = () => {
+    if (windowHeight < 900) {
+      return 200;
+    } else if (windowHeight < 1200) {
+      return 300;
+    } else {
+      return 400;
+    }
   };
 
   return (
     <FontLoader>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.container}>
-          <View style={{ height: 100, width: 250 }}>
-            <Image
-              source={require("../assets/kdv-hybrid.png")}
+      <View style={{
+        flex: 1,
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        paddingBottom: 36,
+        paddingHorizontal: 20,
+      }}>
+        <Image
+          source={require("../assets/0-gradient-horseshoe.png")}
+          style={{
+            width: "100%",
+            height: getHorseshoeSize(),
+            resizeMode: "contain",
+          }}
+        />
+        <Image
+          source={require("../assets/kdv-hybrid.png")}
+          style={{
+            width: 200,
+            height: 100,
+            resizeMode: "contain",
+            marginBottom: -20
+          }}
+        />
+        <Text
+          type="Bold" 
+          style={{ 
+            fontSize: windowHeight < 900 ? 28 : 34,
+            letterSpacing: -1.3,
+            textAlign: "center",
+            lineHeight: windowHeight < 900 ? 32 : 38
+          }}
+        >
+          You&apos;re two clicks away from saving hours a day
+        </Text>
+        <Pressable
+          onPress={async () => {
+            await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            openAuthWebsite();
+          }}
+          style={{
+            marginTop: 24,
+            paddingHorizontal: 24,
+            paddingVertical: 21,
+            height: 72,
+            backgroundColor: FORREST,
+            width: "100%",
+            borderRadius: 300,
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          {!loading ? (
+            <View
               style={{
-                flex: 1,
-                width: null,
-                height: null,
-                resizeMode: "contain",
-              }}
-            />
-          </View>
-          <Text type="Bold" style={{ fontSize: 32, letterSpacing: -0.5 }}>
-                        Sign in to your account
-          </Text>
-          <Text
-            type="Medium"
-            style={{
-              fontSize: 18,
-              color: "rgba(0,0,0,0.6)",
-              letterSpacing: -0.2,
-              marginTop: 8,
-              marginBottom: 12,
-            }}
-          >
-                        and continue to Kreative DocuVet
-          </Text>
-          <TextInput
-            label="Email"
-            value={email}
-            onChangeText={(text) => setEmail(text)}
-            style={styles.signInField}
-            mode="outlined"
-          />
-          <TextInput
-            label="Password"
-            value={password}
-            secureTextEntry={true}
-            onChangeText={(text) => setPassword(text)}
-            style={[styles.signInField, styles.verticalMargin]}
-            mode="outlined"
-          />
-          <Button
-            mode="contained"
-            buttonColor="black"
-            textColor="white"
-            onPress={async () => {
-              setLoading(true);
-              await handleSignin();
-              setLoading(false);
-            }}
-            contentStyle={{
-              width: 350,
-              height: 60,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-            style={{ marginVertical: 8, borderRadius: 200, paddingVertical: 4 }}
-            disabled={loading}
-          >
-            <Text type="Medium" style={{ fontSize: 20, letterSpacing: -0.3 }}>
-                            Sign in and continue
-            </Text>
-          </Button>
-          <Text
-            style={{
-              color: "red",
-              textAlign: "center",
-              paddingHorizontal: 20,
-            }}
-          >
-            {errorMessage}
-          </Text>
-          <Text
-            type="Medium"
-            style={{
-              fontSize: 18,
-              color: "rgba(0,0,0,0.6)",
-              letterSpacing: -0.2,
-              marginTop: 8,
-              marginBottom: 12,
-            }}
-          >
-                        Forgot your password?&nbsp;
-            <Text
-              type="Bold"
-              onPress={() => {
-                Linking.openURL(
-                  "https://id.kreativeusa.com/forgot_password?aidn=289473"
-                );
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
               }}
             >
-                            Reset it here <ArrowLineUpRight size={16} />
-            </Text>
+              <Text
+                type="Bold"
+                style={{
+                  fontSize: 17,
+                  letterSpacing: -0.4,
+                  color: "white",
+                }}
+              >
+											Log in with
+              </Text>
+              <Image
+                source={require("../assets/kreative-id-white.png")}
+                style={{
+                  width: 140,
+                  height: 32,
+                  marginRight: -8,
+                  resizeMode: "contain",
+                }}
+              />
+            </View>
+          ) : (
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ActivityIndicator
+                style="small"
+                color="white"
+              />
+              <Text
+                type="Bold"
+                style={{
+                  fontSize: 20,
+                  marginLeft: 8,
+                  letterSpacing: -0.4,
+                  color: "white",
+                }}
+              >
+											Signing in...
+              </Text>
+            </View>
+          )}
+        </Pressable>
+        <Text type="Regular" style={{
+          fontSize: 18,
+          marginTop: 20,
+          color: "#6D6C6D",
+        }}>
+          Need an account?
+        </Text>
+        <Pressable style={{ padding: 8 }} onPress={() => {
+          Linking.openURL("https://kreativedocuvet.com");
+        }}>
+          <Text type="Bold" style={{
+            fontSize: 18,
+            color: FORREST,
+            letterSpacing: -0.4,
+            textDecorationLine: "underline",
+          }}>
+            Sign up on kreativedocuvet.com
           </Text>
-        </View>
-      </TouchableWithoutFeedback>
+        </Pressable>
+        <Text type="Regular" style={{ color: "#9A999A", textAlign: "center", padding: 12, lineHeight: 20 }}>
+          By logging in you acknowledge and accept our Terms of Service and Privacy Policy.
+        </Text>
+      </View>
     </FontLoader>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    height: "66%",
-  },
-  signInField: {
-    width: 350,
-    height: 48,
-  },
-  signInButtonText: {
-    fontSize: 20,
-  },
-  verticalMargin: {
-    marginVertical: "2%",
-  },
-  bigAndBold: {
-    fontSize: 30,
-    fontWeight: "bold",
-  },
-  greyText: {
-    color: "#5B5A5B",
-  },
-});
