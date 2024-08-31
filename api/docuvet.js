@@ -32,15 +32,18 @@ export async function tryRequest({ path, method, data, headers, params }) {
 
   try {
     const response = await axios.request(requestConfig);
-
     return response.data;
   } catch (error) {
     if (error.message === "Network Error") {
       try {
         const response = await axios.request(requestConfig);
-
         return response.data;
       } catch {}
+    }
+
+    if (error.response.data === "Keychain not found") {
+      console.log("keychain not found");
+      router.replace("/login");
     }
 
     Sentry.captureException(error);
