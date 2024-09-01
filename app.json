@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kreativeusa.docuvetapp",
-      "buildNumber": "26",
+      "buildNumber": "27",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "This app needs the microphone to record audio of appointments & visits (Docustreams)."
       },
