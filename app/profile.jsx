@@ -46,9 +46,7 @@ export default function Profile() {
     async function handleSettingAccount() {
       const acc = await getAccount();
 
-      if (acc) {
-        setAccount(acc.data.data);
-      }
+      if (acc) setAccount(acc.data.data);
 
       const user = await getCurrentUser();
 
@@ -164,7 +162,7 @@ export default function Profile() {
                 >
                   <Image
                     source={{
-                      url: account.profilePicture,
+                      uri: account.profilePicture,
                     }}
                     style={{
                       width: 78,

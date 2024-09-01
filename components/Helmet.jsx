@@ -21,9 +21,10 @@ export default function Helmet({ children, title, style }) {
     async function handleAccount() {
       const account = await getStoredAccount();
 
-      if (account.profilePicture !== null) {
+      if (account && account.profilePicture !== null) {
         setAccount(account);
-      } else {
+      }
+      else {
         const account = await getAccount();
         setAccount(account);
       }
@@ -62,7 +63,7 @@ export default function Helmet({ children, title, style }) {
               {account && account?.profilePicture ? (
                 <Image
                   source={{
-                    url: account.profilePicture,
+                    uri: account.profilePicture,
                   }}
                   style={{ width: 40, height: 40, borderRadius: 100 }}
                 />
