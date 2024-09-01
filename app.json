@@ -3,7 +3,7 @@
     "name": "Kreative DocuVet",
     "slug": "docuvet-app",
     "scheme": "docuvet-app",
-    "version": "2.5.2", // TODO make sure to update this on release
+    "version": "2.5.4",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kreativeusa.docuvetapp",
-      "buildNumber": "25",
+      "buildNumber": "26",
       "infoPlist": {
         "NSMicrophoneUsageDescription": "This app needs the microphone to record audio of appointments & visits (Docustreams)."
       },
@@ -57,7 +57,24 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.kreativeusa.docuvetapp",
-      "versionCode": 25
+      "versionCode": 27,
+      "intentFilters": [
+        {
+          "autoVerify": true,
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "https",
+              "host": "id.kreativeusa.com",
+              "pathPrefix": "/"
+            },
+            {
+              "scheme": "docuvet-app"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
