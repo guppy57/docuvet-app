@@ -11,7 +11,7 @@ import axios from "axios";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import Handlebar from "../components/Handlebar";
-import { X, SealWarning, ArrowLeft, Key } from "phosphor-react-native";
+import { X, SealWarning, ArrowLeft } from "phosphor-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { CHERRY, FORREST } from "../constants/colors";
