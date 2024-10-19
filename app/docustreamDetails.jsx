@@ -83,7 +83,7 @@ export default function DocuStreamDetails() {
       await queryClient.invalidateQueries({
         queryKey: ["docustreamsPipelineQuery"],
       });
-      router.back();
+      router.push("/");
     },
   });
 
@@ -95,7 +95,7 @@ export default function DocuStreamDetails() {
       await queryClient.invalidateQueries({
         queryKey: ["docustreamsPipelineQuery"],
       });
-      router.back();
+      router.push("/");
     },
   });
 
@@ -110,7 +110,7 @@ export default function DocuStreamDetails() {
       await queryClient.invalidateQueries({
         queryKey: ["docustreamsPipelineQuery"],
       });
-      router.back();
+      router.push("/");
     },
   });
 
