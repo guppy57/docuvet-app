@@ -33,6 +33,7 @@
     "expo-router": "~3.5.23",
     "expo-splash-screen": "~0.27.6",
     "expo-status-bar": "~1.12.1",
+    "expo-web-browser": "~13.0.3",
     "fonts": "^0.0.2",
     "he": "^1.2.0",
     "lodash": "^4.17.21",
@@ -53,8 +54,7 @@
     "react-native-screens": "3.31.1",
     "react-native-sticky-parallax-header": "^1.0.0-rc.9",
     "react-native-svg": "15.2.0",
-    "typescript": "~5.3.3",
-    "expo-web-browser": "~13.0.3"
+    "typescript": "~5.3.3"
   },
   "devDependencies": {
     "@babel/core": "^7.24.0",
