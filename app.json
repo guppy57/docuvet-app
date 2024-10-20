@@ -5,7 +5,7 @@
     "scheme": "docuvet-app",
     "version": "2.5.4",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/apple-icon-1024.png",
     "userInterfaceStyle": "light",
     "splash": {
       "image": "./assets/splash.png",
@@ -53,8 +53,9 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/android-icon-1024.png",
+        "backgroundImage": "./assets/android-bg-1024.png",
+        "monochromeImage": "./assets/android-icon-1024.png"
       },
       "package": "com.kreativeusa.docuvetapp",
       "versionCode": 27,
