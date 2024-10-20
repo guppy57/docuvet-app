@@ -1,7 +1,7 @@
 import { StackActions } from "@react-navigation/native";
 import { router, useNavigation } from "expo-router";
 import { CHERRY, FORREST } from "../constants/colors";
-import { View, Pressable, Image, ScrollView } from "react-native";
+import { View, Pressable, Image, ScrollView, Platform } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import Handlebar from "../components/Handlebar";
@@ -96,9 +96,10 @@ export default function Profile() {
           flexDirection: "column",
           paddingHorizontal: 20,
           backgroundColor: "white",
+          paddingTop: Platform.OS === "ios" ? 0 : 40,
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {Platform.OS === "ios" && <Handlebar rgba={"rgba(0,0,0,0.2)"} />}
         <View style={{ marginTop: 16 }}>
           <View
             style={{

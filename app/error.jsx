@@ -5,6 +5,7 @@ import {
   TextInput,
   ActivityIndicator,
   Dimensions,
+  Platform,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import axios from "axios";
@@ -58,9 +59,10 @@ export default function Error() {
           flex: 1,
           flexDirection: "column",
           paddingHorizontal: 20,
+          paddingTop: Platform.OS === "ios" ? 0 : 40,
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {Platform.OS === "ios" && <Handlebar rgba={"rgba(0,0,0,0.2)"} />}
         <View style={{ marginTop: 16 }}>
           <View
             style={{

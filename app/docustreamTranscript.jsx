@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import { View, Pressable, ScrollView } from "react-native";
+import { View, Pressable, ScrollView, Platform } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import { getDocustreamDetails } from "../utils/async-storage";
@@ -46,9 +46,10 @@ export default function Transcript() {
           flexDirection: "column",
           paddingHorizontal: 20,
           backgroundColor: "white",
+          paddingTop: Platform.OS === "ios" ? 0 : 40,
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {Platform.OS === "ios" && <Handlebar rgba={"rgba(0,0,0,0.2)"} />}
         <View style={{ marginTop: 16 }}>
           <View
             style={{
