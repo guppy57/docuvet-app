@@ -52,6 +52,8 @@ import { getDocumentsForDocustream, getDocumentTypes } from "../api/docuvet";
 import { setDocustreamDocuments } from "../utils/async-storage";
 import NewDocumentSheet from "../components/NewDocumentSheet";
 import Recorder from "../components/Recorder";
+import { getAccount } from "../api/id";
+import { setAccount } from "../utils/async-storage";
 
 export default function DocuStreamDetails() {
   const [docustream, setDocustream] = useState(null);
@@ -129,7 +131,12 @@ export default function DocuStreamDetails() {
       const docustream = await getDocustreamDetails();
       setDocustream(docustream);
 
-      const account = await getStoredAccount();
+      let account = await getStoredAccount();
+      
+      if (account === null) {
+        account = await getAccount();
+        setAccount(account);
+      }
 
       if (account.ksn === docustream.provider_id) {
         setProvider(account);
