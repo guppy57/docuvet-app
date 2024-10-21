@@ -19,20 +19,19 @@ export default function Helmet({ children, title, style }) {
 
   useEffect(() => {
     async function handleAccount() {
-      const account = await getStoredAccount();
+      const _account = await getStoredAccount();
 
-      if (account && account.profilePicture !== null) {
-        setAccount(account);
+      if (_account && _account.profilePicture !== null) {
+        setAccount(_account);
       }
       else {
-        const account = await getAccount();
-        setAccount(account);
+        const _account = await getAccount();
+        setAccount(_account.data.data);
       }
     }
 
     handleAccount();
   }, []);
-
 
   return (
     <FontLoader>

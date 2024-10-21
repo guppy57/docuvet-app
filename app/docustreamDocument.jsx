@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { View, Pressable, ScrollView, Dimensions, Alert } from "react-native";
+import { View, Pressable, ScrollView, Dimensions, Alert, Platform } from "react-native";
 import Text from "../components/SexyText";
 import FontLoader from "../components/FontLoader";
 import { useEffect, useState } from "react";
@@ -79,9 +79,10 @@ export default function Document() {
           flexDirection: "column",
           paddingHorizontal: 20,
           backgroundColor: "white",
+          paddingTop: Platform.OS === "ios" ? 0 : 40,
         }}
       >
-        <Handlebar rgba={"rgba(0,0,0,0.2)"} />
+        {Platform.OS === "ios" && <Handlebar rgba={"rgba(0,0,0,0.2)"} />}
         <View style={{ marginTop: 16, flexDirection: "column" }}>
           <View
             style={{
