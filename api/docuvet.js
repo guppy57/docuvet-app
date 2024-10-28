@@ -41,9 +41,11 @@ export async function tryRequest({ path, method, data, headers, params }) {
       } catch {}
     }
 
-    if (error.response.data === "Keychain not found") {
-      console.log("keychain not found");
-      router.replace("/login");
+    if (error.response !== undefined && error.response.data !== undefined) {
+      if (error.response.data === "Keychain not found") {
+        console.log("keychain not found");
+        router.replace("/login");
+      }
     }
 
     Sentry.captureException(error);
