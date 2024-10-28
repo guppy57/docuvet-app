@@ -141,9 +141,6 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
     const uri = recording.getURI();
     const recordingData = { uri };
 
-    setRecording(null);
-    await addDocustreamRecording(docustreamId, recordingData);
-
     if (!uri) {
       router.push("/error");
       router.setParams({
@@ -153,6 +150,9 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
       return;
     }
 
+    await addDocustreamRecording(docustreamId, recordingData);
+    setRecording(null);
+
     let updatedDocustream;
 
     if (isConnected) {
@@ -160,7 +160,8 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
       const res = await submitDocustreamAudio(docustream.id, [uri], duration);
 
       if (!res || res.error || !res.docustream) {
-      // this is where we are going to handle failed uploads
+        // this is where we are going to handle failed uploads
+        // TODO we dont want to just send the user to the error page, but let them retry the upload.
         router.push("/error");
         router.setParams({
           errorMessage: "submitDocustreamAudio failed, aborting submission",
