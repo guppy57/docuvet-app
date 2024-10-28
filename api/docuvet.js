@@ -188,8 +188,8 @@ export async function submitDocustreamAudio(docustreamId, audioUris, length) {
   audioUris.forEach((uri, index) => {
     formData.append("audio_files", {
       uri,
-      name: `audio-${index}.mp4`,
-      type: "audio/mp4",
+      name: `audio-${index}.m4a`,
+      type: "audio/m4a",
     });
   });
 
