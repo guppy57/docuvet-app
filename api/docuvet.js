@@ -3,10 +3,11 @@ import { getKreativeIdToken } from "../utils/async-storage";
 import { router } from "expo-router";
 import { NOT_FOUND, UNAUTHORIZED, FORBIDDEN } from "../constants/status-codes";
 import { GET, POST, PUT, DELETE } from "../constants/http-methods";
+import { uploadAudioToS3 } from "./s3";
 import * as Sentry from "@sentry/react-native";
 
 // dev
-const DOCUVET_API_URL = "https://docuvet-api-us-dev.kreativeusa.com/api";
+const DOCUVET_API_URL = "https://docuvet-api-development.up.railway.app/api";
 
 // prod
 //const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
@@ -184,25 +185,37 @@ export async function updateDocustream(docustream) {
   });
 }
 
-export async function submitDocustreamAudio(docustreamId, audioUris, length) {
-  const formData = new FormData();
-
-  audioUris.forEach((uri, index) => {
-    formData.append("audio_files", {
-      uri,
-      name: `audio-${index}.m4a`,
-      type: "audio/m4a",
-    });
-  });
-
+export async function getPresignedUrl(docustreamId, length) {
   return tryRequest({
-    path: `/docustreams/${docustreamId}/audio?length=${length}`,
-    method: PUT,
-    data: formData,
-    headers: {
-      "Content-Type": "multipart/form-data",
-    },
+    path: `/docustreams/${docustreamId}/presigned-url?length=${length}`,
+    method: GET,
   });
+}
+
+export async function submitDocustreamAudio(docustreamId, audioUris, length) {
+  console.log(length);
+  const response = await getPresignedUrl(docustreamId, length);
+
+  if (response.url === undefined || response.docustream === undefined) {
+    console.log("Failed to get presigned URL, response:", response);
+    throw new Error("Failed to get presigned URL, response:", response);
+  }
+
+  let awsResponse;
+
+  try {
+    awsResponse = await uploadAudioToS3(response.url, audioUris[0]);
+  } catch (error) {
+    console.log("Failed to upload audio file, error:", error);
+    throw new Error("Failed to upload audio file, error:", error);
+  }
+
+  if (awsResponse.ok === false) {
+    console.log("Failed to upload audio file");
+    throw new Error("Failed to upload audio file");
+  }
+
+  return response.docustream;
 }
 
 export async function deleteDocustreamAudio(docustreamId) {
