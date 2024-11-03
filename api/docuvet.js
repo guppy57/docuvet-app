@@ -218,13 +218,6 @@ export async function submitDocustreamAudio(docustreamId, audioUris, length) {
   return response.docustream;
 }
 
-export async function deleteDocustreamAudio(docustreamId) {
-  return tryRequest({
-    path: `/docustreams/${docustreamId}/audio`,
-    method: DELETE,
-  });
-}
-
 export async function getScoreForDocustream(docustreamId) {
   return tryRequest({
     path: `/docustreams/${docustreamId}/score`,
