@@ -141,9 +141,6 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
     const uri = recording.getURI();
     const recordingData = { uri };
 
-    setRecording(null);
-    await addDocustreamRecording(docustreamId, recordingData);
-
     if (!uri) {
       router.push("/error");
       router.setParams({
@@ -153,14 +150,35 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
       return;
     }
 
+
+    await addDocustreamRecording(docustreamId, recordingData); // storing the audio file locally
+    
+    setRecording(null);
+
     let updatedDocustream;
 
     if (isConnected) {
       const duration = Math.round(length);
-      const res = await submitDocustreamAudio(docustream.id, [uri], duration);
+      let newDocustream;
 
-      if (!res || res.error || !res.docustream) {
-      // this is where we are going to handle failed uploads
+      try {
+        newDocustream = await submitDocustreamAudio(docustream.id, [uri], duration);
+      } catch (error) {
+        // TODO better error handling --- allow the user to upload again
+        // TODO fix the parameters (it's the Recorder module)
+        console.error("submitDocustreamAudio error", error);
+        router.push("/error");
+        router.setParams({
+          errorMessage: "submitDocustreamAudio failed",
+          referringPage: "SubmitDocustream.jsx modal",
+        });
+        return;
+      }
+
+      if (!newDocustream) {
+        // this is where we are going to handle failed uploads
+        // TODO we dont want to just send the user to the error page, but let them retry the upload.
+        // TODO fix the parameters (it's the Recorder module)
         router.push("/error");
         router.setParams({
           errorMessage: "submitDocustreamAudio failed, aborting submission",
@@ -169,11 +187,12 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
         return;
       }
 
-      updatedDocustream = res.docustream;
+      updatedDocustream = newDocustream;
       // since the upload passed, we can safely delete the audio
       await removeDocustreamRecordings(docustream.id);
     } else {
       // TODO fix this as it may not make much sense with our current setup
+      // TODO ideally warn the user, or move their audio to "Local Storage" when we build it
       const storedDocustreams = await getDocustreams();
       const updatedDocustreamIndex = storedDocustreams.findIndex(
         ({ id }) => id === docustreamId
@@ -333,6 +352,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
     if (!givenDocustream) {
       setIsFirstRecording(true);
       if (isConnected) {
+        // TODO we need error handling here.
         const { docustream } = await createDocustream(GENERATING);
         docustreamToUse = docustream;
       } else {

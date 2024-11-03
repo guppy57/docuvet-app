@@ -169,7 +169,7 @@ export default function Login() {
             </View>
           )}
         </Pressable>
-        <Text type="Regular" style={{
+        {/* <Text type="Regular" style={{
           fontSize: 18,
           marginTop: 20,
           color: "#6D6C6D",
@@ -187,7 +187,7 @@ export default function Login() {
           }}>
             Sign up on kreativedocuvet.com
           </Text>
-        </Pressable>
+        </Pressable> */}
         <Text type="Regular" style={{ color: "#9A999A", textAlign: "center", padding: 12, lineHeight: 20 }}>
           By logging in you acknowledge and accept our Terms of Service and Privacy Policy.
         </Text>

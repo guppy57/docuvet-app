@@ -43,7 +43,6 @@ import { READY, COMPLETED } from "../constants/docustream-statuses";
 import CalendarIcon from "../components/CalendarIcon";
 import SectionedInfoCard from "../components/SectionedCard";
 import SingleDocustreamSkeleton from "../components/docustreams/SingleDocustreamSkeleton";
-import AudioFileManager from "../components/docustreams/AudioFileManager";
 import EditDocuStream from "../components/docustreams/EditDocustream";
 import ProviderTagSkeleton from "../components/ProviderTagSkeleton.jsx";
 import * as Haptics from "expo-haptics";
@@ -468,15 +467,6 @@ export default function DocuStreamDetails() {
                 )}
             </SectionedInfoCard>
             <Summary summary={docustream.summary} style={{ marginBottom: 12 }} />
-            <View style={{ marginBottom: 12 }}>
-              <AudioFileManager
-                docustreamId={docustream.id}
-                patientName={docustream.patient?.name}
-                patientSpecies={docustream.patient?.species}
-                length={docustream.length}
-                isCurrentlyDeleted={docustream.is_audio_deleted}
-              />
-            </View>
             <SectionedInfoCard style={{ marginBottom: 12 }} verticalPadding={12}>
               <Pressable
                 style={{

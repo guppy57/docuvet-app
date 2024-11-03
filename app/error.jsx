@@ -17,7 +17,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router, useLocalSearchParams } from "expo-router";
 import { CHERRY, FORREST } from "../constants/colors";
 import { useState } from "react";
-import { getAccount } from "../utils/async-storage";
+import { getAccount as getStoredAccount, setAccount } from "../utils/async-storage";
+import { getAccount } from "../api/id";
 import * as Sentry from "@sentry/react-native";
 import * as Haptics from "expo-haptics";
 
@@ -30,7 +31,13 @@ export default function Error() {
 
   const handleSubmit = async () => {
     setLoading(true);
-    const account = await getAccount();
+    let account = await getStoredAccount();
+
+    if (account === null) {
+      account = await getAccount();
+      setAccount(account);
+    }
+
 
     const body = {
       level,
