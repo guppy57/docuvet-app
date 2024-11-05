@@ -28,10 +28,10 @@ export default function Skeleton({
     <CreatedGradientShimmer
       LinearGradientComponent={LinearGradient}
       height={newHeight}
-      width={fullWidth ? "100%" : newWidth}
       duration={2000}
       style={{
         ...styles,
+        width: fullWidth ? "100%" : newWidth,
         marginTop: top,
         marginBottom: bottom,
         borderRadius: rounded,
