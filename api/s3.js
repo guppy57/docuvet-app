@@ -1,4 +1,5 @@
 import * as FileSystem from "expo-file-system";
+import * as Sentry from "@sentry/react-native";
 
 export async function uploadAudioToS3(presignedUrl, audioUri) {
   try {
@@ -32,6 +33,9 @@ export async function uploadAudioToS3(presignedUrl, audioUri) {
 
     if (!uploadResponse.ok) {
       const errorText = await uploadResponse.text();
+      Sentry.captureException(
+        `Upload failed with status: ${uploadResponse.status}, Error: ${errorText}`
+      );
       throw new Error(
         `Upload failed with status: ${uploadResponse.status}, Error: ${errorText}`
       );

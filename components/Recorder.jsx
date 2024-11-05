@@ -35,6 +35,7 @@ import * as Haptics from "expo-haptics";
 import { submitDocustreamAudio } from "../api/docuvet";
 import { router } from "expo-router";
 import LottieView from "lottie-react-native";
+import * as Sentry from "@sentry/react-native";
 
 const PAUSE_PLAY_ICON_PROPS = {
   size: 28,
@@ -166,11 +167,12 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
       } catch (error) {
         // TODO better error handling --- allow the user to upload again
         // TODO fix the parameters (it's the Recorder module)
+        Sentry.captureException(error);
         console.error("submitDocustreamAudio error", error);
         router.push("/error");
         router.setParams({
-          errorMessage: "submitDocustreamAudio failed",
-          referringPage: "SubmitDocustream.jsx modal",
+          errorMessage: "submitDocustreamAudio failed " + error,
+          referringPage: "Recorder.jsx modal",
         });
         return;
       }
@@ -179,6 +181,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
         // this is where we are going to handle failed uploads
         // TODO we dont want to just send the user to the error page, but let them retry the upload.
         // TODO fix the parameters (it's the Recorder module)
+        Sentry.captureException("submitDocustreamAudio failed, aborting submission");
         router.push("/error");
         router.setParams({
           errorMessage: "submitDocustreamAudio failed, aborting submission",
@@ -495,13 +498,13 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
                   activeOpacity={0.7}
                   disabled={isSubmitting}
                   onPress={async () => {
-                    handleClosePress();
                     if (recording) {
                       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       await stopRecording();
                     } else {
                       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    }                        
+                    }
+                    handleClosePress();                 
                   }}
                 >
                   <Image
