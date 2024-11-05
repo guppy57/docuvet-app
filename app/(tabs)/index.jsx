@@ -5,7 +5,7 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import _ from "lodash";
-import { Brain, FlagCheckered, SealCheck } from "phosphor-react-native";
+import { FlagCheckered, SealCheck } from "phosphor-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, RefreshControl, View, Dimensions } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";

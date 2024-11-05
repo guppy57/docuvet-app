@@ -193,7 +193,6 @@ export async function getPresignedUrl(docustreamId, length) {
 }
 
 export async function submitDocustreamAudio(docustreamId, audioUris, length) {
-  console.log(length);
   const response = await getPresignedUrl(docustreamId, length);
 
   if (response.url === undefined || response.docustream === undefined) {
