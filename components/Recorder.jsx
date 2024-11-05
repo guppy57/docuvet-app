@@ -68,6 +68,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isFirstRecording, setIsFirstRecording] = useState(false);
+  const [bottomMessage, setBottomMessage] = useState("Please state the Patient name and species before starting.");
 
   const intervalId = useRef(null);
   const unsubscribeListener = useRef(null);
@@ -498,6 +499,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
                   activeOpacity={0.7}
                   disabled={isSubmitting}
                   onPress={async () => {
+                    setBottomMessage("Please don't close the app until upload is finished.");
                     if (recording) {
                       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                       await stopRecording();
@@ -536,7 +538,7 @@ export default function Recorder({ children, givenDocustream, onStop, afterStop 
                   textAlign: "center",
                 }}
               >
-                      Please state the Patient name and species before starting.
+                      {bottomMessage}
               </Text>
             </View>
           </View>
