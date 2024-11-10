@@ -6,13 +6,8 @@ import { GET, POST, PUT, DELETE } from "../constants/http-methods";
 import { uploadAudioToS3 } from "./s3";
 import * as Sentry from "@sentry/react-native";
 
-// dev
-//const DOCUVET_API_URL = "https://docuvet-api-development.up.railway.app/api";
+const DOCUVET_API_URL = process.env.EXPO_PUBLIC_API_URL;
 
-// prod
-const DOCUVET_API_URL = "https://docuvet-api-us.kreativeusa.com/api";
-
-// TODO: refactor into an api util
 export async function tryRequest({ path, method, data, headers, params }) {
   const token = await getKreativeIdToken();
 
