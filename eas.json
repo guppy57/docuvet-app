@@ -2,7 +2,10 @@
     "build": {
         "development": {
           "developmentClient": true,
-          "distribution": "internal"
+          "distribution": "internal",
+          "env": {
+            "EXPO_PUBLIC_API_URL": "https://docuvet-api-us-dev.kreativeusa.com"
+          }
         },
         "development-simulator": {
           "developmentClient": true,
@@ -16,6 +19,9 @@
             "distribution": "internal",
             "ios": {
                 "image": "latest"
+            },
+            "env": {
+              "EXPO_PUBLIC_API_URL": "https://docuvet-api-us-dev.kreativeusa.com"
             }
         },
         "simulator": {
@@ -32,7 +38,10 @@
                 "image": "latest",
                 "resourceClass": "large"
             },
-            "node": "20.10.0"
+            "node": "20.10.0",
+            "env": {
+              "EXPO_PUBLIC_API_URL": "https://docuvet-api-us.kreativeusa.com"
+            }
         }
     },
     "submit": {
