@@ -13,7 +13,6 @@ import { useQuery } from "@tanstack/react-query";
 import * as Clipboard from "expo-clipboard";
 import * as Haptics from "expo-haptics";
 import RenderTranscript from "../components/docustreams/RenderTranscript";
-import { getAccount } from "../api/id";
 
 export default function Transcript() {
   const { docustreamId } = useLocalSearchParams();
@@ -25,8 +24,6 @@ export default function Transcript() {
     queryFn: async () => {
       const docuStream = await getDocustreamDetails();
       const transcript = await getDSTranscript(docuStream.id);
-      const accountData = await getAccount();
-      const account = accountData.data.data;
 
       if (transcript === "" || transcript === "No audio transcript available") {
         setClipboardText("No audio transcript available");
@@ -34,7 +31,7 @@ export default function Transcript() {
         setClipboardText(transcript.transcript);
       }
 
-      return { transcript: transcript.transcript, docuStream, account };
+      return { transcript: transcript.transcript, docuStream };
     },
   });
 
