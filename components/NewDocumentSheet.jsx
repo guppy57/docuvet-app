@@ -158,7 +158,7 @@ export default function NewDocumentSheet({
                     marginBottom: 8,
                   }}
                 >
-                  Select Document Type
+                  Select Templates
                 </Text>
                 <Text
                   type="Regular"
@@ -169,7 +169,7 @@ export default function NewDocumentSheet({
                     marginBottom: 20,
                   }}
                 >
-                  You can select as many Documents as you&apos;d as you&apos;d like.
+                  You can select as many Templates as you&apos;d as you&apos;d like.
                 </Text>
               </View>
               {!isPending && documentTypes && (
